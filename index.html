@@ -251,6 +251,9 @@
         </div>
     </div>
 
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+    <script src="supabase-config.js?v=1"></script>
+    <script src="supabase-db.js?v=1"></script>
     <script src="gold-math.js?v=2"></script>
     <script>
         const STORE_KEY = 'mizan_pro_final_v3';
@@ -863,6 +866,12 @@
         }
 
         initIsaghaPrice();
+
+        if (window.MizanDB) {
+            window.MizanDB.init();
+        } else {
+            console.error('طبقة الاتصال بـ Supabase (MizanDB) غير محمّلة — تحقق من ملف supabase-db.js');
+        }
 
         try {
             renderAll();
