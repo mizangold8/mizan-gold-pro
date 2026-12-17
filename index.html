@@ -60,7 +60,7 @@
             <button data-tab="traders" onclick="switchTab('traders')" class="tab-btn px-4 py-2 rounded-xl font-bold text-sm text-[#D4AF37]/80 hover:bg-slate-600 whitespace-nowrap transition flex items-center gap-1.5">🤝 التجار (المحلات)</button>
             <button data-tab="abony" onclick="switchTab('abony')" class="tab-btn px-4 py-2 rounded-xl font-bold text-sm text-[#D4AF37]/80 hover:bg-slate-600 whitespace-nowrap transition flex items-center gap-1.5">📝 الأبونيهات</button>
             <button data-tab="workshops" onclick="switchTab('workshops')" class="tab-btn px-4 py-2 rounded-xl font-bold text-sm text-[#D4AF37]/80 hover:bg-slate-600 whitespace-nowrap transition flex items-center gap-1.5">🏭 الورش</button>
-            <button data-tab="inventory" onclick="switchTab('inventory')" class="tab-btn px-4 py-2 rounded-xl font-bold text-sm text-[#D4AF37]/80 hover:bg-slate-600 whitespace-nowrap transition flex items-center gap-1.5">📦 المخزون والأصناف</button>
+            <button data-tab="inventory" onclick="switchTab('inventory')" class="tab-btn px-4 py-2 rounded-xl font-bold text-sm text-[#D4AF37]/80 hover:bg-slate-600 whitespace-nowrap transition flex items-center gap-1.5">📦 المصوغات بالمحل</button>
             <button data-tab="sales" onclick="switchTab('sales')" class="tab-btn px-4 py-2 rounded-xl font-bold text-sm text-[#D4AF37]/80 hover:bg-slate-600 whitespace-nowrap transition flex items-center gap-1.5">🏷️ مبيعات العملاء</button>
             <button data-tab="transactions" onclick="switchTab('transactions')" class="tab-btn px-4 py-2 rounded-xl font-bold text-sm text-[#D4AF37]/80 hover:bg-slate-600 whitespace-nowrap transition flex items-center gap-1.5">🧾 الحركات اليومية</button>
         </div>
@@ -90,8 +90,12 @@
                     <h3 id="dash-bank" class="text-2xl font-black text-[#D4AF37]/80 mt-2">0.00 ج.م</h3>
                 </div>
                 <div class="bg-[#12284B] p-5 rounded-2xl shadow-sm border border-[#D4AF37]/40">
-                    <p class="text-xs text-[#D4AF37]/70 font-bold">رصيد السبائك</p>
+                    <p class="text-xs text-[#D4AF37]/70 font-bold">سبائك ذهب</p>
                     <h3 id="dash-bullion" class="text-2xl font-black text-[#D4AF37] mt-2">0.000 جرام</h3>
+                </div>
+                <div class="bg-[#12284B] p-5 rounded-2xl shadow-sm border border-[#D4AF37]/40">
+                    <p class="text-xs text-[#D4AF37]/70 font-bold">سبائك فضة</p>
+                    <h3 id="dash-silver" class="text-2xl font-black text-slate-300 mt-2">0.000 جرام</h3>
                 </div>
                 <div class="bg-[#12284B] p-5 rounded-2xl shadow-sm border border-[#D4AF37]/40">
                     <p class="text-xs text-[#D4AF37]/70 font-bold">رصيد الجنيهات</p>
@@ -155,12 +159,14 @@
             <div id="workshops-cards" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
         </section>
 
-        <!-- المخزون -->
+        <!-- المصوغات بالمحل -->
         <section id="tab-inventory" class="tab-content hidden space-y-4">
             <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
-                <h2 class="text-lg font-black text-slate-800">المخزون والأصناف</h2>
-                <button onclick="openInventoryModal()" class="btn-3d px-4 py-2 rounded-xl font-bold text-sm shadow transition w-full sm:w-auto">+ إضافة صنف للمخزون</button>
+                <h2 class="text-lg font-black text-slate-800">المصوغات بالمحل</h2>
+                <button onclick="openInventoryModal()" class="btn-3d px-4 py-2 rounded-xl font-bold text-sm shadow transition w-full sm:w-auto">+ إضافة صنف للمصوغات</button>
             </div>
+            <div id="inventory-groups" class="btn-group flex flex-wrap gap-1 items-center" role="tablist" aria-label="مجموعات المصوغات بالمحل"></div>
+            <p id="inventory-group-summary" class="text-xs font-bold text-slate-500"></p>
             <div id="inventory-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
         </section>
 
@@ -401,6 +407,60 @@
                 <div class="btn-group flex justify-end gap-2 pt-4">
                     <button type="button" onclick="closeModal('account-modal')" class="btn-3d-secondary bg-slate-700 hover:bg-slate-600 text-[#D4AF37]/80 px-4 py-2 rounded-xl text-sm font-bold transition">إلغاء</button>
                     <button type="submit" class="btn-3d px-5 py-2 rounded-xl text-sm font-bold">حفظ الحساب</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- نافذة إضافة صنف إلى المصوغات بالمحل -->
+    <div id="inventory-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden flex items-center justify-center p-4 z-50">
+        <div class="gold-gradient border-2 border-[#D4AF37] rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4 text-[#D4AF37] max-h-[92vh] overflow-y-auto">
+            <h3 class="text-xl font-black text-[#D4AF37]">إضافة صنف إلى المصوغات بالمحل</h3>
+            <form onsubmit="saveInventoryItem(event)" class="space-y-3">
+                <div>
+                    <label class="block text-xs font-bold text-[#D4AF37]/80 mb-1">اسم الصنف</label>
+                    <input type="text" id="inv-name" required class="w-full border border-[#D4AF37]/40 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-[#D4AF37] bg-slate-800/60">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-[#D4AF37]/80 mb-1">التصنيف / المجموعة</label>
+                    <select id="inv-category" onchange="toggleSilverItemFields()" class="w-full border border-[#D4AF37]/40 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-[#D4AF37] bg-slate-800/60">
+                        <option value="المشغولات الذهبية">المشغولات الذهبية</option>
+                        <option value="السبائك">سبائك ذهب</option>
+                        <option value="الجنيهات">الجنيهات</option>
+                        <option value="الذهب الكسر">ذهب كسر</option>
+                        <option value="سبائك فضة">سبائك فضة</option>
+                    </select>
+                </div>
+                <div id="inv-karat-row">
+                    <label class="block text-xs font-bold text-[#D4AF37]/80 mb-1">العيار</label>
+                    <select id="inv-karat" class="w-full border border-[#D4AF37]/40 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-[#D4AF37] bg-slate-800/60">
+                        <option value="24">24</option>
+                        <option value="21" selected>21</option>
+                        <option value="18">18</option>
+                        <option value="14">14</option>
+                    </select>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-[#D4AF37]/80 mb-1">الوزن (جرام)</label>
+                        <input type="number" step="0.001" min="0" id="inv-weight" required class="w-full border border-[#D4AF37]/40 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-[#D4AF37] bg-slate-800/60" dir="ltr">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-[#D4AF37]/80 mb-1">المصنعية لكل جرام (ج.م)</label>
+                        <input type="number" step="0.01" min="0" id="inv-labor" value="0" class="w-full border border-[#D4AF37]/40 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-[#D4AF37] bg-slate-800/60" dir="ltr">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-[#D4AF37]/80 mb-1">الباركود (اختياري)</label>
+                    <input type="text" id="inv-barcode" autocomplete="off" class="w-full border border-[#D4AF37]/40 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-[#D4AF37] bg-slate-800/60" dir="ltr">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-[#D4AF37]/80 mb-1">صورة الصنف (اختياري)</label>
+                    <input type="file" id="inv-photo" accept="image/*" class="w-full border border-[#D4AF37]/40 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-[#D4AF37] bg-slate-800/60">
+                </div>
+                <div class="btn-group flex justify-end gap-2 pt-4">
+                    <button type="button" onclick="closeModal('inventory-modal')" class="btn-3d-secondary bg-slate-700 hover:bg-slate-600 text-[#D4AF37]/80 px-4 py-2 rounded-xl text-sm font-bold transition">إلغاء</button>
+                    <button type="submit" class="btn-3d px-5 py-2 rounded-xl text-sm font-bold">حفظ الصنف</button>
                 </div>
             </form>
         </div>
@@ -791,68 +851,53 @@
 
         // تهجير وصف التصنيفات المستخدمة في المخزون إلى مصفوفة موحدة لقراءة أي كتلة آمنة.
         function normalizeGoldCategory(category) {
-            if (category === 'السبائك' || category === 'الجنيهات' || category === 'المشغولات الذهبية' || category === 'الذهب الكسر') return category;
+            if (category === 'السبائك' || category === 'الجنيهات' || category === 'المشغولات الذهبية' || category === 'الذهب الكسر' || category === 'سبائك فضة') return category;
             return null;
         }
 
-        // تحليل تفاصيل الذهب الموجودة في نص حركة (مثل: '12.5 جرام (المشغولات الذهبية)')
-        function parseGoldFromTx(tx) {
-            if (!tx || !tx.gold) return { weight: 0, category: null };
-            const text = String(tx.gold);
-            let weight = 0;
-            const wm = text.match(/([\d.]+)\s*جرام/);
-            if (wm) {
-                const n = parseFloat(wm[1]);
-                if (!isNaN(n) && n >= 0) weight = n;
+        // مجموعات المصوغات بالمحل: الشاشة الرئيسية تأخذ أوزان كل مجموعة من قطع المخزون المتاحة فقط.
+        // الارتباط القديم بتعديل الأوزان بحركات الذهب (بيع/شراء من نص الحركة) ملغي عمدًا حتى لا توجد دائرة ارتباطات:
+        // شراء قطعة = إضافة صنف متاح، وبيع قطعة = خروجها من المتاح عبر الفاتورة.
+        const INVENTORY_GROUPS = [
+            { key: 'bullion', label: 'سبائك ذهب' },
+            { key: 'silver', label: 'سبائك فضة' },
+            { key: 'coin', label: 'الجنيهات' },
+            { key: 'jewelry18', label: 'ذهب عيار 18' },
+            { key: 'jewelry21', label: 'ذهب عيار 21' },
+            { key: 'jewelry14', label: 'ذهب عيار 14' },
+            { key: 'scrap', label: 'ذهب كسر' }
+        ];
+
+        function inventoryGroupOf(item) {
+            if (!item) return null;
+            const category = normalizeGoldCategory(item.category);
+            if (item.metal === 'فضة' || category === 'سبائك فضة') return 'silver';
+            if (category === 'السبائك') return 'bullion';
+            if (category === 'الجنيهات') return 'coin';
+            if (category === 'الذهب الكسر') return 'scrap';
+            if (category === 'المشغولات الذهبية') {
+                const karat = String(item.karat);
+                if (karat === '18') return 'jewelry18';
+                if (karat === '14') return 'jewelry14';
+                return 'jewelry21';
             }
-            let category = null;
-            for (let i = 0; i < ['السبائك', 'الجنيهات', 'المشغولات الذهبية', 'الذهب الكسر'].length; i++) {
-                if (text.includes(['السبائك', 'الجنيهات', 'المشغولات الذهبية', 'الذهب الكسر'][i])) {
-                    category = ['السبائك', 'الجنيهات', 'المشغولات الذهبية', 'الذهب الكسر'][i];
-                    break;
-                }
-            }
-            return { weight: weight, category: category };
+            return null;
         }
 
-        function applyTransactionGoldAdjustment(totals, tx) {
-            let parsed;
-            try {
-                parsed = parseGoldFromTx(tx);
-            } catch (error) {
-                console.error('تعذر تحليل تفاصيل الذهب لحركة', tx && tx.id, error);
-                return;
-            }
-            if (!parsed.category || parsed.weight <= 0) return;
-            let reduce = false;
-            if (tx.type === 'بيع' || tx.type === 'فاتورة مبيعات') reduce = true;
-            if (reduce) {
-                if (parsed.category === 'السبائك' && totals.bullion >= parsed.weight) totals.bullion -= parsed.weight;
-                else if (parsed.category === 'الجنيهات' && totals.coin >= parsed.weight) totals.coin -= parsed.weight;
-                else if (parsed.category === 'الذهب الكسر' && totals.scrap >= parsed.weight) totals.scrap -= parsed.weight;
-                if (parsed.category === 'المشغولات الذهبية') {
-                    let applied = 0;
-                    for (let karat in totals.jewelryByKarat) {
-                        if (applied >= parsed.weight) break;
-                        const take = Math.min(totals.jewelryByKarat[karat], parsed.weight - applied);
-                        if (take > 0) { totals.jewelryByKarat[karat] -= take; applied += take; }
-                    }
-                }
-            } else if (tx.type === 'شراء') {
-                if (parsed.category === 'السبائك') totals.bullion += parsed.weight;
-                else if (parsed.category === 'الجنيهات') totals.coin += parsed.weight;
-                else if (parsed.category === 'الذهب الكسر') totals.scrap += parsed.weight;
-                if (parsed.category === 'المشغولات الذهبية') {
-                    for (let karat in totals.jewelryByKarat) totals.jewelryByKarat[karat] += parsed.weight / totals.jewelryByKarat.length;
-                }
-            }
+        function inventoryGroupLabel(key) {
+            const group = INVENTORY_GROUPS.find(function (g) { return g.key === key; });
+            return group ? group.label : 'صنف';
         }
 
         function computeAvailableGoldTotals() {
-            let bullion = 0;
-            let coin = 0;
-            let scrap = 0;
-            const jewelryByKarat = { '18': 0, '21': 0, '14': 0 };
+            const totals = {
+                bullion: 0,
+                silver: 0,
+                coin: 0,
+                scrap: 0,
+                jewelryByKarat: { '18': 0, '21': 0, '14': 0 },
+                counts: { bullion: 0, silver: 0, coin: 0, jewelry18: 0, jewelry21: 0, jewelry14: 0, scrap: 0 }
+            };
             (store.inventory || []).forEach(function (item) {
                 if (!item || item.status !== 'متاح') return;
                 let weight = 0;
@@ -861,23 +906,16 @@
                 } catch (error) {
                     console.error('تعذر قراءة وزن الصنف', item && item.name, error);
                 }
-                if (normalizeGoldCategory(item.category) === 'السبائك') bullion += weight;
-                else if (normalizeGoldCategory(item.category) === 'الجنيهات') coin += weight;
-                else if (normalizeGoldCategory(item.category) === 'المشغولات الذهبية') {
-                    const karat = String(item.karat);
-                    if (jewelryByKarat.hasOwnProperty(karat)) jewelryByKarat[karat] += weight;
-                } else if (normalizeGoldCategory(item.category) === 'الذهب الكسر') scrap += weight;
+                const group = inventoryGroupOf(item);
+                if (group === 'bullion') { totals.bullion += weight; totals.counts.bullion++; }
+                else if (group === 'silver') { totals.silver += weight; totals.counts.silver++; }
+                else if (group === 'coin') { totals.coin += weight; totals.counts.coin++; }
+                else if (group === 'scrap') { totals.scrap += weight; totals.counts.scrap++; }
+                else if (group === 'jewelry18') { totals.jewelryByKarat['18'] += weight; totals.counts.jewelry18++; }
+                else if (group === 'jewelry14') { totals.jewelryByKarat['14'] += weight; totals.counts.jewelry14++; }
+                else if (group === 'jewelry21') { totals.jewelryByKarat['21'] += weight; totals.counts.jewelry21++; }
             });
-            // تطابق الحركات اليومية (البيع ينقّص والشراء يزوّده) مع الأوزان المتاحة.
-            const totals = { bullion: bullion, coin: coin, scrap: scrap, jewelryByKarat: jewelryByKarat };
-            (store.transactions || []).forEach(function (tx) {
-                try {
-                    applyTransactionGoldAdjustment(totals, tx);
-                } catch (error) {
-                    console.error('تعذر تطبيق تفاصيل الذهب لحركة', tx && tx.id, error);
-                }
-            });
-            return { bullion: totals.bullion, coin: totals.coin, scrap: totals.scrap, jewelryByKarat: totals.jewelryByKarat };
+            return totals;
         }
 
         function updateDashboard() {
@@ -886,7 +924,7 @@
             let walletTotal = store.accounts.reduce((s, a) => s + (a.wallet || 0), 0);
             let bankTotal = store.accounts.reduce((s, a) => s + (a.bank || 0), 0);
 
-            // أوزان الذهب تُحسب من المخزون المتاحة (الملغومات أو المباعة تسجّل فيها صفرًا) بحسب الكتلة.
+            // أوزان الذهب والفضة تُحسب من قطع المصوغات المتاحة في مجموعاتها فقط (لا تعديل بحركات منفصلة).
             const goldTotals = computeAvailableGoldTotals();
             bullion = goldTotals.bullion;
             coin = goldTotals.coin;
@@ -897,6 +935,7 @@
             document.getElementById('dash-wallet').innerText = walletTotal.toLocaleString() + ' ج.م';
             document.getElementById('dash-bank').innerText = bankTotal.toLocaleString() + ' ج.م';
             document.getElementById('dash-bullion').innerText = bullion.toFixed(3) + ' جرام';
+            document.getElementById('dash-silver').innerText = goldTotals.silver.toFixed(3) + ' جرام';
             document.getElementById('dash-coin').innerText = coin.toFixed(3) + ' جرام';
             document.getElementById('dash-jewelry-18').innerText = goldTotals.jewelryByKarat['18'].toFixed(3) + ' جرام';
             document.getElementById('dash-jewelry-21').innerText = goldTotals.jewelryByKarat['21'].toFixed(3) + ' جرام';
@@ -953,21 +992,85 @@
             `).join('') : `<div class="col-span-full py-10 text-center text-slate-400 bg-white rounded-2xl border border-slate-200">لا توجد بيانات مسجلة في هذا القسم</div>`;
         }
 
+        let inventoryGroupFilter = 'all';
+
+        function escapeHtmlText(value) {
+            return String(value === undefined || value === null ? '' : value)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function renderInventoryGroupTabs() {
+            const wrap = document.getElementById('inventory-groups');
+            if (!wrap) {
+                console.error('حاوية تبويبات مجموعات المصوغات (inventory-groups) غير موجودة في الصفحة');
+                return;
+            }
+            const totals = computeAvailableGoldTotals();
+            const countFor = function (key) {
+                if (key === 'all') return (store.inventory || []).filter(function (i) { return i.status === 'متاح'; }).length;
+                return totals.counts[key] || 0;
+            };
+            const groups = [{ key: 'all', label: 'الكل' }].concat(INVENTORY_GROUPS);
+            wrap.innerHTML = groups.map(function (group) {
+                const active = inventoryGroupFilter === group.key;
+                return '<button type="button" onclick="setInventoryGroupFilter(\'' + group.key + '\')" class="tab-btn ' + (active ? 'tab-active' : 'bg-[#12284B] text-[#D4AF37]/80') + ' px-3 py-1.5 rounded-xl text-xs font-bold transition whitespace-nowrap">' + group.label + ' (' + countFor(group.key) + ')</button>';
+            }).join('');
+            const summary = document.getElementById('inventory-group-summary');
+            if (summary) {
+                summary.textContent = inventoryGroupFilter === 'all'
+                    ? 'إجمالي القطع المتاحة: ' + countFor('all') + ' قطعة — اختر مجموعة لعرض أصنافها فقط، وبيع كل قطعة يتم من فاتورة المبيعات فتخرج من مجموعتها تلقائيًا'
+                    : 'المجموعة المختارة: ' + inventoryGroupLabel(inventoryGroupFilter) + ' — قطع متاحة: ' + countFor(inventoryGroupFilter);
+            }
+        }
+
+        function setInventoryGroupFilter(key) {
+            inventoryGroupFilter = key;
+            renderInventoryGrid();
+        }
+
         function renderInventoryGrid() {
+            renderInventoryGroupTabs();
             const container = document.getElementById('inventory-grid');
-            container.innerHTML = store.inventory.length ? store.inventory.map(i => `
-                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 space-y-2">
-                    <div class="flex justify-between items-center">
-                        <h4 class="font-black text-slate-800">${i.name}</h4>
-                        <span class="bg-white text-slate-800 text-xs px-2.5 py-1 rounded-full font-bold">${i.category}</span>
-                    </div>
-                    <div class="text-xs text-slate-500 space-y-1">
-                        <p>العيار: <span class="font-bold text-slate-600">${i.karat}</span></p>
-                        <p>الوزن: <span class="font-bold text-slate-800">${i.weight} جرام</span></p>
-                        <p>المصنعية لكل جرام: <span class="font-bold text-slate-600">${i.labor} ج.م</span></p>
-                    </div>
-                </div>
-            `).join('') : `<div class="col-span-full py-10 text-center text-slate-400 bg-white rounded-2xl border border-slate-200">المخزون فارغ</div>`;
+            if (!container) {
+                console.error('شبكة المصوغات بالمحل (inventory-grid) غير موجودة في الصفحة');
+                return;
+            }
+            const items = (store.inventory || []).filter(function (item) {
+                return inventoryGroupFilter === 'all' || inventoryGroupOf(item) === inventoryGroupFilter;
+            });
+            container.innerHTML = items.length ? items.map(function (item) {
+                const group = inventoryGroupOf(item);
+                const isSilver = group === 'silver';
+                const photoHtml = item.photo
+                    ? '<img src="' + escapeHtmlText(item.photo) + '" alt="' + escapeHtmlText(item.name) + '" class="w-full h-40 object-cover">'
+                    : '<div class="w-full h-32 bg-[#12284B] flex items-center justify-center text-5xl" aria-hidden="true">⚖️</div>';
+                const barcodeHtml = item.barcode
+                    ? '<p>الباركود: <span dir="ltr" class="font-bold text-slate-700">' + escapeHtmlText(item.barcode) + '</span></p>'
+                    : '';
+                const sellButton = item.status === 'متاح' && !isSilver
+                    ? '<button onclick="sellInventoryItem(\'' + item.id + '\')" class="btn-3d px-3 py-1.5 rounded-lg text-xs font-bold">بيع</button>'
+                    : '';
+                return '<div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">' +
+                    photoHtml +
+                    '<div class="p-4 space-y-2">' +
+                    '<div class="flex justify-between items-start gap-2">' +
+                    '<h4 class="font-black text-slate-800">' + escapeHtmlText(item.name) + '</h4>' +
+                    '<span class="bg-[#12284B] text-[#D4AF37] text-xs px-2.5 py-1 rounded-full font-bold whitespace-nowrap">' + inventoryGroupLabel(group) + '</span>' +
+                    '</div>' +
+                    '<div class="text-xs text-slate-500 space-y-1">' +
+                    '<p>العيار: <span class="font-bold text-slate-700">' + (isSilver ? 'فضة' : escapeHtmlText(item.karat)) + '</span></p>' +
+                    '<p>الوزن: <span class="font-bold text-slate-800">' + escapeHtmlText(item.weight) + ' جرام</span></p>' +
+                    '<p>المصنعية لكل جرام: <span class="font-bold text-slate-700">' + escapeHtmlText(item.labor) + ' ج.م</span></p>' +
+                    barcodeHtml +
+                    '<p>الحالة: <span class="font-bold text-slate-700">' + escapeHtmlText(item.status) + '</span></p>' +
+                    '</div>' +
+                    '<div class="flex gap-2 pt-1">' + sellButton +
+                    '<button onclick="deleteInventoryItem(\'' + item.id + '\')" class="btn-3d-secondary bg-slate-700 text-[#D4AF37] px-3 py-1.5 rounded-lg text-xs font-bold">حذف</button>' +
+                    '</div></div></div>';
+            }).join('') : '<div class="col-span-full py-10 text-center text-slate-400 bg-white rounded-2xl border border-slate-200">لا توجد أصناف في هذه المجموعة بعد — أضف صنفًا من زرار الإضافة بالأعلى</div>';
         }
 
         function renderTransactionsList() {
@@ -1312,25 +1415,150 @@
             }
         }
 
-        function openInventoryModal() {
-            const name = prompt('اسم الصنف (مثل سبيكة، خاتم):');
-            if (!name) return;
-            const category = prompt('التصنيف (السبائك / الجنيهات / المشغولات الذهبية / الذهب الكسر):', 'المشغولات الذهبية');
-            const weight = parseFloat(prompt('الوزن بالجرام:', '10'));
-            const labor = parseFloat(prompt('المصنعية لكل جرام:', '65'));
+        function toggleSilverItemFields() {
+            const categoryEl = document.getElementById('inv-category');
+            const karatRow = document.getElementById('inv-karat-row');
+            if (!categoryEl || !karatRow) {
+                console.error('عناصر نموذج إضافة الصنف (inv-category / inv-karat-row) غير موجودة');
+                return;
+            }
+            karatRow.classList.toggle('hidden', categoryEl.value === 'سبائك فضة');
+        }
 
-            if (name && weight) {
-                store.inventory.push({
+        function openInventoryModal() {
+            const fields = ['inv-name', 'inv-weight', 'inv-labor', 'inv-barcode', 'inv-photo'];
+            fields.forEach(function (id) {
+                const el = document.getElementById(id);
+                if (el) el.value = '';
+                else console.error('حقل نموذج إضافة الصنف غير موجود:', id);
+            });
+            const categoryEl = document.getElementById('inv-category');
+            const karatEl = document.getElementById('inv-karat');
+            if (categoryEl) categoryEl.value = 'المشغولات الذهبية';
+            if (karatEl) karatEl.value = '21';
+            toggleSilverItemFields();
+            document.getElementById('inventory-modal').classList.remove('hidden');
+        }
+
+        function readItemPhotoAsDataUrl(file) {
+            return new Promise(function (resolve, reject) {
+                const reader = new FileReader();
+                reader.onerror = function () {
+                    const error = new Error('تعذر قراءة ملف الصورة');
+                    console.error(error);
+                    reject(error);
+                };
+                reader.onload = function () {
+                    try {
+                        const img = new Image();
+                        img.onerror = function () {
+                            const error = new Error('ملف الصورة غير صالح');
+                            console.error(error);
+                            reject(error);
+                        };
+                        img.onload = function () {
+                            const maxSize = 480;
+                            const scale = Math.min(1, maxSize / Math.max(img.width, img.height));
+                            const canvas = document.createElement('canvas');
+                            canvas.width = Math.max(1, Math.round(img.width * scale));
+                            canvas.height = Math.max(1, Math.round(img.height * scale));
+                            const ctx = canvas.getContext('2d');
+                            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                            resolve(canvas.toDataURL('image/jpeg', 0.72));
+                        };
+                        img.src = String(reader.result);
+                    } catch (error) {
+                        console.error('تعذر معالجة صورة الصنف:', error);
+                        reject(error);
+                    }
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        async function saveInventoryItem(e) {
+            e.preventDefault();
+            try {
+                const name = document.getElementById('inv-name').value.trim();
+                if (!name) throw new Error('اكتب اسم الصنف أولًا');
+                const category = document.getElementById('inv-category').value;
+                const isSilver = category === 'سبائك فضة';
+                const weightText = document.getElementById('inv-weight').value.trim();
+                const laborText = document.getElementById('inv-labor').value.trim() || '0';
+                const weightMg = GoldMath.toMilligrams(weightText);
+                if (weightMg <= 0n) throw new Error('وزن الصنف يجب أن يكون أكبر من صفر');
+                const laborPiastres = GoldMath.toPiastres(laborText);
+                if (laborPiastres < 0n) throw new Error('المصنعية لا يمكن أن تكون سالبة');
+                const karat = isSilver ? 0 : Number(document.getElementById('inv-karat').value);
+                const barcode = document.getElementById('inv-barcode').value.trim();
+                if (barcode && store.inventory.some(function (item) { return item.barcode === barcode; })) {
+                    if (!confirm('يوجد صنف آخر مسجل بنفس الباركود (' + barcode + '). هل تريد حفظ هذا الصنف على أي حال؟')) {
+                        console.info('أُلغي حفظ الصنف لتكرار الباركود:', barcode);
+                        return;
+                    }
+                }
+                let photo = null;
+                const photoInput = document.getElementById('inv-photo');
+                if (photoInput && photoInput.files && photoInput.files[0]) {
+                    photo = await readItemPhotoAsDataUrl(photoInput.files[0]);
+                }
+                store.inventory.unshift({
                     id: newUuid(),
-                    name,
-                    category: category || 'المشغولات الذهبية',
-                    karat: 21,
-                    weight: weight || 0,
-                    labor: labor || 0,
+                    name: name,
+                    category: category,
+                    metal: isSilver ? 'فضة' : 'ذهب',
+                    karat: karat,
+                    weight: Number(weightText),
+                    labor: Number(laborText),
+                    barcode: barcode || null,
+                    photo: photo,
                     status: 'متاح'
                 });
+                closeModal('inventory-modal');
                 persist();
+                alert('تمت إضافة الصنف إلى المصوغات بالمحل بنجاح');
+            } catch (error) {
+                console.error('فشل حفظ صنف المصوغات الجديد:', error);
+                alert('تعذر حفظ الصنف: ' + error.message);
             }
+        }
+
+        function sellInventoryItem(id) {
+            const item = store.inventory.find(function (i) { return i.id === id; });
+            if (!item) {
+                console.error('صنف المصوغات المطلوب بيعه غير موجود:', id);
+                alert('حدث خطأ: الصنف المطلوب بيعه غير موجود. أعد تحميل الصفحة.');
+                return;
+            }
+            if (item.status !== 'متاح') {
+                alert('هذا الصنف ليس متاحًا للبيع (الحالة: ' + item.status + ')');
+                return;
+            }
+            if (inventoryGroupOf(item) === 'silver') {
+                alert('سبائك الفضة لا تُباع من فاتورة مبيعات الذهب — سجّل بيعها كحركة يومية بقيمتها');
+                return;
+            }
+            switchTab('sales');
+            const select = document.getElementById('inv-item-select');
+            if (!select) {
+                console.error('قائمة أصناف الفاتورة (inv-item-select) غير موجودة عند طلب بيع قطعة');
+                return;
+            }
+            select.value = item.id;
+            onSelectItem();
+            console.info('تم اختيار قطعة المصوغات للبيع من فاتورة المبيعات:', item.name);
+        }
+
+        function deleteInventoryItem(id) {
+            const item = store.inventory.find(function (i) { return i.id === id; });
+            if (!item) {
+                console.error('صنف المصوغات المطلوب حذفه غير موجود:', id);
+                alert('حدث خطأ: الصنف المطلوب حذفه غير موجود. أعد تحميل الصفحة.');
+                return;
+            }
+            if (!confirm('هل أنت متأكد من حذف الصنف "' + item.name + '" نهائيًا من المصوغات بالمحل؟')) return;
+            store.inventory = store.inventory.filter(function (i) { return i.id !== id; });
+            persist();
         }
 
         function openTransactionModal() {

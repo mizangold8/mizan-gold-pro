@@ -7,7 +7,7 @@
     let client = null;
 
     const ACCOUNT_TYPES = ['عميل', 'تاجر', 'أبونيه', 'ورشة', 'خزينة'];
-    const GOLD_CATEGORIES = ['السبائك', 'الجنيهات', 'المشغولات الذهبية', 'الذهب الكسر'];
+    const GOLD_CATEGORIES = ['السبائك', 'الجنيهات', 'المشغولات الذهبية', 'الذهب الكسر', 'سبائك فضة'];
     const KARATS = [24, 21, 18, 14];
     const TX_TYPES = ['بيع', 'شراء', 'فاتورة مبيعات', 'قبض نقدى', 'صرف نقدى', 'تسليم أبونيه', 'استلام أبونيه', 'تسليم ورشة', 'استلام ورشة'];
     const PAYMENT_METHODS = ['نقدى', 'محفظة إلكترونية', 'بنكى', 'ذهب'];
@@ -141,13 +141,21 @@
     function mapInventoryItem(item) {
         if (!isUuid(item.id)) throw new Error('معرف الصنف ليس UUID صالحًا: ' + item.id);
         if (!GOLD_CATEGORIES.includes(item.category)) throw new Error('تصنيف ذهب غير معروف للصنف ' + item.name + ': ' + item.category);
-        if (!KARATS.includes(Number(item.karat))) throw new Error('عيار غير مسموح للصنف ' + item.name + ': ' + item.karat);
+        const isSilver = item.category === 'سبائك فضة' || item.metal === 'فضة';
+        const karatValue = Number(item.karat);
+        if (isSilver) {
+            if (karatValue !== 0) throw new Error('عيار سبائك الفضة يجب أن يكون صفرًا للصنف ' + item.name + ': ' + item.karat);
+        } else if (!KARATS.includes(karatValue)) {
+            throw new Error('عيار غير مسموح للصنف ' + item.name + ': ' + item.karat);
+        }
         return {
             id: item.id,
             store_id: storeId(),
             name: item.name,
             category: item.category,
-            karat: Number(item.karat),
+            karat: isSilver ? 0 : karatValue,
+            barcode: item.barcode ? String(item.barcode) : null,
+            photo: item.photo ? String(item.photo) : null,
             weight: plainGrams(item.weight, 'وزن الصنف'),
             labor_per_gram: plainMoney(item.labor, 'المصنعية لكل جرام'),
             status: item.status === 'مباع' ? 'مباع' : 'متاح',

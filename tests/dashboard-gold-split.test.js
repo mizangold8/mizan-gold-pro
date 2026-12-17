@@ -24,23 +24,26 @@ test('الشاشة الرئيسية فيها كروت منفصلة لمشغول�
     assert.ok(html.includes('>مشغولات عيار 14<'), 'يجب كتابة عيار 14 على كارت المشغولات');
 });
 
-test('تجميع المخزون المتاحة يقسم المشغولات حسب العيار', () => {
+test('تجميع القطع المتاحة يقسم المشغولات حسب مجموعات العيارات', () => {
     const fn = fnBody('computeAvailableGoldTotals');
-    assert.ok(fn.includes("const jewelryByKarat = { '18': 0, '21': 0, '14': 0 };"), 'يجب تهجير العيارات المعروفة لـ 18 و 21 و 14');
-    assert.ok(fn.includes('jewelryByKarat[karat] += weight'), 'يجب جمع وزن المشغولات حسب العيار');
-    assert.ok(fn.includes("if (!item || item.status !== 'متاح') return;"), 'يجب حصر الأوزان على المخزون المتاحة فقط');
+    assert.ok(fn.includes("jewelryByKarat: { '18': 0, '21': 0, '14': 0 }"), 'يجب تهجير عيارات المشغولات المعروضة لـ 18 و 21 و 14');
+    assert.ok(fn.includes("totals.jewelryByKarat['18'] += weight"), 'يجب جمع وزن مشغولات 18 في مجموعتها');
+    assert.ok(fn.includes("if (!item || item.status !== 'متاح') return;"), 'يجب حصر الأوزان على القطع المتاحة فقط');
+    assert.ok(fn.includes('inventoryGroupOf(item)'), 'التجميع يتم عبر مجموعة القطعة');
 });
 
-test('البيع (بيع / فاتورة مبيعات) ينقّص الوزن في الفئة المعينة و الشراء يزوّده', () => {
-    const adjust = fnBody('applyTransactionGoldAdjustment');
-    assert.ok(adjust.includes("if (tx.type === 'بيع' || tx.type === 'فاتورة مبيعات') reduce = true;"), 'يجب تحديد بيع الفاتورة والفاتورة بأنها حركات نقص');
-    assert.ok(adjust.includes('if (parsed.category === \'السبائك\' && totals.bullion >= parsed.weight) totals.bullion -= parsed.weight;'), 'البيع ينقّص الوزن السبائك بأقصى قدر متاح');
-    assert.ok(adjust.includes("} else if (tx.type === 'شراء') {"), 'يجب أن يكون شراء على الأرجح زيادة الوزن');
-    assert.ok(adjust.includes('if (parsed.category === \'السبائك\') totals.bullion += parsed.weight;'), 'الشراء يزيد وزن السبائك');
+test('الارتباط القديم بالحركات ملغي تمامًا فلا دائرة ارتباطات', () => {
+    assert.ok(!html.includes('function applyTransactionGoldAdjustment'), 'يجب حذف تعديل الأوزان بحركات البيع والشراء');
+    assert.ok(!html.includes('function parseGoldFromTx'), 'يجب حذف تحليل نصوص ذهب الحركات');
+    const fn = fnBody('computeAvailableGoldTotals');
+    assert.ok(!fn.includes('store.transactions'), 'حساب الأوزان لا يقرأ الحركات اليومية إطلاقًا');
 });
 
-test('تحليل تفاصيل الذهب من نص الحركة يعرف الوزن والفئة', () => {
-    const parse = fnBody('parseGoldFromTx');
-    assert.ok(parse.includes('const wm = text.match(/([\\d.]+)\\s*جرام/)'), 'يجب استخراج الوزن من النص');
-    assert.ok(parse.includes("if (text.includes(['السبائك', 'الجنيهات', 'المشغولات الذهبية', 'الذهب الكسر'][i]))"), 'يجب التعرف على فئة التصنيف من النص');
+test('الشاشة الرئيسية فيها كارتا سبائك ذهب وسبائك فضة منفصلان', () => {
+    assert.ok(html.includes('id="dash-silver"'), 'يجب وجود كارت سبائك فضة مستقل');
+    assert.ok(html.includes('>سبائك ذهب<'), 'يجب تغيير اسم رصيد السبائك إلى سبائك ذهب');
+    assert.ok(!html.includes('رصيد السبائك'), 'يجب إزالة الاسم القديم رصيد السبائك');
+    const dash = fnBody('updateDashboard');
+    assert.ok(dash.includes("getElementById('dash-silver')"), 'الشاشة الرئيسية تعرض وزن الفضة من مجموعتها');
+    assert.ok(dash.includes('goldTotals.silver'), 'وزن الفضة يأتي من تجميع قطع الفضة المتاحة');
 });
