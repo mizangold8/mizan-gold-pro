@@ -46,6 +46,22 @@ test('سعر بيع كارت اللوحة بالأخضر وسعر الشراء �
     assert.match(html, /id="gold-approved-buy-21" class="[^"]*text-\[#D4AF37\]/, 'سعر الشراء المعتمد ذهبي #D4AF37');
 });
 
+test('جملة السعر المعتمد الآن بالذهبي العريض في منتصف السعرين', () => {
+    const titleMatch = html.match(/<h2 class="[^"]*font-black text-\[#D4AF37\][^"]*">السعر المعتمد الآن · جرام عيار 21<\/h2>/);
+    assert.ok(titleMatch, 'الجملة يجب أن تكون بالذهبي العريض');
+    const buyIdx = html.indexOf('id="gold-approved-buy-21"');
+    const titleIdx = html.indexOf('السعر المعتمد الآن · جرام عيار 21');
+    const sellIdx = html.indexOf('id="gold-approved-sell-21"');
+    assert.ok(buyIdx !== -1 && titleIdx > buyIdx && sellIdx > titleIdx, 'الجملة في المنتصف بين صندوقي الشراء والبيع');
+});
+
+test('كارت أسعار 21 ملاصق لصف الأزرار وفاتح بسيطًا بتباين واضح', () => {
+    assert.match(html, /\.price-hero\s*\{[^}]*#31435F[^}]*#24344D/, 'خلفية كارت السعر فاتحة بسيطًا بدرجتي كحلي أفتح من الغامق الأساسي');
+    assert.match(html, /<section id="tab-goldprices" class="[^"]*-mt-6/, 'القسم ملاصق لصف الأزرار بلا فجوة علوية');
+    assert.match(html, /class="price-hero border-x-2 border-b-2[^"]*rounded-b-2xl/, 'الكارت ملتصق من الأعلى ومستدير من الأسفل فقط');
+    assert.match(html, /id="gold-approved-meta" class="[^"]*text-\[#F1DC9A\]/, 'سطر آخر اعتماد بذهبي فاتح واضح على الخلفية الفاتحة بسيطًا');
+});
+
 test('اسم البرنامج في الهيدر بالإنجليزية Mizan Gold Pro', () => {
     assert.ok(html.includes('Mizan Gold Pro'), 'يجب أن يكون الاسم Mizan Gold Pro');
     assert.ok(!html.includes('ميزان جولد PRO'), 'يجب إزالة الاسم العربي القديم من الهيدر');

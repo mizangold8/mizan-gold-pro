@@ -9,6 +9,7 @@
     <style>
         body { font-family: 'Cairo', sans-serif; background-color: #F1F5F9; }
         .gold-gradient { background: linear-gradient(135deg, #1D2739 0%, #141D2B 100%); }
+        .price-hero { background: linear-gradient(135deg, #31435F 0%, #24344D 100%); }
         .btn-3d { background: linear-gradient(180deg, #F1DC9A 0%, #D4AF37 55%, #B8912A 100%); color: #000; border: 1px solid #8A6D1F; box-shadow: 0 5px 0 #7A5C14, 0 9px 16px rgba(0,0,0,.45); transform: translateY(0); transition: transform .08s ease, box-shadow .08s ease, background .15s ease; }
         .btn-3d:hover { background: linear-gradient(180deg, #F7E8B8 0%, #E9CF7A 55%, #D4AF37 100%); }
         .btn-3d:active { transform: translateY(4px); box-shadow: 0 1px 0 #7A5C14, 0 4px 8px rgba(0,0,0,.45); }
@@ -252,25 +253,25 @@
         </section>
 
         <!-- لوحة أسعار الذهب -->
-        <section id="tab-goldprices" class="tab-content hidden space-y-4">
-            <div class="gold-gradient border-2 border-[#D4AF37] rounded-2xl p-5 shadow-sm space-y-3">
-                <div class="flex flex-wrap justify-between items-center gap-2">
-                    <h2 class="text-lg font-black text-slate-800">السعر المعتمد الآن · جرام عيار 21</h2>
-                    <span id="gold-price-status" class="text-xs font-bold text-[#0B1D3A] bg-[#D4AF37] px-3 py-1 rounded-full">مسودة غير معتمدة</span>
-                </div>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <section id="tab-goldprices" class="tab-content hidden space-y-4 -mt-6">
+            <div class="price-hero border-x-2 border-b-2 border-[#D4AF37] rounded-b-2xl p-5 shadow-sm space-y-3">
+                <div class="grid grid-cols-1 md:grid-cols-[1fr_auto_1fr] gap-3 items-stretch">
                     <div class="bg-slate-800/60 border border-[#D4AF37]/60 rounded-xl px-4 py-3 flex justify-between items-center gap-2">
                         <span class="text-xs font-bold text-[#D4AF37]">سعر الشراء للجرام</span>
                         <span id="gold-approved-buy-21" class="text-xl font-black text-[#D4AF37]">—</span>
-                        <span class="text-[10px] text-slate-500">جنيه مصري</span>
+                        <span class="text-[10px] text-[#D4AF37]/80">جنيه مصري</span>
+                    </div>
+                    <div class="flex flex-col items-center justify-center text-center gap-2 px-2">
+                        <h2 class="text-xl md:text-2xl font-black text-[#D4AF37] whitespace-nowrap">السعر المعتمد الآن · جرام عيار 21</h2>
+                        <span id="gold-price-status" class="text-xs font-bold text-[#0B1D3A] bg-[#D4AF37] px-3 py-1 rounded-full">مسودة غير معتمدة</span>
                     </div>
                     <div class="bg-slate-800/60 border border-[#D4AF37]/60 rounded-xl px-4 py-3 flex justify-between items-center gap-2">
                         <span class="text-xs font-bold text-[#D4AF37]">سعر البيع للجرام</span>
                         <span id="gold-approved-sell-21" class="text-xl font-black text-[#6EE7B7]">—</span>
-                        <span class="text-[10px] text-slate-500">جنيه مصري</span>
+                        <span class="text-[10px] text-[#D4AF37]/80">جنيه مصري</span>
                     </div>
                 </div>
-                <p id="gold-approved-meta" class="text-[11px] text-[#D4AF37]/70">لا يوجد سعر معتمد بعد</p>
+                <p id="gold-approved-meta" class="text-[11px] text-[#F1DC9A]">لا يوجد سعر معتمد بعد</p>
             </div>
 
             <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-3">
