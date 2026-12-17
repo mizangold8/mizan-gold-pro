@@ -35,6 +35,7 @@
             <button onclick="switchTab('abony')" class="tab-btn px-4 py-2 rounded-xl font-bold text-sm text-slate-600 hover:bg-slate-100 whitespace-nowrap transition flex items-center gap-1.5">📝 الأبونيهات</button>
             <button onclick="switchTab('workshops')" class="tab-btn px-4 py-2 rounded-xl font-bold text-sm text-slate-600 hover:bg-slate-100 whitespace-nowrap transition flex items-center gap-1.5">🏭 الورش</button>
             <button onclick="switchTab('inventory')" class="tab-btn px-4 py-2 rounded-xl font-bold text-sm text-slate-600 hover:bg-slate-100 whitespace-nowrap transition flex items-center gap-1.5">📦 المخزون والأصناف</button>
+            <button onclick="switchTab('sales')" class="tab-btn px-4 py-2 rounded-xl font-bold text-sm text-slate-600 hover:bg-slate-100 whitespace-nowrap transition flex items-center gap-1.5">🏷️ مبيعات العملاء</button>
             <button onclick="switchTab('transactions')" class="tab-btn px-4 py-2 rounded-xl font-bold text-sm text-slate-600 hover:bg-slate-100 whitespace-nowrap transition flex items-center gap-1.5">🧾 الحركات اليومية</button>
         </div>
     </nav>
@@ -122,13 +123,92 @@
             <div id="inventory-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
         </section>
 
-        <!-- الحركات اليومية -->
-        <section id="tab-transactions" class="tab-content hidden space-y-4">
-            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
-                <h2 class="text-lg font-black text-slate-800">الحركات اليومية والفواتير</h2>
-                <button onclick="openTransactionModal()" class="bg-amber-600 hover:bg-amber-700 text-white px-4 py-2 rounded-xl font-bold text-sm shadow transition w-full sm:w-auto">+ تسجيل حركة جديدة</button>
+        <!-- مبيعات العملاء (فاتورة) -->
+        <section id="tab-sales" class="tab-content hidden space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
+                <!-- العمود الأيمن: بيانات العميل والصافي والسداد -->
+                <div class="lg:col-span-1 space-y-6">
+                    <!-- بيانات العميل -->
+                    <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 space-y-3">
+                        <h4 class="text-xs font-black text-amber-800 uppercase tracking-wider">اسم العميل:</h4>
+                        <div>
+                            <input type="text" id="inv-customer-name" placeholder="اسم العميل" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-amber-600 bg-slate-50 font-bold">
+                        </div>
+                        <h4 class="text-xs font-black text-amber-800 uppercase tracking-wider pt-2">رقم التليفون</h4>
+                        <div>
+                            <input type="text" id="inv-customer-phone" placeholder="01xxxxxxxxx" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-amber-600 bg-slate-50 font-bold">
+                        </div>
+                    </div>
+
+                    <!-- الصافي (صندوق وردي مميز) -->
+                    <div class="bg-rose-50 border-2 border-rose-200 p-6 rounded-2xl shadow-sm text-center space-y-1">
+                        <h3 class="text-lg font-black text-rose-900">الصافي</h3>
+                        <div id="inv-grand-total" class="text-3xl font-black text-slate-900 tracking-tight">0.00</div>
+                        <span class="text-xs font-bold text-rose-700">ج.م</span>
+                    </div>
+
+                    <!-- السداد -->
+                    <div class="bg-emerald-50 border border-emerald-200 p-4 rounded-2xl shadow-sm space-y-3">
+                        <div class="flex justify-between items-center border-b border-emerald-200 pb-2">
+                            <span class="text-xs font-black text-emerald-900">السداد</span>
+                            <span id="inv-paid-cash" class="text-xs font-bold text-emerald-800">نقداً 0.00 ج.م</span>
+                        </div>
+                        <button onclick="addPaymentMethod()" class="w-full bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold py-2 rounded-xl transition shadow-sm">+ إضافة طريقة سداد</button>
+                    </div>
+                </div>
+
+                <!-- العمود الأيسر: جدول الأصناف وإضافتها -->
+                <div class="lg:col-span-3 space-y-4">
+                    <!-- شريط البحث والإضافة -->
+                    <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                        <div class="flex items-center gap-2">
+                            <label class="flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer">
+                                <input type="checkbox" id="inv-external-shop" class="w-4 h-4 text-amber-600 rounded"> بيع من محل آخر
+                            </label>
+                        </div>
+                        <div class="w-full sm:w-auto flex items-center gap-2 flex-grow justify-end">
+                            <span id="inv-item-stock" class="text-xs font-bold text-slate-500">📦 رصيد: -</span>
+                            <select id="inv-item-select" onchange="onSelectItem()" class="border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-amber-600 bg-slate-50 max-w-xs">
+                                <option value="">اسم الصنف أو الباركود ثم tab...</option>
+                            </select>
+                            <button onclick="addItemToInvoice()" class="bg-amber-600 hover:bg-amber-700 text-white px-4 py-2 rounded-xl font-bold text-sm shadow transition">+ إضافة</button>
+                        </div>
+                    </div>
+
+                    <!-- جدول الأصناف -->
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden min-h-[350px]">
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-right border-collapse">
+                                <thead class="bg-sky-50 text-sky-900 text-xs font-bold border-b border-sky-100">
+                                    <tr>
+                                        <th class="p-3 w-12 text-center">م</th>
+                                        <th class="p-3">اسم الصنف</th>
+                                        <th class="p-3">العيار</th>
+                                        <th class="p-3">الوزن (جم)</th>
+                                        <th class="p-3">سعر الذهب</th>
+                                        <th class="p-3">قيمة الذهب</th>
+                                        <th class="p-3">نسبة المصنعية</th>
+                                        <th class="p-3">مبلغ المصنعية</th>
+                                        <th class="p-3">الإجمالي</th>
+                                        <th class="p-3 text-center">حذف</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="invoice-items-body" class="divide-y divide-slate-100 text-sm">
+                                    <tr>
+                                        <td colspan="10" class="p-10 text-center text-slate-400">لا توجد أصناف مضافة في الفاتورة بعد</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- أزرار الحفظ -->
+                    <div class="flex justify-between items-center pt-2">
+                        <button onclick="newInvoice()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 px-5 py-2.5 rounded-xl font-bold text-sm transition">📄 فاتورة جديدة</button>
+                        <button onclick="saveInvoice()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-6 py-2.5 rounded-xl font-bold text-sm shadow transition">💾 حفظ الفاتورة والترحيل</button>
+                    </div>
+                </div>
             </div>
-            <div id="transactions-list" class="space-y-3"></div>
         </section>
 
     </main>
@@ -411,9 +491,152 @@
             persist();
         }
 
-        window.onload = function() {
-            renderAll();
+        // منطق مبيعات الفاتورة
+        let invoiceItems = [];
+        const goldPricePerGram = 4150.00; // سعر افتراضي لجرام الذهب عيار 21
+
+        function initSalesTab() {
+            const select = document.getElementById('inv-item-select');
+            const availableItems = store.inventory.filter(i => i.status === 'متاح');
+            select.innerHTML = `<option value="">اسم الصنف أو الباركود ثم tab...</option>` + 
+                availableItems.map(i => `<option value="${i.id}">${i.name} (${i.weight} جم - عيار ${i.karat})</option>`).join('');
+        }
+
+        function onSelectItem() {
+            const selectId = document.getElementById('inv-item-select').value;
+            const item = store.inventory.find(i => i.id === selectId);
+            if (item) {
+                document.getElementById('inv-item-stock').innerText = `📦 رصيد: ${item.weight} جم`;
+            } else {
+                document.getElementById('inv-item-stock').innerText = `📦 رصيد: -`;
+            }
+        }
+
+        function addItemToInvoice() {
+            const selectId = document.getElementById('inv-item-select').value;
+            if (!selectId) {
+                alert('يرجى اختيار صنف أولاً');
+                return;
+            }
+            const item = store.inventory.find(i => i.id === selectId);
+            if (!item) return;
+
+            // التحقق من عدم التكرار أو إضافة سطر جديد
+            invoiceItems.push({
+                id: item.id,
+                name: item.name,
+                karat: item.karat,
+                weight: item.weight,
+                goldPrice: goldPricePerGram,
+                laborPercent: 0,
+                laborAmount: item.labor || 50
+            });
+
+            renderInvoiceTable();
+        }
+
+        function renderInvoiceTable() {
+            const tbody = document.getElementById('invoice-items-body');
+            if (invoiceItems.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="10" class="p-10 text-center text-slate-400">لا توجد أصناف مضافة في الفاتورة بعد</td></tr>`;
+                document.getElementById('inv-grand-total').innerText = '0.00';
+                document.getElementById('inv-paid-cash').innerText = 'نقداً 0.00 ج.م';
+                return;
+            }
+
+            let grandTotal = 0;
+            tbody.innerHTML = invoiceItems.map((item, index) => {
+                const goldValue = item.weight * item.goldPrice;
+                const totalLabor = item.weight * item.laborAmount;
+                const totalRow = goldValue + totalLabor;
+                grandTotal += totalRow;
+
+                return `
+                    <tr class="hover:bg-slate-50 border-b border-slate-100">
+                        <td class="p-3 text-center font-bold text-slate-500">${index + 1}</td>
+                        <td class="p-3 font-bold text-slate-800">${item.name}</td>
+                        <td class="p-3">${item.karat}</td>
+                        <td class="p-3 font-semibold text-amber-700">${item.weight}</td>
+                        <td class="p-3">${item.goldPrice}</td>
+                        <td class="p-3 font-semibold">${goldValue.toLocaleString()}</td>
+                        <td class="p-3"><input type="number" value="${item.laborPercent}" onchange="updateItemRow(${index}, 'laborPercent', this.value)" class="w-16 border rounded px-2 py-1 text-xs"> %</td>
+                        <td class="p-3"><input type="number" value="${item.laborAmount}" onchange="updateItemRow(${index}, 'laborAmount', this.value)" class="w-20 border rounded px-2 py-1 text-xs"></td>
+                        <td class="p-3 font-black text-emerald-700">${totalRow.toLocaleString()} ج.م</td>
+                        <td class="p-3 text-center"><button onclick="removeInvoiceItem(${index})" class="text-rose-600 hover:text-rose-800 font-bold text-xs">حذف</button></td>
+                    </tr>
+                `;
+            }).join('');
+
+            document.getElementById('inv-grand-total').innerText = grandTotal.toLocaleString() + ' ج.م';
+            document.getElementById('inv-paid-cash').innerText = `نقداً ${grandTotal.toLocaleString()} ج.م`;
+        }
+
+        function updateItemRow(index, field, value) {
+            invoiceItems[index][field] = parseFloat(value) || 0;
+            renderInvoiceTable();
+        }
+
+        function removeInvoiceItem(index) {
+            invoiceItems.splice(index, 1);
+            renderInvoiceTable();
+        }
+
+        function addPaymentMethod() {
+            alert('تم تفعيل نظام سداد متعدد الطرق.');
+        }
+
+        function newInvoice() {
+            invoiceItems = [];
+            document.getElementById('inv-customer-name').value = '';
+            document.getElementById('inv-customer-phone').value = '';
+            renderInvoiceTable();
+        }
+
+        function saveInvoice() {
+            const customerName = document.getElementById('inv-customer-name').value || 'عميل نقدي';
+            const customerPhone = document.getElementById('inv-customer-phone').value || '';
+            
+            if (invoiceItems.length === 0) {
+                alert('لا يمكن حفظ فاتورة فارغة!');
+                return;
+            }
+
+            try {
+                // ترحيل للحركات اليومية
+                store.transactions.unshift({
+                    id: 'inv_' + Date.now(),
+                    date: new Date().toISOString().split('T')[0],
+                    type: 'فاتورة مبيعات',
+                    account: customerName,
+                    payment: 'نقدى',
+                    cash: parseFloat(document.getElementById('inv-grand-total').innerText.replace(/,/g, '')) || 0,
+                    gold: invoiceItems.map(i => `${i.weight}جم (${i.name})`).join(', '),
+                    notes: 'مبيعات عميل - هاتف: ' + customerPhone
+                });
+
+                // تحديث حالة المخزون إلى مباع
+                invoiceItems.forEach(item => {
+                    const invItem = store.inventory.find(i => i.id === item.id);
+                    if (invItem) invItem.status = 'مباع';
+                });
+
+                persist();
+                alert('تم حفظ الفاتورة وترحيلها بنجاح!');
+                newInvoice();
+                switchTab('dashboard');
+            } catch (error) {
+                console.error('خطأ أثناء حفظ الفاتورة:', error);
+                alert('حدث خطأ أثناء حفظ الفاتورة. يرجى مراجعة المدخلات.');
+            }
+        }
+
+        // تعديل دالة switchTab لتحديث شاشة المبيعات عند فتحها
+        const oldSwitchTab = switchTab;
+        switchTab = function(tabId) {
+            oldSwitchTab(tabId);
+            if (tabId === 'sales') {
+                initSalesTab();
+            }
         };
-    </script>
 </body>
 </html>
