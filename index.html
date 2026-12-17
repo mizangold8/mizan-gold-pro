@@ -3,43 +3,52 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ميزان جولد برو - النظام الشامل لإدارة محلات الصاغة</title>
+    <title>Mizan Gold Pro - النظام الشامل لإدارة محلات الصاغة</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
     <style>
-        body { font-family: 'Cairo', sans-serif; background-color: #f8fafc; }
+        body { font-family: 'Cairo', sans-serif; background-color: #0B1D3A; }
         .gold-gradient { background: linear-gradient(135deg, #12284B 0%, #0B1D3A 100%); }
+        .btn-3d { background: linear-gradient(180deg, #F1DC9A 0%, #D4AF37 55%, #B8912A 100%); color: #000; border: 1px solid #8A6D1F; box-shadow: 0 5px 0 #7A5C14, 0 9px 16px rgba(0,0,0,.45); transform: translateY(0); transition: transform .08s ease, box-shadow .08s ease, background .15s ease; }
+        .btn-3d:hover { background: linear-gradient(180deg, #F7E8B8 0%, #E9CF7A 55%, #D4AF37 100%); }
+        .btn-3d:active { transform: translateY(4px); box-shadow: 0 1px 0 #7A5C14, 0 4px 8px rgba(0,0,0,.45); }
+        .btn-3d-secondary { box-shadow: 0 5px 0 #050D1D, 0 9px 16px rgba(0,0,0,.4); transform: translateY(0); transition: transform .08s ease, box-shadow .08s ease; }
+        .btn-3d-secondary:active { transform: translateY(4px); box-shadow: 0 1px 0 #050D1D, 0 4px 8px rgba(0,0,0,.4); }
+        .btn-group { border: 2px solid rgba(212,175,55,.55); border-radius: 1rem; padding: 6px; background: rgba(11,29,58,.55); }
+        .tab-btn.tab-active { background: linear-gradient(180deg, #F1DC9A 0%, #D4AF37 55%, #B8912A 100%); color: #000; box-shadow: 0 1px 0 #7A5C14, 0 4px 8px rgba(0,0,0,.45); transform: translateY(3px); }
+        .tab-btn:active { transform: translateY(3px); }
     </style>
 </head>
-<body class="text-slate-800 min-h-screen flex flex-col">
+<body class="text-[#D4AF37] min-h-screen flex flex-col">
 
     <!-- شريط العنوان الاحترافي -->
-    <header class="gold-gradient text-white shadow-lg sticky top-0 z-40">
+    <header class="gold-gradient text-[#D4AF37] shadow-lg sticky top-0 z-40">
         <div class="container mx-auto px-4 py-3 flex flex-wrap justify-between items-center gap-2">
             <div class="flex flex-wrap items-center gap-2 sm:gap-3">
-                <span class="text-2xl font-black tracking-wider">⚖️ ميزان جولد PRO</span>
+                <span class="text-2xl font-black tracking-wider" dir="ltr">⚖️ Mizan Gold Pro</span>
                 <a id="isagha-price" href="https://market.isagha.com/prices" target="_blank" rel="noopener" title="سعر استرشادي لعيار 21 من iSagha — اضغط لفتح صفحة الأسعار" class="bg-black/45 border border-[#00FF41]/70 rounded-full px-3 py-1 text-sm font-black whitespace-nowrap" style="color:#00FF41">عيار 21 (استرشادي · iSagha): شراء <span id="isagha-buy-value">…</span> | بيع <span id="isagha-sell-value">…</span> <span id="isagha-price-arrow"></span></a>
-                <span id="current-store-display" class="bg-blue-950/60 text-blue-100 text-xs px-3 py-1 rounded-full font-bold">فرع المعز الرئيسي</span>
+                <span id="current-store-display" class="bg-[#12284B] text-[#D4AF37]/80 text-xs px-3 py-1 rounded-full font-bold">فرع المعز الرئيسي</span>
             </div>
-            <div class="flex items-center gap-2">
-                <span id="sync-status" class="text-xs font-bold text-sky-200 whitespace-nowrap" title="حالة المزامنة مع Supabase">☁️ محلي</span>
-                <button id="auth-button" onclick="openLoginModal()" class="bg-white/15 hover:bg-white/25 text-white px-3 py-1.5 rounded-xl text-xs font-bold transition">👤 تسجيل الدخول</button>
-                <button onclick="changeStoreName()" class="bg-white/15 hover:bg-white/25 text-white px-3 py-1.5 rounded-xl text-xs font-bold transition">⚙️ إعدادات الفرع</button>
+            <div class="btn-group flex items-center gap-2">
+                <span id="sync-status" class="text-xs font-bold text-[#D4AF37] whitespace-nowrap" title="حالة المزامنة مع Supabase">☁️ محلي</span>
+                <button id="auth-button" onclick="openLoginModal()" class="btn-3d px-3 py-1.5 rounded-xl text-xs font-bold">👤 تسجيل الدخول</button>
+                <button onclick="changeStoreName()" class="btn-3d-secondary bg-slate-700 hover:bg-slate-600 text-[#D4AF37] px-3 py-1.5 rounded-xl text-xs font-bold">⚙️ إعدادات الفرع</button>
             </div>
         </div>
     </header>
 
     <!-- شريط الأقسام المتجاوب -->
-    <nav class="bg-white shadow-sm border-b border-slate-200 sticky top-[57px] z-30">
-        <div class="container mx-auto px-4 flex gap-1 overflow-x-auto py-2.5">
-            <button data-tab="dashboard" onclick="switchTab('dashboard')" class="tab-btn px-4 py-2 rounded-xl font-bold text-sm bg-blue-50 text-blue-900 whitespace-nowrap transition flex items-center gap-1.5">📊 الرئيسية</button>
-            <button data-tab="customers" onclick="switchTab('customers')" class="tab-btn px-4 py-2 rounded-xl font-bold text-sm text-slate-600 hover:bg-slate-100 whitespace-nowrap transition flex items-center gap-1.5">👥 العملاء</button>
-            <button data-tab="traders" onclick="switchTab('traders')" class="tab-btn px-4 py-2 rounded-xl font-bold text-sm text-slate-600 hover:bg-slate-100 whitespace-nowrap transition flex items-center gap-1.5">🤝 التجار (المحلات)</button>
-            <button data-tab="abony" onclick="switchTab('abony')" class="tab-btn px-4 py-2 rounded-xl font-bold text-sm text-slate-600 hover:bg-slate-100 whitespace-nowrap transition flex items-center gap-1.5">📝 الأبونيهات</button>
-            <button data-tab="workshops" onclick="switchTab('workshops')" class="tab-btn px-4 py-2 rounded-xl font-bold text-sm text-slate-600 hover:bg-slate-100 whitespace-nowrap transition flex items-center gap-1.5">🏭 الورش</button>
-            <button data-tab="inventory" onclick="switchTab('inventory')" class="tab-btn px-4 py-2 rounded-xl font-bold text-sm text-slate-600 hover:bg-slate-100 whitespace-nowrap transition flex items-center gap-1.5">📦 المخزون والأصناف</button>
-            <button data-tab="sales" onclick="switchTab('sales')" class="tab-btn px-4 py-2 rounded-xl font-bold text-sm text-slate-600 hover:bg-slate-100 whitespace-nowrap transition flex items-center gap-1.5">🏷️ مبيعات العملاء</button>
-            <button data-tab="transactions" onclick="switchTab('transactions')" class="tab-btn px-4 py-2 rounded-xl font-bold text-sm text-slate-600 hover:bg-slate-100 whitespace-nowrap transition flex items-center gap-1.5">🧾 الحركات اليومية</button>
+    <nav class="bg-[#12284B] shadow-sm border-b border-[#D4AF37]/40 sticky top-[57px] z-30">
+        <div class="container mx-auto px-4 btn-group flex gap-1 overflow-x-auto py-2.5">
+            <button data-tab="dashboard" onclick="switchTab('dashboard')" class="tab-btn tab-active px-4 py-2 rounded-xl font-bold text-sm bg-[#12284B] text-[#D4AF37] whitespace-nowrap transition flex items-center gap-1.5">📊 الرئيسية</button>
+            <button data-tab="customers" onclick="switchTab('customers')" class="tab-btn px-4 py-2 rounded-xl font-bold text-sm text-[#D4AF37]/80 hover:bg-slate-600 whitespace-nowrap transition flex items-center gap-1.5">👥 العملاء</button>
+            <button data-tab="traders" onclick="switchTab('traders')" class="tab-btn px-4 py-2 rounded-xl font-bold text-sm text-[#D4AF37]/80 hover:bg-slate-600 whitespace-nowrap transition flex items-center gap-1.5">🤝 التجار (المحلات)</button>
+            <button data-tab="abony" onclick="switchTab('abony')" class="tab-btn px-4 py-2 rounded-xl font-bold text-sm text-[#D4AF37]/80 hover:bg-slate-600 whitespace-nowrap transition flex items-center gap-1.5">📝 الأبونيهات</button>
+            <button data-tab="workshops" onclick="switchTab('workshops')" class="tab-btn px-4 py-2 rounded-xl font-bold text-sm text-[#D4AF37]/80 hover:bg-slate-600 whitespace-nowrap transition flex items-center gap-1.5">🏭 الورش</button>
+            <button data-tab="inventory" onclick="switchTab('inventory')" class="tab-btn px-4 py-2 rounded-xl font-bold text-sm text-[#D4AF37]/80 hover:bg-slate-600 whitespace-nowrap transition flex items-center gap-1.5">📦 المخزون والأصناف</button>
+            <button data-tab="sales" onclick="switchTab('sales')" class="tab-btn px-4 py-2 rounded-xl font-bold text-sm text-[#D4AF37]/80 hover:bg-slate-600 whitespace-nowrap transition flex items-center gap-1.5">🏷️ مبيعات العملاء</button>
+            <button data-tab="transactions" onclick="switchTab('transactions')" class="tab-btn px-4 py-2 rounded-xl font-bold text-sm text-[#D4AF37]/80 hover:bg-slate-600 whitespace-nowrap transition flex items-center gap-1.5">🧾 الحركات اليومية</button>
+            <button data-tab="goldprices" onclick="switchTab('goldprices')" class="tab-btn px-4 py-2 rounded-xl font-bold text-sm text-[#D4AF37]/80 hover:bg-slate-600 whitespace-nowrap transition flex items-center gap-1.5">💰 أسعار الذهب</button>
         </div>
     </nav>
 
@@ -49,61 +58,61 @@
         <!-- لوحة التحكم -->
         <section id="tab-dashboard" class="tab-content space-y-6">
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
-                    <p class="text-xs text-slate-500 font-bold">إجمالي السيولة المالية</p>
-                    <h3 id="dash-cash" class="text-2xl font-black text-slate-800 mt-2">0.00 ج.م</h3>
+                <div class="bg-[#12284B] p-5 rounded-2xl shadow-sm border border-[#D4AF37]/40">
+                    <p class="text-xs text-[#D4AF37]/70 font-bold">إجمالي السيولة المالية</p>
+                    <h3 id="dash-cash" class="text-2xl font-black text-[#D4AF37] mt-2">0.00 ج.م</h3>
                 </div>
-                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
-                    <p class="text-xs text-slate-500 font-bold">السيولة النقدية</p>
-                    <h3 id="dash-money-cash" class="text-2xl font-black text-slate-800 mt-2">0.00 ج.م</h3>
+                <div class="bg-[#12284B] p-5 rounded-2xl shadow-sm border border-[#D4AF37]/40">
+                    <p class="text-xs text-[#D4AF37]/70 font-bold">السيولة النقدية</p>
+                    <h3 id="dash-money-cash" class="text-2xl font-black text-[#D4AF37] mt-2">0.00 ج.م</h3>
                 </div>
-                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
-                    <p class="text-xs text-slate-500 font-bold">المحافظ الإلكترونية</p>
-                    <h3 id="dash-wallet" class="text-2xl font-black text-blue-900 mt-2">0.00 ج.م</h3>
+                <div class="bg-[#12284B] p-5 rounded-2xl shadow-sm border border-[#D4AF37]/40">
+                    <p class="text-xs text-[#D4AF37]/70 font-bold">المحافظ الإلكترونية</p>
+                    <h3 id="dash-wallet" class="text-2xl font-black text-[#D4AF37] mt-2">0.00 ج.م</h3>
                 </div>
-                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
-                    <p class="text-xs text-slate-500 font-bold">البنك</p>
-                    <h3 id="dash-bank" class="text-2xl font-black text-blue-700 mt-2">0.00 ج.م</h3>
+                <div class="bg-[#12284B] p-5 rounded-2xl shadow-sm border border-[#D4AF37]/40">
+                    <p class="text-xs text-[#D4AF37]/70 font-bold">البنك</p>
+                    <h3 id="dash-bank" class="text-2xl font-black text-[#D4AF37]/80 mt-2">0.00 ج.م</h3>
                 </div>
-                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
-                    <p class="text-xs text-slate-500 font-bold">رصيد السبائك</p>
-                    <h3 id="dash-bullion" class="text-2xl font-black text-blue-900 mt-2">0.000 جرام</h3>
+                <div class="bg-[#12284B] p-5 rounded-2xl shadow-sm border border-[#D4AF37]/40">
+                    <p class="text-xs text-[#D4AF37]/70 font-bold">رصيد السبائك</p>
+                    <h3 id="dash-bullion" class="text-2xl font-black text-[#D4AF37] mt-2">0.000 جرام</h3>
                 </div>
-                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
-                    <p class="text-xs text-slate-500 font-bold">رصيد الجنيهات</p>
-                    <h3 id="dash-coin" class="text-2xl font-black text-blue-700 mt-2">0.000 جرام</h3>
+                <div class="bg-[#12284B] p-5 rounded-2xl shadow-sm border border-[#D4AF37]/40">
+                    <p class="text-xs text-[#D4AF37]/70 font-bold">رصيد الجنيهات</p>
+                    <h3 id="dash-coin" class="text-2xl font-black text-[#D4AF37]/80 mt-2">0.000 جرام</h3>
                 </div>
-                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
-                    <p class="text-xs text-slate-500 font-bold">مشغولات عيار 18</p>
-                    <h3 id="dash-jewelry-18" class="text-2xl font-black text-blue-950 mt-2">0.000 جرام</h3>
+                <div class="bg-[#12284B] p-5 rounded-2xl shadow-sm border border-[#D4AF37]/40">
+                    <p class="text-xs text-[#D4AF37]/70 font-bold">مشغولات عيار 18</p>
+                    <h3 id="dash-jewelry-18" class="text-2xl font-black text-[#D4AF37] mt-2">0.000 جرام</h3>
                 </div>
-                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
-                    <p class="text-xs text-slate-500 font-bold">مشغولات عيار 21</p>
-                    <h3 id="dash-jewelry-21" class="text-2xl font-black text-blue-950 mt-2">0.000 جرام</h3>
+                <div class="bg-[#12284B] p-5 rounded-2xl shadow-sm border border-[#D4AF37]/40">
+                    <p class="text-xs text-[#D4AF37]/70 font-bold">مشغولات عيار 21</p>
+                    <h3 id="dash-jewelry-21" class="text-2xl font-black text-[#D4AF37] mt-2">0.000 جرام</h3>
                 </div>
-                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
-                    <p class="text-xs text-slate-500 font-bold">مشغولات عيار 14</p>
-                    <h3 id="dash-jewelry-14" class="text-2xl font-black text-blue-950 mt-2">0.000 جرام</h3>
+                <div class="bg-[#12284B] p-5 rounded-2xl shadow-sm border border-[#D4AF37]/40">
+                    <p class="text-xs text-[#D4AF37]/70 font-bold">مشغولات عيار 14</p>
+                    <h3 id="dash-jewelry-14" class="text-2xl font-black text-[#D4AF37] mt-2">0.000 جرام</h3>
                 </div>
-                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
-                    <p class="text-xs text-slate-500 font-bold">الذهب الكسر</p>
-                    <h3 id="dash-scrap" class="text-2xl font-black text-rose-600 mt-2">0.000 جرام</h3>
+                <div class="bg-[#12284B] p-5 rounded-2xl shadow-sm border border-[#D4AF37]/40">
+                    <p class="text-xs text-[#D4AF37]/70 font-bold">الذهب الكسر</p>
+                    <h3 id="dash-scrap" class="text-2xl font-black text-[#D4AF37] mt-2">0.000 جرام</h3>
                 </div>
             </div>
 
-            <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200">
-                <h3 class="text-lg font-black text-slate-800 mb-4">نظرة عامة على النظام</h3>
-                <p class="text-sm text-slate-600 leading-relaxed">
-                    هذا هو الشكل النهائي المعتمد لواجهة ميزان جولد برو. يعمل بكفاءة تامة على الهواتف المحمولة وأجهزة الكمبيوتر، مع دعم كامل لعزل المحلات والحسابات الأربعة للذهب (سبائك، جنيهات، مشغولات ذهبية، كسر) والحسابات المالية الثلاثة (نقدي، محافظ إلكترونية، بنكي).
+            <div class="bg-[#12284B] rounded-2xl p-6 shadow-sm border border-[#D4AF37]/40">
+                <h3 class="text-lg font-black text-[#D4AF37] mb-4">نظرة عامة على النظام</h3>
+                <p class="text-sm text-[#D4AF37]/80 leading-relaxed">
+                    هذا هو الشكل النهائي المعتمد لواجهة Mizan Gold Pro. يعمل بكفاءة تامة على الهواتف المحمولة وأجهزة الكمبيوتر، مع دعم كامل لعزل المحلات والحسابات الأربعة للذهب (سبائك، جنيهات، مشغولات ذهبية، كسر) والحسابات المالية الثلاثة (نقدي، محافظ إلكترونية، بنكي).
                 </p>
             </div>
         </section>
 
         <!-- العملاء -->
         <section id="tab-customers" class="tab-content hidden space-y-4">
-            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
-                <h2 class="text-lg font-black text-slate-800">إدارة العملاء</h2>
-                <button onclick="openModal('عميل')" class="bg-blue-900 hover:bg-blue-950 text-white px-4 py-2 rounded-xl font-bold text-sm shadow transition w-full sm:w-auto">+ إضافة عميل جديد</button>
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-[#12284B] p-4 rounded-2xl shadow-sm border border-[#D4AF37]/40">
+                <h2 class="text-lg font-black text-[#D4AF37]">إدارة العملاء</h2>
+                <button onclick="openModal('عميل')" class="btn-3d px-4 py-2 rounded-xl font-bold text-sm shadow transition w-full sm:w-auto">+ إضافة عميل جديد</button>
             </div>
             <div id="customers-cards" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 <!-- كروت ديناميكية متجاوبة للموبايل والكمبيوتر -->
@@ -112,36 +121,36 @@
 
         <!-- التجار -->
         <section id="tab-traders" class="tab-content hidden space-y-4">
-            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
-                <h2 class="text-lg font-black text-slate-800">إدارة التجار (المحلات المجاورة)</h2>
-                <button onclick="openModal('تاجر')" class="bg-blue-900 hover:bg-blue-950 text-white px-4 py-2 rounded-xl font-bold text-sm shadow transition w-full sm:w-auto">+ إضافة تاجر جديد</button>
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-[#12284B] p-4 rounded-2xl shadow-sm border border-[#D4AF37]/40">
+                <h2 class="text-lg font-black text-[#D4AF37]">إدارة التجار (المحلات المجاورة)</h2>
+                <button onclick="openModal('تاجر')" class="btn-3d px-4 py-2 rounded-xl font-bold text-sm shadow transition w-full sm:w-auto">+ إضافة تاجر جديد</button>
             </div>
             <div id="traders-cards" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
         </section>
 
         <!-- الأبونيهات -->
         <section id="tab-abony" class="tab-content hidden space-y-4">
-            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
-                <h2 class="text-lg font-black text-slate-800">إدارة الأبونيهات</h2>
-                <button onclick="openModal('أبونيه')" class="bg-blue-900 hover:bg-blue-950 text-white px-4 py-2 rounded-xl font-bold text-sm shadow transition w-full sm:w-auto">+ إضافة أبونيه جديد</button>
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-[#12284B] p-4 rounded-2xl shadow-sm border border-[#D4AF37]/40">
+                <h2 class="text-lg font-black text-[#D4AF37]">إدارة الأبونيهات</h2>
+                <button onclick="openModal('أبونيه')" class="btn-3d px-4 py-2 rounded-xl font-bold text-sm shadow transition w-full sm:w-auto">+ إضافة أبونيه جديد</button>
             </div>
             <div id="abony-cards" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
         </section>
 
         <!-- الورش -->
         <section id="tab-workshops" class="tab-content hidden space-y-4">
-            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
-                <h2 class="text-lg font-black text-slate-800">إدارة الورش</h2>
-                <button onclick="openModal('ورشة')" class="bg-blue-900 hover:bg-blue-950 text-white px-4 py-2 rounded-xl font-bold text-sm shadow transition w-full sm:w-auto">+ إضافة ورشة جديدة</button>
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-[#12284B] p-4 rounded-2xl shadow-sm border border-[#D4AF37]/40">
+                <h2 class="text-lg font-black text-[#D4AF37]">إدارة الورش</h2>
+                <button onclick="openModal('ورشة')" class="btn-3d px-4 py-2 rounded-xl font-bold text-sm shadow transition w-full sm:w-auto">+ إضافة ورشة جديدة</button>
             </div>
             <div id="workshops-cards" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
         </section>
 
         <!-- المخزون -->
         <section id="tab-inventory" class="tab-content hidden space-y-4">
-            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
-                <h2 class="text-lg font-black text-slate-800">المخزون والأصناف</h2>
-                <button onclick="openInventoryModal()" class="bg-blue-900 hover:bg-blue-950 text-white px-4 py-2 rounded-xl font-bold text-sm shadow transition w-full sm:w-auto">+ إضافة صنف للمخزون</button>
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-[#12284B] p-4 rounded-2xl shadow-sm border border-[#D4AF37]/40">
+                <h2 class="text-lg font-black text-[#D4AF37]">المخزون والأصناف</h2>
+                <button onclick="openInventoryModal()" class="btn-3d px-4 py-2 rounded-xl font-bold text-sm shadow transition w-full sm:w-auto">+ إضافة صنف للمخزون</button>
             </div>
             <div id="inventory-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
         </section>
@@ -152,62 +161,63 @@
                 <!-- العمود الأيمن: بيانات العميل والصافي والسداد -->
                 <div class="lg:col-span-1 space-y-6">
                     <!-- بيانات العميل -->
-                    <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 space-y-3">
-                        <h4 class="text-xs font-black text-blue-900 uppercase tracking-wider">اسم العميل:</h4>
+                    <div class="bg-[#12284B] p-4 rounded-2xl shadow-sm border border-[#D4AF37]/40 space-y-3">
+                        <h4 class="text-xs font-black text-[#D4AF37] uppercase tracking-wider">اسم العميل:</h4>
                         <div>
-                            <input type="text" id="inv-customer-name" placeholder="اسم العميل" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-blue-900 bg-slate-50 font-bold">
+                            <input type="text" id="inv-customer-name" placeholder="اسم العميل" class="w-full border border-[#D4AF37]/40 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-[#D4AF37] bg-slate-800/60 font-bold">
                         </div>
-                        <h4 class="text-xs font-black text-blue-900 uppercase tracking-wider pt-2">رقم التليفون</h4>
+                        <h4 class="text-xs font-black text-[#D4AF37] uppercase tracking-wider pt-2">رقم التليفون</h4>
                         <div>
-                            <input type="text" id="inv-customer-phone" placeholder="01xxxxxxxxx" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-blue-900 bg-slate-50 font-bold">
+                            <input type="text" id="inv-customer-phone" placeholder="01xxxxxxxxx" class="w-full border border-[#D4AF37]/40 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-[#D4AF37] bg-slate-800/60 font-bold">
                         </div>
                     </div>
 
                     <!-- الصافي (صندوق وردي مميز) -->
-                    <div class="bg-rose-50 border-2 border-rose-200 p-6 rounded-2xl shadow-sm text-center space-y-1">
-                        <h3 class="text-lg font-black text-rose-900">الصافي</h3>
-                        <div id="inv-grand-total" class="text-3xl font-black text-slate-900 tracking-tight">0.00</div>
-                        <span class="text-xs font-bold text-rose-700">ج.م</span>
+                    <div class="bg-[#12284B] border-2 border-[#D4AF37]/40 p-6 rounded-2xl shadow-sm text-center space-y-1">
+                        <h3 class="text-lg font-black text-[#D4AF37]">الصافي</h3>
+                        <div id="inv-grand-total" class="text-3xl font-black text-[#D4AF37] tracking-tight">0.00</div>
+                        <span class="text-xs font-bold text-[#D4AF37]">ج.م</span>
                     </div>
 
                     <!-- السداد -->
-                    <div class="bg-emerald-50 border border-emerald-200 p-4 rounded-2xl shadow-sm space-y-3">
-                        <div class="flex justify-between items-center border-b border-emerald-200 pb-2">
-                            <span class="text-xs font-black text-emerald-900">السداد</span>
-                            <span id="inv-paid-cash" class="text-xs font-bold text-emerald-800">نقداً 0.00 ج.م</span>
+                    <div class="bg-[#12284B] border border-[#D4AF37]/40 p-4 rounded-2xl shadow-sm space-y-3">
+                        <div class="flex justify-between items-center border-b border-[#D4AF37]/40 pb-2">
+                            <span class="text-xs font-black text-[#D4AF37]">السداد</span>
+                            <span id="inv-paid-cash" class="text-xs font-bold text-[#D4AF37]/80">نقداً 0.00 ج.م</span>
                         </div>
-                        <select id="inv-payment-method" onchange="updateInvoicePaidLabel()" class="w-full border border-emerald-200 rounded-xl px-3 py-2 text-xs font-bold focus:outline-none focus:border-blue-900 bg-white">
+                        <select id="inv-payment-method" onchange="updateInvoicePaidLabel()" class="w-full border border-[#D4AF37]/40 rounded-xl px-3 py-2 text-xs font-bold focus:outline-none focus:border-[#D4AF37] bg-[#12284B]">
                             <option value="نقدى" selected>نقدى</option>
                             <option value="محفظة إلكترونية">محفظة إلكترونية</option>
                             <option value="بنكى">بنكى</option>
                         </select>
-                        <button onclick="addPaymentMethod()" class="w-full bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold py-2 rounded-xl transition shadow-sm">+ إضافة طريقة سداد</button>
+                        <div id="inv-approved-price-note" class="text-[11px] text-[#D4AF37]/70 leading-relaxed">لا يوجد سعر بيع معتمد بعد من لوحة أسعار الذهب</div>
+                        <button onclick="addPaymentMethod()" class="w-full btn-3d text-xs font-bold py-2 rounded-xl transition shadow-sm">+ إضافة طريقة سداد</button>
                     </div>
                 </div>
 
                 <!-- العمود الأيسر: جدول الأصناف وإضافتها -->
                 <div class="lg:col-span-3 space-y-4">
                     <!-- شريط البحث والإضافة -->
-                    <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                    <div class="bg-[#12284B] p-4 rounded-2xl shadow-sm border border-[#D4AF37]/40 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
                         <div class="flex items-center gap-2">
-                            <label class="flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer">
-                                <input type="checkbox" id="inv-external-shop" class="w-4 h-4 text-blue-900 rounded"> بيع من محل آخر
+                            <label class="flex items-center gap-2 text-xs font-bold text-[#D4AF37]/80 cursor-pointer">
+                                <input type="checkbox" id="inv-external-shop" class="w-4 h-4 text-[#D4AF37] rounded"> بيع من محل آخر
                             </label>
                         </div>
                         <div class="w-full sm:w-auto flex items-center gap-2 flex-grow justify-end">
-                            <span id="inv-item-stock" class="text-xs font-bold text-slate-500">📦 رصيد: -</span>
-                            <select id="inv-item-select" onchange="onSelectItem()" class="border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-blue-900 bg-slate-50 max-w-xs">
+                            <span id="inv-item-stock" class="text-xs font-bold text-[#D4AF37]/70">📦 رصيد: -</span>
+                            <select id="inv-item-select" onchange="onSelectItem()" class="border border-[#D4AF37]/40 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-[#D4AF37] bg-slate-800/60 max-w-xs">
                                 <option value="">اسم الصنف أو الباركود ثم tab...</option>
                             </select>
-                            <button onclick="addItemToInvoice()" class="bg-blue-900 hover:bg-blue-950 text-white px-4 py-2 rounded-xl font-bold text-sm shadow transition">+ إضافة</button>
+                            <button onclick="addItemToInvoice()" class="btn-3d px-4 py-2 rounded-xl font-bold text-sm shadow transition">+ إضافة</button>
                         </div>
                     </div>
 
                     <!-- جدول الأصناف -->
-                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden min-h-[350px]">
+                    <div class="bg-[#12284B] rounded-2xl shadow-sm border border-[#D4AF37]/40 overflow-hidden min-h-[350px]">
                         <div class="overflow-x-auto">
                             <table class="w-full text-right border-collapse">
-                                <thead class="bg-sky-50 text-sky-900 text-xs font-bold border-b border-sky-100">
+                                <thead class="bg-[#12284B] text-[#D4AF37] text-xs font-bold border-b border-[#D4AF37]/40">
                                     <tr>
                                         <th class="p-3 w-12 text-center">م</th>
                                         <th class="p-3">اسم الصنف</th>
@@ -221,9 +231,9 @@
                                         <th class="p-3 text-center">حذف</th>
                                     </tr>
                                 </thead>
-                                <tbody id="invoice-items-body" class="divide-y divide-slate-100 text-sm">
+                                <tbody id="invoice-items-body" class="divide-y divide-[#D4AF37]/40 text-sm">
                                     <tr>
-                                        <td colspan="10" class="p-10 text-center text-slate-400">لا توجد أصناف مضافة في الفاتورة بعد</td>
+                                        <td colspan="10" class="p-10 text-center text-[#D4AF37]/60">لا توجد أصناف مضافة في الفاتورة بعد</td>
                                     </tr>
                                 </tbody>
                             </table>
@@ -231,19 +241,69 @@
                     </div>
 
                     <!-- أزرار الحفظ -->
-                    <div class="flex justify-between items-center pt-2">
-                        <button onclick="newInvoice()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 px-5 py-2.5 rounded-xl font-bold text-sm transition">📄 فاتورة جديدة</button>
-                        <button onclick="saveInvoice()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-6 py-2.5 rounded-xl font-bold text-sm shadow transition">💾 حفظ الفاتورة والترحيل</button>
+                    <div class="btn-group flex justify-between items-center pt-2">
+                        <button onclick="newInvoice()" class="btn-3d-secondary bg-slate-700 hover:bg-slate-600 text-[#D4AF37]/80 px-5 py-2.5 rounded-xl font-bold text-sm transition">📄 فاتورة جديدة</button>
+                        <button onclick="saveInvoice()" class="btn-3d px-6 py-2.5 rounded-xl font-bold text-sm shadow transition">💾 حفظ الفاتورة والترحيل</button>
                     </div>
                 </div>
             </div>
         </section>
 
+        <!-- لوحة أسعار الذهب -->
+        <section id="tab-goldprices" class="tab-content hidden space-y-4">
+            <div class="gold-gradient border-2 border-[#D4AF37] rounded-2xl p-5 shadow-sm space-y-3">
+                <div class="flex flex-wrap justify-between items-center gap-2">
+                    <h2 class="text-lg font-black text-[#D4AF37]">السعر المعتمد الآن · جرام عيار 21</h2>
+                    <span id="gold-price-status" class="text-xs font-bold text-[#0B1D3A] bg-[#D4AF37] px-3 py-1 rounded-full">مسودة غير معتمدة</span>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div class="bg-slate-800/60 border border-[#D4AF37]/60 rounded-xl px-4 py-3 flex justify-between items-center gap-2">
+                        <span class="text-xs font-bold text-[#D4AF37]">سعر الشراء للجرام</span>
+                        <span id="gold-approved-buy-21" class="text-xl font-black text-[#D4AF37]">—</span>
+                        <span class="text-[10px] text-[#D4AF37]/70">جنيه مصري</span>
+                    </div>
+                    <div class="bg-slate-800/60 border border-[#D4AF37]/60 rounded-xl px-4 py-3 flex justify-between items-center gap-2">
+                        <span class="text-xs font-bold text-[#D4AF37]">سعر البيع للجرام</span>
+                        <span id="gold-approved-sell-21" class="text-xl font-black text-[#D4AF37]">—</span>
+                        <span class="text-[10px] text-[#D4AF37]/70">جنيه مصري</span>
+                    </div>
+                </div>
+                <p id="gold-approved-meta" class="text-[11px] text-[#D4AF37]/70">لا يوجد سعر معتمد بعد</p>
+            </div>
+
+            <div class="bg-[#12284B] rounded-2xl p-5 shadow-sm border border-[#D4AF37]/40 space-y-3">
+                <div class="flex flex-wrap justify-between items-center gap-2">
+                    <h3 class="text-base font-black text-[#D4AF37]">أسعار العيارات محسوبة من عيار 21</h3>
+                    <p class="text-[11px] text-[#D4AF37]/70 leading-relaxed">الحساب التلقائي من 21: سعر العيار = سعر 21 × (العيار ÷ 21) — مثال: 24 = سعر 21 × 24/21. عيار 21 يُدخل يدويًا، وباقي العيارات تلقائيًا ويمكن تعديل أي عيار يدويًا أو إعادته للحساب من 21.</p>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-right border-collapse">
+                        <thead class="text-[#D4AF37] text-xs font-bold border-b border-[#D4AF37]/40">
+                            <tr>
+                                <th class="p-3">العيار</th>
+                                <th class="p-3">سعر الشراء / جرام</th>
+                                <th class="p-3">سعر البيع / جرام</th>
+                                <th class="p-3">المصدر</th>
+                                <th class="p-3">أوامر</th>
+                            </tr>
+                        </thead>
+                        <tbody id="gold-price-rows" class="divide-y divide-[#D4AF37]/40 text-sm"></tbody>
+                    </table>
+                </div>
+                <div class="btn-group flex flex-wrap justify-end gap-2 pt-1">
+                    <button type="button" onclick="recalcAllGoldPricesFrom21()" class="btn-3d-secondary bg-slate-700 hover:bg-slate-600 text-[#D4AF37] px-4 py-2 rounded-xl text-sm font-bold">🔄 إعادة حساب الكل من 21</button>
+                    <button type="button" id="approve-gold-price-btn" onclick="approveGoldPrices()" class="btn-3d px-5 py-2 rounded-xl text-sm font-bold">✅ اعتماد السعر</button>
+                </div>
+                <div id="gold-price-approval-line" class="text-xs font-bold text-[#D4AF37]/80 leading-relaxed">لم يتم اعتماد أي سعر بعد</div>
+                <div id="gold-price-history" class="space-y-1"></div>
+            </div>
+        </section>
+
         <!-- الحركات اليومية -->
         <section id="tab-transactions" class="tab-content hidden space-y-4">
-            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
-                <h2 class="text-lg font-black text-slate-800">الحركات اليومية والفواتير</h2>
-                <button onclick="openTransactionModal()" class="bg-blue-900 hover:bg-blue-950 text-white px-4 py-2 rounded-xl font-bold text-sm shadow transition w-full sm:w-auto">+ تسجيل حركة جديدة</button>
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-[#12284B] p-4 rounded-2xl shadow-sm border border-[#D4AF37]/40">
+                <h2 class="text-lg font-black text-[#D4AF37]">الحركات اليومية والفواتير</h2>
+                <button onclick="openTransactionModal()" class="btn-3d px-4 py-2 rounded-xl font-bold text-sm shadow transition w-full sm:w-auto">+ تسجيل حركة جديدة</button>
             </div>
             <div id="transactions-list" class="space-y-3"></div>
         </section>
@@ -252,82 +312,84 @@
 
     <!-- نافذة تسجيل الدخول (Supabase Auth) -->
     <div id="login-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden flex items-center justify-center p-4 z-50">
-        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4">
-            <h3 class="text-xl font-black text-slate-800">تسجيل الدخول إلى حساب المحل</h3>
-            <p class="text-xs text-slate-500 leading-relaxed">إنشاء الحسابات من شاشة البرنامج حصريًا لمالكَي البرنامج (ينشئان أصحاب المحلات ويحددان عدد الموظفين المسموح لكل محل) ولصاحب المحل (ينشئ موظفي محله في حدود العدد المسموح). الموظف يدخل بحسابه فقط، والأجهزة لا تنشئ حسابات بنفسها إطلاقًا. الحفظ السحابي يعمل حتى بدون دخول مع رفع تلقائي عند عودة الإنترنت.</p>
+        <div class="gold-gradient border-2 border-[#D4AF37] rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4 text-[#D4AF37]">
+            <h3 class="text-xl font-black text-[#D4AF37]">تسجيل الدخول إلى حساب المحل</h3>
+            <p class="text-xs text-[#D4AF37]/80 leading-relaxed">إنشاء الحسابات من شاشة البرنامج حصريًا لمالكَي البرنامج (ينشئان أصحاب المحلات ويحددان عدد الموظفين المسموح لكل محل) ولصاحب المحل (ينشئ موظفي محله في حدود العدد المسموح). الموظف يدخل بحسابه فقط، والأجهزة لا تنشئ حسابات بنفسها إطلاقًا. الحفظ السحابي يعمل حتى بدون دخول مع رفع تلقائي عند عودة الإنترنت.</p>
             <form onsubmit="handleLogin(event)" class="space-y-3">
                 <div>
-                    <label class="block text-xs font-bold text-slate-600 mb-1">البريد الإلكتروني</label>
-                    <input type="email" id="auth-email" required autocomplete="email" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-blue-900 bg-slate-50" dir="ltr">
+                    <label class="block text-xs font-bold text-[#D4AF37] mb-1">البريد الإلكتروني</label>
+                    <input type="email" id="auth-email" required autocomplete="email" class="w-full border border-[#D4AF37]/60 rounded-xl px-3 py-2 text-sm bg-slate-800/60 text-[#D4AF37] focus:outline-none focus:border-[#D4AF37]" dir="ltr">
                 </div>
                 <div>
-                    <label class="block text-xs font-bold text-slate-600 mb-1">كلمة المرور</label>
-                    <input type="password" id="auth-password" required autocomplete="current-password" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-blue-900 bg-slate-50" dir="ltr">
+                    <label class="block text-xs font-bold text-[#D4AF37] mb-1">كلمة المرور</label>
+                    <input type="password" id="auth-password" required autocomplete="current-password" class="w-full border border-[#D4AF37]/60 rounded-xl px-3 py-2 text-sm bg-slate-800/60 text-[#D4AF37] focus:outline-none focus:border-[#D4AF37]" dir="ltr">
                 </div>
-                <div class="flex flex-wrap justify-end gap-2 pt-3">
-                    <button type="button" onclick="closeModal('login-modal')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2 rounded-xl text-sm font-bold transition">إلغاء</button>
-                    <button type="submit" class="bg-blue-900 hover:bg-blue-950 text-white px-5 py-2 rounded-xl text-sm font-bold transition">دخول</button>
+                <div class="btn-group flex flex-wrap justify-end gap-2 pt-3">
+                    <button type="button" onclick="closeModal('login-modal')" class="btn-3d-secondary bg-slate-700 hover:bg-slate-600 text-[#D4AF37] px-4 py-2 rounded-xl text-sm font-bold transition">إلغاء</button>
+                    <button type="submit" class="btn-3d px-5 py-2 rounded-xl text-sm font-bold transition">دخول</button>
                 </div>
             </form>
-            <div id="create-account-section" class="hidden border-t border-slate-200 pt-4 space-y-3">
-                <h4 class="text-sm font-black text-slate-800">إنشاء حساب دخول جديد</h4>
-                <p id="create-account-hint" class="text-xs text-slate-500 leading-relaxed">جارٍ تحديد صلاحيات حسابك…</p>
+            <div id="create-account-section" class="hidden border-t border-[#D4AF37]/40 pt-4 space-y-3">
+                <h4 class="text-sm font-black text-[#D4AF37]">إنشاء حساب دخول جديد</h4>
+                <p id="create-account-hint" class="text-xs text-[#D4AF37]/80 leading-relaxed">جارٍ تحديد صلاحيات حسابك…</p>
                 <form onsubmit="handleCreateAccount(event)" class="space-y-2">
                     <div id="create-role-row" class="hidden">
-                        <label class="block text-xs font-bold text-slate-600 mb-1">نوع الحساب الجديد</label>
-                        <select id="create-role" onchange="toggleCreateAccountFields()" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-blue-900 bg-slate-50">
+                        <label class="block text-xs font-bold text-[#D4AF37] mb-1">نوع الحساب الجديد</label>
+                        <select id="create-role" onchange="toggleCreateAccountFields()" class="w-full border border-[#D4AF37]/60 rounded-xl px-3 py-2 text-sm bg-slate-800/60 text-[#D4AF37] focus:outline-none focus:border-[#D4AF37]">
                             <option value="shop_owner">صاحب محل (مشترك جديد)</option>
                             <option value="program_owner">مالك برنامج آخر</option>
                         </select>
                     </div>
                     <div id="create-store-row" class="space-y-2">
                         <div>
-                            <label class="block text-xs font-bold text-slate-600 mb-1">اسم المحل</label>
-                            <input type="text" id="create-store-name" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-blue-900 bg-slate-50">
+                            <label class="block text-xs font-bold text-[#D4AF37] mb-1">اسم المحل</label>
+                            <input type="text" id="create-store-name" class="w-full border border-[#D4AF37]/60 rounded-xl px-3 py-2 text-sm bg-slate-800/60 text-[#D4AF37] focus:outline-none focus:border-[#D4AF37]">
                         </div>
                         <div>
-                            <label class="block text-xs font-bold text-slate-600 mb-1">الحد الأقصى لعدد حسابات موظفي المحل المسموح</label>
-                            <input type="number" id="create-max-users" min="0" max="1000" step="1" value="5" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-blue-900 bg-slate-50">
+                            <label class="block text-xs font-bold text-[#D4AF37] mb-1">الحد الأقصى لعدد حسابات موظفي المحل المسموح</label>
+                            <input type="number" id="create-max-users" min="0" max="1000" step="1" value="5" class="w-full border border-[#D4AF37]/60 rounded-xl px-3 py-2 text-sm bg-slate-800/60 text-[#D4AF37] focus:outline-none focus:border-[#D4AF37]">
                         </div>
                     </div>
                     <div>
-                        <label class="block text-xs font-bold text-slate-600 mb-1">البريد الإلكتروني للحساب الجديد</label>
-                        <input type="email" id="create-email" required autocomplete="off" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-blue-900 bg-slate-50" dir="ltr">
+                        <label class="block text-xs font-bold text-[#D4AF37] mb-1">البريد الإلكتروني للحساب الجديد</label>
+                        <input type="email" id="create-email" required autocomplete="off" class="w-full border border-[#D4AF37]/60 rounded-xl px-3 py-2 text-sm bg-slate-800/60 text-[#D4AF37] focus:outline-none focus:border-[#D4AF37]" dir="ltr">
                     </div>
                     <div>
-                        <label class="block text-xs font-bold text-slate-600 mb-1">كلمة المرور للحساب الجديد (8 أحرف على الأقل)</label>
-                        <input type="password" id="create-password" required minlength="8" autocomplete="new-password" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-blue-900 bg-slate-50" dir="ltr">
+                        <label class="block text-xs font-bold text-[#D4AF37] mb-1">كلمة المرور للحساب الجديد (8 أحرف على الأقل)</label>
+                        <input type="password" id="create-password" required minlength="8" autocomplete="new-password" class="w-full border border-[#D4AF37]/60 rounded-xl px-3 py-2 text-sm bg-slate-800/60 text-[#D4AF37] focus:outline-none focus:border-[#D4AF37]" dir="ltr">
                     </div>
-                    <button type="submit" class="w-full bg-blue-900 hover:bg-blue-950 text-white px-5 py-2 rounded-xl text-sm font-bold transition">إنشاء الحساب</button>
+                    <button type="submit" class="w-full btn-3d px-5 py-2 rounded-xl text-sm font-bold transition">إنشاء الحساب</button>
                 </form>
             </div>
-            <button id="auth-logout-btn" onclick="handleLogout()" class="hidden w-full bg-rose-50 hover:bg-rose-100 text-rose-700 px-4 py-2 rounded-xl text-sm font-bold transition">تسجيل الخروج من الحساب الحالي</button>
+            <button id="auth-logout-btn" onclick="handleLogout()" class="btn-3d-secondary hidden w-full bg-slate-700 hover:bg-slate-600 text-[#D4AF37] px-4 py-2 rounded-xl text-sm font-bold transition">تسجيل الخروج من الحساب الحالي</button>
+            <button type="button" onclick="downloadVersion()" class="btn-3d-secondary w-full border border-[#D4AF37] text-[#D4AF37] hover:bg-[#D4AF37]/10 px-4 py-2 rounded-xl text-sm font-bold transition">تثبيت النسخة على الجهاز</button>
+            <div class="text-[10px] text-[#D4AF37]/70 text-center leading-relaxed">حقوق الملكية و النشر محفوظة Adel 01002655282</div>
         </div>
     </div>
 
     <!-- نافذة إضافة حساب -->
     <div id="account-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden flex items-center justify-center p-4 z-50">
-        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4">
-            <h3 id="modal-title" class="text-xl font-black text-slate-800">إضافة حساب جديد</h3>
+        <div class="gold-gradient border-2 border-[#D4AF37] rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4 text-[#D4AF37]">
+            <h3 id="modal-title" class="text-xl font-black text-[#D4AF37]">إضافة حساب جديد</h3>
             <form onsubmit="saveAccount(event)" class="space-y-3">
                 <input type="hidden" id="acc-type">
                 <div>
-                    <label class="block text-xs font-bold text-slate-600 mb-1">الاسم / الجهة</label>
-                    <input type="text" id="acc-name" required class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-blue-900 bg-slate-50">
+                    <label class="block text-xs font-bold text-[#D4AF37]/80 mb-1">الاسم / الجهة</label>
+                    <input type="text" id="acc-name" required class="w-full border border-[#D4AF37]/40 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-[#D4AF37] bg-slate-800/60">
                 </div>
                 <div>
-                    <label class="block text-xs font-bold text-slate-600 mb-1">رقم الهاتـف</label>
-                    <input type="text" id="acc-phone" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-blue-900 bg-slate-50">
+                    <label class="block text-xs font-bold text-[#D4AF37]/80 mb-1">رقم الهاتـف</label>
+                    <input type="text" id="acc-phone" class="w-full border border-[#D4AF37]/40 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-[#D4AF37] bg-slate-800/60">
                 </div>
                 <div id="parent-box" class="hidden">
-                    <label class="block text-xs font-bold text-slate-600 mb-1">يندرج تحت أبونيه رئيسي (اختياري)</label>
-                    <select id="acc-parent" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-blue-900 bg-slate-50">
+                    <label class="block text-xs font-bold text-[#D4AF37]/80 mb-1">يندرج تحت أبونيه رئيسي (اختياري)</label>
+                    <select id="acc-parent" class="w-full border border-[#D4AF37]/40 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-[#D4AF37] bg-slate-800/60">
                         <option value="">-- بدون (أبونيه رئيسي) --</option>
                     </select>
                 </div>
-                <div class="flex justify-end gap-2 pt-4">
-                    <button type="button" onclick="closeModal('account-modal')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2 rounded-xl text-sm font-bold transition">إلغاء</button>
-                    <button type="submit" class="gold-gradient text-white px-5 py-2 rounded-xl text-sm font-bold shadow hover:opacity-90 transition">حفظ الحساب</button>
+                <div class="btn-group flex justify-end gap-2 pt-4">
+                    <button type="button" onclick="closeModal('account-modal')" class="btn-3d-secondary bg-slate-700 hover:bg-slate-600 text-[#D4AF37]/80 px-4 py-2 rounded-xl text-sm font-bold transition">إلغاء</button>
+                    <button type="submit" class="btn-3d px-5 py-2 rounded-xl text-sm font-bold">حفظ الحساب</button>
                 </div>
             </form>
         </div>
@@ -336,30 +398,14 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
     <script src="supabase-config.js?v=2"></script>
     <script src="supabase-db.js?v=4"></script>
-    <script src="gold-math.js?v=2"></script>
+    <script src="gold-math.js?v=3"></script>
     <script>
         const STORE_KEY = 'mizan_pro_final_v3';
         const LEGACY_STORE_KEY = 'mizan_pro_final_v2';
+        const GOLD_KARATS = [24, 21, 18, 14];
+        const FALLBACK_GOLD_PRICE_21 = '4150.00'; // آخر ملاذ فقط عند غياب أي سعر في لوحة الأسعار: سعر جرام عيار 21 كنص دقيق (قروش)
 
-        function defaultStore() {
-            return {
-                name: 'فرع المعز الرئيسي',
-                accounts: [
-                    { id: '1', name: 'محمد أحمد (عميل)', type: 'عميل', phone: '01000000000', cash: 5000, wallet: 1000, bank: 0, bullion: 25.5, coin: 10, jewelry: 10, scrap: 0 },
-                    { id: '2', name: 'محلات الصاغة المجاورة (تاجر)', type: 'تاجر', phone: '01111111111', cash: 0, wallet: 0, bank: 50000, bullion: 100, coin: 50, jewelry: 0, scrap: 15 },
-                    { id: '3', name: 'أبونيه الأسطى حسن', type: 'أبونيه', phone: '01222222222', cash: 0, wallet: 0, bank: 0, bullion: 0, coin: 0, jewelry: 45.2, scrap: 5 },
-                    { id: '4', name: 'ورشة الذهب الكبرى', type: 'ورشة', phone: '01555555555', cash: 0, wallet: 0, bank: 0, bullion: 0, coin: 0, jewelry: 120, scrap: 0 }
-                ],
-                inventory: [
-                    { id: 'inv1', name: 'سبيكة ذهب عيار 24', category: 'السبائك', karat: 24, weight: 50, labor: 25, status: 'متاح' },
-                    { id: 'inv2', name: 'جنيه ذهب عيار 21', category: 'الجنيهات', karat: 21, weight: 8, labor: 40, status: 'متاح' },
-                    { id: 'inv3', name: 'خاتم مشغولات', category: 'المشغولات الذهبية', karat: 21, weight: 12.5, labor: 75, status: 'متاح' }
-                ],
-                transactions: [
-                    { id: 't1', date: '2026-12-17', type: 'بيع', account: 'محمد أحمد (عميل)', payment: 'نقدى', cash: 15000, gold: '12.5 جرام (المشغولات الذهبية)', notes: 'فاتورة بيع مشغولات' }
-                ]
-            };
-        }
+
 
         function newUuid() {
             if (window.crypto && typeof window.crypto.randomUUID === 'function') return window.crypto.randomUUID();
@@ -406,6 +452,7 @@
                 throw new Error('بنية البيانات المخزنة غير صالحة في مفتاح التخزين: ' + sourceKey);
             }
             if (typeof parsed.name !== 'string' || parsed.name === '') parsed.name = 'فرع المعز الرئيسي';
+            parsed.goldPrices = sanitizeGoldPrices(parsed.goldPrices);
             parsed.accounts.forEach(function (acc) {
                 ['cash', 'wallet', 'bank', 'bullion', 'coin', 'jewelry', 'scrap'].forEach(function (field) {
                     if (acc[field] === undefined || acc[field] === null) acc[field] = 0;
@@ -432,12 +479,12 @@
                     } catch (backupError) {
                         console.error('تعذّر حفظ النسخة الاحتياطية من البيانات التالفة:', backupError);
                         alert('البيانات المحفوظة تالفة وتعذّر حفظ نسخة احتياطية منها. تم تحميل بيانات افتراضية مؤقتًا — راجع وحدة تحكم المتصفح (F12) فورًا.');
-                        return normalizeStore(defaultStore(), 'default');
+                        return normalizeStore({ accounts: [], inventory: [], transactions: [] }, 'default');
                     }
                     alert('البيانات المحفوظة تالفة (' + error.message + '). تم حفظ نسخة احتياطية تحت مفتاح: ' + backupKey + ' وتحميل بيانات افتراضية بدلًا منها.');
                 }
             }
-            return normalizeStore(defaultStore(), 'default');
+            return normalizeStore({ accounts: [], inventory: [], transactions: [] }, 'default');
         }
 
         let store = loadStore();
@@ -578,6 +625,12 @@
                     scheduleSyncRetry();
                     return;
                 }
+                const goldResult = await processPendingGoldApprovals();
+                if (!goldResult.ok) {
+                    updateSyncStatus(navigator.onLine ? 'pending' : 'offline');
+                    scheduleSyncRetry();
+                    return;
+                }
                 setPendingSync(false);
                 updateSyncStatus('synced');
                 console.info('تمت مزامنة البيانات مع Supabase:', result.counts);
@@ -672,6 +725,7 @@
                     applyRemoteData(remote);
                     updateSyncStatus('synced');
                     migrateLegacyInvoiceCashPosting();
+                    loadRemoteGoldPrices();
                 } else {
                     console.info('قاعدة Supabase فارغة — جارٍ رفع البيانات المحلية الحالية إليها');
                     scheduleSupabaseSync();
@@ -694,12 +748,11 @@
 
             document.querySelectorAll('.tab-btn').forEach(btn => {
                 const active = btn.dataset.tab === tabId;
-                btn.classList.toggle('bg-blue-50', active);
-                btn.classList.toggle('text-blue-900', active);
-                btn.classList.toggle('text-slate-600', !active);
+                btn.classList.toggle('tab-active', active);
             });
 
             if (tabId === 'sales') initSalesTab();
+            if (tabId === 'goldprices') renderGoldPriceBoard();
             renderAll();
         }
 
@@ -721,6 +774,8 @@
             renderCards('ورشة', 'workshops-cards');
             renderInventoryGrid();
             renderTransactionsList();
+            renderGoldPriceBoard();
+            renderApprovedPriceNotes();
         }
 
         // تهجير وصف التصنيفات المستخدمة في المخزون إلى مصفوفة موحدة لقراءة أي كتلة آمنة.
@@ -843,84 +898,84 @@
             const items = store.accounts.filter(a => a.type === type);
             
             container.innerHTML = items.length ? items.map(a => `
-                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 space-y-3 hover:shadow-md transition">
+                <div class="bg-[#12284B] p-5 rounded-2xl shadow-sm border border-[#D4AF37]/40 space-y-3 hover:shadow-md transition">
                     <div class="flex justify-between items-start">
                         <div>
-                            <h4 class="font-black text-slate-800 text-base">${a.name}</h4>
-                            <p class="text-xs text-slate-400 mt-0.5">${a.phone || 'بدون هاتف'}</p>
+                            <h4 class="font-black text-[#D4AF37] text-base">${a.name}</h4>
+                            <p class="text-xs text-[#D4AF37]/60 mt-0.5">${a.phone || 'بدون هاتف'}</p>
                         </div>
-                        <button onclick="deleteAccount('${a.id}')" class="text-slate-400 hover:text-rose-600 text-xs font-bold">حذف</button>
+                        <button onclick="deleteAccount('${a.id}')" class="text-[#D4AF37]/60 hover:text-[#D4AF37] text-xs font-bold">حذف</button>
                     </div>
-                    <div class="grid grid-cols-3 gap-2 pt-2 border-t border-slate-100 text-xs">
-                        <div class="bg-slate-50 p-2 rounded-xl text-center">
-                            <span class="block text-slate-400">نقدي</span>
-                            <span class="font-bold text-slate-700">${a.cash}</span>
+                    <div class="grid grid-cols-3 gap-2 pt-2 border-t border-[#D4AF37]/40 text-xs">
+                        <div class="bg-slate-800/60 p-2 rounded-xl text-center">
+                            <span class="block text-[#D4AF37]/60">نقدي</span>
+                            <span class="font-bold text-[#D4AF37]/80">${a.cash}</span>
                         </div>
-                        <div class="bg-slate-50 p-2 rounded-xl text-center">
-                            <span class="block text-slate-400">محفظة</span>
-                            <span class="font-bold text-slate-700">${a.wallet}</span>
+                        <div class="bg-slate-800/60 p-2 rounded-xl text-center">
+                            <span class="block text-[#D4AF37]/60">محفظة</span>
+                            <span class="font-bold text-[#D4AF37]/80">${a.wallet}</span>
                         </div>
-                        <div class="bg-slate-50 p-2 rounded-xl text-center">
-                            <span class="block text-slate-400">بنكي</span>
-                            <span class="font-bold text-slate-700">${a.bank}</span>
+                        <div class="bg-slate-800/60 p-2 rounded-xl text-center">
+                            <span class="block text-[#D4AF37]/60">بنكي</span>
+                            <span class="font-bold text-[#D4AF37]/80">${a.bank}</span>
                         </div>
                     </div>
                     <div class="grid grid-cols-4 gap-2 pt-1 text-xs">
-                        <div class="bg-blue-50 p-2 rounded-xl text-center text-blue-900">
+                        <div class="bg-[#12284B] p-2 rounded-xl text-center text-[#D4AF37]">
                             <span class="block opacity-75">سبائك</span>
                             <span class="font-bold">${a.bullion || 0}</span>
                         </div>
-                        <div class="bg-blue-100 p-2 rounded-xl text-center text-blue-950">
+                        <div class="bg-[#12284B] p-2 rounded-xl text-center text-[#D4AF37]">
                             <span class="block opacity-75">جنيهات</span>
                             <span class="font-bold">${a.coin || 0}</span>
                         </div>
-                        <div class="bg-blue-100/60 p-2 rounded-xl text-center text-blue-950">
+                        <div class="bg-[#12284B]/60 p-2 rounded-xl text-center text-[#D4AF37]">
                             <span class="block opacity-75">مشغولات</span>
                             <span class="font-bold">${a.jewelry || 0}</span>
                         </div>
-                        <div class="bg-rose-50 p-2 rounded-xl text-center text-rose-800">
+                        <div class="bg-[#12284B] p-2 rounded-xl text-center text-[#D4AF37]/80">
                             <span class="block opacity-75">كسر</span>
                             <span class="font-bold">${a.scrap || 0}</span>
                         </div>
                     </div>
                 </div>
-            `).join('') : `<div class="col-span-full py-10 text-center text-slate-400 bg-white rounded-2xl border border-slate-200">لا توجد بيانات مسجلة في هذا القسم</div>`;
+            `).join('') : `<div class="col-span-full py-10 text-center text-[#D4AF37]/60 bg-[#12284B] rounded-2xl border border-[#D4AF37]/40">لا توجد بيانات مسجلة في هذا القسم</div>`;
         }
 
         function renderInventoryGrid() {
             const container = document.getElementById('inventory-grid');
             container.innerHTML = store.inventory.length ? store.inventory.map(i => `
-                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 space-y-2">
+                <div class="bg-[#12284B] p-5 rounded-2xl shadow-sm border border-[#D4AF37]/40 space-y-2">
                     <div class="flex justify-between items-center">
-                        <h4 class="font-black text-slate-800">${i.name}</h4>
-                        <span class="bg-blue-100 text-blue-900 text-xs px-2.5 py-1 rounded-full font-bold">${i.category}</span>
+                        <h4 class="font-black text-[#D4AF37]">${i.name}</h4>
+                        <span class="bg-[#12284B] text-[#D4AF37] text-xs px-2.5 py-1 rounded-full font-bold">${i.category}</span>
                     </div>
-                    <div class="text-xs text-slate-500 space-y-1">
-                        <p>العيار: <span class="font-bold text-slate-700">${i.karat}</span></p>
-                        <p>الوزن: <span class="font-bold text-blue-900">${i.weight} جرام</span></p>
-                        <p>المصنعية لكل جرام: <span class="font-bold text-slate-700">${i.labor} ج.م</span></p>
+                    <div class="text-xs text-[#D4AF37]/70 space-y-1">
+                        <p>العيار: <span class="font-bold text-[#D4AF37]/80">${i.karat}</span></p>
+                        <p>الوزن: <span class="font-bold text-[#D4AF37]">${i.weight} جرام</span></p>
+                        <p>المصنعية لكل جرام: <span class="font-bold text-[#D4AF37]/80">${i.labor} ج.م</span></p>
                     </div>
                 </div>
-            `).join('') : `<div class="col-span-full py-10 text-center text-slate-400 bg-white rounded-2xl border border-slate-200">المخزون فارغ</div>`;
+            `).join('') : `<div class="col-span-full py-10 text-center text-[#D4AF37]/60 bg-[#12284B] rounded-2xl border border-[#D4AF37]/40">المخزون فارغ</div>`;
         }
 
         function renderTransactionsList() {
             const container = document.getElementById('transactions-list');
             container.innerHTML = store.transactions.length ? store.transactions.map(t => `
-                <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
+                <div class="bg-[#12284B] p-4 rounded-2xl shadow-sm border border-[#D4AF37]/40 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
                     <div>
                         <div class="flex items-center gap-2">
-                            <span class="bg-blue-900 text-white text-xs px-2.5 py-1 rounded-lg font-bold">${t.type}</span>
-                            <span class="font-bold text-slate-800">${t.account}</span>
+                            <span class="bg-[#D4AF37] text-[#0B1D3A] text-xs px-2.5 py-1 rounded-lg font-bold">${t.type}</span>
+                            <span class="font-bold text-[#D4AF37]">${t.account}</span>
                         </div>
-                        <p class="text-xs text-slate-500 mt-1">${t.notes} - ط.الدفع: ${t.payment}</p>
+                        <p class="text-xs text-[#D4AF37]/70 mt-1">${t.notes} - ط.الدفع: ${t.payment}</p>
                     </div>
                     <div class="text-left">
-                        <span class="block text-xs text-slate-400">${t.date}</span>
-                        <span class="font-black text-blue-950 text-sm">${t.cash ? t.cash + ' ج.م' : ''} ${t.gold || ''}</span>
+                        <span class="block text-xs text-[#D4AF37]/60">${t.date}</span>
+                        <span class="font-black text-[#D4AF37] text-sm">${t.cash ? t.cash + ' ج.م' : ''} ${t.gold || ''}</span>
                     </div>
                 </div>
-            `).join('') : `<div class="py-10 text-center text-slate-400 bg-white rounded-2xl border border-slate-200">لا توجد حركات مسجلة</div>`;
+            `).join('') : `<div class="py-10 text-center text-[#D4AF37]/60 bg-[#12284B] rounded-2xl border border-[#D4AF37]/40">لا توجد حركات مسجلة</div>`;
         }
 
         function openModal(type) {
@@ -948,6 +1003,28 @@
 
         function openLoginModal() {
             document.getElementById('login-modal').classList.remove('hidden');
+        }
+
+        async function downloadVersion() {
+            try {
+                const response = await fetch(window.location.href);
+                if (!response.ok) {
+                    throw new Error('HTTP ' + response.status);
+                }
+                const docHtml = await response.text();
+                const blob = new Blob([docHtml], { type: 'text/html' });
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = 'mizan-gold-pro.html';
+                document.body.appendChild(link);
+                link.click();
+                link.remove();
+                URL.revokeObjectURL(url);
+            } catch (err) {
+                console.error('تعذر تنزيل النسخة:', err);
+                alert('تعذر تنزيل النسخة: ' + (err && err.message ? err.message : 'خطأ غير معروف'));
+            }
         }
 
         let currentAccountInfo = null;
@@ -1119,7 +1196,7 @@
             if (!type) return;
             const accountName = prompt('اسم الطرف (العميل أو التاجر):', 'محمد أحمد (عميل)');
             if (accountName === null) return;
-            const amountText = prompt('المبلغ (ج.م):', '0');
+            const amountText = prompt('المبلغ (ج.م) — اتركه 0 ليُحسب تلقائيًا من سعر شراء عيار الذهب المعتمد في لوحة الأسعار:', '0');
             if (amountText === null) return;
             const gold = prompt('تفاصيل الذهب والوزن (إن وجد):', '10 جرام المشغولات الذهبية');
             if (gold === null) return;
@@ -1148,6 +1225,27 @@
                 return;
             }
 
+            // شراء تلقائي: مبلغ صفر + تفاصيل ذهب (وزن وعيار) يُحسب من سعر شراء العيار المعتمد في لوحة الأسعار.
+            let purchaseAutoNote = '';
+            if (type.trim() === 'شراء' && amountPiastres === 0n && payment !== 'ذهب') {
+                try {
+                    const autoPiastres = purchaseGoldAutoPiastres(gold);
+                    if (autoPiastres !== null) {
+                        amountPiastres = autoPiastres;
+                        purchaseAutoNote = 'حُسب تلقائيًا من سعر شراء العيار المعتمد في لوحة أسعار الذهب';
+                        console.info(purchaseAutoNote + ' بمبلغ قدره ' + GoldMath.plainPiastres(amountPiastres) + ' ج.م');
+                    } else {
+                        console.error('تعذر حساب مبلغ الشراء التلقائي: لم يتم التعرف على وزن الذهب من النص:', gold);
+                        alert('لم يتم التعرف على وزن الذهب في تفاصيل الشراء ("' + gold + '"))، فأدخل المبلغ يدويًا بدلًا من 0. لم تُسجل الحركة.');
+                        return;
+                    }
+                } catch (autoError) {
+                    console.error('فشل حساب مبلغ الشراء التلقائي من لوحة الأسعار:', autoError);
+                    alert('تعذر حساب مبلغ الشراء تلقائيًا: ' + autoError.message + ' — أدخل المبلغ يدويًا. لم تُسجل الحركة.');
+                    return;
+                }
+            }
+
             try {
                 const creditTypes = ['بيع', 'قبض نقدى', 'فاتورة مبيعات'];
                 const debitTypes = ['شراء', 'صرف نقدى'];
@@ -1161,7 +1259,7 @@
                     payment: payment,
                     cash: Number((amountPiastres / 100n).toString() + '.' + (amountPiastres % 100n).toString().padStart(2, '0')),
                     gold: gold || '',
-                    notes: 'حركة يومية'
+                    notes: purchaseAutoNote ? 'حركة يومية — ' + purchaseAutoNote : 'حركة يومية'
                 };
 
                 // الترحيل المالي حسب نوع الحركة وقناة الدفع:
@@ -1194,7 +1292,7 @@
         let invoiceItems = [];
         let invoiceGrandScaled = 0n;
         let invoiceHasError = false;
-        const GOLD_PRICE_PER_GRAM = '4150.00'; // سعر افتراضي لجرام الذهب عيار 21 كنص دقيق (قروش)
+        // FALLBACK_GOLD_PRICE_21 معرّف أعلى الملف مع ثوابت لوحة أسعار الذهب — أسعار الفواتير تأتي من اللوحة المعتمدة.
 
         function initSalesTab() {
             const select = document.getElementById('inv-item-select');
@@ -1222,13 +1320,16 @@
             const item = store.inventory.find(i => i.id === selectId);
             if (!item) return;
 
-            // التحقق من عدم التكرار أو إضافة سطر جديد
+            // سعر الذهب من لوحة الأسعار المعتمدة: فاتورة البيع تستخدم سعر بيع نفس العيار.
+            const sellPriceText = approvedGoldPriceText(item.karat, 'بيع');
             invoiceItems.push({
                 id: item.id,
                 name: item.name,
                 karat: item.karat,
                 weight: String(item.weight),
-                goldPrice: GOLD_PRICE_PER_GRAM,
+                goldPrice: sellPriceText,
+                goldPriceSide: 'بيع',
+                goldPriceSource: 'لوحة أسعار الذهب المعتمدة',
                 laborAmount: String(item.labor === undefined || item.labor === null ? 50 : item.labor)
             });
 
@@ -1240,7 +1341,7 @@
             if (invoiceItems.length === 0) {
                 invoiceGrandScaled = 0n;
                 invoiceHasError = false;
-                tbody.innerHTML = `<tr><td colspan="10" class="p-10 text-center text-slate-400">لا توجد أصناف مضافة في الفاتورة بعد</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="10" class="p-10 text-center text-[#D4AF37]/60">لا توجد أصناف مضافة في الفاتورة بعد</td></tr>`;
                 document.getElementById('inv-grand-total').innerText = '0.00';
                 document.getElementById('inv-paid-cash').innerText = invoicePaidLabel(currentInvoicePaymentMethod()) + ' 0.00 ج.م';
                 return;
@@ -1256,23 +1357,23 @@
                     const weightText = GoldMath.formatGrams(GoldMath.toMilligrams(item.weight));
 
                     return `
-                    <tr class="hover:bg-slate-50 border-b border-slate-100">
-                        <td class="p-3 text-center font-bold text-slate-500">${index + 1}</td>
-                        <td class="p-3 font-bold text-slate-800">${item.name}</td>
+                    <tr class="hover:bg-slate-600 border-b border-[#D4AF37]/40">
+                        <td class="p-3 text-center font-bold text-[#D4AF37]/70">${index + 1}</td>
+                        <td class="p-3 font-bold text-[#D4AF37]">${item.name}</td>
                         <td class="p-3">${item.karat}</td>
-                        <td class="p-3 font-semibold text-blue-950">${weightText}</td>
+                        <td class="p-3 font-semibold text-[#D4AF37]">${weightText}</td>
                         <td class="p-3">${item.goldPrice}</td>
                         <td class="p-3 font-semibold">${GoldMath.formatPounds(calc.goldScaled)}</td>
-                        <td class="p-3"><input type="text" value="${percent}" readonly title="نسبة المصنعية تُحسب تلقائيًا: المصنعية ÷ قيمة الذهب" class="w-16 border rounded px-2 py-1 text-xs bg-slate-50"> %</td>
+                        <td class="p-3"><input type="text" value="${percent}" readonly title="نسبة المصنعية تُحسب تلقائيًا: المصنعية ÷ قيمة الذهب" class="w-16 border rounded px-2 py-1 text-xs bg-slate-800/60"> %</td>
                         <td class="p-3"><input type="number" step="0.01" min="0" value="${item.laborAmount}" onchange="updateItemRow(${index}, 'laborAmount', this.value)" class="w-20 border rounded px-2 py-1 text-xs"></td>
-                        <td class="p-3 font-black text-emerald-700">${GoldMath.formatPounds(calc.totalScaled)} ج.م</td>
-                        <td class="p-3 text-center"><button onclick="removeInvoiceItem(${index})" class="text-rose-600 hover:text-rose-800 font-bold text-xs">حذف</button></td>
+                        <td class="p-3 font-black text-[#D4AF37]">${GoldMath.formatPounds(calc.totalScaled)} ج.م</td>
+                        <td class="p-3 text-center"><button onclick="removeInvoiceItem(${index})" class="text-[#D4AF37] hover:text-[#D4AF37] font-bold text-xs">حذف</button></td>
                     </tr>
                 `;
                 } catch (error) {
                     console.error('خطأ في حساب سطر الفاتورة رقم ' + (index + 1) + ':', error);
                     errors.push('سطر ' + (index + 1) + ' (' + item.name + '): ' + error.message);
-                    return `<tr><td colspan="10" class="p-3 text-rose-700 font-bold">خطأ في حساب السطر ${index + 1} (${item.name}): ${error.message} — لن تُحفظ الفاتورة حتى يُصحَّح هذا السطر</td></tr>`;
+                    return `<tr><td colspan="10" class="p-3 text-[#D4AF37] font-bold">خطأ في حساب السطر ${index + 1} (${item.name}): ${error.message} — لن تُحفظ الفاتورة حتى يُصحَّح هذا السطر</td></tr>`;
                 }
             }).join('');
 
@@ -1496,6 +1597,384 @@
             } catch (error) {
                 console.error('خطأ أثناء حفظ الفاتورة:', error);
                 alert('حدث خطأ أثناء حفظ الفاتورة. يرجى مراجعة المدخلات.');
+            }
+        }
+
+        // ===== لوحة أسعار الذهب: عيار 21 يدوي، وباقي العيارات = سعر 21 × (العيار ÷ 21) =====
+        const GOLD_PRICE_PENDING_KEY = 'mizan_pending_gold_approvals_v1';
+
+        function piastresToPlainText(piastres) {
+            return GoldMath.plainPiastres(piastres);
+        }
+
+        // سعر عيار محسوب من سعر 21 الحالي (نص جنيه) — بقروش صحيحة عبر GoldMath.priceForKaratFrom21.
+        function deriveKaratPriceFrom21(base21Text, karat) {
+            const base = GoldMath.toPiastres(String(base21Text === undefined || base21Text === null ? '' : base21Text).replace(/,/g, '').trim());
+            if (base <= 0n) {
+                throw new Error('سعر عيار 21 الأساسي يجب أن يكون أكبر من صفر');
+            }
+            return piastresToPlainText(GoldMath.priceForKaratFrom21(base, karat));
+        }
+
+        function sanitizeGoldPriceMap(map) {
+            const clean = {};
+            if (!map || typeof map !== 'object') return clean;
+            GOLD_KARATS.forEach(function (karatValue) {
+                const row = map[String(karatValue)];
+                if (!row || typeof row !== 'object') return;
+                const out = {};
+                ['buy', 'sell'].forEach(function (side) {
+                    try {
+                        const piastres = GoldMath.toPiastres(String(row[side] === undefined || row[side] === null ? '' : row[side]).replace(/,/g, '').trim());
+                        if (piastres <= 0n) throw new Error('السعر يجب أن يكون أكبر من صفر');
+                        out[side] = piastresToPlainText(piastres);
+                    } catch (error) {
+                        console.error('سعر ذهب محفوظ غير صالح لعيار ' + karatValue + ' (' + side + ') وسيُتجاهل:', error);
+                    }
+                });
+                if (out.buy && out.sell) {
+                    out.source = row.source === 'يدوي' ? 'يدوي' : 'تلقائي';
+                    clean[String(karatValue)] = out;
+                }
+            });
+            return clean;
+        }
+
+        function sanitizeGoldPrices(raw) {
+            const clean = { draft: null, approved: null, history: [] };
+            if (!raw || typeof raw !== 'object') {
+                if (raw !== undefined && raw !== null) {
+                    console.error('بيانات لوحة أسعار الذهب المحفوظة غير صالحة وسيتم تجاهلها:', raw);
+                }
+                return clean;
+            }
+            const draft = sanitizeGoldPriceMap(raw.draft);
+            if (Object.keys(draft).length) clean.draft = draft;
+            if (raw.approved && typeof raw.approved === 'object') {
+                const prices = sanitizeGoldPriceMap(raw.approved.prices);
+                if (Object.keys(prices).length) {
+                    clean.approved = { prices: prices, approvedBy: String(raw.approved.approvedBy || 'غير مسجل'), approvedAt: String(raw.approved.approvedAt || '') };
+                }
+            }
+            if (Array.isArray(raw.history)) {
+                raw.history.forEach(function (entry) {
+                    if (!entry || typeof entry !== 'object') return;
+                    const prices = sanitizeGoldPriceMap(entry.prices);
+                    if (Object.keys(prices).length) {
+                        clean.history.push({ prices: prices, approvedBy: String(entry.approvedBy || 'غير مسجل'), approvedAt: String(entry.approvedAt || '') });
+                    }
+                });
+            }
+            return clean;
+        }
+
+        // سعر عيار من لوحة الأسعار: المعتمد أولًا، ثم المشتق من معتمد 21، ثم المسودة، ثم المشتق من مسودة 21، ثم الافتراضي.
+        function approvedGoldPriceFrom(board, karat, side) {
+            const field = side === 'شراء' ? 'buy' : 'sell';
+            const key = String(karat);
+            const approved = board && board.approved && board.approved.prices ? board.approved.prices : null;
+            if (approved && approved[key] && approved[key][field]) return approved[key][field];
+            if (approved && approved['21'] && approved['21'][field]) return deriveKaratPriceFrom21(approved['21'][field], karat);
+            const draft = board && board.draft ? board.draft : null;
+            if (draft && draft[key] && draft[key][field]) return draft[key][field];
+            if (draft && draft['21'] && draft['21'][field]) return deriveKaratPriceFrom21(draft['21'][field], karat);
+            return deriveKaratPriceFrom21(FALLBACK_GOLD_PRICE_21, karat);
+        }
+
+        function approvedGoldPriceText(karat, side) {
+            return approvedGoldPriceFrom(store.goldPrices, karat, side);
+        }
+
+        // مبلغ شراء تلقائي من نص تفاصيل الذهب: الوزن × سعر شراء العيار المعتمد (عيار 21 افتراضيًا عند غياب العيار في النص).
+        function purchaseGoldAutoPiastres(goldText) {
+            const text = String(goldText || '');
+            const wm = text.match(/([\d.]+)\s*(?:جرام|جم)/);
+            if (!wm) return null;
+            const km = text.match(/عيار\s*(24|21|18|14)\b/);
+            const karat = km ? Number(km[1]) : 21;
+            const buyText = approvedGoldPriceText(karat, 'شراء');
+            return GoldMath.valuePiastres(wm[1], GoldMath.toPiastres(buyText));
+        }
+
+        function currentGoldPriceAccountName() {
+            const status = window.MIZAN_SUPABASE_STATUS;
+            if (status && status.user) return String(status.user);
+            if (currentAccountInfo && currentAccountInfo.user && currentAccountInfo.user.email) return String(currentAccountInfo.user.email);
+            return 'غير مسجل الدخول (جهاز محلي)';
+        }
+
+        function formatGoldApprovalTime(isoText) {
+            const at = new Date(isoText);
+            if (isNaN(at.getTime())) return 'وقت غير معروف';
+            return at.toLocaleString('ar-EG');
+        }
+
+        function ensureGoldPriceDraft() {
+            const board = store.goldPrices;
+            if (board.draft && board.draft['21'] && board.draft['24'] && board.draft['18'] && board.draft['14']) return board.draft;
+            if (board.approved && board.approved.prices && board.approved.prices['21']) {
+                board.draft = JSON.parse(JSON.stringify(board.approved.prices));
+                return board.draft;
+            }
+            const draft = { '21': { buy: FALLBACK_GOLD_PRICE_21, sell: FALLBACK_GOLD_PRICE_21, source: 'يدوي' } };
+            GOLD_KARATS.forEach(function (karatValue) {
+                if (karatValue === 21) return;
+                draft[String(karatValue)] = {
+                    buy: deriveKaratPriceFrom21(FALLBACK_GOLD_PRICE_21, karatValue),
+                    sell: deriveKaratPriceFrom21(FALLBACK_GOLD_PRICE_21, karatValue),
+                    source: 'تلقائي'
+                };
+            });
+            board.draft = draft;
+            return draft;
+        }
+
+        function readGoldPriceDraftFromInputs() {
+            const map = {};
+            GOLD_KARATS.forEach(function (karatValue) {
+                const buyEl = document.getElementById('gp-buy-' + karatValue);
+                const sellEl = document.getElementById('gp-sell-' + karatValue);
+                if (!buyEl || !sellEl) throw new Error('حقول سعر العيار ' + karatValue + ' غير موجودة في لوحة الأسعار');
+                const buyPiastres = GoldMath.toPiastres(String(buyEl.value).replace(/,/g, '').trim());
+                const sellPiastres = GoldMath.toPiastres(String(sellEl.value).replace(/,/g, '').trim());
+                if (buyPiastres <= 0n || sellPiastres <= 0n) throw new Error('أسعار العيار ' + karatValue + ' يجب أن تكون أكبر من صفر');
+                const prev = store.goldPrices.draft && store.goldPrices.draft[String(karatValue)] ? store.goldPrices.draft[String(karatValue)] : null;
+                map[String(karatValue)] = {
+                    buy: piastresToPlainText(buyPiastres),
+                    sell: piastresToPlainText(sellPiastres),
+                    source: prev && prev.source ? prev.source : (karatValue === 21 ? 'يدوي' : 'تلقائي')
+                };
+            });
+            map['21'].source = 'يدوي';
+            return map;
+        }
+
+        function focusGoldPriceInput(karatValue) {
+            const el = document.getElementById('gp-buy-' + karatValue);
+            if (!el) {
+                console.error('حقل سعر العيار غير موجود للتعديل اليدوي:', karatValue);
+                return;
+            }
+            el.focus();
+            el.select();
+        }
+
+        function markGoldPriceManual(karatValue) {
+            try {
+                const current = readGoldPriceDraftFromInputs();
+                current[String(karatValue)].source = 'يدوي';
+                store.goldPrices.draft = current;
+                const sourceEl = document.getElementById('gp-source-' + karatValue);
+                if (sourceEl) sourceEl.textContent = 'يدوي';
+            } catch (error) {
+                console.error('تعذر تسجيل مصدر السعر اليدوي للعيار ' + karatValue + ' — قيّم الحقول أولًا:', error);
+            }
+        }
+
+        function recalcGoldPriceFrom21(karatValue) {
+            try {
+                const current = readGoldPriceDraftFromInputs();
+                const key = String(karatValue);
+                current[key] = {
+                    buy: deriveKaratPriceFrom21(current['21'].buy, karatValue),
+                    sell: deriveKaratPriceFrom21(current['21'].sell, karatValue),
+                    source: 'تلقائي'
+                };
+                store.goldPrices.draft = current;
+                renderGoldPriceBoard();
+            } catch (error) {
+                console.error('تعذر إعادة حساب العيار ' + karatValue + ' من عيار 21:', error);
+                alert('تعذر إعادة الحساب من عيار 21: ' + error.message);
+            }
+        }
+
+        function recalcAllGoldPricesFrom21() {
+            try {
+                const current = readGoldPriceDraftFromInputs();
+                GOLD_KARATS.forEach(function (karatValue) {
+                    if (karatValue === 21) return;
+                    current[String(karatValue)] = {
+                        buy: deriveKaratPriceFrom21(current['21'].buy, karatValue),
+                        sell: deriveKaratPriceFrom21(current['21'].sell, karatValue),
+                        source: 'تلقائي'
+                    };
+                });
+                store.goldPrices.draft = current;
+                renderGoldPriceBoard();
+                console.info('تمت إعادة حساب كل العيارات من سعر عيار 21 الحالي');
+            } catch (error) {
+                console.error('تعذر إعادة حساب العيارات من عيار 21:', error);
+                alert('تعذر إعادة الحساب من عيار 21: ' + error.message);
+            }
+        }
+
+        function renderGoldPriceBoard() {
+            const rowsEl = document.getElementById('gold-price-rows');
+            if (!rowsEl) {
+                console.error('جدول لوحة أسعار الذهب (gold-price-rows) غير موجود في الصفحة');
+                return;
+            }
+            const draft = ensureGoldPriceDraft();
+            const inputClass = 'w-full border border-[#D4AF37]/60 rounded-xl px-3 py-2 text-sm bg-slate-800/60 text-[#D4AF37] focus:outline-none focus:border-[#D4AF37]';
+            rowsEl.innerHTML = GOLD_KARATS.map(function (karatValue) {
+                const row = draft[String(karatValue)] || { buy: '', sell: '', source: 'تلقائي' };
+                const recalcCell = karatValue === 21
+                    ? '<span class="text-[11px] text-[#D4AF37]/60">الأساس اليدوي</span>'
+                    : '<button type="button" onclick="recalcGoldPriceFrom21(' + karatValue + ')" class="btn-3d-secondary border border-[#D4AF37] text-[#D4AF37] px-2 py-1 rounded-lg text-xs font-bold" title="إعادة حساب هذا العيار من عيار 21">🔄 من 21</button>';
+                return '<tr class="border-b border-[#D4AF37]/40">' +
+                    '<td class="p-3"><span class="bg-[#D4AF37] text-black text-xs px-2.5 py-1 rounded-full font-bold">' + karatValue + '</span></td>' +
+                    '<td class="p-3"><input type="number" step="0.01" min="0" id="gp-buy-' + karatValue + '" value="' + row.buy + '" onchange="markGoldPriceManual(' + karatValue + ')" class="' + inputClass + '" dir="ltr"></td>' +
+                    '<td class="p-3"><input type="number" step="0.01" min="0" id="gp-sell-' + karatValue + '" value="' + row.sell + '" onchange="markGoldPriceManual(' + karatValue + ')" class="' + inputClass + '" dir="ltr"></td>' +
+                    '<td class="p-3 font-bold text-[#D4AF37]" id="gp-source-' + karatValue + '">' + row.source + '</td>' +
+                    '<td class="p-3"><div class="flex gap-1 items-center flex-wrap">' +
+                    '<button type="button" onclick="focusGoldPriceInput(' + karatValue + ')" class="btn-3d-secondary border border-[#D4AF37] text-[#D4AF37] px-2 py-1 rounded-lg text-xs font-bold" title="تعديل يدوي لأسعار هذا العيار">✏️ تعديل</button>' +
+                    recalcCell +
+                    '</div></td></tr>';
+            }).join('');
+
+            const approved = store.goldPrices.approved;
+            const approved21 = approved && approved.prices ? approved.prices['21'] : null;
+            const buyEl = document.getElementById('gold-approved-buy-21');
+            const sellEl = document.getElementById('gold-approved-sell-21');
+            const metaEl = document.getElementById('gold-approved-meta');
+            const statusEl = document.getElementById('gold-price-status');
+            const lineEl = document.getElementById('gold-price-approval-line');
+            const historyEl = document.getElementById('gold-price-history');
+            if (buyEl) buyEl.textContent = approved21 ? approved21.buy : '—';
+            if (sellEl) sellEl.textContent = approved21 ? approved21.sell : '—';
+            if (statusEl) statusEl.textContent = approved ? '● معتمد' : 'مسودة غير معتمدة';
+            if (metaEl) metaEl.textContent = approved ? 'آخر اعتماد: ' + formatGoldApprovalTime(approved.approvedAt) + ' — بواسطة ' + approved.approvedBy : 'لا يوجد سعر معتمد بعد — الأسعار في الجدول مسودة حتى يتم اعتمادها';
+            if (lineEl) {
+                lineEl.textContent = approved
+                    ? 'تم اعتماد السعر بتاريخ ' + formatGoldApprovalTime(approved.approvedAt) + ' بواسطة ' + approved.approvedBy + (approved21 ? ' — عيار 21: شراء ' + approved21.buy + ' / بيع ' + approved21.sell + ' ج.م للجرام' : '')
+                    : 'لم يتم اعتماد أي سعر بعد';
+            }
+            if (historyEl) {
+                const history = store.goldPrices.history || [];
+                historyEl.innerHTML = history.length
+                    ? history.slice(0, 10).map(function (entry) {
+                        const p21 = entry.prices && entry.prices['21'] ? entry.prices['21'] : null;
+                        return '<div class="text-[11px] text-[#D4AF37]/70 border-t border-[#D4AF37]/40 pt-1">اعتماد بتاريخ ' + formatGoldApprovalTime(entry.approvedAt) + ' بواسطة ' + entry.approvedBy + (p21 ? ' — عيار 21: شراء ' + p21.buy + ' / بيع ' + p21.sell + ' ج.م للجرام' : '') + '</div>';
+                    }).join('')
+                    : '<div class="text-[11px] text-[#D4AF37]/60">لا توجد اعتمادات سابقة</div>';
+            }
+        }
+
+        function renderApprovedPriceNotes() {
+            const note = document.getElementById('inv-approved-price-note');
+            if (!note) {
+                console.error('عنصر ملاحظة السعر المعتمد في شاشة المبيعات (inv-approved-price-note) غير موجود');
+                return;
+            }
+            const board = store.goldPrices || { approved: null, draft: null };
+            if (board.approved && board.approved.prices && board.approved.prices['21']) {
+                note.textContent = 'سعر البيع المعتمد الآن — عيار 21: ' + board.approved.prices['21'].sell + ' ج.م/جرام (يُستخدم سعر بيع عيار كل صنف من لوحة الأسعار المعتمدة)';
+            } else {
+                note.textContent = 'لا يوجد سعر بيع معتمد بعد من لوحة أسعار الذهب — ستُستخدم آخر مسودة لعيار كل صنف حتى يتم اعتماد سعر.';
+            }
+        }
+
+        function readPendingGoldApprovals() {
+            try {
+                const raw = localStorage.getItem(GOLD_PRICE_PENDING_KEY);
+                if (!raw) return [];
+                const parsed = JSON.parse(raw);
+                if (!Array.isArray(parsed)) throw new Error('قائمة اعتمادات أسعار الذهب المعلقة ليست مصفوفة');
+                return parsed;
+            } catch (error) {
+                console.error('قائمة اعتمادات أسعار الذهب المعلقة تالفة:', error);
+                return [];
+            }
+        }
+
+        function enqueueGoldApproval(entry) {
+            try {
+                const queue = readPendingGoldApprovals();
+                queue.push(entry);
+                localStorage.setItem(GOLD_PRICE_PENDING_KEY, JSON.stringify(queue));
+                setPendingSync(true);
+            } catch (error) {
+                console.error('تعذر حفظ اعتماد سعر الذهب في قائمة الرفع المعلقة:', error);
+                throw error;
+            }
+        }
+
+        async function processPendingGoldApprovals() {
+            if (!window.MizanDB || typeof window.MizanDB.saveGoldPriceApproval !== 'function') return { ok: true };
+            const queue = readPendingGoldApprovals();
+            if (!queue.length) return { ok: true };
+            const remaining = [];
+            for (const entry of queue) {
+                try {
+                    const result = await window.MizanDB.saveGoldPriceApproval(entry);
+                    if (!result || !result.ok) throw new Error((result && result.error) || 'فشل حفظ اعتماد السعر في السحابة');
+                } catch (error) {
+                    console.error('فشل رفع اعتماد سعر ذهب معلق وسيُعاد عند عودة الاتصال:', error);
+                    remaining.push(entry);
+                }
+            }
+            try {
+                localStorage.setItem(GOLD_PRICE_PENDING_KEY, JSON.stringify(remaining));
+            } catch (error) {
+                console.error('تعذر حفظ قائمة اعتمادات أسعار الذهب المتبقية:', error);
+                return { ok: false };
+            }
+            return { ok: remaining.length === 0 };
+        }
+
+        function approveGoldPrices() {
+            let prices;
+            try {
+                prices = readGoldPriceDraftFromInputs();
+            } catch (error) {
+                console.error('توقف اعتماد سعر الذهب لقيمة غير صالحة:', error);
+                alert('لا يمكن اعتماد السعر: ' + error.message + ' — صحّح القيم في الجدول أولًا.');
+                return;
+            }
+            const entry = {
+                prices: prices,
+                approvedBy: currentGoldPriceAccountName(),
+                approvedAt: new Date().toISOString()
+            };
+            store.goldPrices.draft = prices;
+            store.goldPrices.approved = entry;
+            store.goldPrices.history.unshift(entry);
+            store.goldPrices.history = store.goldPrices.history.slice(0, 50);
+            try {
+                enqueueGoldApproval(entry);
+            } catch (error) {
+                console.error('تعذر إضافة اعتماد السعر لقائمة الرفع السحابي (سيُحفظ محليًا على أي حال):', error);
+            }
+            persist();
+            console.info('تم اعتماد أسعار الذهب بواسطة ' + entry.approvedBy + ' بتاريخ ' + entry.approvedAt);
+            alert('تم اعتماد السعر بنجاح بواسطة ' + entry.approvedBy + '\n' + formatGoldApprovalTime(entry.approvedAt) + '\nفواتير البيع ستستخدم الآن سعر بيع العيار، وحساب الشراء التلقائي سيستخدم سعر الشراء المعتمد.');
+        }
+
+        async function loadRemoteGoldPrices() {
+            if (!window.MizanDB || typeof window.MizanDB.loadLatestGoldPriceApproval !== 'function') return;
+            try {
+                const remote = await window.MizanDB.loadLatestGoldPriceApproval();
+                if (!remote) return;
+                const local = store.goldPrices.approved;
+                if (local && local.approvedAt === remote.approvedAt) return;
+                const cleanPrices = sanitizeGoldPriceMap(remote.prices);
+                if (!Object.keys(cleanPrices).length) throw new Error('أسعار الاعتماد الواردة من السحابة غير صالحة');
+                const entry = { prices: cleanPrices, approvedBy: String(remote.approvedBy || 'غير مسجل'), approvedAt: String(remote.approvedAt || '') };
+                store.goldPrices.approved = entry;
+                if (!store.goldPrices.history.some(function (item) { return item.approvedAt === entry.approvedAt; })) {
+                    store.goldPrices.history.unshift(entry);
+                }
+                store.goldPrices.draft = cleanPrices;
+                try {
+                    localStorage.setItem(STORE_KEY, JSON.stringify(store));
+                } catch (saveError) {
+                    console.error('تعذر حفظ سعر الذهب المعتمد المحمل من السحابة على هذا الجهاز:', saveError);
+                }
+                renderGoldPriceBoard();
+                renderApprovedPriceNotes();
+                console.info('تم تحميل آخر سعر ذهب معتمد من السحابة بواسطة ' + entry.approvedBy);
+            } catch (error) {
+                console.error('تعذر تحميل أسعار الذهب المعتمدة من السحابة — الاستمرار بالنسخة المحلية:', error);
             }
         }
 

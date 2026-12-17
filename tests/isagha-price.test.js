@@ -6,7 +6,7 @@ import fs from 'node:fs';
 const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 
 test('عنصر سعر iSagha موجود بين اسم البرنامج واسم المحل في الهيدر', () => {
-    const nameIdx = html.indexOf('ميزان جولد PRO');
+    const nameIdx = html.indexOf('Mizan Gold Pro');
     const priceIdx = html.indexOf('id="isagha-price"');
     const storeIdx = html.indexOf('id="current-store-display"');
     assert.ok(nameIdx !== -1 && priceIdx !== -1 && storeIdx !== -1, 'يجب وجود العناصر الثلاثة');

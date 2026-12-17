@@ -117,3 +117,45 @@ test('مقارنة أسعار القرش لتحديد اتجاه السعر', ()
     assert.strictEqual(GoldMath.comparePiastres(583000n, 583000n), 0);
     assert.throws(() => GoldMath.comparePiastres(5830, 5780n), /BigInt/);
 });
+
+test('سعر العيار محسوبًا من عيار 21: × (العيار ÷ 21) بقروش صحيحة', () => {
+    // سعر شراء 21 = 5775.00 ← 24: 6600.00، 18: 4950.00، 14: 3850.00 (مثل لوحة الأسعار المرجعية)
+    assert.strictEqual(GoldMath.priceForKaratFrom21(577500n, 24), 660000n);
+    assert.strictEqual(GoldMath.priceForKaratFrom21(577500n, 21), 577500n);
+    assert.strictEqual(GoldMath.priceForKaratFrom21(577500n, 18), 495000n);
+    assert.strictEqual(GoldMath.priceForKaratFrom21(577500n, 14), 385000n);
+    // سعر بيع 21 = 5825.00 ← 24: 6657.14، 18: 4992.86، 14: 3883.33 (تدوير نصف لأعلى لآخر قرش)
+    assert.strictEqual(GoldMath.priceForKaratFrom21(582500n, 24), 665714n);
+    assert.strictEqual(GoldMath.priceForKaratFrom21(582500n, 18), 499286n);
+    assert.strictEqual(GoldMath.priceForKaratFrom21(582500n, 14), 388333n);
+    assert.throws(() => GoldMath.priceForKaratFrom21('577500', 21), /BigInt/);
+});
+
+test('رفض أسعار وعيارات غير صالحة في حساب العيار من 21', () => {
+    assert.throws(() => GoldMath.priceForKaratFrom21(0n, 18), /أكبر من صفر/);
+    assert.throws(() => GoldMath.priceForKaratFrom21(-100n, 18), /أكبر من صفر/);
+    assert.throws(() => GoldMath.priceForKaratFrom21(577500, 18), /BigInt/);
+    assert.throws(() => GoldMath.priceForKaratFrom21(577500n, 0), /النطاق/);
+    assert.throws(() => GoldMath.priceForKaratFrom21(577500n, 25), /النطاق/);
+    assert.throws(() => GoldMath.priceForKaratFrom21(577500n, 21.5), /عددًا صحيحًا/);
+    assert.throws(() => GoldMath.priceForKaratFrom21(577500n, 'abc'), /عددًا صحيحًا/);
+});
+
+test('قيمة الذهب (وزن × سعر جرام العيار) بقروش صحيحة لحساب الشراء التلقائي', () => {
+    // 10 جرام عيار 21 بسعر شراء 5775.00 = 57750.00 جنيه = 5775000 قرش
+    assert.strictEqual(GoldMath.valuePiastres('10.000', 577500n), 5775000n);
+    // 12.5 جرام عيار 18 بسعر شراء 4950.00 = 61875.00 جنيه
+    assert.strictEqual(GoldMath.valuePiastres('12.500', 495000n), 6187500n);
+    // تدوير نصف لأعلى عند الناتج النهائي فقط: 0.001 جم × 500.00 = 0.5 جنيه
+    assert.strictEqual(GoldMath.valuePiastres('0.001', 50000n), 50n);
+    assert.throws(() => GoldMath.valuePiastres('10.000', 5775), /BigInt/);
+    assert.throws(() => GoldMath.valuePiastres('-1.000', 577500n), /سالب/);
+    assert.throws(() => GoldMath.valuePiastres('10.000', -5n), /سالب/);
+});
+
+test('تحويل القروش لنص جنيه بلا فواصل آلاف لربطه بحقول الإدخال', () => {
+    assert.strictEqual(GoldMath.plainPiastres(577500n), '5775.00');
+    assert.strictEqual(GoldMath.plainPiastres(665714n), '6657.14');
+    assert.strictEqual(GoldMath.plainPiastres(0n), '0.00');
+    assert.throws(() => GoldMath.plainPiastres(5775), /BigInt/);
+});

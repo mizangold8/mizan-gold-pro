@@ -10,6 +10,7 @@ window.MIZAN_SUPABASE = {
         inventory: 'mg_inventory',
         transactions: 'mg_transactions',
         invoiceItems: 'mg_invoice_items',
-        profiles: 'mg_profiles'
+        profiles: 'mg_profiles',
+        goldPrices: 'mg_gold_price_approvals'
     }
 };

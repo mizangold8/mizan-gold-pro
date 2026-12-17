@@ -179,6 +179,55 @@
         return piastres;
     }
 
+    // تحويل قروش صحيحة (BigInt) إلى نص جنيه بلا فواصل آلاف وبخانتين عشريتين، للربط بحقول الإدخال.
+    function plainPiastres(piastres) {
+        if (typeof piastres !== 'bigint') {
+            throw new Error('تحويل القروش يتطلب عددًا صحيحًا دقيقًا (BigInt)');
+        }
+        var neg = piastres < 0n;
+        var abs = neg ? -piastres : piastres;
+        return (neg ? '-' : '') + (abs / 100n).toString() + '.' + (abs % 100n).toString().padStart(2, '0');
+    }
+
+    // سعر جرام عيار معين محسوبًا من سعر جرام عيار 21 (يدوي الأساس):
+    // سعر العيار = سعر 21 × (العيار ÷ 21)، بدقة قروش صحيحة بتدوير نصف لأعلى مرة واحدة.
+    // مثال: سعر بيع 21 = 5825.00 ← عيار 24: 6657.14، عيار 18: 4992.86، عيار 14: 3883.33.
+    function priceForKaratFrom21(base21Piastres, karat) {
+        if (typeof base21Piastres !== 'bigint') {
+            throw new Error('سعر عيار 21 الأساسي يتطلب قروشًا صحيحة دقيقة (BigInt)');
+        }
+        if (base21Piastres <= 0n) {
+            throw new Error('سعر عيار 21 الأساسي يجب أن يكون أكبر من صفر');
+        }
+        var karatValue;
+        if (typeof karat === 'number' && Number.isInteger(karat)) {
+            karatValue = BigInt(karat);
+        } else if (typeof karat === 'bigint') {
+            karatValue = karat;
+        } else if (typeof karat === 'string' && /^\d+$/.test(karat.trim())) {
+            karatValue = BigInt(karat.trim());
+        } else {
+            throw new Error('العيار يجب أن يكون عددًا صحيحًا: ' + karat);
+        }
+        if (karatValue <= 0n || karatValue > 24n) {
+            throw new Error('العيار خارج النطاق المسموح (1 إلى 24): ' + karat);
+        }
+        return divRoundHalfUp(base21Piastres * karatValue, 21n);
+    }
+
+    // قيمة ذهب بالوزن × سعر الجرام بالقروش، كناتج قروش صحيحة (تدوير نصف لأعلى عند الناتج النهائي فقط).
+    // تُستخدم لحساب مبلغ الشراء التلقائي من سعر شراء العيار المعتمد في لوحة الأسعار.
+    function valuePiastres(weightGrams, piastresPerGram) {
+        if (typeof piastresPerGram !== 'bigint') {
+            throw new Error('سعر الجرام يتطلب قروشًا صحيحة دقيقة (BigInt)');
+        }
+        if (piastresPerGram < 0n) {
+            throw new Error('سعر الجرام لا يمكن أن يكون سالبًا');
+        }
+        var scaled = multiplyWeightByPrice(toMilligrams(weightGrams), piastresPerGram);
+        return divRoundHalfUp(scaled, MONEY_SCALE);
+    }
+
     function comparePiastres(a, b) {
         if (typeof a !== 'bigint' || typeof b !== 'bigint') {
             throw new Error('مقارنة الأسعار تتطلب قروشًا صحيحة (BigInt)');
@@ -200,6 +249,9 @@
         formatGrams: formatGrams,
         formatPercent: formatPercent,
         piastresFromExternalPrice: piastresFromExternalPrice,
+        plainPiastres: plainPiastres,
+        priceForKaratFrom21: priceForKaratFrom21,
+        valuePiastres: valuePiastres,
         comparePiastres: comparePiastres
     };
 

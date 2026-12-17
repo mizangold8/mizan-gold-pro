@@ -1,5 +1,5 @@
 // اختبار وظيفي لحساب أوزان الذهب المتاحة في الشاشة الرئيسية:
-// - الأوزان تُجمع من بيانات defaultStore (المخزون المتاحة) ثم تُعدَّل بحركات الذهب
+// - الأوزان تُجمع من بيانات المحل (المخزون المتاحة) ثم تُعدَّل بحركات الذهب
 //   المسجلة في store.transactions: البيع (بيع / فاتورة مبيعات) ينقّص الوزن، والشراء (شراء) يزوّده.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -24,14 +24,25 @@ const code = [
   extractFn('normalizeGoldCategory'),
   extractFn('parseGoldFromTx'),
   extractFn('applyTransactionGoldAdjustment'),
-  extractFn('computeAvailableGoldTotals'),
-  extractFn('defaultStore')
+  extractFn('computeAvailableGoldTotals')
 ].join('\n');
 
-test('حساب الأوزان المتاحة على بيانات defaultStore: السبائك 50، الجنيهات 8، المشغولات صفر بعد بيع 12.5 جرام، كسر 0', () => {
-  const testFn = new Function(code + '\nvar store = defaultStore(); return computeAvailableGoldTotals();');
+// بيانات المحل التجريبية المستخدمة في الاختبار (مثل ما كانت في defaultStore سابقًا)
+const sampleStore = {
+  inventory: [
+    { id: 'inv1', name: 'سبيكة ذهب عيار 24', category: 'السبائك', karat: 24, weight: 50, labor: 25, status: 'متاح' },
+    { id: 'inv2', name: 'جنيه ذهب عيار 21', category: 'الجنيهات', karat: 21, weight: 8, labor: 40, status: 'متاح' },
+    { id: 'inv3', name: 'خاتم مشغولات', category: 'المشغولات الذهبية', karat: 21, weight: 12.5, labor: 75, status: 'متاح' }
+  ],
+  transactions: [
+    { id: 't1', type: 'بيع', gold: '12.5 جرام (المشغولات الذهبية)' }
+  ]
+};
+
+test('حساب الأوزان المتاحة على بيانات المحل التجريبية: السبائك 50، الجنيهات 8، المشغولات صفر بعد بيع 12.5 جرام، كسر 0', () => {
+  const testFn = new Function(code + '\nvar store = ' + JSON.stringify(sampleStore) + '; return computeAvailableGoldTotals();');
   const totals = testFn();
-  assert.strictEqual(totals.bullion, 50, 'السبائك تبقى 50 جرام (لا يوجد حركة شراء على السبائك)');
+  assert.strictEqual(totals.bullion, 50, 'السبائك تبقى 50 جرام');
   assert.strictEqual(totals.coin, 8, 'الجنيهات تبقى 8 جرام');
   assert.strictEqual(totals.scrap, 0, 'الذهب الكسر صفر');
   assert.strictEqual(totals.jewelryByKarat['18'], 0, 'مشغولات عيار 18 صفر');
@@ -40,7 +51,7 @@ test('حساب الأوزان المتاحة على بيانات defaultStore: �
 });
 
 test('شراء يزيد الوزن المتاح في الفئة المعنية (بحالة تجريبية)', () => {
-  const testFn = new Function(code + '\nvar store = defaultStore(); store.transactions.push({ id: \'tX\', type: \'شراء\', gold: \'4 جرام (السبائك)\' }); return computeAvailableGoldTotals();');
+  const testFn = new Function(code + '\nvar store = ' + JSON.stringify(sampleStore) + '; store.transactions.push({ id: \'tX\', type: \'شراء\', gold: \'4 جرام (السبائك)\' }); return computeAvailableGoldTotals();');
   const totals = testFn();
   assert.strictEqual(totals.bullion, 54, 'السبائك تصبح 54 جرام بعد زيادة 4');
   assert.strictEqual(totals.coin, 8, 'الجنيهات لم تتغير');

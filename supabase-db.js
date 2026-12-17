@@ -375,6 +375,65 @@
         return data;
     }
 
+    // اعتماد أسعار الذهب: سجل واحد لكل اعتماد كامل (لقطة أسعار العيارات الأربعة) مع اسم الحساب المعتمِد ووقته.
+    // الأسعار تُمرَّر كنصوص جنيه بخانتين عشريتين وتُعاد تطبيعها هنا بدقة قروش صحيحة قبل الحفظ.
+    function normalizeGoldPricesPayload(prices) {
+        if (!prices || typeof prices !== 'object') throw new Error('أسعار الذهب المعتمدة مفقودة في الحمولة');
+        const clean = {};
+        KARATS.forEach(function (karat) {
+            const row = prices[String(karat)];
+            if (!row || typeof row !== 'object') throw new Error('سعر العيار ' + karat + ' مفقود في اعتماد الأسعار');
+            const buy = plainMoney(row.buy, 'سعر شراء عيار ' + karat);
+            const sell = plainMoney(row.sell, 'سعر بيع عيار ' + karat);
+            if (buy === '0.00' || sell === '0.00') throw new Error('أسعار العيار ' + karat + ' يجب أن تكون أكبر من صفر');
+            clean[String(karat)] = { buy: buy, sell: sell, source: row.source === 'يدوي' ? 'يدوي' : 'تلقائي' };
+        });
+        return clean;
+    }
+
+    async function saveGoldPriceApproval(entry) {
+        try {
+            await ensureReady();
+            if (!entry || typeof entry !== 'object') throw new Error('بيانات اعتماد سعر الذهب مفقودة');
+            const prices = normalizeGoldPricesPayload(entry.prices);
+            const approvedBy = String(entry.approvedBy || 'غير مسجل').trim() || 'غير مسجل';
+            const approvedAtDate = new Date(entry.approvedAt || Date.now());
+            if (isNaN(approvedAtDate.getTime())) throw new Error('تاريخ اعتماد سعر الذهب غير صالح: ' + entry.approvedAt);
+            const row = {
+                store_id: storeId(),
+                prices: prices,
+                approved_by: approvedBy,
+                approved_at: approvedAtDate.toISOString()
+            };
+            const { data, error } = await client.from(cfg().tables.goldPrices).insert(row).select('*').maybeSingle();
+            if (error) throw error;
+            console.info('تم حفظ اعتماد أسعار الذهب في Supabase بواسطة ' + approvedBy + ':', data && data.id);
+            return { ok: true, id: data ? data.id : null };
+        } catch (error) {
+            console.error('فشل حفظ اعتماد أسعار الذهب في Supabase:', error);
+            return { ok: false, error: String(error && error.message ? error.message : error) };
+        }
+    }
+
+    async function loadLatestGoldPriceApproval() {
+        await ensureReady();
+        const { data, error } = await client
+            .from(cfg().tables.goldPrices)
+            .select('*')
+            .eq('store_id', storeId())
+            .order('approved_at', { ascending: false })
+            .order('created_at', { ascending: false })
+            .limit(1)
+            .maybeSingle();
+        if (error) throw error;
+        if (!data) return null;
+        return {
+            prices: normalizeGoldPricesPayload(data.prices),
+            approvedBy: String(data.approved_by || 'غير مسجل'),
+            approvedAt: data.approved_at || data.created_at || ''
+        };
+    }
+
     window.MizanDB = {
         init: init,
         getClient: function () { return client; },
@@ -384,6 +443,8 @@
         signIn: signIn,
         signOut: signOut,
         getMyAccountInfo: getMyAccountInfo,
-        createAccount: createAccount
+        createAccount: createAccount,
+        saveGoldPriceApproval: saveGoldPriceApproval,
+        loadLatestGoldPriceApproval: loadLatestGoldPriceApproval
     };
 })();
