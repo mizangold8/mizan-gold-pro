@@ -178,6 +178,7 @@
         if (t.account) notesParts.push('الطرف: ' + t.account);
         if (goldText) notesParts.push('الذهب: ' + goldText);
         if (t.notes) notesParts.push(String(t.notes));
+        if (t.cashPosted) notesParts.push('تم ترحيل نقدية الفاتورة إلى الرصيد');
         const dateOk = /^\d{4}-\d{2}-\d{2}$/.test(String(t.date || ''));
         const cashPlain = plainMoney(t.cash, 'مبلغ الحركة النقدي');
         return {

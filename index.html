@@ -48,10 +48,22 @@
         
         <!-- لوحة التحكم -->
         <section id="tab-dashboard" class="tab-content space-y-6">
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
                     <p class="text-xs text-slate-500 font-bold">إجمالي السيولة المالية</p>
                     <h3 id="dash-cash" class="text-2xl font-black text-slate-800 mt-2">0.00 ج.م</h3>
+                </div>
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
+                    <p class="text-xs text-slate-500 font-bold">السيولة النقدية</p>
+                    <h3 id="dash-money-cash" class="text-2xl font-black text-slate-800 mt-2">0.00 ج.م</h3>
+                </div>
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
+                    <p class="text-xs text-slate-500 font-bold">المحافظ الإلكترونية</p>
+                    <h3 id="dash-wallet" class="text-2xl font-black text-blue-900 mt-2">0.00 ج.م</h3>
+                </div>
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
+                    <p class="text-xs text-slate-500 font-bold">البنك</p>
+                    <h3 id="dash-bank" class="text-2xl font-black text-blue-700 mt-2">0.00 ج.م</h3>
                 </div>
                 <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
                     <p class="text-xs text-slate-500 font-bold">رصيد السبائك</p>
@@ -62,8 +74,16 @@
                     <h3 id="dash-coin" class="text-2xl font-black text-blue-700 mt-2">0.000 جرام</h3>
                 </div>
                 <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
-                    <p class="text-xs text-slate-500 font-bold">المشغولات الذهبية</p>
-                    <h3 id="dash-jewelry" class="text-2xl font-black text-blue-950 mt-2">0.000 جرام</h3>
+                    <p class="text-xs text-slate-500 font-bold">مشغولات عيار 18</p>
+                    <h3 id="dash-jewelry-18" class="text-2xl font-black text-blue-950 mt-2">0.000 جرام</h3>
+                </div>
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
+                    <p class="text-xs text-slate-500 font-bold">مشغولات عيار 21</p>
+                    <h3 id="dash-jewelry-21" class="text-2xl font-black text-blue-950 mt-2">0.000 جرام</h3>
+                </div>
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
+                    <p class="text-xs text-slate-500 font-bold">مشغولات عيار 14</p>
+                    <h3 id="dash-jewelry-14" class="text-2xl font-black text-blue-950 mt-2">0.000 جرام</h3>
                 </div>
                 <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
                     <p class="text-xs text-slate-500 font-bold">الذهب الكسر</p>
@@ -156,6 +176,11 @@
                             <span class="text-xs font-black text-emerald-900">السداد</span>
                             <span id="inv-paid-cash" class="text-xs font-bold text-emerald-800">نقداً 0.00 ج.م</span>
                         </div>
+                        <select id="inv-payment-method" onchange="updateInvoicePaidLabel()" class="w-full border border-emerald-200 rounded-xl px-3 py-2 text-xs font-bold focus:outline-none focus:border-blue-900 bg-white">
+                            <option value="نقدى" selected>نقدى</option>
+                            <option value="محفظة إلكترونية">محفظة إلكترونية</option>
+                            <option value="بنكى">بنكى</option>
+                        </select>
                         <button onclick="addPaymentMethod()" class="w-full bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold py-2 rounded-xl transition shadow-sm">+ إضافة طريقة سداد</button>
                     </div>
                 </div>
@@ -310,7 +335,7 @@
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
     <script src="supabase-config.js?v=2"></script>
-    <script src="supabase-db.js?v=3"></script>
+    <script src="supabase-db.js?v=4"></script>
     <script src="gold-math.js?v=2"></script>
     <script>
         const STORE_KEY = 'mizan_pro_final_v3';
@@ -609,7 +634,8 @@
                         payment: t.payment_method || 'نقدى',
                         cash: String(t.cash_amount),
                         gold: t.gold_category ? String(t.gold_weight) + ' جم (' + t.gold_category + ')' : '',
-                        notes: t.notes || ''
+                        notes: t.notes || '',
+                        cashPosted: !!(t.notes && String(t.notes).includes('تم ترحيل نقدية الفاتورة إلى الرصيد'))
                     }));
                 }
                 localStorage.setItem(STORE_KEY, JSON.stringify(store));
@@ -645,6 +671,7 @@
                 if (hasRemote) {
                     applyRemoteData(remote);
                     updateSyncStatus('synced');
+                    migrateLegacyInvoiceCashPosting();
                 } else {
                     console.info('قاعدة Supabase فارغة — جارٍ رفع البيانات المحلية الحالية إليها');
                     scheduleSupabaseSync();
@@ -696,17 +723,118 @@
             renderTransactionsList();
         }
 
+        // تهجير وصف التصنيفات المستخدمة في المخزون إلى مصفوفة موحدة لقراءة أي كتلة آمنة.
+        function normalizeGoldCategory(category) {
+            if (category === 'السبائك' || category === 'الجنيهات' || category === 'المشغولات الذهبية' || category === 'الذهب الكسر') return category;
+            return null;
+        }
+
+        // تحليل تفاصيل الذهب الموجودة في نص حركة (مثل: '12.5 جرام (المشغولات الذهبية)')
+        function parseGoldFromTx(tx) {
+            if (!tx || !tx.gold) return { weight: 0, category: null };
+            const text = String(tx.gold);
+            let weight = 0;
+            const wm = text.match(/([\d.]+)\s*جرام/);
+            if (wm) {
+                const n = parseFloat(wm[1]);
+                if (!isNaN(n) && n >= 0) weight = n;
+            }
+            let category = null;
+            for (let i = 0; i < ['السبائك', 'الجنيهات', 'المشغولات الذهبية', 'الذهب الكسر'].length; i++) {
+                if (text.includes(['السبائك', 'الجنيهات', 'المشغولات الذهبية', 'الذهب الكسر'][i])) {
+                    category = ['السبائك', 'الجنيهات', 'المشغولات الذهبية', 'الذهب الكسر'][i];
+                    break;
+                }
+            }
+            return { weight: weight, category: category };
+        }
+
+        function applyTransactionGoldAdjustment(totals, tx) {
+            let parsed;
+            try {
+                parsed = parseGoldFromTx(tx);
+            } catch (error) {
+                console.error('تعذر تحليل تفاصيل الذهب لحركة', tx && tx.id, error);
+                return;
+            }
+            if (!parsed.category || parsed.weight <= 0) return;
+            let reduce = false;
+            if (tx.type === 'بيع' || tx.type === 'فاتورة مبيعات') reduce = true;
+            if (reduce) {
+                if (parsed.category === 'السبائك' && totals.bullion >= parsed.weight) totals.bullion -= parsed.weight;
+                else if (parsed.category === 'الجنيهات' && totals.coin >= parsed.weight) totals.coin -= parsed.weight;
+                else if (parsed.category === 'الذهب الكسر' && totals.scrap >= parsed.weight) totals.scrap -= parsed.weight;
+                if (parsed.category === 'المشغولات الذهبية') {
+                    let applied = 0;
+                    for (let karat in totals.jewelryByKarat) {
+                        if (applied >= parsed.weight) break;
+                        const take = Math.min(totals.jewelryByKarat[karat], parsed.weight - applied);
+                        if (take > 0) { totals.jewelryByKarat[karat] -= take; applied += take; }
+                    }
+                }
+            } else if (tx.type === 'شراء') {
+                if (parsed.category === 'السبائك') totals.bullion += parsed.weight;
+                else if (parsed.category === 'الجنيهات') totals.coin += parsed.weight;
+                else if (parsed.category === 'الذهب الكسر') totals.scrap += parsed.weight;
+                if (parsed.category === 'المشغولات الذهبية') {
+                    for (let karat in totals.jewelryByKarat) totals.jewelryByKarat[karat] += parsed.weight / totals.jewelryByKarat.length;
+                }
+            }
+        }
+
+        function computeAvailableGoldTotals() {
+            let bullion = 0;
+            let coin = 0;
+            let scrap = 0;
+            const jewelryByKarat = { '18': 0, '21': 0, '14': 0 };
+            (store.inventory || []).forEach(function (item) {
+                if (!item || item.status !== 'متاح') return;
+                let weight = 0;
+                try {
+                    weight = Number(String(item.weight).replace(/,/g, '').trim() || '0') || 0;
+                } catch (error) {
+                    console.error('تعذر قراءة وزن الصنف', item && item.name, error);
+                }
+                if (normalizeGoldCategory(item.category) === 'السبائك') bullion += weight;
+                else if (normalizeGoldCategory(item.category) === 'الجنيهات') coin += weight;
+                else if (normalizeGoldCategory(item.category) === 'المشغولات الذهبية') {
+                    const karat = String(item.karat);
+                    if (jewelryByKarat.hasOwnProperty(karat)) jewelryByKarat[karat] += weight;
+                } else if (normalizeGoldCategory(item.category) === 'الذهب الكسر') scrap += weight;
+            });
+            // تطابق الحركات اليومية (البيع ينقّص والشراء يزوّده) مع الأوزان المتاحة.
+            const totals = { bullion: bullion, coin: coin, scrap: scrap, jewelryByKarat: jewelryByKarat };
+            (store.transactions || []).forEach(function (tx) {
+                try {
+                    applyTransactionGoldAdjustment(totals, tx);
+                } catch (error) {
+                    console.error('تعذر تطبيق تفاصيل الذهب لحركة', tx && tx.id, error);
+                }
+            });
+            return { bullion: totals.bullion, coin: totals.coin, scrap: totals.scrap, jewelryByKarat: totals.jewelryByKarat };
+        }
+
         function updateDashboard() {
             let cash = store.accounts.reduce((s, a) => s + (a.cash || 0) + (a.wallet || 0) + (a.bank || 0), 0);
-            let bullion = store.accounts.reduce((s, a) => s + (a.bullion || 0), 0);
-            let coin = store.accounts.reduce((s, a) => s + (a.coin || 0), 0);
-            let jewelry = store.accounts.reduce((s, a) => s + (a.jewelry || 0), 0);
-            let scrap = store.accounts.reduce((s, a) => s + (a.scrap || 0), 0);
+            let moneyCash = store.accounts.reduce((s, a) => s + (a.cash || 0), 0);
+            let walletTotal = store.accounts.reduce((s, a) => s + (a.wallet || 0), 0);
+            let bankTotal = store.accounts.reduce((s, a) => s + (a.bank || 0), 0);
+
+            // أوزان الذهب تُحسب من المخزون المتاحة (الملغومات أو المباعة تسجّل فيها صفرًا) بحسب الكتلة.
+            const goldTotals = computeAvailableGoldTotals();
+            bullion = goldTotals.bullion;
+            coin = goldTotals.coin;
+            scrap = goldTotals.scrap;
 
             document.getElementById('dash-cash').innerText = cash.toLocaleString() + ' ج.م';
+            document.getElementById('dash-money-cash').innerText = moneyCash.toLocaleString() + ' ج.م';
+            document.getElementById('dash-wallet').innerText = walletTotal.toLocaleString() + ' ج.م';
+            document.getElementById('dash-bank').innerText = bankTotal.toLocaleString() + ' ج.م';
             document.getElementById('dash-bullion').innerText = bullion.toFixed(3) + ' جرام';
             document.getElementById('dash-coin').innerText = coin.toFixed(3) + ' جرام';
-            document.getElementById('dash-jewelry').innerText = jewelry.toFixed(3) + ' جرام';
+            document.getElementById('dash-jewelry-18').innerText = goldTotals.jewelryByKarat['18'].toFixed(3) + ' جرام';
+            document.getElementById('dash-jewelry-21').innerText = goldTotals.jewelryByKarat['21'].toFixed(3) + ' جرام';
+            document.getElementById('dash-jewelry-14').innerText = goldTotals.jewelryByKarat['14'].toFixed(3) + ' جرام';
             document.getElementById('dash-scrap').innerText = scrap.toFixed(3) + ' جرام';
         }
 
@@ -987,23 +1115,79 @@
         }
 
         function openTransactionModal() {
-            const type = prompt('نوع الحركة (بيع / شراء / قبض نقدى / صرف نقدى):', 'بيع');
+            const type = prompt('نوع الحركة (بيع / شراء / قبض نقدى / صرف نقدى / تسليم أبونيه / استلام أبونيه / تسليم ورشة / استلام ورشة):', 'بيع');
             if (!type) return;
             const accountName = prompt('اسم الطرف (العميل أو التاجر):', 'محمد أحمد (عميل)');
-            const cash = parseFloat(prompt('المبلغ النقدي (ج.م):', '0'));
+            if (accountName === null) return;
+            const amountText = prompt('المبلغ (ج.م):', '0');
+            if (amountText === null) return;
             const gold = prompt('تفاصيل الذهب والوزن (إن وجد):', '10 جرام المشغولات الذهبية');
+            if (gold === null) return;
+            const paymentRaw = prompt('طريقة الدفع (نقدى / محفظة إلكترونية / بنكى / ذهب):', 'نقدى');
+            if (paymentRaw === null) return;
 
-            store.transactions.unshift({
-                id: newUuid(),
-                date: new Date().toISOString().split('T')[0],
-                type,
-                account: accountName || 'عام',
-                payment: 'نقدى',
-                cash: cash || 0,
-                gold: gold || '',
-                notes: 'حركة يومية'
-            });
-            persist();
+            const payment = normalizePaymentMethod(paymentRaw);
+            if (!payment) {
+                console.error('طريقة دفع حركة يومية غير صحيحة ولن تُسجل الحركة:', paymentRaw);
+                alert('طريقة دفع غير صحيحة: ' + paymentRaw + ' — يجب أن تكون نقدى أو محفظة إلكترونية أو بنكى أو ذهب. لم تُسجل الحركة.');
+                return;
+            }
+
+            let amountPiastres;
+            try {
+                const cleaned = String(amountText).replace(/,/g, '').replace('ج.م', '').trim() || '0';
+                amountPiastres = GoldMath.toPiastres(cleaned);
+            } catch (error) {
+                console.error('مبلغ حركة يومية غير صحيح ولن تُسجل الحركة:', error);
+                alert('المبلغ غير صحيح: ' + error.message + ' — لم تُسجل الحركة.');
+                return;
+            }
+            if (amountPiastres < 0n) {
+                console.error('مبلغ حركة يومية سالب ولن تُسجل الحركة:', amountText);
+                alert('المبلغ لا يمكن أن يكون سالبًا — الاتجاه يُحدد بنوع الحركة (بيع وقبض للإضافة، وشراء وصرف للخصم). لم تُسجل الحركة.');
+                return;
+            }
+
+            try {
+                const creditTypes = ['بيع', 'قبض نقدى', 'فاتورة مبيعات'];
+                const debitTypes = ['شراء', 'صرف نقدى'];
+                const goldOnlyTypes = ['تسليم أبونيه', 'استلام أبونيه', 'تسليم ورشة', 'استلام ورشة'];
+                const txType = type.trim();
+                const tx = {
+                    id: newUuid(),
+                    date: new Date().toISOString().split('T')[0],
+                    type: txType,
+                    account: accountName || 'عام',
+                    payment: payment,
+                    cash: Number((amountPiastres / 100n).toString() + '.' + (amountPiastres % 100n).toString().padStart(2, '0')),
+                    gold: gold || '',
+                    notes: 'حركة يومية'
+                };
+
+                // الترحيل المالي حسب نوع الحركة وقناة الدفع:
+                // بيع وقبض = إضافة، شراء وصرف = خصم، حركات تسليم/استلام الأبونيه والورشة = ذهب فقط بدون ترحيل نقدي، والدفع بالذهب = تسجيل فقط.
+                if (payment !== 'ذهب' && creditTypes.includes(txType)) {
+                    const channel = channelForPayment(payment);
+                    const target = invoiceCashTargetAccount(tx.account, payment);
+                    postPiastresToAccountField(target, channel.field, amountPiastres);
+                    tx.cashPosted = true;
+                    console.info('تم ترحيل حركة ' + txType + ' إضافةً إلى قناة ' + channel.label + ' في حساب:', target.name);
+                } else if (payment !== 'ذهب' && debitTypes.includes(txType)) {
+                    const channel = channelForPayment(payment);
+                    const target = invoiceCashTargetAccount(tx.account, payment);
+                    postPiastresToAccountField(target, channel.field, -amountPiastres);
+                    tx.cashPosted = true;
+                    console.info('تم ترحيل حركة ' + txType + ' خصمًا من قناة ' + channel.label + ' في حساب:', target.name);
+                } else if (payment !== 'ذهب' && !goldOnlyTypes.includes(txType)) {
+                    console.error('نوع حركة غير معروف الاتجاه المالي وسيُسجل بدون ترحيل نقدي:', txType);
+                }
+
+                store.transactions.unshift(tx);
+                persist();
+            } catch (error) {
+                console.error('فشل تسجيل الحركة اليومية:', error);
+                alert('تعذّر تسجيل الحركة: ' + error.message);
+            }
         }
 
         // منطق مبيعات الفاتورة
@@ -1058,7 +1242,7 @@
                 invoiceHasError = false;
                 tbody.innerHTML = `<tr><td colspan="10" class="p-10 text-center text-slate-400">لا توجد أصناف مضافة في الفاتورة بعد</td></tr>`;
                 document.getElementById('inv-grand-total').innerText = '0.00';
-                document.getElementById('inv-paid-cash').innerText = 'نقداً 0.00 ج.م';
+                document.getElementById('inv-paid-cash').innerText = invoicePaidLabel(currentInvoicePaymentMethod()) + ' 0.00 ج.م';
                 return;
             }
 
@@ -1105,7 +1289,7 @@
             invoiceGrandScaled = grandScaled;
             const grandText = GoldMath.formatPounds(grandScaled);
             document.getElementById('inv-grand-total').innerText = grandText + ' ج.م';
-            document.getElementById('inv-paid-cash').innerText = `نقداً ${grandText} ج.م`;
+            document.getElementById('inv-paid-cash').innerText = `${invoicePaidLabel(currentInvoicePaymentMethod())} ${grandText} ج.م`;
         }
 
         function updateItemRow(index, field, value) {
@@ -1140,7 +1324,124 @@
             invoiceItems = [];
             document.getElementById('inv-customer-name').value = '';
             document.getElementById('inv-customer-phone').value = '';
+            const paymentSel = document.getElementById('inv-payment-method');
+            if (paymentSel) paymentSel.value = 'نقدى';
             renderInvoiceTable();
+        }
+
+        const TREASURY_ACCOUNT_NAME = 'خزينة المحل';
+        const WALLET_ACCOUNT_NAME = 'حساب المحافظ الإلكترونية';
+        const BANK_ACCOUNT_NAME = 'حساب البنك';
+
+        // قنوات الدفع المالية الثلاثة وربطها بحقول الأرصدة وحسابات الخزينة المخصصة لها في الشاشة الرئيسية.
+        const PAYMENT_CHANNELS = {
+            'نقدى': { field: 'cash', label: 'السيولة النقدية', treasuryName: TREASURY_ACCOUNT_NAME },
+            'محفظة إلكترونية': { field: 'wallet', label: 'المحافظ الإلكترونية', treasuryName: WALLET_ACCOUNT_NAME },
+            'بنكى': { field: 'bank', label: 'البنك', treasuryName: BANK_ACCOUNT_NAME }
+        };
+
+        function normalizePaymentMethod(value) {
+            const text = String(value || '').trim();
+            if (text === 'نقدى' || text === 'نقدي' || text === 'نقدا' || text === 'كاش') return 'نقدى';
+            if (text === 'محفظة إلكترونية' || text === 'محفظه الكترونيه' || text === 'محفظة' || text === 'محافظ إلكترونية' || text === 'محافظ') return 'محفظة إلكترونية';
+            if (text === 'بنكى' || text === 'بنكي' || text === 'بنك') return 'بنكى';
+            if (text === 'ذهب') return 'ذهب';
+            return null;
+        }
+
+        function channelForPayment(payment) {
+            const normalized = normalizePaymentMethod(payment);
+            return normalized ? (PAYMENT_CHANNELS[normalized] || null) : null;
+        }
+
+        // حساب ترحيل المبلغ حسب قناة الدفع: حساب الطرف المطابق بالاسم إن وُجد في حقل القناة نفسها،
+        // وإلا حساب خزينة القناة المخصص (خزينة المحل / حساب المحافظ الإلكترونية / حساب البنك) ويُنشأ مرة واحدة.
+        function invoiceCashTargetAccount(customerName, payment) {
+            const byName = customerName ? store.accounts.find(a => a.type !== 'خزينة' && a.name === customerName) : null;
+            if (byName) return byName;
+            const channel = channelForPayment(payment || 'نقدى');
+            const treasuryName = channel ? channel.treasuryName : TREASURY_ACCOUNT_NAME;
+            let treasury = store.accounts.find(a => a.type === 'خزينة' && a.name === treasuryName);
+            if (!treasury) {
+                treasury = { id: newUuid(), name: TREASURY_ACCOUNT_NAME, type: 'خزينة', phone: '', cash: 0, wallet: 0, bank: 0, bullion: 0, coin: 0, jewelry: 0, scrap: 0 };
+                treasury.name = treasuryName;
+                store.accounts.unshift(treasury);
+                console.info('تم إنشاء حساب خزينة مخصص لقناة دفع جديدة:', treasuryName);
+            }
+            return treasury;
+        }
+
+        // إضافة مبلغ موقع (قروش صحيحة BigInt) إلى رصيد محدد بدقة تامة بدون أي Floating Point وسيط.
+        function postPiastresToAccountField(account, field, deltaPiastres) {
+            if (!window.GoldMath) throw new Error('مكتبة الحسابات الدقيقة (gold-math.js) غير محمّلة');
+            if (typeof deltaPiastres !== 'bigint') throw new Error('مبلغ الترحيل يتطلب قروشًا صحيحة دقيقة (BigInt)');
+            const rawCurrent = account[field] === undefined || account[field] === null ? '0' : String(account[field]).replace(/,/g, '').replace('ج.م', '').trim();
+            const currentPiastres = GoldMath.parseScaledDecimal(rawCurrent === '' ? '0' : rawCurrent, 2, 'رصيد القناة الحالي');
+            const newPiastres = currentPiastres + deltaPiastres;
+            const neg = newPiastres < 0n;
+            const abs = neg ? -newPiastres : newPiastres;
+            account[field] = Number((neg ? '-' : '') + (abs / 100n).toString() + '.' + (abs % 100n).toString().padStart(2, '0'));
+        }
+
+        // إضافة مبلغ الفاتورة (المقاس BigInt) إلى رصيد قناة الدفع المحددة، افتراضيًا النقدي.
+        function postInvoiceCashToAccount(account, grandScaled, field) {
+            const useField = field || 'cash';
+            const invoicePiastres = GoldMath.divRoundHalfUp(grandScaled, GoldMath.MONEY_SCALE);
+            postPiastresToAccountField(account, useField, invoicePiastres);
+        }
+
+        function currentInvoicePaymentMethod() {
+            const sel = document.getElementById('inv-payment-method');
+            if (!sel) {
+                console.error('عنصر اختيار طريقة دفع الفاتورة (inv-payment-method) غير موجود في شاشة المبيعات');
+                return 'نقدى';
+            }
+            return normalizePaymentMethod(sel.value) || 'نقدى';
+        }
+
+        function invoicePaidLabel(payment) {
+            return payment === 'نقدى' ? 'نقداً' : payment;
+        }
+
+        function updateInvoicePaidLabel() {
+            renderInvoiceTable();
+        }
+
+        function invoiceCashScaledFromTx(tx) {
+            if (tx.totalScaled !== undefined && tx.totalScaled !== null && String(tx.totalScaled) !== '') {
+                return BigInt(String(tx.totalScaled));
+            }
+            const raw = String(tx.cash === undefined || tx.cash === null ? '0' : tx.cash).replace(/,/g, '').replace('ج.م', '').trim();
+            const piastres = GoldMath.parseScaledDecimal(raw === '' ? '0' : raw, 2, 'مبلغ الفاتورة النقدي');
+            return piastres * GoldMath.MONEY_SCALE;
+        }
+
+        // ترحيل رجعي لمرة واحدة: فواتير المبيعات المسجلة قبل إصلاح الترحيل والتي لم تُرحّل نقديتها بعد
+        // تُرحّل الآن إلى حساب العميل المطابق أو خزينة المحل، وتُعلّم بـ cashPosted حتى لا تتكرر أبدًا.
+        function migrateLegacyInvoiceCashPosting() {
+            let credited = 0;
+            try {
+                store.transactions.forEach(tx => {
+                    if (!tx || tx.type !== 'فاتورة مبيعات' || tx.cashPosted) return;
+                    try {
+                        const target = invoiceCashTargetAccount(tx.account || 'عميل نقدي', tx.payment || 'نقدى');
+                        const legacyChannel = channelForPayment(tx.payment || 'نقدى');
+                        postInvoiceCashToAccount(target, invoiceCashScaledFromTx(tx), legacyChannel ? legacyChannel.field : 'cash');
+                        tx.cashPosted = true;
+                        credited++;
+                        console.info('تم ترحيل نقدية فاتورة مبيعات سابقة إلى رصيد:', target.name);
+                    } catch (txError) {
+                        console.error('تعذر ترحيل نقدية فاتورة مبيعات سابقة وستُعاد المحاولة في الفتح التالي، الفاتورة:', tx && tx.id, txError);
+                    }
+                });
+            } catch (error) {
+                console.error('فشل ترحيل نقدية فواتير المبيعات السابقة:', error);
+                return;
+            }
+            if (credited > 0) {
+                console.info('تم ترحيل نقدية ' + credited + ' فاتورة مبيعات سابقة إلى الأرصدة، وإجمالي السيولة في الشاشة الرئيسية سيتحدث الآن');
+                persist();
+            }
         }
 
         function saveInvoice() {
@@ -1161,17 +1462,25 @@
                 const invoiceTxId = newUuid();
                 const invoiceSnapshot = invoiceItems.map(i => ({ ...i }));
                 // ترحيل للحركات اليومية
-                store.transactions.unshift({
+                const invoicePayment = currentInvoicePaymentMethod();
+                const invoiceTx = {
                     id: invoiceTxId,
                     date: new Date().toISOString().split('T')[0],
                     type: 'فاتورة مبيعات',
                     account: customerName,
-                    payment: 'نقدى',
+                    payment: invoicePayment,
                     cash: GoldMath.formatPounds(invoiceGrandScaled),
                     totalScaled: invoiceGrandScaled.toString(),
                     gold: invoiceItems.map(i => `${i.weight}جم (${i.name})`).join(', '),
                     notes: 'مبيعات عميل - هاتف: ' + customerPhone
-                });
+                };
+                store.transactions.unshift(invoiceTx);
+
+                // ترحيل مبلغ البيع إلى قناة الدفع المختارة (نقدي/محفظة إلكترونية/بنك) حتى تتأثر كروت الشاشة الرئيسية
+                const invoiceChannel = channelForPayment(invoicePayment);
+                const cashTarget = invoiceCashTargetAccount(customerName, invoicePayment);
+                postInvoiceCashToAccount(cashTarget, invoiceGrandScaled, invoiceChannel ? invoiceChannel.field : 'cash');
+                invoiceTx.cashPosted = true;
 
                 // تحديث حالة المخزون إلى مباع
                 invoiceItems.forEach(item => {
@@ -1311,6 +1620,7 @@
 
         initIsaghaPrice();
 
+        migrateLegacyInvoiceCashPosting();
         initCloudData();
 
         try {
