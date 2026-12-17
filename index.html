@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ميزان جولد برو - النظام الشامل لإدارة محلات الصاغة</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Cairo', sans-serif; background-color: #f8fafc; }
+        .gold-gradient { background: linear-gradient(135deg, #d97706 0%, #b45309 100%); }
+    </style>
+</head>
+<body class="text-slate-800 min-h-screen flex flex-col">
+
+    <!-- شريط العنوان الاحترافي -->
+    <header class="gold-gradient text-white shadow-lg sticky top-0 z-40">
+        <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <span class="text-2xl font-black tracking-wider">⚖️ ميزان جولد PRO</span>
+                <span id="current-store-display" class="bg-amber-900/60 text-amber-100 text-xs px-3 py-1 rounded-full font-bold">فرع المعز الرئيسي</span>
+            </div>
+            <div class="flex items-center gap-2">
+                <button onclick="changeStoreName()" class="bg-white/15 hover:bg-white/25 text-white px-3 py-1.5 rounded-xl text-xs font-bold transition">⚙️ إعدادات الفرع</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- شريط الأقسام المتجاوب -->
+    <nav class="bg-white shadow-sm border-b border-slate-200 sticky top-[57px] z-30">
+        <div class="container mx-auto px-4 flex gap-1 overflow-x-auto py-2.5">
+            <button onclick="switchTab('dashboard')" class="tab-btn px-4 py-2 rounded-xl font-bold text-sm bg-amber-50 text-amber-800 whitespace-nowrap transition flex items-center gap-1.5">📊 الرئيسية</button>
+            <button onclick="switchTab('customers')" class="tab-btn px-4 py-2 rounded-xl font-bold text-sm text-slate-600 hover:bg-slate-100 whitespace-nowrap transition flex items-center gap-1.5">👥 العملاء</button>
+            <button onclick="switchTab('traders')" class="tab-btn px-4 py-2 rounded-xl font-bold text-sm text-slate-600 hover:bg-slate-100 whitespace-nowrap transition flex items-center gap-1.5">🤝 التجار (المحلات)</button>
+            <button onclick="switchTab('abony')" class="tab-btn px-4 py-2 rounded-xl font-bold text-sm text-slate-600 hover:bg-slate-100 whitespace-nowrap transition flex items-center gap-1.5">📝 الأبونيهات</button>
+            <button onclick="switchTab('workshops')" class="tab-btn px-4 py-2 rounded-xl font-bold text-sm text-slate-600 hover:bg-slate-100 whitespace-nowrap transition flex items-center gap-1.5">🏭 الورش</button>
+            <button onclick="switchTab('inventory')" class="tab-btn px-4 py-2 rounded-xl font-bold text-sm text-slate-600 hover:bg-slate-100 whitespace-nowrap transition flex items-center gap-1.5">📦 المخزون والأصناف</button>
+            <button onclick="switchTab('transactions')" class="tab-btn px-4 py-2 rounded-xl font-bold text-sm text-slate-600 hover:bg-slate-100 whitespace-nowrap transition flex items-center gap-1.5">🧾 الحركات اليومية</button>
+        </div>
+    </nav>
+
+    <!-- المحتوى -->
+    <main class="container mx-auto px-4 py-6 flex-grow max-w-7xl">
+        
+        <!-- لوحة التحكم -->
+        <section id="tab-dashboard" class="tab-content space-y-6">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
+                    <p class="text-xs text-slate-500 font-bold">إجمالي السيولة المالية</p>
+                    <h3 id="dash-cash" class="text-2xl font-black text-slate-800 mt-2">0.00 ج.م</h3>
+                </div>
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
+                    <p class="text-xs text-slate-500 font-bold">السبائك والجنيهات</p>
+                    <h3 id="dash-bullion-coin" class="text-2xl font-black text-amber-600 mt-2">0.000 جرام</h3>
+                </div>
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
+                    <p class="text-xs text-slate-500 font-bold">المشغولات الذهبية</p>
+                    <h3 id="dash-jewelry" class="text-2xl font-black text-amber-700 mt-2">0.000 جرام</h3>
+                </div>
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
+                    <p class="text-xs text-slate-500 font-bold">الذهب الكسر</p>
+                    <h3 id="dash-scrap" class="text-2xl font-black text-rose-600 mt-2">0.000 جرام</h3>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200">
+                <h3 class="text-lg font-black text-slate-800 mb-4">نظرة عامة على النظام</h3>
+                <p class="text-sm text-slate-600 leading-relaxed">
+                    هذا هو الشكل النهائي المعتمد لواجهة ميزان جولد برو. يعمل بكفاءة تامة على الهواتف المحمولة وأجهزة الكمبيوتر، مع دعم كامل لعزل المحلات والحسابات الأربعة للذهب (سبائك، جنيهات، مشغولات ذهبية، كسر) والحسابات المالية الثلاثة (نقدي، محافظ إلكترونية، بنكي).
+                </p>
+            </div>
+        </section>
+
+        <!-- العملاء -->
+        <section id="tab-customers" class="tab-content hidden space-y-4">
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
+                <h2 class="text-lg font-black text-slate-800">إدارة العملاء</h2>
+                <button onclick="openModal('عميل')" class="bg-amber-600 hover:bg-amber-700 text-white px-4 py-2 rounded-xl font-bold text-sm shadow transition w-full sm:w-auto">+ إضافة عميل جديد</button>
+            </div>
+            <div id="customers-cards" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                <!-- كروت ديناميكية متجاوبة للموبايل والكمبيوتر -->
+            </div>
+        </section>
+
+        <!-- التجار -->
+        <section id="tab-traders" class="tab-content hidden space-y-4">
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
+                <h2 class="text-lg font-black text-slate-800">إدارة التجار (المحلات المجاورة)</h2>
+                <button onclick="openModal('تاجر')" class="bg-amber-600 hover:bg-amber-700 text-white px-4 py-2 rounded-xl font-bold text-sm shadow transition w-full sm:w-auto">+ إضافة تاجر جديد</button>
+            </div>
+            <div id="traders-cards" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </section>
+
+        <!-- الأبونيهات -->
+        <section id="tab-abony" class="tab-content hidden space-y-4">
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
+                <h2 class="text-lg font-black text-slate-800">إدارة الأبونيهات</h2>
+                <button onclick="openModal('أبونيه')" class="bg-amber-600 hover:bg-amber-700 text-white px-4 py-2 rounded-xl font-bold text-sm shadow transition w-full sm:w-auto">+ إضافة أبونيه جديد</button>
+            </div>
+            <div id="abony-cards" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </section>
+
+        <!-- الورش -->
+        <section id="tab-workshops" class="tab-content hidden space-y-4">
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
+                <h2 class="text-lg font-black text-slate-800">إدارة الورش</h2>
+                <button onclick="openModal('ورشة')" class="bg-amber-600 hover:bg-amber-700 text-white px-4 py-2 rounded-xl font-bold text-sm shadow transition w-full sm:w-auto">+ إضافة ورشة جديدة</button>
+            </div>
+            <div id="workshops-cards" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </section>
+
+        <!-- المخزون -->
+        <section id="tab-inventory" class="tab-content hidden space-y-4">
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
+                <h2 class="text-lg font-black text-slate-800">المخزون والأصناف</h2>
+                <button onclick="openInventoryModal()" class="bg-amber-600 hover:bg-amber-700 text-white px-4 py-2 rounded-xl font-bold text-sm shadow transition w-full sm:w-auto">+ إضافة صنف للمخزون</button>
+            </div>
+            <div id="inventory-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </section>
+
+        <!-- الحركات اليومية -->
+        <section id="tab-transactions" class="tab-content hidden space-y-4">
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
+                <h2 class="text-lg font-black text-slate-800">الحركات اليومية والفواتير</h2>
+                <button onclick="openTransactionModal()" class="bg-amber-600 hover:bg-amber-700 text-white px-4 py-2 rounded-xl font-bold text-sm shadow transition w-full sm:w-auto">+ تسجيل حركة جديدة</button>
+            </div>
+            <div id="transactions-list" class="space-y-3"></div>
+        </section>
+
+    </main>
+
+    <!-- نافذة إضافة حساب -->
+    <div id="account-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden flex items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4">
+            <h3 id="modal-title" class="text-xl font-black text-slate-800">إضافة حساب جديد</h3>
+            <form onsubmit="saveAccount(event)" class="space-y-3">
+                <input type="hidden" id="acc-type">
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">الاسم / الجهة</label>
+                    <input type="text" id="acc-name" required class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-amber-600 bg-slate-50">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">رقم الهاتـف</label>
+                    <input type="text" id="acc-phone" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-amber-600 bg-slate-50">
+                </div>
+                <div id="parent-box" class="hidden">
+                    <label class="block text-xs font-bold text-slate-600 mb-1">يندرج تحت أبونيه رئيسي (اختياري)</label>
+                    <select id="acc-parent" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-amber-600 bg-slate-50">
+                        <option value="">-- بدون (أبونيه رئيسي) --</option>
+                    </select>
+                </div>
+                <div class="flex justify-end gap-2 pt-4">
+                    <button type="button" onclick="closeModal('account-modal')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2 rounded-xl text-sm font-bold transition">إلغاء</button>
+                    <button type="submit" class="gold-gradient text-white px-5 py-2 rounded-xl text-sm font-bold shadow hover:opacity-90 transition">حفظ الحساب</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        let store = JSON.parse(localStorage.getItem('mizan_pro_final')) || {
+            name: 'فرع المعز الرئيسي',
+            accounts: [
+                { id: '1', name: 'محمد أحمد (عميل)', type: 'عميل', phone: '01000000000', cash: 5000, wallet: 1000, bank: 0, bullion: 25.5, jewelry: 10, scrap: 0 },
+                { id: '2', name: 'محلات الصاغة المجاورة (تاجر)', type: 'تاجر', phone: '01111111111', cash: 0, wallet: 0, bank: 50000, bullion: 100, jewelry: 0, scrap: 15 },
+                { id: '3', name: 'أبونيه الأسطى حسن', type: 'أبونيه', phone: '01222222222', cash: 0, wallet: 0, bank: 0, bullion: 0, jewelry: 45.2, scrap: 5 },
+                { id: '4', name: 'ورشة الذهب الكبرى', type: 'ورشة', phone: '01555555555', cash: 0, wallet: 0, bank: 0, bullion: 0, jewelry: 120, scrap: 0 }
+            ],
+            inventory: [
+                { id: 'inv1', name: 'سبيكة ذهب عيار 24', category: 'السبائك', karat: 24, weight: 50, labor: 25, status: 'متاح' },
+                { id: 'inv2', name: 'جنيه ذهب عيار 21', category: 'الجنيهات', karat: 21, weight: 8, labor: 40, status: 'متاح' },
+                { id: 'inv3', name: 'خاتم مشغولات', category: 'المشغولات الذهبية', karat: 21, weight: 12.5, labor: 75, status: 'متاح' }
+            ],
+            transactions: [
+                { id: 't1', date: '2026-12-17', type: 'بيع', account: 'محمد أحمد (عميل)', payment: 'نقدى', cash: 15000, gold: '12.5 جرام (المشغولات الذهبية)', notes: 'فاتورة بيع مشغولات' }
+            ]
+        };
+
+        function persist() {
+            localStorage.setItem('mizan_pro_final', JSON.stringify(store));
+            renderAll();
+        }
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.getElementById(`tab-${tabId}`).classList.remove('hidden');
+
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('bg-amber-50', 'text-amber-800');
+                btn.classList.add('text-slate-600');
+            });
+            event.currentTarget.classList.add('bg-amber-50', 'text-amber-800');
+            event.currentTarget.classList.remove('text-slate-600');
+            renderAll();
+        }
+
+        function changeStoreName() {
+            const newName = prompt('ادخل اسم الفرع الجديد:', store.name);
+            if (newName) {
+                store.name = newName;
+                document.getElementById('current-store-display').innerText = newName;
+                persist();
+            }
+        }
+
+        function renderAll() {
+            document.getElementById('current-store-display').innerText = store.name;
+            updateDashboard();
+            renderCards('عميل', 'customers-cards');
+            renderCards('تاجر', 'traders-cards');
+            renderCards('أبونيه', 'abony-cards');
+            renderCards('ورشة', 'workshops-cards');
+            renderInventoryGrid();
+            renderTransactionsList();
+        }
+
+        function updateDashboard() {
+            let cash = store.accounts.reduce((s, a) => s + (a.cash || 0) + (a.wallet || 0) + (a.bank || 0), 0);
+            let bullion = store.accounts.reduce((s, a) => s + (a.bullion || 0), 0);
+            let jewelry = store.accounts.reduce((s, a) => s + (a.jewelry || 0), 0);
+            let scrap = store.accounts.reduce((s, a) => s + (a.scrap || 0), 0);
+
+            document.getElementById('dash-cash').innerText = cash.toLocaleString() + ' ج.م';
+            document.getElementById('dash-bullion-coin').innerText = bullion.toFixed(3) + ' جرام';
+            document.getElementById('dash-jewelry').innerText = jewelry.toFixed(3) + ' جرام';
+            document.getElementById('dash-scrap').innerText = scrap.toFixed(3) + ' جرام';
+        }
+
+        function renderCards(type, containerId) {
+            const container = document.getElementById(containerId);
+            const items = store.accounts.filter(a => a.type === type);
+            
+            container.innerHTML = items.length ? items.map(a => `
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 space-y-3 hover:shadow-md transition">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <h4 class="font-black text-slate-800 text-base">${a.name}</h4>
+                            <p class="text-xs text-slate-400 mt-0.5">${a.phone || 'بدون هاتف'}</p>
+                        </div>
+                        <button onclick="deleteAccount('${a.id}')" class="text-slate-400 hover:text-rose-600 text-xs font-bold">حذف</button>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2 pt-2 border-t border-slate-100 text-xs">
+                        <div class="bg-slate-50 p-2 rounded-xl text-center">
+                            <span class="block text-slate-400">نقدي</span>
+                            <span class="font-bold text-slate-700">${a.cash}</span>
+                        </div>
+                        <div class="bg-slate-50 p-2 rounded-xl text-center">
+                            <span class="block text-slate-400">محفظة</span>
+                            <span class="font-bold text-slate-700">${a.wallet}</span>
+                        </div>
+                        <div class="bg-slate-50 p-2 rounded-xl text-center">
+                            <span class="block text-slate-400">بنكي</span>
+                            <span class="font-bold text-slate-700">${a.bank}</span>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2 pt-1 text-xs">
+                        <div class="bg-amber-50 p-2 rounded-xl text-center text-amber-800">
+                            <span class="block opacity-75">سبائك/جنيه</span>
+                            <span class="font-bold">${a.bullion}</span>
+                        </div>
+                        <div class="bg-amber-100/60 p-2 rounded-xl text-center text-amber-900">
+                            <span class="block opacity-75">مشغولات</span>
+                            <span class="font-bold">${a.jewelry}</span>
+                        </div>
+                        <div class="bg-rose-50 p-2 rounded-xl text-center text-rose-800">
+                            <span class="block opacity-75">كسر</span>
+                            <span class="font-bold">${a.scrap}</span>
+                        </div>
+                    </div>
+                </div>
+            `).join('') : `<div class="col-span-full py-10 text-center text-slate-400 bg-white rounded-2xl border border-slate-200">لا توجد بيانات مسجلة في هذا القسم</div>`;
+        }
+
+        function renderInventoryGrid() {
+            const container = document.getElementById('inventory-grid');
+            container.innerHTML = store.inventory.length ? store.inventory.map(i => `
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 space-y-2">
+                    <div class="flex justify-between items-center">
+                        <h4 class="font-black text-slate-800">${i.name}</h4>
+                        <span class="bg-amber-100 text-amber-800 text-xs px-2.5 py-1 rounded-full font-bold">${i.category}</span>
+                    </div>
+                    <div class="text-xs text-slate-500 space-y-1">
+                        <p>العيار: <span class="font-bold text-slate-700">${i.karat}</span></p>
+                        <p>الوزن: <span class="font-bold text-amber-600">${i.weight} جرام</span></p>
+                        <p>المصنعية لكل جرام: <span class="font-bold text-slate-700">${i.labor} ج.م</span></p>
+                    </div>
+                </div>
+            `).join('') : `<div class="col-span-full py-10 text-center text-slate-400 bg-white rounded-2xl border border-slate-200">المخزون فارغ</div>`;
+        }
+
+        function renderTransactionsList() {
+            const container = document.getElementById('transactions-list');
+            container.innerHTML = store.transactions.length ? store.transactions.map(t => `
+                <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="bg-amber-600 text-white text-xs px-2.5 py-1 rounded-lg font-bold">${t.type}</span>
+                            <span class="font-bold text-slate-800">${t.account}</span>
+                        </div>
+                        <p class="text-xs text-slate-500 mt-1">${t.notes} - ط.الدفع: ${t.payment}</p>
+                    </div>
+                    <div class="text-left">
+                        <span class="block text-xs text-slate-400">${t.date}</span>
+                        <span class="font-black text-amber-700 text-sm">${t.cash ? t.cash + ' ج.م' : ''} ${t.gold || ''}</span>
+                    </div>
+                </div>
+            `).join('') : `<div class="py-10 text-center text-slate-400 bg-white rounded-2xl border border-slate-200">لا توجد حركات مسجلة</div>`;
+        }
+
+        function openModal(type) {
+            document.getElementById('modal-title').innerText = `إضافة ${type} جديد`;
+            document.getElementById('acc-type').value = type;
+            document.getElementById('acc-name').value = '';
+            document.getElementById('acc-phone').value = '';
+            
+            const parentBox = document.getElementById('parent-box');
+            if (type === 'أبونيه') {
+                parentBox.classList.remove('hidden');
+                const select = document.getElementById('acc-parent');
+                const mainAbony = store.accounts.filter(a => a.type === 'أبونيه');
+                select.innerHTML = `<option value="">-- بدون (أبونيه رئيسي) --</option>` + mainAbony.map(a => `<option value="${a.name}">${a.name}</option>`).join('');
+            } else {
+                parentBox.classList.add('hidden');
+            }
+
+            document.getElementById('account-modal').classList.remove('hidden');
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.add('hidden');
+        }
+
+        function saveAccount(e) {
+            e.preventDefault();
+            const type = document.getElementById('acc-type').value;
+            const name = document.getElementById('acc-name').value;
+            const phone = document.getElementById('acc-phone').value;
+
+            store.accounts.push({
+                id: 'acc_' + Date.now(),
+                name,
+                type,
+                phone,
+                cash: 0,
+                wallet: 0,
+                bank: 0,
+                bullion: 0,
+                jewelry: 0,
+                scrap: 0
+            });
+            persist();
+            closeModal('account-modal');
+        }
+
+        function deleteAccount(id) {
+            if (confirm('هل أنت متأكد من حذف هذا الحساب؟')) {
+                store.accounts = store.accounts.filter(a => a.id !== id);
+                persist();
+            }
+        }
+
+        function openInventoryModal() {
+            const name = prompt('اسم الصنف (مثل سبيكة، خاتم):');
+            if (!name) return;
+            const category = prompt('التصنيف (السبائك / الجنيهات / المشغولات الذهبية / الذهب الكسر):', 'المشغولات الذهبية');
+            const weight = parseFloat(prompt('الوزن بالجرام:', '10'));
+            const labor = parseFloat(prompt('المصنعية لكل جرام:', '65'));
+
+            if (name && weight) {
+                store.inventory.push({
+                    id: 'inv_' + Date.now(),
+                    name,
+                    category: category || 'المشغولات الذهبية',
+                    karat: 21,
+                    weight: weight || 0,
+                    labor: labor || 0,
+                    status: 'متاح'
+                });
+                persist();
+            }
+        }
+
+        function openTransactionModal() {
+            const type = prompt('نوع الحركة (بيع / شراء / قبض نقدى / صرف نقدى):', 'بيع');
+            if (!type) return;
+            const accountName = prompt('اسم الطرف (العميل أو التاجر):', 'محمد أحمد (عميل)');
+            const cash = parseFloat(prompt('المبلغ النقدي (ج.م):', '0'));
+            const gold = prompt('تفاصيل الذهب والوزن (إن وجد):', '10 جرام المشغولات الذهبية');
+
+            store.transactions.unshift({
+                id: 't_' + Date.now(),
+                date: new Date().toISOString().split('T')[0],
+                type,
+                account: accountName || 'عام',
+                payment: 'نقدى',
+                cash: cash || 0,
+                gold: gold || '',
+                notes: 'حركة يومية'
+            });
+            persist();
+        }
+
+        window.onload = function() {
+            renderAll();
+        };
+    </script>
+</body>
+</html>

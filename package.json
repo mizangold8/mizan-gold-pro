@@ -1,0 +1,21 @@
+{
+  "name": "mizan-gold-pro",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "نظام محاسبة محلات ومصانع الذهب والصاغة - برو",
+  "main": "index.js",
+  "scripts": {
+    "test": "node --test tests/*.test.js"
+  },
+  "keywords": [
+    "gold",
+    "accounting",
+    "pwa",
+    "صاغة",
+    "ذهب"
+  ],
+  "author": "Gold Accounting Team",
+  "license": "MIT",
+  "dependencies": {},
+  "devDependencies": {}
+}
