@@ -44,14 +44,18 @@
         
         <!-- لوحة التحكم -->
         <section id="tab-dashboard" class="tab-content space-y-6">
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
                 <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
                     <p class="text-xs text-slate-500 font-bold">إجمالي السيولة المالية</p>
                     <h3 id="dash-cash" class="text-2xl font-black text-slate-800 mt-2">0.00 ج.م</h3>
                 </div>
                 <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
-                    <p class="text-xs text-slate-500 font-bold">السبائك والجنيهات</p>
-                    <h3 id="dash-bullion-coin" class="text-2xl font-black text-amber-600 mt-2">0.000 جرام</h3>
+                    <p class="text-xs text-slate-500 font-bold">رصيد السبائك</p>
+                    <h3 id="dash-bullion" class="text-2xl font-black text-amber-600 mt-2">0.000 جرام</h3>
+                </div>
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
+                    <p class="text-xs text-slate-500 font-bold">رصيد الجنيهات</p>
+                    <h3 id="dash-coin" class="text-2xl font-black text-amber-500 mt-2">0.000 جرام</h3>
                 </div>
                 <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
                     <p class="text-xs text-slate-500 font-bold">المشغولات الذهبية</p>
@@ -161,10 +165,10 @@
         let store = JSON.parse(localStorage.getItem('mizan_pro_final')) || {
             name: 'فرع المعز الرئيسي',
             accounts: [
-                { id: '1', name: 'محمد أحمد (عميل)', type: 'عميل', phone: '01000000000', cash: 5000, wallet: 1000, bank: 0, bullion: 25.5, jewelry: 10, scrap: 0 },
-                { id: '2', name: 'محلات الصاغة المجاورة (تاجر)', type: 'تاجر', phone: '01111111111', cash: 0, wallet: 0, bank: 50000, bullion: 100, jewelry: 0, scrap: 15 },
-                { id: '3', name: 'أبونيه الأسطى حسن', type: 'أبونيه', phone: '01222222222', cash: 0, wallet: 0, bank: 0, bullion: 0, jewelry: 45.2, scrap: 5 },
-                { id: '4', name: 'ورشة الذهب الكبرى', type: 'ورشة', phone: '01555555555', cash: 0, wallet: 0, bank: 0, bullion: 0, jewelry: 120, scrap: 0 }
+                { id: '1', name: 'محمد أحمد (عميل)', type: 'عميل', phone: '01000000000', cash: 5000, wallet: 1000, bank: 0, bullion: 25.5, coin: 10, jewelry: 10, scrap: 0 },
+                { id: '2', name: 'محلات الصاغة المجاورة (تاجر)', type: 'تاجر', phone: '01111111111', cash: 0, wallet: 0, bank: 50000, bullion: 100, coin: 50, jewelry: 0, scrap: 15 },
+                { id: '3', name: 'أبونيه الأسطى حسن', type: 'أبونيه', phone: '01222222222', cash: 0, wallet: 0, bank: 0, bullion: 0, coin: 0, jewelry: 45.2, scrap: 5 },
+                { id: '4', name: 'ورشة الذهب الكبرى', type: 'ورشة', phone: '01555555555', cash: 0, wallet: 0, bank: 0, bullion: 0, coin: 0, jewelry: 120, scrap: 0 }
             ],
             inventory: [
                 { id: 'inv1', name: 'سبيكة ذهب عيار 24', category: 'السبائك', karat: 24, weight: 50, labor: 25, status: 'متاح' },
@@ -217,11 +221,13 @@
         function updateDashboard() {
             let cash = store.accounts.reduce((s, a) => s + (a.cash || 0) + (a.wallet || 0) + (a.bank || 0), 0);
             let bullion = store.accounts.reduce((s, a) => s + (a.bullion || 0), 0);
+            let coin = store.accounts.reduce((s, a) => s + (a.coin || 0), 0);
             let jewelry = store.accounts.reduce((s, a) => s + (a.jewelry || 0), 0);
             let scrap = store.accounts.reduce((s, a) => s + (a.scrap || 0), 0);
 
             document.getElementById('dash-cash').innerText = cash.toLocaleString() + ' ج.م';
-            document.getElementById('dash-bullion-coin').innerText = bullion.toFixed(3) + ' جرام';
+            document.getElementById('dash-bullion').innerText = bullion.toFixed(3) + ' جرام';
+            document.getElementById('dash-coin').innerText = coin.toFixed(3) + ' جرام';
             document.getElementById('dash-jewelry').innerText = jewelry.toFixed(3) + ' جرام';
             document.getElementById('dash-scrap').innerText = scrap.toFixed(3) + ' جرام';
         }
@@ -253,18 +259,22 @@
                             <span class="font-bold text-slate-700">${a.bank}</span>
                         </div>
                     </div>
-                    <div class="grid grid-cols-3 gap-2 pt-1 text-xs">
+                    <div class="grid grid-cols-4 gap-2 pt-1 text-xs">
                         <div class="bg-amber-50 p-2 rounded-xl text-center text-amber-800">
-                            <span class="block opacity-75">سبائك/جنيه</span>
-                            <span class="font-bold">${a.bullion}</span>
+                            <span class="block opacity-75">سبائك</span>
+                            <span class="font-bold">${a.bullion || 0}</span>
+                        </div>
+                        <div class="bg-amber-100 p-2 rounded-xl text-center text-amber-900">
+                            <span class="block opacity-75">جنيهات</span>
+                            <span class="font-bold">${a.coin || 0}</span>
                         </div>
                         <div class="bg-amber-100/60 p-2 rounded-xl text-center text-amber-900">
                             <span class="block opacity-75">مشغولات</span>
-                            <span class="font-bold">${a.jewelry}</span>
+                            <span class="font-bold">${a.jewelry || 0}</span>
                         </div>
                         <div class="bg-rose-50 p-2 rounded-xl text-center text-rose-800">
                             <span class="block opacity-75">كسر</span>
-                            <span class="font-bold">${a.scrap}</span>
+                            <span class="font-bold">${a.scrap || 0}</span>
                         </div>
                     </div>
                 </div>
@@ -345,6 +355,7 @@
                 wallet: 0,
                 bank: 0,
                 bullion: 0,
+                coin: 0,
                 jewelry: 0,
                 scrap: 0
             });
