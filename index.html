@@ -633,9 +633,14 @@
         // تعديل دالة switchTab لتحديث شاشة المبيعات عند فتحها
         const oldSwitchTab = switchTab;
         switchTab = function(tabId) {
-            oldSwitchTab(tabId);
-            if (tabId === 'sales') {
-                initSalesTab();
+            try {
+                oldSwitchTab(tabId);
+                if (tabId === 'sales') {
+                    initSalesTab();
+                }
+            } catch (error) {
+                console.error('خطأ في التنقل بين الأقسام:', error);
+                alert('حدث خطأ أثناء فتح القسم. يرجى إعادة تحميل الصفحة.');
             }
         };
 </body>
