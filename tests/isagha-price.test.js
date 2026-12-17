@@ -31,3 +31,28 @@ test('الكود يربط نقطة النهاية الرسمية لعيار 21 �
     assert.match(html, /setInterval\([^)]*ISAGHA_REFRESH_MS/, 'يجب وجود تحديث دوري للسعر');
     assert.match(html, /selling_price/, 'يجب قراءة selling_price من رد iSagha');
 });
+
+test('السعر بسعرين: شراء على اليمين وبيع على اليسار داخل الكبسولة', () => {
+    const buyIdx = html.indexOf('id="isagha-buy-value"');
+    const sellIdx = html.indexOf('id="isagha-sell-value"');
+    assert.ok(buyIdx !== -1 && sellIdx !== -1, 'يجب وجود عنصري سعر شراء وسعر بيع');
+    // في الاتجاه RTL العنصر الأول يظهر على اليمين: الشراء أولًا ثم البيع إلى يساره
+    assert.ok(buyIdx < sellIdx, 'ترتيب DOM يجب أن يكون شراء (يمين) ثم بيع (يسار)');
+    const pillStart = html.lastIndexOf('<a', buyIdx);
+    const pillEnd = html.indexOf('</a>', buyIdx);
+    const pillContent = html.slice(pillStart, pillEnd);
+    assert.match(pillContent, /شراء/, 'يجب ظهور كلمة شراء بجانب سعر الشراء');
+    assert.match(pillContent, /بيع/, 'يجب ظهور كلمة بيع بجانب سعر البيع');
+    // كود العرض يجب أن يقرأ السعرين من رد iSagha
+    assert.match(html, /buying_price/, 'يجب قراءة buying_price من رد iSagha');
+    assert.match(html, /getElementById\('isagha-buy-value'\)/, 'يجب ربط قيمة الشراء بعنصرها');
+    assert.match(html, /getElementById\('isagha-sell-value'\)/, 'يجب ربط قيمة البيع بعنصرها');
+});
+
+test('الكتابة بدون توهّج أو ظلال لتكون واضحة (اللون الفسفوري فقط)', () => {
+    const priceIdx = html.indexOf('id="isagha-price"');
+    const tag = html.slice(html.lastIndexOf('<a', priceIdx), html.indexOf('>', priceIdx));
+    assert.ok(!tag.includes('text-shadow'), 'يجب إزالة text-shadow من كبسولة السعر');
+    assert.ok(!tag.includes('shadow-['), 'يجب إزالة توهّج الظل (box-shadow) من كبسولة السعر');
+    assert.match(tag, /color:#00FF41/i, 'يبقى اللون الفسفوري نفسه للنص');
+});
