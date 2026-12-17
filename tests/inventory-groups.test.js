@@ -52,14 +52,14 @@ test('كارت الصنف يعرض الصورة والباركود والحال�
 
 test('نموذج إضافة صنف كامل بلا نوافذ نصية قديمة', () => {
     assert.match(html, /id="inventory-modal"/, 'يجب وجود نافذة إضافة صنف');
-    for (const id of ['inv-name', 'inv-category', 'inv-karat', 'inv-weight', 'inv-labor', 'inv-barcode', 'inv-photo']) {
+    for (const id of ['inv-name', 'inv-category', 'inv-karat', 'inv-weight', 'inv-labor-percent', 'inv-labor-min-percent', 'inv-barcode', 'inv-photo']) {
         assert.ok(html.includes('id="' + id + '"'), 'يجب وجود حقل ' + id);
     }
     const open = fnBody('openInventoryModal');
     assert.ok(!open.includes('prompt('), 'فتح النموذج يجب ألا يستخدم نوافذ نصية');
     const save = fnBody('saveInventoryItem');
     assert.match(save, /GoldMath\.toMilligrams\(weightText\)/, 'الوزن يُتحقق بدقة مليجرامات');
-    assert.match(save, /GoldMath\.toPiastres\(laborText\)/, 'المصنعية تُتحقق بدقة قروش');
+    assert.match(save, /parseScaledDecimal\(.*نسبة المصنعية/, 'المصنعية تُتحقق كنسبة مئوية بدقة منزلتين');
     assert.match(save, /metal: isSilver \? 'فضة' : 'ذهب'/, 'الفضة تُحفظ كمعدن مستقل');
     assert.match(save, /karat: karat/, 'عيار الصنف يُحفظ معه');
     assert.match(save, /readItemPhotoAsDataUrl/, 'صورة الصنف تُقرأ وتُصغّر قبل الحفظ');

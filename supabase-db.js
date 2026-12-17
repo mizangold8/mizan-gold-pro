@@ -156,6 +156,8 @@
             karat: isSilver ? 0 : karatValue,
             barcode: item.barcode ? String(item.barcode) : null,
             photo: item.photo ? String(item.photo) : null,
+            labor_percent: item.laborPercent === undefined || item.laborPercent === null || item.laborPercent === '' ? null : plainMoney(item.laborPercent, 'نسبة مصنعية الصنف'),
+            labor_min_percent: item.laborMinPercent === undefined || item.laborMinPercent === null || item.laborMinPercent === '' ? null : plainMoney(item.laborMinPercent, 'الحد الأدنى لنسبة مصنعية الصنف'),
             weight: plainGrams(item.weight, 'وزن الصنف'),
             labor_per_gram: plainMoney(item.labor, 'المصنعية لكل جرام'),
             status: item.status === 'مباع' ? 'مباع' : 'متاح',
@@ -281,7 +283,9 @@
             if (!Array.isArray(items) || !items.length) throw new Error('لا توجد بنود لحفظها في الفاتورة');
             if (!window.GoldMath) throw new Error('مكتبة الحسابات الدقيقة (gold-math.js) غير محمّلة');
             const rows = items.map(item => {
-                const calc = window.GoldMath.invoiceRow(item.weight, item.goldPrice, item.laborAmount);
+                const calc = (item.laborPercent !== undefined && item.laborPercent !== null && item.laborPercent !== '')
+                    ? window.GoldMath.invoiceRowPercent(item.weight, item.goldPrice, item.laborPercent)
+                    : window.GoldMath.invoiceRow(item.weight, item.goldPrice, item.laborAmount);
                 return {
                     transaction_id: txId,
                     store_id: storeId(),
@@ -442,6 +446,50 @@
         };
     }
 
+    // التحقق من كلمة مرور صاحب المحل لاعتماد تخفيض المصنعية تحت الحد الأدنى عند البيع:
+    // تسجيل دخول مؤقت بعميل منفصل لا يمس جلسة المستخدم الحالي، ثم يُغلق فورًا.
+    // يُقبل فقط حساب صاحب محل (shop_owner) لنفس المحل الافتراضي — حتى لو كان الدخول الحالي بصاحب المحل نفسه.
+    async function verifyShopOwnerCredentials(email, password) {
+        try {
+            await ensureReady();
+            if (!window.supabase || typeof window.supabase.createClient !== 'function') {
+                throw new Error('مكتبة Supabase JS غير محمّلة من CDN');
+            }
+            const cleanEmail = String(email || '').trim().toLowerCase();
+            if (!cleanEmail) throw new Error('بريد صاحب المحل مفقود للتحقق من الموافقة');
+            if (!password) throw new Error('كلمة مرور صاحب المحل مفقودة للتحقق من الموافقة');
+            const verifyClient = window.supabase.createClient(cfg().url, cfg().anonKey, {
+                auth: { persistSession: false, autoRefreshToken: false, storageKey: 'mizan-owner-verify-session' }
+            });
+            const { data, error } = await verifyClient.auth.signInWithPassword({ email: cleanEmail, password: password });
+            if (error) {
+                console.error('رفض التحقق من بيانات صاحب المحل (بيانات دخول غير صحيحة):', error.message);
+                return { ok: false, error: 'بيانات صاحب المحل المدخلة غير صحيحة' };
+            }
+            const userId = data && data.user ? data.user.id : null;
+            const { data: profile, error: profileError } = await verifyClient
+                .from(cfg().tables.profiles)
+                .select('role,store_id')
+                .eq('id', userId)
+                .maybeSingle();
+            await verifyClient.auth.signOut();
+            if (profileError) throw profileError;
+            if (!profile || profile.role !== 'shop_owner') {
+                console.error('محاولة موافقة مصنعية بحساب ليس صاحب محل:', cleanEmail);
+                return { ok: false, error: 'الحساب المدخل ليس حساب صاحب محل لهذا البرنامج' };
+            }
+            if (profile.store_id && profile.store_id !== storeId()) {
+                console.error('محاولة موافقة مصنعية بصاحب محل من محل آخر:', cleanEmail);
+                return { ok: false, error: 'حساب صاحب المحل المدخل لا يخص هذا المحل' };
+            }
+            console.info('تم التحقق من موافقة صاحب المحل على تخفيض المصنعية:', cleanEmail);
+            return { ok: true, email: cleanEmail };
+        } catch (error) {
+            console.error('فشل التحقق من بيانات صاحب المحل:', error);
+            return { ok: false, error: String(error && error.message ? error.message : error) };
+        }
+    }
+
     window.MizanDB = {
         init: init,
         getClient: function () { return client; },
@@ -453,6 +501,7 @@
         getMyAccountInfo: getMyAccountInfo,
         createAccount: createAccount,
         saveGoldPriceApproval: saveGoldPriceApproval,
-        loadLatestGoldPriceApproval: loadLatestGoldPriceApproval
+        loadLatestGoldPriceApproval: loadLatestGoldPriceApproval,
+        verifyShopOwnerCredentials: verifyShopOwnerCredentials
     };
 })();

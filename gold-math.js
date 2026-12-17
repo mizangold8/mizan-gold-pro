@@ -217,6 +217,52 @@
 
     // قيمة ذهب بالوزن × سعر الجرام بالقروش، كناتج قروش صحيحة (تدوير نصف لأعلى عند الناتج النهائي فقط).
     // تُستخدم لحساب مبلغ الشراء التلقائي من سعر شراء العيار المعتمد في لوحة الأسعار.
+    // مصنعية الجرام بالقروش من نسبة مئوية من سعر جرام الذهب: سعر الجرام × النسبة ÷ 100، بنصف لأعلى لآخر قرش.
+    // النسبة تُمرَّر بمقياس المئة (7.50% = 750) الناتج عن parseScaledDecimal(text, 2).
+    function laborPerGramPiastres(piastresPerGram, percentHundredths) {
+        if (typeof piastresPerGram !== 'bigint' || typeof percentHundredths !== 'bigint') {
+            throw new Error('حساب مصنعية النسبة يتطلب قروشًا صحيحة دقيقة (BigInt)');
+        }
+        if (piastresPerGram < 0n) {
+            throw new Error('سعر الجرام لا يمكن أن يكون سالبًا');
+        }
+        if (percentHundredths < 0n) {
+            throw new Error('نسبة المصنعية لا يمكن أن تكون سالبة');
+        }
+        return divRoundHalfUp(piastresPerGram * percentHundredths, 10000n);
+    }
+
+    // النسبة المئوية (بمقياس المئة) المستنتجة من مبلغ مصنعية جرام قديم وسعر الجرام، للعرض والترحيل فقط.
+    function percentHundredthsFromPerGram(laborPiastres, piastresPerGram) {
+        if (typeof laborPiastres !== 'bigint' || typeof piastresPerGram !== 'bigint') {
+            throw new Error('استنتاج نسبة المصنعية يتطلب قروشًا صحيحة دقيقة (BigInt)');
+        }
+        if (laborPiastres < 0n || piastresPerGram < 0n) {
+            throw new Error('المصنعية وسعر الجرام لا يمكن أن يكونا سالبين');
+        }
+        if (piastresPerGram === 0n) {
+            throw new Error('لا يمكن استنتاج نسبة المصنعية من سعر جرام صفري');
+        }
+        return divRoundHalfUp(laborPiastres * 10000n, piastresPerGram);
+    }
+
+    // سطر فاتورة بنسبة مصنعية: قيمة الذهب × الوزن بدقة، ومبلغ المصنعية = قيمة الذهب × النسبة ÷ 100 بمقياس BigInt واحد.
+    function invoiceRowPercent(weightGrams, goldPricePerGram, laborPercent) {
+        var weightMg = toMilligrams(weightGrams);
+        var goldPricePiastres = toPiastres(goldPricePerGram);
+        var percentHundredths = parseScaledDecimal(laborPercent, 2, 'نسبة المصنعية');
+        if (percentHundredths < 0n) {
+            throw new Error('نسبة المصنعية لا يمكن أن تكون سالبة');
+        }
+        var goldScaled = multiplyWeightByPrice(weightMg, goldPricePiastres);
+        var laborScaled = divRoundHalfUp(goldScaled * percentHundredths, 10000n);
+        return {
+            goldScaled: goldScaled,
+            laborScaled: laborScaled,
+            totalScaled: goldScaled + laborScaled
+        };
+    }
+
     function valuePiastres(weightGrams, piastresPerGram) {
         if (typeof piastresPerGram !== 'bigint') {
             throw new Error('سعر الجرام يتطلب قروشًا صحيحة دقيقة (BigInt)');
@@ -252,6 +298,9 @@
         plainPiastres: plainPiastres,
         priceForKaratFrom21: priceForKaratFrom21,
         valuePiastres: valuePiastres,
+        laborPerGramPiastres: laborPerGramPiastres,
+        percentHundredthsFromPerGram: percentHundredthsFromPerGram,
+        invoiceRowPercent: invoiceRowPercent,
         comparePiastres: comparePiastres
     };
 

@@ -3,11 +3,11 @@
  * أصول التطبيق الثابتة: كاش ثم تحديث بالخلفية. أي فشل يُسجَّل في الكونسول بوضوح. */
 'use strict';
 
-var CACHE_NAME = 'mizan-gold-pro-v1';
+var CACHE_NAME = 'mizan-gold-pro-v2';
 var APP_SHELL = [
     './',
     './index.html',
-    './gold-math.js?v=3',
+    './gold-math.js?v=4',
     './supabase-config.js?v=2',
     './supabase-db.js?v=4',
     './manifest.webmanifest',
@@ -72,7 +72,7 @@ self.addEventListener('fetch', function (event) {
     }
 
     event.respondWith(
-        caches.match(request, { ignoreSearch: true }).then(function (cached) {
+        caches.match(request).then(function (cached) {
             var network = fetch(request).then(function (response) {
                 if (response && response.ok) {
                     var copy = response.clone();

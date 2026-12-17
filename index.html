@@ -18,6 +18,11 @@
         body { font-family: 'Cairo', sans-serif; background-color: #F1F5F9; }
         .gold-gradient { background: linear-gradient(135deg, #1D2739 0%, #141D2B 100%); }
         .price-hero { background: linear-gradient(135deg, #31435F 0%, #24344D 100%); }
+        @media print {
+            body * { visibility: hidden; }
+            #barcode-print-label, #barcode-print-label * { visibility: visible; }
+            #barcode-print-label { position: fixed; top: 0; left: 0; margin: 0; }
+        }
         .btn-3d { background: linear-gradient(180deg, #F1DC9A 0%, #D4AF37 55%, #B8912A 100%); color: #000; border: 2px solid #D4AF37; box-shadow: 0 5px 0 #7A5C14, 0 9px 16px rgba(0,0,0,.45); transform: translateY(0); transition: transform .08s ease, box-shadow .08s ease, background .15s ease; }
         .btn-3d:hover { background: linear-gradient(180deg, #F7E8B8 0%, #E9CF7A 55%, #D4AF37 100%); }
         .btn-3d:active { transform: translateY(4px); box-shadow: 0 1px 0 #7A5C14, 0 4px 8px rgba(0,0,0,.45); }
@@ -240,7 +245,7 @@
                                         <th class="p-3">الوزن (جم)</th>
                                         <th class="p-3">سعر الذهب</th>
                                         <th class="p-3">قيمة الذهب</th>
-                                        <th class="p-3">نسبة المصنعية</th>
+                                        <th class="p-3">المصنعية (%)</th>
                                         <th class="p-3">مبلغ المصنعية</th>
                                         <th class="p-3">الإجمالي</th>
                                         <th class="p-3 text-center">حذف</th>
@@ -446,13 +451,20 @@
                         <input type="number" step="0.001" min="0" id="inv-weight" required class="w-full border border-[#D4AF37]/40 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-[#D4AF37] bg-slate-800/60" dir="ltr">
                     </div>
                     <div>
-                        <label class="block text-xs font-bold text-[#D4AF37]/80 mb-1">المصنعية لكل جرام (ج.م)</label>
-                        <input type="number" step="0.01" min="0" id="inv-labor" value="0" class="w-full border border-[#D4AF37]/40 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-[#D4AF37] bg-slate-800/60" dir="ltr">
+                        <label class="block text-xs font-bold text-[#D4AF37]/80 mb-1">المصنعية (%)</label>
+                        <input type="number" step="0.01" min="0" id="inv-labor-percent" value="0" class="w-full border border-[#D4AF37]/40 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-[#D4AF37] bg-slate-800/60" dir="ltr">
                     </div>
                 </div>
                 <div>
-                    <label class="block text-xs font-bold text-[#D4AF37]/80 mb-1">الباركود (اختياري)</label>
-                    <input type="text" id="inv-barcode" autocomplete="off" class="w-full border border-[#D4AF37]/40 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-[#D4AF37] bg-slate-800/60" dir="ltr">
+                    <label class="block text-xs font-bold text-[#D4AF37]/80 mb-1">الحد الأدنى للمصنعية (%)</label>
+                    <input type="number" step="0.01" min="0" id="inv-labor-min-percent" value="0" class="w-full border border-[#D4AF37]/40 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-[#D4AF37] bg-slate-800/60" dir="ltr">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-[#D4AF37]/80 mb-1">الباركود</label>
+                    <div class="flex gap-2">
+                        <input type="text" id="inv-barcode" autocomplete="off" class="w-full border border-[#D4AF37]/40 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-[#D4AF37] bg-slate-800/60" dir="ltr">
+                        <button type="button" onclick="generateItemBarcode()" class="btn-3d-secondary bg-slate-700 text-[#D4AF37] px-3 py-2 rounded-xl text-xs font-bold whitespace-nowrap">توليد باركود فريد</button>
+                    </div>
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-[#D4AF37]/80 mb-1">صورة الصنف (اختياري)</label>
@@ -466,10 +478,32 @@
         </div>
     </div>
 
+    <!-- معاينة طباعة باركود قطعة المصوغات قبل تنفيذ الطباعة -->
+    <div id="barcode-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden flex items-center justify-center p-4 z-50">
+        <div class="gold-gradient border-2 border-[#D4AF37] rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4 text-[#D4AF37]">
+            <h3 class="text-lg font-black text-[#D4AF37]">معاينة طباعة باركود الصنف</h3>
+            <p class="text-[11px] text-[#D4AF37]/80 leading-relaxed">هذه معاينة الملصق قبل الطباعة — مقاسه مناسب للصق بدوران حول القطعة الذهبية.</p>
+            <div id="barcode-print-label" style="width:55mm;background:#fff;color:#111;border:1px solid #D4AF37;padding:3mm;text-align:center;margin:0 auto;">
+                <div id="barcode-label-shop" class="font-black" style="font-size:4mm;">—</div>
+                <div id="barcode-label-name" style="font-size:3.2mm;font-weight:700;">—</div>
+                <div id="barcode-label-meta" style="font-size:3mm;">—</div>
+                <svg id="barcode-svg" style="width:100%;height:12mm;display:block;"></svg>
+                <div id="barcode-fallback-bars" style="display:none;height:12mm;align-items:stretch;justify-content:center;gap:1px;"></div>
+                <div id="barcode-label-value" dir="ltr" style="font-size:3mm;font-weight:700;letter-spacing:1px;">—</div>
+            </div>
+            <p id="barcode-print-warning" class="hidden text-xs font-bold text-[#F1DC9A] leading-relaxed"></p>
+            <div class="btn-group flex justify-end gap-2 pt-2">
+                <button type="button" onclick="closeModal('barcode-modal')" class="btn-3d-secondary bg-slate-700 hover:bg-slate-600 text-[#D4AF37] px-4 py-2 rounded-xl text-sm font-bold transition">إغلاق</button>
+                <button type="button" onclick="printBarcodeLabel()" class="btn-3d px-5 py-2 rounded-xl text-sm font-bold">🖨️ طباعة</button>
+            </div>
+        </div>
+    </div>
+
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
     <script src="supabase-config.js?v=2"></script>
     <script src="supabase-db.js?v=4"></script>
-    <script src="gold-math.js?v=3"></script>
+    <script src="gold-math.js?v=4"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
     <script>
         const STORE_KEY = 'mizan_pro_final_v3';
         const LEGACY_STORE_KEY = 'mizan_pro_final_v2';
@@ -747,7 +781,7 @@
                     }));
                 }
                 if (remote.inventory && remote.inventory.length) {
-                    store.inventory = remote.inventory.map(i => ({ ...i, weight: Number(i.weight || 0), labor: Number(i.labor_per_gram || 0) }));
+                    store.inventory = remote.inventory.map(i => ({ ...i, weight: Number(i.weight || 0), labor: Number(i.labor_per_gram || 0), laborPercent: i.labor_percent !== null && i.labor_percent !== undefined ? String(i.labor_percent) : null, laborMinPercent: i.labor_min_percent !== null && i.labor_min_percent !== undefined ? String(i.labor_min_percent) : null, barcode: i.barcode || null, photo: i.photo || null }));
                 }
                 if (remote.transactions && remote.transactions.length) {
                     store.transactions = remote.transactions.map(t => ({
@@ -1039,7 +1073,7 @@
                 return;
             }
             const items = (store.inventory || []).filter(function (item) {
-                return inventoryGroupFilter === 'all' || inventoryGroupOf(item) === inventoryGroupFilter;
+                return item.status === 'متاح' && (inventoryGroupFilter === 'all' || inventoryGroupOf(item) === inventoryGroupFilter);
             });
             container.innerHTML = items.length ? items.map(function (item) {
                 const group = inventoryGroupOf(item);
@@ -1050,6 +1084,9 @@
                 const barcodeHtml = item.barcode
                     ? '<p>الباركود: <span dir="ltr" class="font-bold text-slate-700">' + escapeHtmlText(item.barcode) + '</span></p>'
                     : '';
+                const laborDisplay = (item.laborPercent !== undefined && item.laborPercent !== null && item.laborPercent !== '')
+                    ? escapeHtmlText(item.laborPercent) + '%' + (item.laborMinPercent ? ' (حد أدنى ' + escapeHtmlText(item.laborMinPercent) + '%)' : '')
+                    : escapeHtmlText(item.labor) + ' ج.م/جرام';
                 const sellButton = item.status === 'متاح' && !isSilver
                     ? '<button onclick="sellInventoryItem(\'' + item.id + '\')" class="btn-3d px-3 py-1.5 rounded-lg text-xs font-bold">بيع</button>'
                     : '';
@@ -1063,11 +1100,12 @@
                     '<div class="text-xs text-slate-500 space-y-1">' +
                     '<p>العيار: <span class="font-bold text-slate-700">' + (isSilver ? 'فضة' : escapeHtmlText(item.karat)) + '</span></p>' +
                     '<p>الوزن: <span class="font-bold text-slate-800">' + escapeHtmlText(item.weight) + ' جرام</span></p>' +
-                    '<p>المصنعية لكل جرام: <span class="font-bold text-slate-700">' + escapeHtmlText(item.labor) + ' ج.م</span></p>' +
+                    '<p>المصنعية: <span class="font-bold text-slate-700">' + laborDisplay + '</span></p>' +
                     barcodeHtml +
                     '<p>الحالة: <span class="font-bold text-slate-700">' + escapeHtmlText(item.status) + '</span></p>' +
                     '</div>' +
                     '<div class="flex gap-2 pt-1">' + sellButton +
+                    '<button onclick="openBarcodePrint(\'' + item.id + '\')" class="btn-3d-secondary bg-slate-700 text-[#D4AF37] px-3 py-1.5 rounded-lg text-xs font-bold">🖨️ طباعة الباركود</button>' +
                     '<button onclick="deleteInventoryItem(\'' + item.id + '\')" class="btn-3d-secondary bg-slate-700 text-[#D4AF37] px-3 py-1.5 rounded-lg text-xs font-bold">حذف</button>' +
                     '</div></div></div>';
             }).join('') : '<div class="col-span-full py-10 text-center text-slate-400 bg-white rounded-2xl border border-slate-200">لا توجد أصناف في هذه المجموعة بعد — أضف صنفًا من زرار الإضافة بالأعلى</div>';
@@ -1426,7 +1464,7 @@
         }
 
         function openInventoryModal() {
-            const fields = ['inv-name', 'inv-weight', 'inv-labor', 'inv-barcode', 'inv-photo'];
+            const fields = ['inv-name', 'inv-weight', 'inv-labor-percent', 'inv-labor-min-percent', 'inv-barcode', 'inv-photo'];
             fields.forEach(function (id) {
                 const el = document.getElementById(id);
                 if (el) el.value = '';
@@ -1476,6 +1514,33 @@
             });
         }
 
+        function generateUniqueBarcodeValue(existingBarcodes, stamp) {
+            const stampNumber = Number(stamp);
+            if (!Number.isFinite(stampNumber) || stampNumber <= 0) {
+                throw new Error('ختم توليد الباركود غير صالح: ' + stamp);
+            }
+            const base = 'MG' + stampNumber.toString(36).toUpperCase();
+            const existing = Array.isArray(existingBarcodes) ? existingBarcodes : [];
+            let candidate = base;
+            let suffix = 0;
+            while (existing.includes(candidate)) {
+                suffix++;
+                candidate = base + '-' + suffix;
+            }
+            return candidate;
+        }
+
+        function generateItemBarcode() {
+            const input = document.getElementById('inv-barcode');
+            if (!input) {
+                console.error('حقل الباركود (inv-barcode) غير موجود لتوليد باركود فريد');
+                return;
+            }
+            const existing = store.inventory.map(function (item) { return item.barcode; }).filter(Boolean);
+            input.value = generateUniqueBarcodeValue(existing, Date.now());
+            console.info('تم توليد باركود فريد للصنف الجديد:', input.value);
+        }
+
         async function saveInventoryItem(e) {
             e.preventDefault();
             try {
@@ -1484,11 +1549,20 @@
                 const category = document.getElementById('inv-category').value;
                 const isSilver = category === 'سبائك فضة';
                 const weightText = document.getElementById('inv-weight').value.trim();
-                const laborText = document.getElementById('inv-labor').value.trim() || '0';
                 const weightMg = GoldMath.toMilligrams(weightText);
                 if (weightMg <= 0n) throw new Error('وزن الصنف يجب أن يكون أكبر من صفر');
-                const laborPiastres = GoldMath.toPiastres(laborText);
-                if (laborPiastres < 0n) throw new Error('المصنعية لا يمكن أن تكون سالبة');
+                let laborPercentText = null;
+                let laborMinPercentText = null;
+                if (!isSilver) {
+                    const laborPercentHundredths = GoldMath.parseScaledDecimal(document.getElementById('inv-labor-percent').value.trim(), 2, 'نسبة المصنعية');
+                    if (laborPercentHundredths < 0n) throw new Error('نسبة المصنعية لا يمكن أن تكون سالبة');
+                    const minText = document.getElementById('inv-labor-min-percent').value.trim();
+                    const laborMinHundredths = minText === '' ? null : GoldMath.parseScaledDecimal(minText, 2, 'الحد الأدنى لنسبة المصنعية');
+                    if (laborMinHundredths !== null && laborMinHundredths < 0n) throw new Error('الحد الأدنى لنسبة المصنعية لا يمكن أن يكون سالبًا');
+                    if (laborMinHundredths !== null && laborMinHundredths > laborPercentHundredths) throw new Error('الحد الأدنى للمصنعية لا يمكن أن يكون أكبر من نسبة المصنعية نفسها');
+                    laborPercentText = GoldMath.formatPounds(laborPercentHundredths * GoldMath.MONEY_SCALE).replace(/,/g, '');
+                    laborMinPercentText = laborMinHundredths === null ? null : GoldMath.formatPounds(laborMinHundredths * GoldMath.MONEY_SCALE).replace(/,/g, '');
+                }
                 const karat = isSilver ? 0 : Number(document.getElementById('inv-karat').value);
                 const barcode = document.getElementById('inv-barcode').value.trim();
                 if (barcode && store.inventory.some(function (item) { return item.barcode === barcode; })) {
@@ -1509,7 +1583,9 @@
                     metal: isSilver ? 'فضة' : 'ذهب',
                     karat: karat,
                     weight: Number(weightText),
-                    labor: Number(laborText),
+                    labor: 0,
+                    laborPercent: laborPercentText,
+                    laborMinPercent: laborMinPercentText,
                     barcode: barcode || null,
                     photo: photo,
                     status: 'متاح'
@@ -1521,6 +1597,91 @@
                 console.error('فشل حفظ صنف المصوغات الجديد:', error);
                 alert('تعذر حفظ الصنف: ' + error.message);
             }
+        }
+
+        function drawFallbackBarcodeBars(value) {
+            const svg = document.getElementById('barcode-svg');
+            const wrap = document.getElementById('barcode-fallback-bars');
+            if (svg) { svg.style.display = 'none'; svg.innerHTML = ''; }
+            if (!wrap) {
+                console.error('حاوية نمط الباركود الاحتياطي (barcode-fallback-bars) غير موجودة');
+                return;
+            }
+            wrap.innerHTML = '';
+            wrap.style.display = 'flex';
+            const text = String(value);
+            const widths = [];
+            for (let i = 0; i < text.length; i++) {
+                const code = text.charCodeAt(i);
+                for (let bit = 7; bit >= 0; bit--) {
+                    widths.push(((code >> bit) & 1) ? 3 : 1);
+                }
+                widths.push(1);
+            }
+            widths.forEach(function (w) {
+                const bar = document.createElement('span');
+                bar.style.cssText = 'background:#111;width:' + w + 'px;display:block;';
+                wrap.appendChild(bar);
+            });
+            const warning = document.getElementById('barcode-print-warning');
+            if (warning) {
+                warning.classList.remove('hidden');
+                warning.textContent = 'تنبيه: مكتبة الباركود غير متاحة حاليًا فظهر نمط احتياطي توضيحي فقط — أعد فتح المعاينة عند توفر الاتصال لطباعة باركود قابل للمسح الضوئي.';
+            }
+        }
+
+        function openBarcodePrint(id) {
+            const item = store.inventory.find(function (i) { return i.id === id; });
+            if (!item) {
+                console.error('قطعة المصوغات المطلوب طباعة باركودها غير موجودة:', id);
+                alert('حدث خطأ: الصنف المطلوب طباعة باركوده غير موجود. أعد تحميل الصفحة.');
+                return;
+            }
+            const shopEl = document.getElementById('barcode-label-shop');
+            const nameEl = document.getElementById('barcode-label-name');
+            const metaEl = document.getElementById('barcode-label-meta');
+            const valueEl = document.getElementById('barcode-label-value');
+            const svg = document.getElementById('barcode-svg');
+            const fallback = document.getElementById('barcode-fallback-bars');
+            const warning = document.getElementById('barcode-print-warning');
+            if (!shopEl || !nameEl || !metaEl || !valueEl || !svg || !fallback || !warning) {
+                console.error('عناصر معاينة طباعة الباركود غير مكتملة في الصفحة');
+                return;
+            }
+            const group = inventoryGroupOf(item);
+            shopEl.textContent = store.name;
+            nameEl.textContent = item.name;
+            metaEl.textContent = (group === 'silver' ? 'فضة' : 'عيار ' + item.karat) + ' · الوزن: ' + item.weight + ' جرام';
+            warning.classList.add('hidden');
+            fallback.style.display = 'none';
+            fallback.innerHTML = '';
+            svg.style.display = 'block';
+            svg.innerHTML = '';
+            if (!item.barcode) {
+                valueEl.textContent = 'بدون باركود';
+                svg.style.display = 'none';
+                warning.classList.remove('hidden');
+                warning.textContent = 'هذا الصنف بلا باركود مسجل — عدّله أولًا بإضافة باركود أو توليد باركود فريد من نموذج الإضافة ثم أعد الطباعة.';
+                console.error('طباعة باركود لصنف بلا باركود مسجل:', item.name);
+            } else {
+                valueEl.textContent = item.barcode;
+                if (window.JsBarcode) {
+                    try {
+                        window.JsBarcode(svg, item.barcode, { format: 'CODE128', width: 2, height: 60, displayValue: false, margin: 0 });
+                    } catch (error) {
+                        console.error('تعذر رسم باركود الصنف بمكتبة CODE128 وسيظهر النمط الاحتياطي:', error);
+                        drawFallbackBarcodeBars(item.barcode);
+                    }
+                } else {
+                    console.error('مكتبة JsBarcode غير محمّلة — سيظهر نمط احتياطي توضيحي بدل الباركود القابل للمسح');
+                    drawFallbackBarcodeBars(item.barcode);
+                }
+            }
+            document.getElementById('barcode-modal').classList.remove('hidden');
+        }
+
+        function printBarcodeLabel() {
+            window.print();
         }
 
         function sellInventoryItem(id) {
@@ -1692,6 +1853,18 @@
 
             // سعر الذهب من لوحة الأسعار المعتمدة: فاتورة البيع تستخدم سعر بيع نفس العيار.
             const sellPriceText = approvedGoldPriceText(item.karat, 'بيع');
+            // المصنعية تُستدعى تلقائيًا من القطعة: نسبتها المحفوظة أو مستنتجة من مبلغ مصنعيتها القديم لكل جرام.
+            const goldPricePiastres = GoldMath.toPiastres(sellPriceText);
+            let laborPercentText;
+            let laborMinPercentText = null;
+            if (item.laborPercent !== undefined && item.laborPercent !== null && item.laborPercent !== '') {
+                laborPercentText = GoldMath.formatPounds(GoldMath.parseScaledDecimal(String(item.laborPercent), 2, 'نسبة مصنعية الصنف') * GoldMath.MONEY_SCALE).replace(/,/g, '');
+                laborMinPercentText = (item.laborMinPercent === undefined || item.laborMinPercent === null || item.laborMinPercent === '') ? null : GoldMath.formatPounds(GoldMath.parseScaledDecimal(String(item.laborMinPercent), 2, 'الحد الأدنى لنسبة المصنعية') * GoldMath.MONEY_SCALE).replace(/,/g, '');
+            } else {
+                const legacyLaborPiastres = GoldMath.toPiastres(String(item.labor === undefined || item.labor === null ? 50 : item.labor));
+                laborPercentText = GoldMath.formatPounds(GoldMath.percentHundredthsFromPerGram(legacyLaborPiastres, goldPricePiastres) * GoldMath.MONEY_SCALE).replace(/,/g, '');
+            }
+            const laborAmountText = GoldMath.plainPiastres(GoldMath.laborPerGramPiastres(goldPricePiastres, GoldMath.parseScaledDecimal(laborPercentText, 2, 'نسبة المصنعية')));
             invoiceItems.push({
                 id: item.id,
                 name: item.name,
@@ -1700,7 +1873,9 @@
                 goldPrice: sellPriceText,
                 goldPriceSide: 'بيع',
                 goldPriceSource: 'لوحة أسعار الذهب المعتمدة',
-                laborAmount: String(item.labor === undefined || item.labor === null ? 50 : item.labor)
+                laborPercent: laborPercentText,
+                laborMinPercent: laborMinPercentText,
+                laborAmount: laborAmountText
             });
 
             renderInvoiceTable();
@@ -1721,7 +1896,8 @@
             const errors = [];
             tbody.innerHTML = invoiceItems.map((item, index) => {
                 try {
-                    const calc = GoldMath.invoiceRow(item.weight, item.goldPrice, item.laborAmount);
+                    const calc = (item.laborPercent !== undefined && item.laborPercent !== null && item.laborPercent !== '') ? GoldMath.invoiceRowPercent(item.weight, item.goldPrice, item.laborPercent) : GoldMath.invoiceRow(item.weight, item.goldPrice, item.laborAmount);
+                    const laborMinTitle = (item.laborMinPercent !== undefined && item.laborMinPercent !== null && item.laborMinPercent !== '') ? ('الحد الأدنى للمصنعية ' + item.laborMinPercent + '% — النزول عنه يتطلب موافقة صاحب المحل بكلمة مروره') : 'لا حد أدنى مسجل لمصنعية هذه القطعة';
                     grandScaled += calc.totalScaled;
                     const percent = GoldMath.formatPercent(calc.laborScaled, calc.goldScaled);
                     const weightText = GoldMath.formatGrams(GoldMath.toMilligrams(item.weight));
@@ -1734,8 +1910,8 @@
                         <td class="p-3 font-semibold text-slate-800">${weightText}</td>
                         <td class="p-3">${item.goldPrice}</td>
                         <td class="p-3 font-semibold">${GoldMath.formatPounds(calc.goldScaled)}</td>
-                        <td class="p-3"><input type="text" value="${percent}" readonly title="نسبة المصنعية تُحسب تلقائيًا: المصنعية ÷ قيمة الذهب" class="w-16 border rounded px-2 py-1 text-xs bg-slate-50"> %</td>
-                        <td class="p-3"><input type="number" step="0.01" min="0" value="${item.laborAmount}" onchange="updateItemRow(${index}, 'laborAmount', this.value)" class="w-20 border rounded px-2 py-1 text-xs"></td>
+                        <td class="p-3"><input type="number" step="0.01" min="0" value="${item.laborPercent}" title="${laborMinTitle}" onchange="updateItemRow(${index}, 'laborPercent', this.value)" class="w-16 border rounded px-2 py-1 text-xs bg-slate-50"> %</td>
+                        <td class="p-3 font-semibold">${GoldMath.formatPounds(calc.laborScaled)} ج.م</td>
                         <td class="p-3 font-black text-slate-800">${GoldMath.formatPounds(calc.totalScaled)} ج.م</td>
                         <td class="p-3 text-center"><button onclick="removeInvoiceItem(${index})" class="text-slate-800 hover:text-[#D4AF37] font-bold text-xs">حذف</button></td>
                     </tr>
@@ -1763,22 +1939,88 @@
             document.getElementById('inv-paid-cash').innerText = `${invoicePaidLabel(currentInvoicePaymentMethod())} ${grandText} ج.م`;
         }
 
-        function updateItemRow(index, field, value) {
-            if (field !== 'laborAmount') {
+        let laborApprovalFailures = 0;
+
+        async function approveLaborBelowMinimum(item, percentHundredths) {
+            if (laborApprovalFailures >= 3) {
+                console.error('توقف اعتماد تخفيض المصنعية لكثرة محاولات بيانات صاحب المحل الفاشلة في هذه الجلسة');
+                alert('تم تجاوز عدد محاولات موافقة صاحب المحل الفاشلة — أعد تحميل الصفحة للمحاولة من جديد، أو اترك المصنعية عند الحد الأدنى أو أعلى');
+                return false;
+            }
+            const minText = GoldMath.formatPounds(GoldMath.parseScaledDecimal(String(item.laborMinPercent), 2, 'الحد الأدنى لنسبة المصنعية') * GoldMath.MONEY_SCALE);
+            const ownerUsername = prompt('المصنعية المطلوبة أقل من الحد الأدنى لهذه القطعة (' + minText + '%)\nللمتابعة يلزم موافقة صاحب المحل: أدخل اسم مستخدم صاحب المحل');
+            if (!ownerUsername) {
+                console.info('أُلغي تخفيض المصنعية لعدم إدخال اسم مستخدم صاحب المحل');
+                return false;
+            }
+            const ownerPassword = prompt('أدخل كلمة مرور صاحب المحل للموافقة على تخفيض المصنعية:');
+            if (!ownerPassword) {
+                console.info('أُلغي تخفيض المصنعية لعدم إدخال كلمة مرور صاحب المحل');
+                return false;
+            }
+            let ownerEmail;
+            try {
+                ownerEmail = resolveLoginEmail(ownerUsername);
+            } catch (error) {
+                console.error('اسم مستخدم صاحب المحل غير صالح لموافقة المصنعية:', error);
+                laborApprovalFailures++;
+                alert('اسم مستخدم غير صالح: ' + error.message);
+                return false;
+            }
+            if (!window.MizanDB || typeof window.MizanDB.verifyShopOwnerCredentials !== 'function') {
+                console.error('طبقة التحقق من موافقة صاحب المحل (verifyShopOwnerCredentials) غير محمّلة');
+                alert('تعذر التحقق من موافقة صاحب المحل الآن — أعد تحميل الصفحة ثم حاول مرة أخرى');
+                return false;
+            }
+            const result = await window.MizanDB.verifyShopOwnerCredentials(ownerEmail, ownerPassword);
+            if (!result.ok) {
+                laborApprovalFailures++;
+                console.error('رفضت موافقة صاحب المحل على تخفيض مصنعية القطعة:', item.name, result.error);
+                alert('رفضت الموافقة: ' + (result.error || 'بيانات صاحب المحل غير صحيحة') + ' — أُبقيت المصنعية كما هي');
+                return false;
+            }
+            laborApprovalFailures = 0;
+            item.ownerApprovedLabor = true;
+            item.ownerApprovedBy = result.email;
+            console.info('وافق صاحب المحل ' + result.email + ' على تخفيض مصنعية القطعة تحت حدها الأدنى:', item.name);
+            return true;
+        }
+
+        async function updateItemRow(index, field, value) {
+            if (field !== 'laborPercent') {
                 console.error('حقل فاتورة غير مدعوم بالتعديل:', field);
                 alert('حدث خطأ: حقل غير معروف في الفاتورة (' + field + ').');
                 renderInvoiceTable();
                 return;
             }
-            try {
-                GoldMath.toPiastres(value);
-            } catch (error) {
-                console.error('قيمة مصنعية غير صحيحة:', error);
-                alert('قيمة المصنعية لكل جرام غير صحيحة: ' + error.message + ' — تم الاحتفاظ بالقيمة السابقة.');
+            const item = invoiceItems[index];
+            if (!item) {
+                console.error('سطر فاتورة غير موجود لتعديل مصنعيته:', index);
                 renderInvoiceTable();
                 return;
             }
-            invoiceItems[index][field] = String(value).trim();
+            let pctHundredths;
+            try {
+                pctHundredths = GoldMath.parseScaledDecimal(String(value === undefined || value === null ? '' : value).trim(), 2, 'نسبة المصنعية');
+                if (pctHundredths < 0n) throw new Error('نسبة المصنعية لا يمكن أن تكون سالبة');
+            } catch (error) {
+                console.error('قيمة نسبة مصنعية غير صحيحة:', error);
+                alert('قيمة نسبة المصنعية غير صحيحة: ' + error.message + ' — تم الاحتفاظ بالقيمة السابقة.');
+                renderInvoiceTable();
+                return;
+            }
+            if (item.laborMinPercent !== undefined && item.laborMinPercent !== null && item.laborMinPercent !== '') {
+                const minHundredths = GoldMath.parseScaledDecimal(String(item.laborMinPercent), 2, 'الحد الأدنى لنسبة المصنعية');
+                if (pctHundredths < minHundredths) {
+                    const approved = await approveLaborBelowMinimum(item, pctHundredths);
+                    if (!approved) {
+                        renderInvoiceTable();
+                        return;
+                    }
+                }
+            }
+            item.laborPercent = GoldMath.formatPounds(pctHundredths * GoldMath.MONEY_SCALE).replace(/,/g, '');
+            item.laborAmount = GoldMath.plainPiastres(GoldMath.laborPerGramPiastres(GoldMath.toPiastres(item.goldPrice), pctHundredths));
             renderInvoiceTable();
         }
 

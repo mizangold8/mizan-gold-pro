@@ -153,6 +153,31 @@ test('قيمة الذهب (وزن × سعر جرام العيار) بقروش ص
     assert.throws(() => GoldMath.valuePiastres('10.000', -5n), /سالب/);
 });
 
+test('المصنعية بالنسبة المئوية: مبلغ الجرام وسطر الفاتورة بقروش صحيحة', () => {
+    // سعر جرام 5000.00 ونسبة 7.50% (750 بمقياس المئة) ← مصنعية الجرام 375.00
+    assert.strictEqual(GoldMath.laborPerGramPiastres(500000n, 750n), 37500n);
+    assert.strictEqual(GoldMath.laborPerGramPiastres(500000n, 0n), 0n);
+    // 10 جرام: ذهب 50000.00، مصنعية 7.5% = 3750.00، إجمالي 53750.00
+    const row = GoldMath.invoiceRowPercent('10.000', '5000.00', '7.50');
+    assert.strictEqual(GoldMath.formatPounds(row.goldScaled), '50,000.00');
+    assert.strictEqual(GoldMath.formatPounds(row.laborScaled), '3,750.00');
+    assert.strictEqual(GoldMath.formatPounds(row.totalScaled), '53,750.00');
+    // تدوير نصف لأعلى لآخر قرش عند حساب مصنعية الجرام: 4992.86 × 7.50% = 374.4645 ← 374.46
+    assert.strictEqual(GoldMath.laborPerGramPiastres(499286n, 750n), 37446n);
+    assert.throws(() => GoldMath.laborPerGramPiastres(500000n, -1n), /سالبة/);
+    assert.throws(() => GoldMath.laborPerGramPiastres(5000, 750n), /BigInt/);
+    assert.throws(() => GoldMath.invoiceRowPercent('10.000', '5000.00', '-1.00'), /سالبة|غير صحيحة/);
+    assert.throws(() => GoldMath.invoiceRowPercent('10.000', '5000.00', '7.555'), /خانات عشرية/);
+});
+
+test('استنتاج نسبة المصنعية من مبلغ جرام قديم وسعر الجرام', () => {
+    assert.strictEqual(GoldMath.percentHundredthsFromPerGram(37500n, 500000n), 750n);
+    assert.strictEqual(GoldMath.percentHundredthsFromPerGram(0n, 500000n), 0n);
+    assert.throws(() => GoldMath.percentHundredthsFromPerGram(37500n, 0n), /صفري/);
+    assert.throws(() => GoldMath.percentHundredthsFromPerGram(-1n, 500000n), /سالبين/);
+    assert.throws(() => GoldMath.percentHundredthsFromPerGram(37500, 500000n), /BigInt/);
+});
+
 test('تحويل القروش لنص جنيه بلا فواصل آلاف لربطه بحقول الإدخال', () => {
     assert.strictEqual(GoldMath.plainPiastres(577500n), '5775.00');
     assert.strictEqual(GoldMath.plainPiastres(665714n), '6657.14');
