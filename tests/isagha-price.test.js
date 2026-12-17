@@ -49,6 +49,12 @@ test('السعر بسعرين: شراء على اليمين وبيع على ال
     assert.match(html, /getElementById\('isagha-sell-value'\)/, 'يجب ربط قيمة البيع بعنصرها');
 });
 
+test('جلب السعر يعيد المحاولة تلقائيًا عند الفشل العابر', () => {
+    assert.match(html, /ISAGHA_MAX_ATTEMPTS\s*=\s*3/, 'يجب ضبط ثلاث محاولات كحد أقصى');
+    assert.match(html, /async function fetchIsaghaJsonWithRetry/, 'يجب وجود دالة جلب مع إعادة محاولة');
+    assert.match(html, /attempt\s*<=\s*ISAGHA_MAX_ATTEMPTS/, 'يجب دوران حلقة المحاولات حتى الحد الأقصى');
+});
+
 test('الكتابة بدون توهّج أو ظلال لتكون واضحة (اللون الفسفوري فقط)', () => {
     const priceIdx = html.indexOf('id="isagha-price"');
     const tag = html.slice(html.lastIndexOf('<a', priceIdx), html.indexOf('>', priceIdx));

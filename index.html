@@ -251,7 +251,7 @@
         </div>
     </div>
 
-    <script src="gold-math.js"></script>
+    <script src="gold-math.js?v=2"></script>
     <script>
         const STORE_KEY = 'mizan_pro_final_v3';
         const LEGACY_STORE_KEY = 'mizan_pro_final_v2';
@@ -747,6 +747,7 @@
         const ISAGHA_API_URL = 'https://market.isagha.com/api/last-price?type=21';
         const ISAGHA_CACHE_KEY = 'mizan_isagha_21_cache_v1';
         const ISAGHA_REFRESH_MS = 5 * 60 * 1000;
+        const ISAGHA_MAX_ATTEMPTS = 3;
         let isaghaFetching = false;
 
         function readIsaghaCache() {
@@ -787,18 +788,33 @@
             pill.setAttribute('aria-label', 'سعر استرشادي لذهب عيار 21 من iSagha: شراء ' + buyText + ' جنيه، بيع ' + sellingText + ' جنيه للجرام');
         }
 
+        async function fetchIsaghaJsonWithRetry() {
+            let lastError = null;
+            for (let attempt = 1; attempt <= ISAGHA_MAX_ATTEMPTS; attempt++) {
+                try {
+                    const response = await fetch(ISAGHA_API_URL, { headers: { 'Accept': 'application/json' } });
+                    if (!response.ok) throw new Error('رد HTTP ' + response.status + ' من iSagha');
+                    try {
+                        return await response.json();
+                    } catch (jsonError) {
+                        throw new Error('رد iSagha ليس JSON صالحًا (' + jsonError.message + ')');
+                    }
+                } catch (error) {
+                    lastError = error;
+                    console.error('محاولة ' + attempt + ' لجلب سعر iSagha فشلت:', error);
+                    if (attempt < ISAGHA_MAX_ATTEMPTS) {
+                        await new Promise(resolve => setTimeout(resolve, 1500 * attempt));
+                    }
+                }
+            }
+            throw lastError;
+        }
+
         async function refreshIsaghaPrice() {
             if (isaghaFetching) return;
             isaghaFetching = true;
             try {
-                const response = await fetch(ISAGHA_API_URL, { headers: { 'Accept': 'application/json' } });
-                if (!response.ok) throw new Error('رد HTTP ' + response.status + ' من iSagha');
-                let data;
-                try {
-                    data = await response.json();
-                } catch (jsonError) {
-                    throw new Error('رد iSagha ليس JSON صالحًا (' + jsonError.message + ')');
-                }
+                const data = await fetchIsaghaJsonWithRetry();
                 if (!data || data.code !== 1) throw new Error('iSagha رد بكود غير ناجح: ' + JSON.stringify(data));
                 const sellingPiastres = GoldMath.piastresFromExternalPrice(data.selling_price);
                 let buyingPiastres = null;

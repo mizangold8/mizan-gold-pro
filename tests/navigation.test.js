@@ -50,7 +50,9 @@ test('لا توجد catch فارغة في السكربت الداخلي (الخ�
 });
 
 test('الصفحة تحمّل gold-math.js قبل السكربت الداخلي', () => {
-    const mathIdx = html.indexOf('<script src="gold-math.js"></script>');
+    const mathMatch = html.match(/<script src="gold-math\.js\?v=[^"]+"><\/script>/);
+    assert.ok(mathMatch, 'يجب تحميل gold-math.js بنسخة مرقمة (?v=...) لمنع الكاش القديم');
+    const mathIdx = html.indexOf(mathMatch[0]);
     const inlineIdx = html.indexOf('<script>');
     assert.ok(mathIdx !== -1 && inlineIdx !== -1 && mathIdx < inlineIdx, 'ترتيب تحميل السكربتات غير صحيح');
 });
