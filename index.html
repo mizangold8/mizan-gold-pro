@@ -337,7 +337,6 @@
                     <input type="password" id="auth-password" required autocomplete="current-password" class="w-full border border-[#D4AF37]/60 rounded-xl px-3 py-2 text-sm bg-slate-800/60 text-[#D4AF37] focus:outline-none focus:border-[#D4AF37]" dir="ltr">
                 </div>
                 <div class="btn-group flex flex-wrap justify-end gap-2 pt-3">
-                    <button type="button" onclick="handleLoginCancel()" class="btn-3d-secondary bg-slate-700 hover:bg-slate-600 text-[#D4AF37] px-4 py-2 rounded-xl text-sm font-bold transition">إلغاء</button>
                     <button type="submit" class="btn-3d px-5 py-2 rounded-xl text-sm font-bold transition">دخول</button>
                 </div>
             </form>
@@ -1211,18 +1210,70 @@
             }
         }
 
-        function handleLoginCancel() {
-            const email = (window.MIZAN_SUPABASE_STATUS && window.MIZAN_SUPABASE_STATUS.user) || (currentAccountInfo && currentAccountInfo.user && currentAccountInfo.user.email) || null;
-            if (email) {
-                closeModal('login-modal');
-                return;
+        // اسم ملف النسخة الاحتياطية بالتاريخ والوقت المحلي: mizan-gold-backup-YYYY-MM-DD_HH-mm-ss.json
+        function backupFileName(at) {
+            const d = at instanceof Date ? at : new Date(at);
+            if (isNaN(d.getTime())) throw new Error('تاريخ النسخة الاحتياطية غير صالح: ' + at);
+            const part = function (n) { return String(n).padStart(2, '0'); };
+            return 'mizan-gold-backup-' + d.getFullYear() + '-' + part(d.getMonth() + 1) + '-' + part(d.getDate()) + '_' + part(d.getHours()) + '-' + part(d.getMinutes()) + '-' + part(d.getSeconds()) + '.json';
+        }
+
+        // حفظ نسخة احتياطية كاملة من بيانات البرنامج: مختار ملف لحفظها في المكان الذي يختاره المستخدم على جهازه،
+        // مع تنزيل مباشر كاحتياطي عند غياب مختار الملفات. إلغاء اختيار المكان يُرجع false فيُلغى الخروج.
+        async function saveBackupFile() {
+            const content = JSON.stringify({ app: 'Mizan Gold Pro', exportedAt: new Date().toISOString(), data: store }, null, 2);
+            const fileName = backupFileName(new Date());
+            if (typeof window.showSaveFilePicker === 'function') {
+                try {
+                    const handle = await window.showSaveFilePicker({
+                        suggestedName: fileName,
+                        types: [{ description: 'نسخة احتياطية Mizan Gold Pro', accept: { 'application/json': ['.json'] } }]
+                    });
+                    const writable = await handle.createWritable();
+                    await writable.write(content);
+                    await writable.close();
+                    console.info('تم حفظ النسخة الاحتياطية في المكان الذي اختاره المستخدم على جهازه:', handle.name);
+                    alert('تم حفظ النسخة الاحتياطية بنجاح: ' + handle.name);
+                    return true;
+                } catch (error) {
+                    if (error && error.name === 'AbortError') {
+                        console.error('ألغى المستخدم اختيار مكان حفظ النسخة الاحتياطية');
+                        return false;
+                    }
+                    console.error('فشل حفظ النسخة الاحتياطية بمختار الملفات وسيتم التنزيل المباشر كبديل:', error);
+                }
             }
-            console.error('محاولة إغلاق نافذة الدخول بدون جلسة — شاشة الدخول تظل ظاهرة حتى تسجيل الدخول');
-            alert('سجّل الدخول باسم المستخدم وكلمة المرور أولًا للدخول إلى البرنامج');
+            try {
+                const blob = new Blob([content], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = fileName;
+                document.body.appendChild(link);
+                link.click();
+                link.remove();
+                URL.revokeObjectURL(url);
+                console.info('تم تنزيل النسخة الاحتياطية كملف:', fileName);
+                alert('تم تنزيل النسخة الاحتياطية: ' + fileName + ' — انقلها بعد التنزيل للمكان الذي تختاره على جهازك إن رغبت');
+                return true;
+            } catch (error) {
+                console.error('فشل تنزيل ملف النسخة الاحتياطية:', error);
+                alert('تعذر حفظ النسخة الاحتياطية: ' + (error && error.message ? error.message : 'خطأ غير معروف'));
+                return false;
+            }
         }
 
         async function handleLogout() {
             try {
+                const wantsBackup = confirm('سيتم تسجيل الخروج الآن.\nهل تريد أخذ نسخة احتياطية من بيانات البرنامج قبل الخروج؟\nموافق = اختيار مكان الحفظ على جهازك ثم الخروج، وإلغاء = الخروج مباشرة بدون نسخة');
+                if (wantsBackup) {
+                    const saved = await saveBackupFile();
+                    if (!saved) {
+                        console.error('لم تُحفظ النسخة الاحتياطية فتم إلغاء تسجيل الخروج والبقاء داخل البرنامج');
+                        alert('لم يتم حفظ النسخة الاحتياطية، فتم إلغاء تسجيل الخروج. يمكنك المحاولة مرة أخرى من زرار تسجيل خروج');
+                        return;
+                    }
+                }
                 await window.MizanDB.signOut();
                 await updateAuthUi({ user: null });
             } catch (error) {

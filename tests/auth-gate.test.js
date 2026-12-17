@@ -31,12 +31,14 @@ test('زرار الهيدر يبدل مهمته: دخول بدون جلسة وخ
     assert.match(update, /تسجيل الخروج من الحساب الحالي/, 'عنوان الزرار عند الدخول يوضح أنه للخروج');
 });
 
-test('زر الإلغاء في النافذة لا يغلق البوابة قبل تسجيل الدخول', () => {
-    assert.match(html, /onclick="handleLoginCancel\(\)"/, 'زر إلغاء نافذة الدخول مربوط بحارس البوابة');
-    const cancel = fnBody('handleLoginCancel');
-    assert.match(cancel, /MIZAN_SUPABASE_STATUS/, 'الحارس يتحقق من جلسة الدخول الحالية');
-    assert.match(cancel, /closeModal\('login-modal'\)/, 'الإغلاق مسموح فقط مع جلسة قائمة');
-    assert.match(cancel, /سجّل الدخول باسم المستخدم وكلمة المرور أولًا/, 'رفض الإغلاق برسالة واضحة');
+test('لا يوجد زرار إلغاء/إكس يغلق شاشة الدخول — الدخول وحده يعبر البوابة', () => {
+    const loginStart = html.indexOf('<div id="login-modal"');
+    const loginEnd = html.indexOf('<!-- نافذة إضافة حساب -->');
+    const modal = html.slice(loginStart, loginEnd);
+    assert.ok(!modal.includes('onclick="handleLoginCancel()"'), 'لا يجب وجود زرار إلغاء في نافذة الدخول');
+    assert.ok(!modal.includes('>إلغاء</button>'), 'لا يجب وجود زرار إلغاء مكتوب في شاشة الدخول');
+    assert.ok(!html.includes('function handleLoginCancel'), 'يجب حذف دالة إغلاق البوابة بالإلغاء بالكامل');
+    assert.match(modal, /onclick="installApp\(\)"/, 'يبقى زر تثبيت النسخة على الجهاز كما هو');
 });
 
 test('الخروج يعيد إظهار بوابة الدخول ولا يغلقها، والدخول الناجح يغلقها', () => {

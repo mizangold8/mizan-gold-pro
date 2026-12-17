@@ -31,12 +31,11 @@ test('الحقول مظللة (bg-slate-800/60) مع حدود ذهبية', () =>
     assert.ok(modal.includes('border-[#D4AF37]/60'), 'الحقول يجب أن تكون بحدود ذهبية');
 });
 
-test('أزرار الإلغاء (slate) والدخول (ذهب #D4AF37)', () => {
+test('زر الدخول ذهبي ثلاثي الأبعاد وبلا زرار إلغاء يغلق الشاشة', () => {
     const modal = modalSegment();
-    assert.ok(modal.includes('bg-slate-700'), 'زر الإلغاء يجب أن يكون slate');
     assert.ok(modal.includes('btn-3d'), 'زر الدخول يجب أن يكون ثلاثي الأبعاد ذهبي بكتابة سوداء (btn-3d)');
-    assert.ok(modal.includes('>إلغاء</button>'));
     assert.ok(modal.includes('>دخول</button>'));
+    assert.ok(!modal.includes('>إلغاء</button>'), 'يجب اختفاء زرار الإلغاء/الإكس من شاشة الدخول');
 });
 
 test('مكان فقرة التعليمات يظهر لوجو البرنامج واسمه Mizan Gold Pro', () => {
