@@ -9,6 +9,7 @@ window.MIZAN_SUPABASE = {
         accounts: 'mg_accounts',
         inventory: 'mg_inventory',
         transactions: 'mg_transactions',
-        invoiceItems: 'mg_invoice_items'
+        invoiceItems: 'mg_invoice_items',
+        profiles: 'mg_profiles'
     }
 };

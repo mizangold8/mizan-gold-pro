@@ -22,6 +22,8 @@
                 <span id="current-store-display" class="bg-blue-950/60 text-blue-100 text-xs px-3 py-1 rounded-full font-bold">فرع المعز الرئيسي</span>
             </div>
             <div class="flex items-center gap-2">
+                <span id="sync-status" class="text-xs font-bold text-sky-200 whitespace-nowrap" title="حالة المزامنة مع Supabase">☁️ محلي</span>
+                <button id="auth-button" onclick="openLoginModal()" class="bg-white/15 hover:bg-white/25 text-white px-3 py-1.5 rounded-xl text-xs font-bold transition">👤 تسجيل الدخول</button>
                 <button onclick="changeStoreName()" class="bg-white/15 hover:bg-white/25 text-white px-3 py-1.5 rounded-xl text-xs font-bold transition">⚙️ إعدادات الفرع</button>
             </div>
         </div>
@@ -223,6 +225,61 @@
 
     </main>
 
+    <!-- نافذة تسجيل الدخول (Supabase Auth) -->
+    <div id="login-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden flex items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4">
+            <h3 class="text-xl font-black text-slate-800">تسجيل الدخول إلى حساب المحل</h3>
+            <p class="text-xs text-slate-500 leading-relaxed">إنشاء الحسابات من شاشة البرنامج حصريًا لمالكَي البرنامج (ينشئان أصحاب المحلات ويحددان عدد الموظفين المسموح لكل محل) ولصاحب المحل (ينشئ موظفي محله في حدود العدد المسموح). الموظف يدخل بحسابه فقط، والأجهزة لا تنشئ حسابات بنفسها إطلاقًا. الحفظ السحابي يعمل حتى بدون دخول مع رفع تلقائي عند عودة الإنترنت.</p>
+            <form onsubmit="handleLogin(event)" class="space-y-3">
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">البريد الإلكتروني</label>
+                    <input type="email" id="auth-email" required autocomplete="email" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-blue-900 bg-slate-50" dir="ltr">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">كلمة المرور</label>
+                    <input type="password" id="auth-password" required autocomplete="current-password" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-blue-900 bg-slate-50" dir="ltr">
+                </div>
+                <div class="flex flex-wrap justify-end gap-2 pt-3">
+                    <button type="button" onclick="closeModal('login-modal')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2 rounded-xl text-sm font-bold transition">إلغاء</button>
+                    <button type="submit" class="bg-blue-900 hover:bg-blue-950 text-white px-5 py-2 rounded-xl text-sm font-bold transition">دخول</button>
+                </div>
+            </form>
+            <div id="create-account-section" class="hidden border-t border-slate-200 pt-4 space-y-3">
+                <h4 class="text-sm font-black text-slate-800">إنشاء حساب دخول جديد</h4>
+                <p id="create-account-hint" class="text-xs text-slate-500 leading-relaxed">جارٍ تحديد صلاحيات حسابك…</p>
+                <form onsubmit="handleCreateAccount(event)" class="space-y-2">
+                    <div id="create-role-row" class="hidden">
+                        <label class="block text-xs font-bold text-slate-600 mb-1">نوع الحساب الجديد</label>
+                        <select id="create-role" onchange="toggleCreateAccountFields()" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-blue-900 bg-slate-50">
+                            <option value="shop_owner">صاحب محل (مشترك جديد)</option>
+                            <option value="program_owner">مالك برنامج آخر</option>
+                        </select>
+                    </div>
+                    <div id="create-store-row" class="space-y-2">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">اسم المحل</label>
+                            <input type="text" id="create-store-name" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-blue-900 bg-slate-50">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">الحد الأقصى لعدد حسابات موظفي المحل المسموح</label>
+                            <input type="number" id="create-max-users" min="0" max="1000" step="1" value="5" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-blue-900 bg-slate-50">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">البريد الإلكتروني للحساب الجديد</label>
+                        <input type="email" id="create-email" required autocomplete="off" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-blue-900 bg-slate-50" dir="ltr">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">كلمة المرور للحساب الجديد (8 أحرف على الأقل)</label>
+                        <input type="password" id="create-password" required minlength="8" autocomplete="new-password" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-blue-900 bg-slate-50" dir="ltr">
+                    </div>
+                    <button type="submit" class="w-full bg-blue-900 hover:bg-blue-950 text-white px-5 py-2 rounded-xl text-sm font-bold transition">إنشاء الحساب</button>
+                </form>
+            </div>
+            <button id="auth-logout-btn" onclick="handleLogout()" class="hidden w-full bg-rose-50 hover:bg-rose-100 text-rose-700 px-4 py-2 rounded-xl text-sm font-bold transition">تسجيل الخروج من الحساب الحالي</button>
+        </div>
+    </div>
+
     <!-- نافذة إضافة حساب -->
     <div id="account-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden flex items-center justify-center p-4 z-50">
         <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4">
@@ -252,8 +309,8 @@
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
-    <script src="supabase-config.js?v=1"></script>
-    <script src="supabase-db.js?v=1"></script>
+    <script src="supabase-config.js?v=2"></script>
+    <script src="supabase-db.js?v=3"></script>
     <script src="gold-math.js?v=2"></script>
     <script>
         const STORE_KEY = 'mizan_pro_final_v3';
@@ -279,6 +336,46 @@
             };
         }
 
+        function newUuid() {
+            if (window.crypto && typeof window.crypto.randomUUID === 'function') return window.crypto.randomUUID();
+            const bytes = new Uint8Array(16);
+            window.crypto.getRandomValues(bytes);
+            bytes[6] = (bytes[6] & 0x0f) | 0x40;
+            bytes[8] = (bytes[8] & 0x3f) | 0x80;
+            const hex = Array.from(bytes).map(b => b.toString(16).padStart(2, '0')).join('');
+            return hex.slice(0, 8) + '-' + hex.slice(8, 12) + '-' + hex.slice(12, 16) + '-' + hex.slice(16, 20) + '-' + hex.slice(20);
+        }
+
+        const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+        function normalizeIds(parsed) {
+            const idMaps = { accounts: new Map(), inventory: new Map(), transactions: new Map() };
+            ['accounts', 'inventory', 'transactions'].forEach(function (label) {
+                parsed[label].forEach(function (rec) {
+                    const oldId = String(rec.id || '');
+                    if (UUID_PATTERN.test(oldId) && !idMaps[label].has(oldId)) {
+                        idMaps[label].set(oldId, oldId);
+                    } else {
+                        const nid = newUuid();
+                        idMaps[label].set(oldId, nid);
+                        rec.id = nid;
+                    }
+                });
+            });
+            parsed.accounts.forEach(function (acc) {
+                if (acc.parent_abony_id) {
+                    const mapped = idMaps.accounts.get(String(acc.parent_abony_id));
+                    if (mapped) acc.parent_abony_id = mapped;
+                    else if (UUID_PATTERN.test(String(acc.parent_abony_id))) acc.parent_abony_id = String(acc.parent_abony_id);
+                    else {
+                        console.error('الأبونيه الرئيسي غير معروف للحساب "' + acc.name + '" وسيُفصل عنه:', acc.parent_abony_id);
+                        acc.parent_abony_id = null;
+                    }
+                }
+            });
+            return parsed;
+        }
+
         function normalizeStore(parsed, sourceKey) {
             if (!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.accounts) || !Array.isArray(parsed.inventory) || !Array.isArray(parsed.transactions)) {
                 throw new Error('بنية البيانات المخزنة غير صالحة في مفتاح التخزين: ' + sourceKey);
@@ -292,7 +389,7 @@
                     }
                 });
             });
-            return parsed;
+            return normalizeIds(parsed);
         }
 
         function loadStore() {
@@ -310,12 +407,12 @@
                     } catch (backupError) {
                         console.error('تعذّر حفظ النسخة الاحتياطية من البيانات التالفة:', backupError);
                         alert('البيانات المحفوظة تالفة وتعذّر حفظ نسخة احتياطية منها. تم تحميل بيانات افتراضية مؤقتًا — راجع وحدة تحكم المتصفح (F12) فورًا.');
-                        return defaultStore();
+                        return normalizeStore(defaultStore(), 'default');
                     }
                     alert('البيانات المحفوظة تالفة (' + error.message + '). تم حفظ نسخة احتياطية تحت مفتاح: ' + backupKey + ' وتحميل بيانات افتراضية بدلًا منها.');
                 }
             }
-            return defaultStore();
+            return normalizeStore(defaultStore(), 'default');
         }
 
         let store = loadStore();
@@ -329,6 +426,233 @@
                 return;
             }
             renderAll();
+            scheduleSupabaseSync();
+        }
+
+        const PENDING_SYNC_KEY = 'mizan_supabase_pending_sync';
+        const PENDING_INVOICE_ITEMS_KEY = 'mizan_pending_invoice_items_v1';
+        let supabaseSyncTimer = null;
+        let supabaseRetryTimer = null;
+
+        function snapshotStoreData() {
+            return JSON.parse(JSON.stringify({ accounts: store.accounts, inventory: store.inventory, transactions: store.transactions }));
+        }
+
+        function hasPendingSync() {
+            try {
+                return localStorage.getItem(PENDING_SYNC_KEY) === '1';
+            } catch (error) {
+                console.error('تعذر قراءة حالة انتظار المزامنة:', error);
+                return true;
+            }
+        }
+
+        function setPendingSync(on) {
+            try {
+                if (on) localStorage.setItem(PENDING_SYNC_KEY, '1');
+                else localStorage.removeItem(PENDING_SYNC_KEY);
+            } catch (error) {
+                console.error('تعذر حفظ حالة انتظار المزامنة:', error);
+            }
+        }
+
+        function updateSyncStatus(state) {
+            const el = document.getElementById('sync-status');
+            if (!el) {
+                console.error('عنصر حالة المزامنة (sync-status) غير موجود في الهيدر');
+                return;
+            }
+            if (state === 'synced') {
+                el.textContent = '☁️ متزامن';
+                el.title = 'كل البيانات مرفوعة على Supabase';
+            } else if (state === 'syncing') {
+                el.textContent = '🔄 جارٍ الرفع…';
+                el.title = 'جارٍ رفع البيانات إلى Supabase';
+            } else if (state === 'offline') {
+                el.textContent = '📴 أوفلاين — سيُرفع عند عودة النت';
+                el.title = 'أنت أوفلاين: الحفظ يتم على الجهاز وسيُرفع تلقائيًا عند عودة الاتصال';
+            } else {
+                el.textContent = '⏳ بانتظار الرفع';
+                el.title = 'توجد تعديلات محلية لم تُرفع بعد إلى Supabase وستُرفع تلقائيًا';
+            }
+        }
+
+        function scheduleSyncRetry() {
+            if (supabaseRetryTimer) return;
+            supabaseRetryTimer = setTimeout(function () {
+                supabaseRetryTimer = null;
+                if (hasPendingSync()) scheduleSupabaseSync();
+            }, 30000);
+        }
+
+        function readPendingInvoiceQueue() {
+            try {
+                const raw = localStorage.getItem(PENDING_INVOICE_ITEMS_KEY);
+                if (!raw) return [];
+                const parsed = JSON.parse(raw);
+                if (!Array.isArray(parsed)) throw new Error('قائمة بنود الفواتير المعلقة ليست مصفوفة');
+                return parsed;
+            } catch (error) {
+                console.error('قائمة بنود الفواتير المعلقة تالفة:', error);
+                return [];
+            }
+        }
+
+        function enqueueInvoiceItems(txId, items) {
+            try {
+                const queue = readPendingInvoiceQueue();
+                queue.push({ txId: txId, items: items });
+                localStorage.setItem(PENDING_INVOICE_ITEMS_KEY, JSON.stringify(queue));
+                setPendingSync(true);
+            } catch (error) {
+                console.error('تعذر حفظ بنود الفاتورة في قائمة الرفع المعلقة:', error);
+                alert('تم حفظ الفاتورة على هذا الجهاز، لكن تعذّر حفظ بنودها للرفع السحابي: ' + error.message);
+            }
+        }
+
+        async function processPendingInvoiceItems() {
+            const queue = readPendingInvoiceQueue();
+            if (!queue.length) return { ok: true };
+            const remaining = [];
+            for (const entry of queue) {
+                const result = await window.MizanDB.insertInvoiceItems(entry.txId, entry.items);
+                if (!result.ok) {
+                    remaining.push(entry);
+                    console.error('فشل رفع بنود فاتورة معلقة:', entry.txId, result.error);
+                }
+            }
+            try {
+                localStorage.setItem(PENDING_INVOICE_ITEMS_KEY, JSON.stringify(remaining));
+            } catch (error) {
+                console.error('تعذر حفظ قائمة البنود المعلقة المتبقية:', error);
+                return { ok: false };
+            }
+            return { ok: remaining.length === 0 };
+        }
+
+        async function runCloudSync() {
+            if (!window.MizanDB) {
+                console.error('طبقة Supabase (MizanDB) غير محمّلة — لا يمكن الرفع');
+                updateSyncStatus('pending');
+                scheduleSyncRetry();
+                return;
+            }
+            updateSyncStatus('syncing');
+            try {
+                const result = await window.MizanDB.syncAll(snapshotStoreData());
+                window.MIZAN_SUPABASE_LAST_SYNC = result;
+                if (!result || !result.ok) {
+                    console.error('مزامنة Supabase لم تكتمل وستُعاد عند عودة الاتصال:', result && result.errors);
+                    updateSyncStatus(navigator.onLine ? 'pending' : 'offline');
+                    scheduleSyncRetry();
+                    return;
+                }
+                const itemsResult = await processPendingInvoiceItems();
+                if (!itemsResult.ok) {
+                    updateSyncStatus(navigator.onLine ? 'pending' : 'offline');
+                    scheduleSyncRetry();
+                    return;
+                }
+                setPendingSync(false);
+                updateSyncStatus('synced');
+                console.info('تمت مزامنة البيانات مع Supabase:', result.counts);
+            } catch (error) {
+                console.error('فشل المزامنة مع Supabase وستُعاد لاحقًا:', error);
+                updateSyncStatus(navigator.onLine ? 'pending' : 'offline');
+                scheduleSyncRetry();
+            }
+        }
+
+        function scheduleSupabaseSync() {
+            if (!window.MizanDB) {
+                console.error('طبقة Supabase (MizanDB) غير محمّلة — لن تتم المزامنة السحابية');
+                return;
+            }
+            setPendingSync(true);
+            updateSyncStatus(navigator.onLine ? 'pending' : 'offline');
+            if (supabaseSyncTimer) clearTimeout(supabaseSyncTimer);
+            supabaseSyncTimer = setTimeout(function () { runCloudSync(); }, 800);
+        }
+
+        window.addEventListener('online', function () {
+            console.info('عادت الشبكة — جارٍ رفع البيانات المعلقة إلى Supabase');
+            if (hasPendingSync()) scheduleSupabaseSync();
+        });
+        window.addEventListener('offline', function () {
+            console.warn('انقطع الاتصال بالإنترنت — الحفظ مستمر محليًا وسيُرفع عند العودة');
+            updateSyncStatus('offline');
+        });
+
+        function applyRemoteData(remote) {
+            try {
+                if (remote.accounts && remote.accounts.length) {
+                    store.accounts = remote.accounts.map(a => ({
+                        ...a,
+                        cash: Number(a.balance_cash || 0),
+                        wallet: Number(a.balance_wallet || 0),
+                        bank: Number(a.balance_bank || 0),
+                        bullion: Number(a.gold_bullion || 0),
+                        coin: Number(a.gold_coin || 0),
+                        jewelry: Number(a.gold_jewelry || 0),
+                        scrap: Number(a.gold_scrap || 0)
+                    }));
+                }
+                if (remote.inventory && remote.inventory.length) {
+                    store.inventory = remote.inventory.map(i => ({ ...i, weight: Number(i.weight || 0), labor: Number(i.labor_per_gram || 0) }));
+                }
+                if (remote.transactions && remote.transactions.length) {
+                    store.transactions = remote.transactions.map(t => ({
+                        id: t.id,
+                        date: t.tx_date,
+                        type: t.type,
+                        account: '',
+                        payment: t.payment_method || 'نقدى',
+                        cash: String(t.cash_amount),
+                        gold: t.gold_category ? String(t.gold_weight) + ' جم (' + t.gold_category + ')' : '',
+                        notes: t.notes || ''
+                    }));
+                }
+                localStorage.setItem(STORE_KEY, JSON.stringify(store));
+            } catch (error) {
+                console.error('فشل تطبيق بيانات Supabase المحملة:', error);
+                alert('حدث خطأ أثناء تطبيق بيانات السحابة: ' + error.message + ' — بيانات جهازك المحلية لم تُمسح.');
+                return;
+            }
+            renderAll();
+            initSalesTab();
+        }
+
+        async function initCloudData() {
+            try {
+                if (!window.MizanDB) {
+                    console.error('طبقة Supabase (MizanDB) غير محمّلة — العمل بالبيانات المحلية فقط');
+                    return;
+                }
+                const status = await window.MizanDB.init();
+                await updateAuthUi(status);
+                if (!status || !status.ok) {
+                    updateSyncStatus('pending');
+                    return;
+                }
+                if (hasPendingSync() || readPendingInvoiceQueue().length) {
+                    console.info('توجد تعديلات محلية معلقة (أوفلاين) — سيتم رفعها بدل تحميل السحابة فوقها');
+                    updateSyncStatus(navigator.onLine ? 'pending' : 'offline');
+                    scheduleSupabaseSync();
+                    return;
+                }
+                const remote = await window.MizanDB.loadAll();
+                const hasRemote = (remote.accounts && remote.accounts.length) || (remote.inventory && remote.inventory.length);
+                if (hasRemote) {
+                    applyRemoteData(remote);
+                    updateSyncStatus('synced');
+                } else {
+                    console.info('قاعدة Supabase فارغة — جارٍ رفع البيانات المحلية الحالية إليها');
+                    scheduleSupabaseSync();
+                }
+            } catch (error) {
+                console.error('فشل تحميل بيانات Supabase — الاستمرار بالبيانات المحلية:', error);
+                updateSyncStatus('pending');
+            }
         }
 
         function switchTab(tabId) {
@@ -494,6 +818,123 @@
             document.getElementById(id).classList.add('hidden');
         }
 
+        function openLoginModal() {
+            document.getElementById('login-modal').classList.remove('hidden');
+        }
+
+        let currentAccountInfo = null;
+
+        function toggleCreateAccountFields() {
+            const roleSel = document.getElementById('create-role');
+            const storeRow = document.getElementById('create-store-row');
+            if (!roleSel || !storeRow) {
+                console.error('عناصر نموذج إنشاء الحساب (create-role / create-store-row) غير موجودة في نافذة الدخول');
+                return;
+            }
+            storeRow.classList.toggle('hidden', roleSel.value !== 'shop_owner');
+        }
+
+        async function updateAuthUi(status) {
+            const btn = document.getElementById('auth-button');
+            const logoutBtn = document.getElementById('auth-logout-btn');
+            const email = (status && status.user) || (window.MIZAN_SUPABASE_STATUS && window.MIZAN_SUPABASE_STATUS.user) || null;
+            if (btn) btn.textContent = email ? ('👤 ' + email) : '👤 تسجيل الدخول';
+            if (logoutBtn) logoutBtn.classList.toggle('hidden', !email);
+            const section = document.getElementById('create-account-section');
+            const hint = document.getElementById('create-account-hint');
+            const roleRow = document.getElementById('create-role-row');
+            const storeRow = document.getElementById('create-store-row');
+            currentAccountInfo = null;
+            if (!section || !hint || !roleRow || !storeRow) {
+                console.error('عناصر قسم إنشاء الحسابات غير موجودة في نافذة الدخول');
+                return;
+            }
+            section.classList.add('hidden');
+            if (!email) {
+                hint.textContent = 'سجّل الدخول أولًا: قسم إنشاء الحسابات يظهر فقط لمالكَي البرنامج وصاحب المحل.';
+                return;
+            }
+            try {
+                currentAccountInfo = window.MizanDB ? await window.MizanDB.getMyAccountInfo() : null;
+                const profile = currentAccountInfo && currentAccountInfo.profile ? currentAccountInfo.profile : null;
+                if (!profile) {
+                    hint.textContent = 'حسابك داخل بدون سجل صلاحيات في السحابة بعد — تواصل مع مالك البرنامج لربط حسابك بصلاحيته.';
+                    return;
+                }
+                if (profile.role === 'program_owner') {
+                    section.classList.remove('hidden');
+                    roleRow.classList.remove('hidden');
+                    toggleCreateAccountFields();
+                    hint.textContent = 'أنت مالك البرنامج: أنشئ حساب صاحب محل جديد مع محله وحدد عدد حسابات الموظفين المسموح له، أو أنشئ حساب مالك برنامج آخر.';
+                } else if (profile.role === 'shop_owner') {
+                    section.classList.remove('hidden');
+                    roleRow.classList.add('hidden');
+                    storeRow.classList.add('hidden');
+                    const count = currentAccountInfo.employeeCount;
+                    const max = currentAccountInfo.maxUsers;
+                    hint.textContent = 'أنت صاحب المحل: أنشئ حسابات موظفي محلك فقط. المستخدم حاليًا ' + (count === null ? '؟' : count) + ' من ' + (max === null ? '؟' : max) + ' حسابات موظفين مسموحة من مالك البرنامج.';
+                } else {
+                    hint.textContent = 'حسابك حساب موظف للدخول والعمل فقط — إنشاء الحسابات لصاحب المحل ومالكَي البرنامج.';
+                }
+            } catch (error) {
+                console.error('تعذر تحديد صلاحيات حساب الدخول الحالي:', error);
+                hint.textContent = 'تعذر تحديد صلاحيات حسابك من السحابة الآن — أعد فتح نافذة الدخول عند توفر الاتصال بالإنترنت.';
+            }
+        }
+
+        async function handleCreateAccount(e) {
+            e.preventDefault();
+            try {
+                if (!window.MizanDB) throw new Error('طبقة الاتصال بـ Supabase (MizanDB) غير محمّلة');
+                if (!currentAccountInfo || !currentAccountInfo.profile) throw new Error('لم تُحدد صلاحيات حسابك بعد — سجّل الدخول أولًا ثم أعد المحاولة');
+                const myRole = currentAccountInfo.profile.role;
+                const payload = {
+                    email: document.getElementById('create-email').value.trim(),
+                    password: document.getElementById('create-password').value,
+                    role: myRole === 'program_owner' ? document.getElementById('create-role').value : 'employee'
+                };
+                if (myRole === 'program_owner' && payload.role === 'shop_owner') {
+                    payload.store_name = document.getElementById('create-store-name').value.trim();
+                    payload.max_users = Number(document.getElementById('create-max-users').value);
+                }
+                const result = await window.MizanDB.createAccount(payload);
+                const created = result && result.user ? result.user : null;
+                console.info('تم إنشاء حساب دخول جديد عبر بوابة السيرفر:', created);
+                document.getElementById('create-email').value = '';
+                document.getElementById('create-password').value = '';
+                document.getElementById('create-store-name').value = '';
+                await updateAuthUi({ user: currentAccountInfo && currentAccountInfo.user ? currentAccountInfo.user.email : (window.MIZAN_SUPABASE_STATUS && window.MIZAN_SUPABASE_STATUS.user) });
+                alert('تم إنشاء الحساب بنجاح: ' + (created ? created.email : payload.email));
+            } catch (error) {
+                console.error('فشل إنشاء حساب الدخول الجديد:', error);
+                alert('تعذّر إنشاء الحساب: ' + error.message);
+            }
+        }
+
+        async function handleLogin(e) {
+            e.preventDefault();
+            try {
+                const data = await window.MizanDB.signIn(document.getElementById('auth-email').value, document.getElementById('auth-password').value);
+                await updateAuthUi({ user: data && data.user ? data.user.email : null });
+                closeModal('login-modal');
+                alert('تم تسجيل الدخول بنجاح');
+            } catch (error) {
+                console.error('فشل تسجيل الدخول:', error);
+                alert('تعذّر تسجيل الدخول: ' + error.message);
+            }
+        }
+
+        async function handleLogout() {
+            try {
+                await window.MizanDB.signOut();
+                await updateAuthUi({ user: null });
+                closeModal('login-modal');
+            } catch (error) {
+                console.error('فشل تسجيل الخروج:', error);
+                alert('تعذّر تسجيل الخروج: ' + error.message);
+            }
+        }
+
         function saveAccount(e) {
             e.preventDefault();
             const type = document.getElementById('acc-type').value;
@@ -501,7 +942,7 @@
             const phone = document.getElementById('acc-phone').value;
 
             store.accounts.push({
-                id: 'acc_' + Date.now(),
+                id: newUuid(),
                 name,
                 type,
                 phone,
@@ -533,7 +974,7 @@
 
             if (name && weight) {
                 store.inventory.push({
-                    id: 'inv_' + Date.now(),
+                    id: newUuid(),
                     name,
                     category: category || 'المشغولات الذهبية',
                     karat: 21,
@@ -553,7 +994,7 @@
             const gold = prompt('تفاصيل الذهب والوزن (إن وجد):', '10 جرام المشغولات الذهبية');
 
             store.transactions.unshift({
-                id: 't_' + Date.now(),
+                id: newUuid(),
                 date: new Date().toISOString().split('T')[0],
                 type,
                 account: accountName || 'عام',
@@ -717,9 +1158,11 @@
             }
 
             try {
+                const invoiceTxId = newUuid();
+                const invoiceSnapshot = invoiceItems.map(i => ({ ...i }));
                 // ترحيل للحركات اليومية
                 store.transactions.unshift({
-                    id: 'inv_' + Date.now(),
+                    id: invoiceTxId,
                     date: new Date().toISOString().split('T')[0],
                     type: 'فاتورة مبيعات',
                     account: customerName,
@@ -736,6 +1179,7 @@
                     if (invItem) invItem.status = 'مباع';
                 });
 
+                enqueueInvoiceItems(invoiceTxId, invoiceSnapshot);
                 persist();
                 alert('تم حفظ الفاتورة وترحيلها بنجاح!');
                 newInvoice();
@@ -867,11 +1311,7 @@
 
         initIsaghaPrice();
 
-        if (window.MizanDB) {
-            window.MizanDB.init();
-        } else {
-            console.error('طبقة الاتصال بـ Supabase (MizanDB) غير محمّلة — تحقق من ملف supabase-db.js');
-        }
+        initCloudData();
 
         try {
             renderAll();
