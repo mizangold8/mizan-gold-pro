@@ -49,7 +49,7 @@ test('مكان فقرة التعليمات يظهر لوجو البرنامج و
 
 test('زر تثبيت النسخة على الجهاز وسطر التنويجي', () => {
     const modal = modalSegment();
-    assert.ok(modal.includes('onclick="downloadVersion()"'), 'يجب ربط زر تثبيت النسخة بـ downloadVersion');
+    assert.ok(modal.includes('onclick="installApp()"'), 'يجب ربط زر تثبيت النسخة بـ installApp (نافذة التثبيت الفعلية مع احتياطي التنزيل)');
     assert.ok(modal.includes('>تثبيت النسخة على الجهاز</button>'));
     assert.ok(modal.includes('حقوق الملكية و النشر محفوظة Adel 01002655282'));
 });

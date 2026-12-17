@@ -6,17 +6,26 @@
     <title>Mizan Gold Pro - النظام الشامل لإدارة محلات الصاغة</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+    <meta name="theme-color" content="#1B2436">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Mizan Gold">
     <style>
         body { font-family: 'Cairo', sans-serif; background-color: #F1F5F9; }
         .gold-gradient { background: linear-gradient(135deg, #1D2739 0%, #141D2B 100%); }
         .price-hero { background: linear-gradient(135deg, #31435F 0%, #24344D 100%); }
-        .btn-3d { background: linear-gradient(180deg, #F1DC9A 0%, #D4AF37 55%, #B8912A 100%); color: #000; border: 1px solid #8A6D1F; box-shadow: 0 5px 0 #7A5C14, 0 9px 16px rgba(0,0,0,.45); transform: translateY(0); transition: transform .08s ease, box-shadow .08s ease, background .15s ease; }
+        .btn-3d { background: linear-gradient(180deg, #F1DC9A 0%, #D4AF37 55%, #B8912A 100%); color: #000; border: 2px solid #D4AF37; box-shadow: 0 5px 0 #7A5C14, 0 9px 16px rgba(0,0,0,.45); transform: translateY(0); transition: transform .08s ease, box-shadow .08s ease, background .15s ease; }
         .btn-3d:hover { background: linear-gradient(180deg, #F7E8B8 0%, #E9CF7A 55%, #D4AF37 100%); }
         .btn-3d:active { transform: translateY(4px); box-shadow: 0 1px 0 #7A5C14, 0 4px 8px rgba(0,0,0,.45); }
-        .btn-3d-secondary { box-shadow: 0 5px 0 #050D1D, 0 9px 16px rgba(0,0,0,.4); transform: translateY(0); transition: transform .08s ease, box-shadow .08s ease; }
+        .btn-3d-secondary { border: 2px solid #D4AF37; box-shadow: 0 5px 0 #050D1D, 0 9px 16px rgba(0,0,0,.4); transform: translateY(0); transition: transform .08s ease, box-shadow .08s ease; }
         .btn-3d-secondary:active { transform: translateY(4px); box-shadow: 0 1px 0 #050D1D, 0 4px 8px rgba(0,0,0,.4); }
         .btn-group { border: 2px solid rgba(212,175,55,.55); border-radius: 1rem; padding: 6px; background: rgba(11,29,58,.55); }
-        .tab-btn.tab-active { background: linear-gradient(180deg, #F1DC9A 0%, #D4AF37 55%, #B8912A 100%); color: #000; box-shadow: 0 1px 0 #7A5C14, 0 4px 8px rgba(0,0,0,.45); transform: translateY(3px); }
+        .tab-btn { border: 2px solid rgba(212,175,55,.55); }
+        .tab-btn.tab-active { background: linear-gradient(180deg, #F1DC9A 0%, #D4AF37 55%, #B8912A 100%); color: #000; border: 2px solid #D4AF37; box-shadow: 0 1px 0 #7A5C14, 0 4px 8px rgba(0,0,0,.45); transform: translateY(3px); }
         .tab-btn:active { transform: translateY(3px); }
     </style>
 </head>
@@ -43,6 +52,7 @@
     <nav class="bg-[#1B2436] shadow-sm border-b border-[#D4AF37]/40">
         <div class="container mx-auto px-4 btn-group flex gap-1 overflow-x-auto py-2.5">
             <button data-tab="dashboard" onclick="switchTab('dashboard')" class="tab-btn tab-active px-4 py-2 rounded-xl font-bold text-sm bg-[#12284B] text-[#D4AF37] whitespace-nowrap transition flex items-center gap-1.5">📊 الرئيسية</button>
+            <button data-tab="goldprices" onclick="switchTab('goldprices')" class="tab-btn px-4 py-2 rounded-xl font-bold text-sm text-[#D4AF37]/80 hover:bg-slate-600 whitespace-nowrap transition flex items-center gap-1.5">💰 أسعار الذهب</button>
             <button data-tab="customers" onclick="switchTab('customers')" class="tab-btn px-4 py-2 rounded-xl font-bold text-sm text-[#D4AF37]/80 hover:bg-slate-600 whitespace-nowrap transition flex items-center gap-1.5">👥 العملاء</button>
             <button data-tab="traders" onclick="switchTab('traders')" class="tab-btn px-4 py-2 rounded-xl font-bold text-sm text-[#D4AF37]/80 hover:bg-slate-600 whitespace-nowrap transition flex items-center gap-1.5">🤝 التجار (المحلات)</button>
             <button data-tab="abony" onclick="switchTab('abony')" class="tab-btn px-4 py-2 rounded-xl font-bold text-sm text-[#D4AF37]/80 hover:bg-slate-600 whitespace-nowrap transition flex items-center gap-1.5">📝 الأبونيهات</button>
@@ -50,7 +60,6 @@
             <button data-tab="inventory" onclick="switchTab('inventory')" class="tab-btn px-4 py-2 rounded-xl font-bold text-sm text-[#D4AF37]/80 hover:bg-slate-600 whitespace-nowrap transition flex items-center gap-1.5">📦 المخزون والأصناف</button>
             <button data-tab="sales" onclick="switchTab('sales')" class="tab-btn px-4 py-2 rounded-xl font-bold text-sm text-[#D4AF37]/80 hover:bg-slate-600 whitespace-nowrap transition flex items-center gap-1.5">🏷️ مبيعات العملاء</button>
             <button data-tab="transactions" onclick="switchTab('transactions')" class="tab-btn px-4 py-2 rounded-xl font-bold text-sm text-[#D4AF37]/80 hover:bg-slate-600 whitespace-nowrap transition flex items-center gap-1.5">🧾 الحركات اليومية</button>
-            <button data-tab="goldprices" onclick="switchTab('goldprices')" class="tab-btn px-4 py-2 rounded-xl font-bold text-sm text-[#D4AF37]/80 hover:bg-slate-600 whitespace-nowrap transition flex items-center gap-1.5">💰 أسعار الذهب</button>
         </div>
     </nav>
     </div>
@@ -368,7 +377,7 @@
                 </form>
             </div>
             <button id="auth-logout-btn" onclick="handleLogout()" class="btn-3d-secondary hidden w-full bg-slate-700 hover:bg-slate-600 text-[#D4AF37] px-4 py-2 rounded-xl text-sm font-bold transition">تسجيل الخروج من الحساب الحالي</button>
-            <button type="button" onclick="downloadVersion()" class="btn-3d-secondary w-full border border-[#D4AF37] text-[#D4AF37] hover:bg-[#D4AF37]/10 px-4 py-2 rounded-xl text-sm font-bold transition">تثبيت النسخة على الجهاز</button>
+            <button type="button" onclick="installApp()" class="btn-3d-secondary w-full border border-[#D4AF37] text-[#D4AF37] hover:bg-[#D4AF37]/10 px-4 py-2 rounded-xl text-sm font-bold transition">تثبيت النسخة على الجهاز</button>
             <div class="text-[10px] text-[#D4AF37]/70 text-center leading-relaxed">حقوق الملكية و النشر محفوظة Adel 01002655282</div>
         </div>
     </div>
@@ -1009,6 +1018,42 @@
 
         function openLoginModal() {
             document.getElementById('login-modal').classList.remove('hidden');
+        }
+
+        let deferredInstallPrompt = null;
+
+        window.addEventListener('beforeinstallprompt', function (event) {
+            event.preventDefault();
+            deferredInstallPrompt = event;
+            console.info('المتصفح جاهز لتثبيت Mizan Gold Pro على الجهاز');
+        });
+
+        window.addEventListener('appinstalled', function () {
+            deferredInstallPrompt = null;
+            console.info('تم تثبيت Mizan Gold Pro على الجهاز بنجاح');
+        });
+
+        async function installApp() {
+            if (deferredInstallPrompt) {
+                try {
+                    deferredInstallPrompt.prompt();
+                    const choice = await deferredInstallPrompt.userChoice;
+                    if (choice && choice.outcome === 'accepted') {
+                        console.info('وافق المستخدم على تثبيت Mizan Gold Pro على الجهاز');
+                    } else {
+                        console.info('أجل المستخدم تثبيت Mizan Gold Pro على الجهاز');
+                    }
+                } catch (error) {
+                    console.error('فشل نافذة تثبيت Mizan Gold Pro:', error);
+                    alert('تعذر فتح نافذة التثبيت: ' + (error && error.message ? error.message : 'خطأ غير معروف'));
+                } finally {
+                    deferredInstallPrompt = null;
+                }
+                return;
+            }
+            console.info('لا توجد نافذة تثبيت فورية متاحة — سيتم تنزيل ملف النسخة كاحتياطي');
+            alert('للتثبيت على هذا الجهاز: إن ظهرت أيقونة التثبيت في شريط المتصفح اضغطها، وعلى الآيفون اختر «إضافة إلى الشاشة الرئيسية» من قائمة المشاركة. سيُجرى الآن تنزيل ملف النسخة كاحتياطي.');
+            await downloadVersion();
         }
 
         async function downloadVersion() {
@@ -2104,6 +2149,16 @@
         }
 
         initIsaghaPrice();
+
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('sw.js').then(function (registration) {
+                console.info('تم تسجيل Service Worker لتثبيت Mizan Gold Pro على الجهاز:', registration.scope);
+            }).catch(function (error) {
+                console.error('تعذر تسجيل Service Worker لتطبيق Mizan Gold Pro:', error);
+            });
+        } else {
+            console.error('المتصفح لا يدعم Service Worker — التثبيت بأيقونة قد لا يظهر لكن التطبيق يعمل كالمعتاد');
+        }
 
         migrateLegacyInvoiceCashPosting();
         initCloudData();

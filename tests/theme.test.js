@@ -88,3 +88,19 @@ test('أزرار الإجراءات الأساسية تستخدم كلاس btn-3
     const count = (html.match(/<button[^>]*class="[^"]*\bbtn-3d\b(?!-)/g) || []).length;
     assert.ok(count >= 10, 'يجب أن تكون أزرار الإجراءات الأساسية ثلاثية الأبعاد، وُجد: ' + count);
 });
+
+test('حدود الأزرار كلها باللون الذهبي', () => {
+    assert.match(html, /\.btn-3d\s*\{[^}]*border:\s*2px solid #D4AF37/, 'حد زرار الإجراء الأساسي ذهبي واضح');
+    assert.match(html, /\.btn-3d-secondary\s*\{[^}]*border:\s*2px solid #D4AF37/, 'حد الزرار الثانوي ذهبي واضح');
+    assert.match(html, /\.tab-btn\s*\{[^}]*border:\s*2px solid rgba\(212,175,55/, 'حد أزرار التبويبات ذهبي');
+    assert.match(html, /\.tab-btn\.tab-active\s*\{[^}]*border:\s*2px solid #D4AF37/, 'حد التبويب النشط ذهبي كامل');
+});
+
+test('زرار أسعار الذهب بين الرئيسية والعملاء في صف الأزرار', () => {
+    const dashIdx = html.indexOf('data-tab="dashboard"');
+    const goldIdx = html.indexOf('data-tab="goldprices"');
+    const custIdx = html.indexOf('data-tab="customers"');
+    assert.ok(dashIdx !== -1 && goldIdx !== -1 && custIdx !== -1, 'يجب وجود الأزرار الثلاثة');
+    assert.ok(dashIdx < goldIdx && goldIdx < custIdx, 'ترتيب الأزرار: الرئيسية ثم أسعار الذهب ثم العملاء');
+    assert.strictEqual((html.match(/data-tab="goldprices"/g) || []).length, 1, 'زرار أسعار الذهب مرة واحدة فقط');
+});
