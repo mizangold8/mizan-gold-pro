@@ -47,3 +47,21 @@ test('الخروج يعيد إظهار بوابة الدخول ولا يغلقه
     const login = fnBody('handleLogin');
     assert.match(login, /closeModal\('login-modal'\)/, 'الدخول الناجح يغلق البوابة ويدخل البرنامج');
 });
+
+test('بدون جلسة البرنامج نفسه مخفي تمامًا خلف شاشة الدخول', () => {
+    assert.match(html, /body\.auth-locked header, body\.auth-locked nav, body\.auth-locked main\s*\{[^}]*display:\s*none/, 'الهيدر وصف الأزرار والمحتوى مخفيون عند القفل');
+    assert.match(html, /<body class="auth-locked\b/, 'الصفحة تبدأ مقفلة فلا يومض البرنامج قبل اكتمال فحص الجلسة');
+    assert.match(html, /body\.auth-locked #login-modal\s*\{[^}]*background:\s*transparent/, 'شاشة الدخول تظهر وحدها على خلفية كحلية بلا ظهور البرنامج خلفها');
+    const update = fnBody('updateAuthUi');
+    assert.match(update, /if \(!email\) document\.body\.classList\.add\('auth-locked'\)/, 'غياب الجلسة يفعّل قفل إخفاء البرنامج');
+    assert.match(update, /document\.body\.classList\.remove\('auth-locked'\)/, 'وجود الجلسة يزيل القفل ويظهر البرنامج');
+    assert.match(update, /closeModal\('login-modal'\)/, 'وجود الجلسة يغلق نافذة الدخول');
+});
+
+test('زرار الهيدر مكتوب عليه تسجيل خروج بعد الدخول وفي أقصى يسار الشاشة', () => {
+    const update = fnBody('updateAuthUi');
+    assert.match(update, /btn\.textContent = email \? '🚪 تسجيل خروج' : '👤 تسجيل الدخول';/, 'بعد الدخول الزرار العلوي مكتوب عليه تسجيل خروج لا اسم الحساب');
+    const settingsIdx = html.indexOf('onclick="changeStoreName()"');
+    const authIdx = html.indexOf('id="auth-button"');
+    assert.ok(settingsIdx !== -1 && authIdx > settingsIdx, 'زرار الدخول/الخروج آخر عناصر الشريط العلوي أي في أقصى اليسار');
+});

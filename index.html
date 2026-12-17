@@ -27,9 +27,12 @@
         .tab-btn { border: 2px solid rgba(212,175,55,.55); }
         .tab-btn.tab-active { background: linear-gradient(180deg, #F1DC9A 0%, #D4AF37 55%, #B8912A 100%); color: #000; border: 2px solid #D4AF37; box-shadow: 0 1px 0 #7A5C14, 0 4px 8px rgba(0,0,0,.45); transform: translateY(3px); }
         .tab-btn:active { transform: translateY(3px); }
+        body.auth-locked { background-color: #141D2B; }
+        body.auth-locked header, body.auth-locked nav, body.auth-locked main { display: none !important; }
+        body.auth-locked #login-modal { background: transparent; backdrop-filter: none; -webkit-backdrop-filter: none; }
     </style>
 </head>
-<body class="text-slate-800 min-h-screen flex flex-col">
+<body class="auth-locked text-slate-800 min-h-screen flex flex-col">
 
     <!-- شريط العنوان الاحترافي -->
     <div class="sticky top-0 z-40">
@@ -42,8 +45,8 @@
             </div>
             <div class="btn-group flex items-center gap-2">
                 <span id="sync-status" class="text-xs font-bold text-[#D4AF37] whitespace-nowrap" title="حالة المزامنة مع Supabase">☁️ محلي</span>
-                <button id="auth-button" onclick="openLoginModal()" class="btn-3d px-3 py-1.5 rounded-xl text-xs font-bold">👤 تسجيل الدخول</button>
                 <button onclick="changeStoreName()" class="btn-3d-secondary bg-slate-700 hover:bg-slate-600 text-[#D4AF37] px-3 py-1.5 rounded-xl text-xs font-bold">⚙️ إعدادات الفرع</button>
+                <button id="auth-button" onclick="openLoginModal()" class="btn-3d px-3 py-1.5 rounded-xl text-xs font-bold">👤 تسجيل الدخول</button>
             </div>
         </div>
     </header>
@@ -112,12 +115,6 @@
                 </div>
             </div>
 
-            <div class="bg-[#12284B] rounded-2xl p-6 shadow-sm border border-[#D4AF37]/40">
-                <h3 class="text-lg font-black text-[#D4AF37] mb-4">نظرة عامة على النظام</h3>
-                <p class="text-sm text-[#D4AF37]/80 leading-relaxed">
-                    هذا هو الشكل النهائي المعتمد لواجهة Mizan Gold Pro. يعمل بكفاءة تامة على الهواتف المحمولة وأجهزة الكمبيوتر، مع دعم كامل لعزل المحلات والحسابات الأربعة للذهب (سبائك، جنيهات، مشغولات ذهبية، كسر) والحسابات المالية الثلاثة (نقدي، محافظ إلكترونية، بنكي).
-                </p>
-            </div>
         </section>
 
         <!-- العملاء -->
@@ -323,7 +320,7 @@
     </main>
 
     <!-- نافذة تسجيل الدخول (Supabase Auth) -->
-    <div id="login-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden flex items-center justify-center p-4 z-50">
+    <div id="login-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 z-50">
         <div class="gold-gradient border-2 border-[#D4AF37] rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4 text-[#D4AF37]">
             <h3 class="text-xl font-black text-[#D4AF37]">تسجيل الدخول إلى حساب المحل</h3>
             <div class="text-center space-y-1">
@@ -1095,11 +1092,16 @@
             const logoutBtn = document.getElementById('auth-logout-btn');
             const email = (status && status.user) || (window.MIZAN_SUPABASE_STATUS && window.MIZAN_SUPABASE_STATUS.user) || null;
             if (btn) {
-                btn.textContent = email ? ('👤 ' + usernameFromEmail(email)) : '👤 تسجيل الدخول';
+                btn.textContent = email ? '🚪 تسجيل خروج' : '👤 تسجيل الدخول';
                 btn.title = email ? 'تسجيل الخروج من الحساب الحالي' : 'تسجيل الدخول باسم المستخدم وكلمة المرور';
                 btn.onclick = email ? handleLogout : openLoginModal;
             }
             if (logoutBtn) logoutBtn.classList.toggle('hidden', !email);
+            if (email) {
+                document.body.classList.remove('auth-locked');
+                closeModal('login-modal');
+            }
+            if (!email) document.body.classList.add('auth-locked');
             if (!email) openLoginModal();
             const section = document.getElementById('create-account-section');
             const hint = document.getElementById('create-account-hint');
