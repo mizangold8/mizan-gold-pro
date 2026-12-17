@@ -39,6 +39,14 @@ test('أزرار الإلغاء (slate) والدخول (ذهب #D4AF37)', () => 
     assert.ok(modal.includes('>دخول</button>'));
 });
 
+test('مكان فقرة التعليمات يظهر لوجو البرنامج واسمه Mizan Gold Pro', () => {
+    const modal = modalSegment();
+    assert.ok(modal.includes('⚖️'), 'يجب وجود لوجو البرنامج فوق نموذج الدخول');
+    assert.ok(modal.includes('>Mizan Gold Pro</div>'), 'يجب عرض اسم البرنامج Mizan Gold Pro مكان التعليمات');
+    assert.ok(!modal.includes('الأجهزة لا تنشئ حسابات بنفسها إطلاقًا'), 'يجب حذف فقرة تعليمات إنشاء الحسابات من النافذة');
+    assert.ok(!modal.includes('الحفظ السحابي يعمل حتى بدون دخول مع رفع تلقائي عند عودة الإنترنت'), 'يجب حذف فقرة تعليمات الحفظ السحابي من النافذة');
+});
+
 test('زر تثبيت النسخة على الجهاز وسطر التنويجي', () => {
     const modal = modalSegment();
     assert.ok(modal.includes('onclick="downloadVersion()"'), 'يجب ربط زر تثبيت النسخة بـ downloadVersion');
