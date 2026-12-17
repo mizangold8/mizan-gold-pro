@@ -11,9 +11,39 @@ test('لا توجد أي كلاسات برتقالية (amber) في الصفحة
 });
 
 test('الهيدر الرئيسي بتدرج كحلي غامق', () => {
-    assert.ok(html.includes('#12284B'), 'يجب وجود الكحلي الأساسي #12284B');
-    assert.ok(html.includes('#0B1D3A'), 'يجب وجود الكحلي الداكن #0B1D3A');
-    assert.match(html, /\.gold-gradient\s*\{[^}]*#12284B[^}]*#0B1D3A/, 'تدرج الهيدر يجب أن يكون كحليًا غامقًا');
+    assert.ok(html.includes('#1D2739'), 'يجب وجود درجة الكحلي المأخوذة من لوحة الأسعار المرجعية #1D2739');
+    assert.ok(html.includes('#141D2B'), 'يجب وجود الدرجة الأغمق #141D2B في التدرج');
+    assert.match(html, /\.gold-gradient\s*\{[^}]*#1D2739[^}]*#141D2B/, 'تدرج الهيدر يجب أن يكون كحليًا غامقًا بدرجة اللوحة المرجعية');
+});
+
+test('البرنامج فاتح وصف الأزرار كحلي غامق بدرجة اللوحة المرجعية', () => {
+    assert.match(html, /body\s*\{[^}]*background-color:\s*#F1F5F9/, 'خلفية البرنامج فاتحة');
+    assert.match(html, /<nav class="bg-\[#1B2436\]/, 'صف الأزرار كحلي غامق بدرجة #1B2436 المأخوذة من اللوحة');
+    assert.match(html, /<section id="tab-sales"[\s\S]*?bg-white/, 'شاشات العمل الداخلية فاتحة (كروت بيضاء)');
+});
+
+test('الشاشة الرئيسية تحتفظ بشكلها الغامق المعتمد', () => {
+    const dashStart = html.indexOf('id="tab-dashboard"');
+    const dashEnd = html.indexOf('id="tab-customers"');
+    assert.ok(dashStart !== -1 && dashEnd > dashStart, 'يجب وجود قسم الشاشة الرئيسية');
+    const dash = html.slice(dashStart, dashEnd);
+    assert.match(dash, /bg-\[#12284B\][^"]*p-5/, 'كروت الشاشة الرئيسية تظل غامقة كما اعتمدها صاحب المحل');
+    assert.match(dash, /text-\[#D4AF37\]/, 'قيم الشاشة الرئيسية تظل ذهبية على الغامق');
+});
+
+test('الهيدر وصف الأزرار ثابتان أثناء النزول بالصفحة (غلاف sticky واحد)', () => {
+    const headStart = html.indexOf('<div class="sticky top-0 z-40">');
+    const headerIdx = html.indexOf('<header');
+    const navIdx = html.indexOf('<nav');
+    const mainIdx = html.indexOf('<!-- المحتوى -->');
+    assert.ok(headStart !== -1 && headStart < headerIdx && headerIdx < navIdx && navIdx < mainIdx, 'غلاف التثبيت يجب أن يضم الهيدر وصف الأزرار معًا قبل المحتوى');
+    assert.ok(!/<header[^>]*sticky/.test(html), 'الهيدر نفسه لا يحمل sticky منفصلًا');
+    assert.ok(!/<nav[^>]*sticky/.test(html), 'صف الأزرار نفسه لا يحمل sticky منفصلًا');
+});
+
+test('سعر بيع كارت اللوحة بالأخضر وسعر الشراء بالذهبي كما في اللوحة المرجعية', () => {
+    assert.match(html, /id="gold-approved-sell-21" class="[^"]*text-\[#6EE7B7\]/, 'سعر البيع المعتمد أخضر #6EE7B7');
+    assert.match(html, /id="gold-approved-buy-21" class="[^"]*text-\[#D4AF37\]/, 'سعر الشراء المعتمد ذهبي #D4AF37');
 });
 
 test('اسم البرنامج في الهيدر بالإنجليزية Mizan Gold Pro', () => {
