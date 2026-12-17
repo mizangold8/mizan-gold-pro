@@ -1,0 +1,49 @@
+// اختبارات بوابة الدخول عند فتح الرابط:
+// - بدون جلسة تظهر شاشة الدخول كاملة تلقائيًا ولا يمكن إغلاقها بالإلغاء قبل الدخول.
+// - زرار الهيدر: دخول عند غياب الجلسة، وتسجيل خروج عند وجودها.
+// - بعد الخروج تعود شاشة الدخول للظهور فورًا.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+
+const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+
+function fnBody(name) {
+    const start = html.indexOf('function ' + name + '(');
+    assert.ok(start >= 0, 'يجب وجود الدالة ' + name);
+    const nextFn = html.indexOf('\n        function ', start + 1);
+    const nextAsync = html.indexOf('\n        async function ', start + 1);
+    const candidates = [nextFn, nextAsync].filter(v => v > start);
+    const end = candidates.length ? Math.min(...candidates) : html.length;
+    return html.slice(start, end);
+}
+
+test('بدون جلسة تُفتح شاشة تسجيل الدخول تلقائيًا عند تحديث حالة الدخول', () => {
+    const update = fnBody('updateAuthUi');
+    assert.match(update, /if \(!email\) openLoginModal\(\);/, 'غياب الجلسة يفتح بوابة الدخول فورًا');
+    const init = fnBody('initCloudData');
+    assert.match(init, /await updateAuthUi\(status\)/, 'بداية التشغيل تحدّث حالة الدخول وبالتالي تفتح البوابة عند غياب الجلسة');
+});
+
+test('زرار الهيدر يبدل مهمته: دخول بدون جلسة وخروج مع جلسة', () => {
+    const update = fnBody('updateAuthUi');
+    assert.match(update, /btn\.onclick = email \? handleLogout : openLoginModal;/, 'الزرار العلوي يربط بالخروج عند وجود جلسة وبالدخول عند غيابها');
+    assert.match(update, /تسجيل الخروج من الحساب الحالي/, 'عنوان الزرار عند الدخول يوضح أنه للخروج');
+});
+
+test('زر الإلغاء في النافذة لا يغلق البوابة قبل تسجيل الدخول', () => {
+    assert.match(html, /onclick="handleLoginCancel\(\)"/, 'زر إلغاء نافذة الدخول مربوط بحارس البوابة');
+    const cancel = fnBody('handleLoginCancel');
+    assert.match(cancel, /MIZAN_SUPABASE_STATUS/, 'الحارس يتحقق من جلسة الدخول الحالية');
+    assert.match(cancel, /closeModal\('login-modal'\)/, 'الإغلاق مسموح فقط مع جلسة قائمة');
+    assert.match(cancel, /سجّل الدخول باسم المستخدم وكلمة المرور أولًا/, 'رفض الإغلاق برسالة واضحة');
+});
+
+test('الخروج يعيد إظهار بوابة الدخول ولا يغلقها، والدخول الناجح يغلقها', () => {
+    const logout = fnBody('handleLogout');
+    assert.match(logout, /signOut\(\)/, 'الخروج ينهي جلسة Supabase');
+    assert.match(logout, /updateAuthUi\(\{ user: null \}\)/, 'الخروج يحدّث الواجهة لحالة بلا جلسة فتظهر البوابة');
+    assert.ok(!logout.includes("closeModal('login-modal')"), 'الخروج لا يغلق نافذة الدخول أبدًا');
+    const login = fnBody('handleLogin');
+    assert.match(login, /closeModal\('login-modal'\)/, 'الدخول الناجح يغلق البوابة ويدخل البرنامج');
+});

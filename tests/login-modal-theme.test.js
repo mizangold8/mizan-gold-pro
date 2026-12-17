@@ -56,7 +56,7 @@ test('زر تثبيت النسخة على الجهاز وسطر التنويجي
 
 test('IDs الحقول والعناصر الأساسية محفوظة في نافذة الدخول', () => {
     const modal = modalSegment();
-    for (const id of ['auth-email', 'auth-password', 'auth-logout-btn', 'create-account-section', 'create-account-hint', 'create-store-name', 'create-max-users', 'create-email', 'create-password', 'create-role']) {
+    for (const id of ['auth-username', 'auth-password', 'auth-logout-btn', 'create-account-section', 'create-account-hint', 'create-store-name', 'create-max-users', 'create-username', 'create-password', 'create-role']) {
         assert.ok(modal.includes('id="' + id + '"'), 'يجب وجود id="' + id + '"');
     }
 });

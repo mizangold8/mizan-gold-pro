@@ -332,15 +332,15 @@
             </div>
             <form onsubmit="handleLogin(event)" class="space-y-3">
                 <div>
-                    <label class="block text-xs font-bold text-[#D4AF37] mb-1">البريد الإلكتروني</label>
-                    <input type="email" id="auth-email" required autocomplete="email" class="w-full border border-[#D4AF37]/60 rounded-xl px-3 py-2 text-sm bg-slate-800/60 text-[#D4AF37] focus:outline-none focus:border-[#D4AF37]" dir="ltr">
+                    <label class="block text-xs font-bold text-[#D4AF37] mb-1">اسم المستخدم</label>
+                    <input type="text" id="auth-username" required autocomplete="username" placeholder="مثال: adel" class="w-full border border-[#D4AF37]/60 rounded-xl px-3 py-2 text-sm bg-slate-800/60 text-[#D4AF37] focus:outline-none focus:border-[#D4AF37]" dir="ltr">
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-[#D4AF37] mb-1">كلمة المرور</label>
                     <input type="password" id="auth-password" required autocomplete="current-password" class="w-full border border-[#D4AF37]/60 rounded-xl px-3 py-2 text-sm bg-slate-800/60 text-[#D4AF37] focus:outline-none focus:border-[#D4AF37]" dir="ltr">
                 </div>
                 <div class="btn-group flex flex-wrap justify-end gap-2 pt-3">
-                    <button type="button" onclick="closeModal('login-modal')" class="btn-3d-secondary bg-slate-700 hover:bg-slate-600 text-[#D4AF37] px-4 py-2 rounded-xl text-sm font-bold transition">إلغاء</button>
+                    <button type="button" onclick="handleLoginCancel()" class="btn-3d-secondary bg-slate-700 hover:bg-slate-600 text-[#D4AF37] px-4 py-2 rounded-xl text-sm font-bold transition">إلغاء</button>
                     <button type="submit" class="btn-3d px-5 py-2 rounded-xl text-sm font-bold transition">دخول</button>
                 </div>
             </form>
@@ -366,8 +366,8 @@
                         </div>
                     </div>
                     <div>
-                        <label class="block text-xs font-bold text-[#D4AF37] mb-1">البريد الإلكتروني للحساب الجديد</label>
-                        <input type="email" id="create-email" required autocomplete="off" class="w-full border border-[#D4AF37]/60 rounded-xl px-3 py-2 text-sm bg-slate-800/60 text-[#D4AF37] focus:outline-none focus:border-[#D4AF37]" dir="ltr">
+                        <label class="block text-xs font-bold text-[#D4AF37] mb-1">اسم المستخدم للحساب الجديد</label>
+                        <input type="text" id="create-username" required autocomplete="off" placeholder="مثال: ahmed_shop" class="w-full border border-[#D4AF37]/60 rounded-xl px-3 py-2 text-sm bg-slate-800/60 text-[#D4AF37] focus:outline-none focus:border-[#D4AF37]" dir="ltr">
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-[#D4AF37] mb-1">كلمة المرور للحساب الجديد (8 أحرف على الأقل)</label>
@@ -1094,8 +1094,13 @@
             const btn = document.getElementById('auth-button');
             const logoutBtn = document.getElementById('auth-logout-btn');
             const email = (status && status.user) || (window.MIZAN_SUPABASE_STATUS && window.MIZAN_SUPABASE_STATUS.user) || null;
-            if (btn) btn.textContent = email ? ('👤 ' + email) : '👤 تسجيل الدخول';
+            if (btn) {
+                btn.textContent = email ? ('👤 ' + usernameFromEmail(email)) : '👤 تسجيل الدخول';
+                btn.title = email ? 'تسجيل الخروج من الحساب الحالي' : 'تسجيل الدخول باسم المستخدم وكلمة المرور';
+                btn.onclick = email ? handleLogout : openLoginModal;
+            }
             if (logoutBtn) logoutBtn.classList.toggle('hidden', !email);
+            if (!email) openLoginModal();
             const section = document.getElementById('create-account-section');
             const hint = document.getElementById('create-account-hint');
             const roleRow = document.getElementById('create-role-row');
@@ -1138,6 +1143,29 @@
             }
         }
 
+        const USERNAME_SYNTHETIC_DOMAIN = 'mizan.app';
+
+        // اسم مستخدم -> بريد دخول داخلي: الاسم وحده يُكمَّل بـ @mizan.app، والبريد الكامل (حسابات قديمة) يمر كما هو.
+        function resolveLoginEmail(value) {
+            const text = String(value === undefined || value === null ? '' : value).trim().toLowerCase();
+            if (text === '') throw new Error('اكتب اسم المستخدم أولًا');
+            if (text.includes('@')) {
+                if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(text)) throw new Error('صيغة البريد غير صحيحة: ' + value);
+                return text;
+            }
+            if (text.length < 3 || text.length > 30) throw new Error('اسم المستخدم يجب أن يكون بين 3 و30 حرفًا');
+            if (!/^[a-z0-9_.-]+$/.test(text)) throw new Error('اسم المستخدم بحروف إنجليزية وأرقام ونقطة و _ و - فقط');
+            if (text.startsWith('.') || text.endsWith('.') || text.includes('..')) throw new Error('اسم المستخدم لا يبدأ أو ينتهي بنقطة ولا يحتوي نقطتين متتاليتين');
+            return text + '@' + USERNAME_SYNTHETIC_DOMAIN;
+        }
+
+        function usernameFromEmail(email) {
+            const text = String(email || '').trim();
+            if (!text) return '';
+            const at = text.indexOf('@');
+            return at > 0 ? text.slice(0, at) : text;
+        }
+
         async function handleCreateAccount(e) {
             e.preventDefault();
             try {
@@ -1145,7 +1173,7 @@
                 if (!currentAccountInfo || !currentAccountInfo.profile) throw new Error('لم تُحدد صلاحيات حسابك بعد — سجّل الدخول أولًا ثم أعد المحاولة');
                 const myRole = currentAccountInfo.profile.role;
                 const payload = {
-                    email: document.getElementById('create-email').value.trim(),
+                    email: resolveLoginEmail(document.getElementById('create-username').value),
                     password: document.getElementById('create-password').value,
                     role: myRole === 'program_owner' ? document.getElementById('create-role').value : 'employee'
                 };
@@ -1156,11 +1184,11 @@
                 const result = await window.MizanDB.createAccount(payload);
                 const created = result && result.user ? result.user : null;
                 console.info('تم إنشاء حساب دخول جديد عبر بوابة السيرفر:', created);
-                document.getElementById('create-email').value = '';
+                document.getElementById('create-username').value = '';
                 document.getElementById('create-password').value = '';
                 document.getElementById('create-store-name').value = '';
                 await updateAuthUi({ user: currentAccountInfo && currentAccountInfo.user ? currentAccountInfo.user.email : (window.MIZAN_SUPABASE_STATUS && window.MIZAN_SUPABASE_STATUS.user) });
-                alert('تم إنشاء الحساب بنجاح: ' + (created ? created.email : payload.email));
+                alert('تم إنشاء الحساب بنجاح: ' + (created ? usernameFromEmail(created.email) : usernameFromEmail(payload.email)));
             } catch (error) {
                 console.error('فشل إنشاء حساب الدخول الجديد:', error);
                 alert('تعذّر إنشاء الحساب: ' + error.message);
@@ -1170,7 +1198,8 @@
         async function handleLogin(e) {
             e.preventDefault();
             try {
-                const data = await window.MizanDB.signIn(document.getElementById('auth-email').value, document.getElementById('auth-password').value);
+                const loginEmail = resolveLoginEmail(document.getElementById('auth-username').value);
+                const data = await window.MizanDB.signIn(loginEmail, document.getElementById('auth-password').value);
                 await updateAuthUi({ user: data && data.user ? data.user.email : null });
                 closeModal('login-modal');
                 alert('تم تسجيل الدخول بنجاح');
@@ -1180,11 +1209,20 @@
             }
         }
 
+        function handleLoginCancel() {
+            const email = (window.MIZAN_SUPABASE_STATUS && window.MIZAN_SUPABASE_STATUS.user) || (currentAccountInfo && currentAccountInfo.user && currentAccountInfo.user.email) || null;
+            if (email) {
+                closeModal('login-modal');
+                return;
+            }
+            console.error('محاولة إغلاق نافذة الدخول بدون جلسة — شاشة الدخول تظل ظاهرة حتى تسجيل الدخول');
+            alert('سجّل الدخول باسم المستخدم وكلمة المرور أولًا للدخول إلى البرنامج');
+        }
+
         async function handleLogout() {
             try {
                 await window.MizanDB.signOut();
                 await updateAuthUi({ user: null });
-                closeModal('login-modal');
             } catch (error) {
                 console.error('فشل تسجيل الخروج:', error);
                 alert('تعذّر تسجيل الخروج: ' + error.message);

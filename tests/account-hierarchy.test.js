@@ -46,7 +46,7 @@ test('طبقة الاتصال تقرأ صلاحية المستخدم الحال�
 test('شاشة البرنامج تعرض قسم إنشاء الحسابات المشروط بالصلاحية فقط', () => {
     assert.match(html, /id="create-account-section"/, 'يجب وجود قسم إنشاء الحسابات في نافذة الدخول');
     assert.match(html, /id="create-account-hint"/, 'يجب وجود شرح صلاحية/كوتا المستخدم الحالي');
-    assert.match(html, /id="create-email"/, 'يجب وجود حقل بريد الحساب الجديد');
+    assert.match(html, /id="create-username"/, 'يجب وجود حقل اسم مستخدم الحساب الجديد');
     assert.match(html, /id="create-password"/, 'يجب وجود حقل كلمة مرور الحساب الجديد');
     assert.match(html, /id="create-store-name"/, 'يجب وجود حقل اسم المحل لصاحب المحل الجديد');
     assert.match(html, /id="create-max-users"/, 'يجب وجود حقل عدد الموظفين المسموح يحدده مالك البرنامج');
