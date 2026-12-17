@@ -15,9 +15,10 @@
 
     <!-- شريط العنوان الاحترافي -->
     <header class="gold-gradient text-white shadow-lg sticky top-0 z-40">
-        <div class="container mx-auto px-4 py-3 flex justify-between items-center">
-            <div class="flex items-center gap-3">
+        <div class="container mx-auto px-4 py-3 flex flex-wrap justify-between items-center gap-2">
+            <div class="flex flex-wrap items-center gap-2 sm:gap-3">
                 <span class="text-2xl font-black tracking-wider">⚖️ ميزان جولد PRO</span>
+                <a id="isagha-price" href="https://market.isagha.com/prices" target="_blank" rel="noopener" title="سعر استرشادي لعيار 21 من iSagha — اضغط لفتح صفحة الأسعار" class="bg-black/45 border border-[#00FF41]/70 rounded-full px-3 py-1 text-sm font-black whitespace-nowrap shadow-[0_0_12px_rgba(0,255,65,0.55)]" style="color:#00FF41;text-shadow:0 0 7px rgba(0,255,65,0.9)">عيار 21 (استرشادي): <span id="isagha-price-value">جارٍ تحميل السعر…</span> <span id="isagha-price-arrow"></span></a>
                 <span id="current-store-display" class="bg-amber-900/60 text-amber-100 text-xs px-3 py-1 rounded-full font-bold">فرع المعز الرئيسي</span>
             </div>
             <div class="flex items-center gap-2">
@@ -741,6 +742,107 @@
                 alert('حدث خطأ أثناء حفظ الفاتورة. يرجى مراجعة المدخلات.');
             }
         }
+
+        // ربط السعر الاسترشادي لعيار 21 من iSagha (مصر) — نقطة النهاية الرسمية التي يستخدمها موقعهم نفسه
+        const ISAGHA_API_URL = 'https://market.isagha.com/api/last-price?type=21';
+        const ISAGHA_CACHE_KEY = 'mizan_isagha_21_cache_v1';
+        const ISAGHA_REFRESH_MS = 5 * 60 * 1000;
+        let isaghaFetching = false;
+
+        function readIsaghaCache() {
+            const raw = localStorage.getItem(ISAGHA_CACHE_KEY);
+            if (raw === null) return null;
+            try {
+                const parsed = JSON.parse(raw);
+                if (!parsed || typeof parsed !== 'object' || typeof parsed.sellingPiastres !== 'string' || !/^\d+$/.test(parsed.sellingPiastres) || typeof parsed.at !== 'number' || !Number.isFinite(parsed.at)) {
+                    throw new Error('بنية كاش سعر iSagha غير صالحة');
+                }
+                return {
+                    sellingPiastres: BigInt(parsed.sellingPiastres),
+                    buyingPiastres: (typeof parsed.buyingPiastres === 'string' && /^\d+$/.test(parsed.buyingPiastres)) ? BigInt(parsed.buyingPiastres) : null,
+                    at: new Date(parsed.at)
+                };
+            } catch (error) {
+                console.error('كاش سعر iSagha تالف وسيتم تجاهله حتى يأتي تحديث جديد:', error);
+                return null;
+            }
+        }
+
+        function renderIsaghaPrice(sellingPiastres, buyingPiastres, at, direction, stale, note) {
+            const pill = document.getElementById('isagha-price');
+            const valueEl = document.getElementById('isagha-price-value');
+            const arrowEl = document.getElementById('isagha-price-arrow');
+            if (!pill || !valueEl || !arrowEl) {
+                console.error('عناصر عرض سعر iSagha غير موجودة في الهيدر');
+                return;
+            }
+            const sellingText = GoldMath.formatPounds(sellingPiastres * GoldMath.MONEY_SCALE);
+            valueEl.textContent = sellingText + ' ج.م';
+            arrowEl.textContent = direction === 1 ? '▲' : direction === -1 ? '▼' : direction === 0 ? '—' : '';
+            const timeText = at ? at.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' }) : 'غير معروف';
+            const buyText = buyingPiastres !== null ? GoldMath.formatPounds(buyingPiastres * GoldMath.MONEY_SCALE) + ' ج.م' : 'غير متوفر';
+            pill.title = 'سعر استرشادي — ذهب عيار 21 (مصر) من iSagha\nبيع: ' + sellingText + ' ج.م/جرام\nشراء: ' + buyText + '\nآخر تحديث: ' + timeText + (stale ? '\n(السعر المعروض قديم — تعذّر التحديث الآن)' : '') + (note ? '\n' + note : '') + '\nاضغط لفتح صفحة أسعار iSagha';
+            pill.setAttribute('aria-label', 'سعر استرشادي لذهب عيار 21 من iSagha: بيع ' + sellingText + ' جنيه للجرام');
+        }
+
+        async function refreshIsaghaPrice() {
+            if (isaghaFetching) return;
+            isaghaFetching = true;
+            try {
+                const response = await fetch(ISAGHA_API_URL, { headers: { 'Accept': 'application/json' } });
+                if (!response.ok) throw new Error('رد HTTP ' + response.status + ' من iSagha');
+                let data;
+                try {
+                    data = await response.json();
+                } catch (jsonError) {
+                    throw new Error('رد iSagha ليس JSON صالحًا (' + jsonError.message + ')');
+                }
+                if (!data || data.code !== 1) throw new Error('iSagha رد بكود غير ناجح: ' + JSON.stringify(data));
+                const sellingPiastres = GoldMath.piastresFromExternalPrice(data.selling_price);
+                let buyingPiastres = null;
+                let buyingNote = '';
+                if (data.buying_price !== undefined && data.buying_price !== null) {
+                    try {
+                        buyingPiastres = GoldMath.piastresFromExternalPrice(data.buying_price);
+                    } catch (buyError) {
+                        console.error('سعر الشراء من iSagha غير صالح وسيُعرض فقط سعر البيع:', buyError);
+                        buyingNote = 'سعر الشراء الوارد من iSagha غير صالح: ' + buyError.message;
+                    }
+                }
+                const prev = readIsaghaCache();
+                const direction = prev ? GoldMath.comparePiastres(sellingPiastres, prev.sellingPiastres) : null;
+                const at = new Date();
+                try {
+                    localStorage.setItem(ISAGHA_CACHE_KEY, JSON.stringify({ sellingPiastres: sellingPiastres.toString(), buyingPiastres: buyingPiastres ? buyingPiastres.toString() : null, at: at.getTime() }));
+                } catch (saveError) {
+                    console.error('تعذّر حفظ كاش سعر iSagha على هذا الجهاز:', saveError);
+                    buyingNote = (buyingNote ? buyingNote + ' — ' : '') + 'تعذّر حفظ السعر على هذا الجهاز';
+                }
+                renderIsaghaPrice(sellingPiastres, buyingPiastres, at, direction, false, buyingNote);
+            } catch (error) {
+                console.error('فشل تحديث السعر الاسترشادي من iSagha:', error);
+                const prev = readIsaghaCache();
+                if (prev) {
+                    renderIsaghaPrice(prev.sellingPiastres, prev.buyingPiastres, prev.at, null, true, 'تعذّر التحديث الآن: ' + error.message);
+                } else {
+                    const valueEl = document.getElementById('isagha-price-value');
+                    const pill = document.getElementById('isagha-price');
+                    if (valueEl) valueEl.textContent = 'غير متوفر حاليًا';
+                    if (pill) pill.title = 'تعذّر جلب السعر الاسترشادي من iSagha: ' + error.message + '\nاضغط لفتح صفحة أسعار iSagha مباشرة';
+                }
+            } finally {
+                isaghaFetching = false;
+            }
+        }
+
+        function initIsaghaPrice() {
+            const cached = readIsaghaCache();
+            if (cached) renderIsaghaPrice(cached.sellingPiastres, cached.buyingPiastres, cached.at, null, true, '');
+            refreshIsaghaPrice();
+            setInterval(refreshIsaghaPrice, ISAGHA_REFRESH_MS);
+        }
+
+        initIsaghaPrice();
 
         try {
             renderAll();

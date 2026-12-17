@@ -84,3 +84,36 @@ test('أنواع الذهب الأربعة والسبائك منفصلة عن ا
     assert.ok(goldTypes.includes('المشغولات الذهبية'));
     assert.notStrictEqual(goldTypes.indexOf('السبائك'), goldTypes.indexOf('الجنيهات'));
 });
+
+test('سعر iSagha الخارجي يتحول لقروش صحيحة ويُعرض بالجنيه', () => {
+    // رد iSagha الفعلي: selling_price 5830 (جنيه/جرام عيار 21)
+    const selling = GoldMath.piastresFromExternalPrice(5830);
+    assert.strictEqual(selling, 583000n);
+    assert.strictEqual(GoldMath.formatPounds(selling * GoldMath.MONEY_SCALE), '5,830.00');
+    assert.strictEqual(GoldMath.piastresFromExternalPrice('6662.75'), 666275n);
+    assert.strictEqual(GoldMath.piastresFromExternalPrice('5,830'), 583000n);
+});
+
+test('تدوير السعر الخارجي لأقرب قرش عند التحويل فقط (نصف لأعلى)', () => {
+    assert.strictEqual(GoldMath.piastresFromExternalPrice('5780.005'), 578001n);
+    assert.strictEqual(GoldMath.piastresFromExternalPrice('5780.0049'), 578000n);
+    assert.strictEqual(GoldMath.piastresFromExternalPrice('5780.015'), 578002n);
+    assert.strictEqual(GoldMath.piastresFromExternalPrice('5780.004'), 578000n);
+});
+
+test('رفض الأسعار الخارجية غير الصحيحة بدل قبولها بصمت', () => {
+    assert.throws(() => GoldMath.piastresFromExternalPrice(0), /أكبر من صفر/);
+    assert.throws(() => GoldMath.piastresFromExternalPrice('-5'), /غير صحيحة/);
+    assert.throws(() => GoldMath.piastresFromExternalPrice('1e3'), /أسية/);
+    assert.throws(() => GoldMath.piastresFromExternalPrice(''), /فارغة/);
+    assert.throws(() => GoldMath.piastresFromExternalPrice('abc'), /غير صحيحة/);
+    assert.throws(() => GoldMath.piastresFromExternalPrice(null), /يجب أن يكون/);
+    assert.throws(() => GoldMath.piastresFromExternalPrice(NaN), /غير محدود/);
+});
+
+test('مقارنة أسعار القرش لتحديد اتجاه السعر', () => {
+    assert.strictEqual(GoldMath.comparePiastres(583000n, 578000n), 1);
+    assert.strictEqual(GoldMath.comparePiastres(578000n, 583000n), -1);
+    assert.strictEqual(GoldMath.comparePiastres(583000n, 583000n), 0);
+    assert.throws(() => GoldMath.comparePiastres(5830, 5780n), /BigInt/);
+});

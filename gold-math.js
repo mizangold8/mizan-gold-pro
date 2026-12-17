@@ -135,6 +135,59 @@
         return (neg ? '-' : '') + (abs / 100n).toString() + '.' + (abs % 100n).toString().padStart(2, '0');
     }
 
+    // تحويل سعر خارجي (مثل سعر iSagha الاسترشادي) من جنيه إلى قروش صحيحة.
+    // المصدر قد يرسل أكثر من خانتين عشريتين؛ هنا — وهنا فقط عند تحويل السعر
+    // الخارجي لأقرب قرش — يتم التدوير بنصف لأعلى بدقة نصية BigInt، بدون Float.
+    // يرفض أي قيمة سالبة أو صفرية أو أسية أو غير رقمية بدل قبولها بصمت.
+    function piastresFromExternalPrice(value) {
+        var text;
+        if (typeof value === 'number') {
+            if (!Number.isFinite(value)) {
+                throw new Error('السعر الخارجي: الرقم غير محدود (' + value + ')');
+            }
+            text = String(value);
+        } else if (typeof value === 'string') {
+            text = value.trim().replace(/,/g, '');
+        } else {
+            throw new Error('السعر الخارجي: يجب أن يكون رقمًا أو نصًا رقميًا، والوارد: ' + typeof value);
+        }
+        if (text === '') {
+            throw new Error('السعر الخارجي: القيمة فارغة');
+        }
+        if (/[eE]/.test(text)) {
+            throw new Error('السعر الخارجي: الصيغة الأسية غير مسموحة في الحسابات الدقيقة: ' + text);
+        }
+        var match = /^(\d+)(?:\.(\d+))?$/.exec(text);
+        if (!match) {
+            throw new Error('السعر الخارجي: صيغة غير صحيحة (موجبة فقط): ' + text);
+        }
+        var frac = match[2] || '';
+        if (frac.length > 6) {
+            throw new Error('السعر الخارجي: أكثر من 6 خانات عشرية غير متوقع: ' + text);
+        }
+        var piastres = BigInt(match[1]) * 100n + BigInt((frac + '00').slice(0, 2));
+        if (frac.length > 2) {
+            var rest = frac.slice(2);
+            var restDivisor = 10n ** BigInt(rest.length);
+            if (2n * BigInt(rest) >= restDivisor) {
+                piastres += 1n;
+            }
+        }
+        if (piastres <= 0n) {
+            throw new Error('السعر الخارجي: السعر يجب أن يكون أكبر من صفر: ' + text);
+        }
+        return piastres;
+    }
+
+    function comparePiastres(a, b) {
+        if (typeof a !== 'bigint' || typeof b !== 'bigint') {
+            throw new Error('مقارنة الأسعار تتطلب قروشًا صحيحة (BigInt)');
+        }
+        if (a > b) return 1;
+        if (a < b) return -1;
+        return 0;
+    }
+
     var api = {
         MONEY_SCALE: MONEY_SCALE,
         parseScaledDecimal: parseScaledDecimal,
@@ -145,7 +198,9 @@
         divRoundHalfUp: divRoundHalfUp,
         formatPounds: formatPounds,
         formatGrams: formatGrams,
-        formatPercent: formatPercent
+        formatPercent: formatPercent,
+        piastresFromExternalPrice: piastresFromExternalPrice,
+        comparePiastres: comparePiastres
     };
 
     globalThis.GoldMath = api;
