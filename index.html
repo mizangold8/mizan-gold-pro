@@ -162,7 +162,7 @@
     </div>
 
     <script>
-        let store = JSON.parse(localStorage.getItem('mizan_pro_final')) || {
+        let store = JSON.parse(localStorage.getItem('mizan_pro_final_v2')) || {
             name: 'فرع المعز الرئيسي',
             accounts: [
                 { id: '1', name: 'محمد أحمد (عميل)', type: 'عميل', phone: '01000000000', cash: 5000, wallet: 1000, bank: 0, bullion: 25.5, coin: 10, jewelry: 10, scrap: 0 },
@@ -181,7 +181,7 @@
         };
 
         function persist() {
-            localStorage.setItem('mizan_pro_final', JSON.stringify(store));
+            localStorage.setItem('mizan_pro_final_v2', JSON.stringify(store));
             renderAll();
         }
 
