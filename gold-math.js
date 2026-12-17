@@ -1,0 +1,155 @@
+/* حسابات الذهب والفلوس بدقة تامة (BigInt) — بدون أي Floating Point.
+ *
+ * وحدات التخزين الداخلية:
+ * - الوزن: بالمليجرام (جرام × 1000) كعدد BigInt صحيح.
+ * - السعر/المصنعية لكل جرام: بالقرش (جنيه × 100) كعدد BigInt صحيح.
+ * - قيمة الفلوس: بـ BigInt مقاسه 10^11 لكل قرش، بحيث:
+ *     القيمة(مقياس) = الوزن(مليجرام) × السعر(قرش/جرام) × 10^8
+ *   لأن: الوزن بالجرام = مليجرام/1000، والقيمة بالقروش = جرام × قرش/جرام،
+ *   ثم نضرب في 10^11 للمقياس الموحد: (مليجرام × قرش / 1000) × 10^11
+ *   = مليجرام × قرش × 10^8. الناتج صحيح تمامًا بدون أي تقريب وسيط.
+ * - التدوير يحدث مرة واحدة فقط عند العرض النهائي (formatPounds) بنصف لأعلى.
+ */
+(function () {
+    'use strict';
+
+    var MONEY_SCALE = 100000000000n; // 10^11 وحدة مقياس لكل قرش واحد
+
+    function parseScaledDecimal(value, digits, label) {
+        var text;
+        if (typeof value === 'number') {
+            if (!Number.isFinite(value)) {
+                throw new Error(label + ': الرقم غير محدود (' + value + ')');
+            }
+            text = String(value);
+        } else if (typeof value === 'string') {
+            text = value.trim();
+        } else {
+            throw new Error(label + ': يجب إدخال رقم كنص أو عدد، والوارد: ' + typeof value);
+        }
+        if (text === '') {
+            throw new Error(label + ': القيمة فارغة');
+        }
+        if (/[eE]/.test(text)) {
+            throw new Error(label + ': الصيغة الأسية غير مسموحة في الحسابات الدقيقة: ' + text);
+        }
+        var match = /^(-?)(\d+)(?:\.(\d+))?$/.exec(text);
+        if (!match) {
+            throw new Error(label + ': صيغة غير صحيحة: ' + text);
+        }
+        var frac = match[3] || '';
+        if (frac.length > digits) {
+            throw new Error(label + ': أكثر من ' + digits + ' خانات عشرية غير مسموح: ' + text);
+        }
+        var factor = 10n ** BigInt(digits);
+        var scaled = BigInt(match[2]) * factor + BigInt((frac + '0'.repeat(digits)).slice(0, digits) || '0');
+        return match[1] === '-' ? -scaled : scaled;
+    }
+
+    function toMilligrams(weightGrams) {
+        return parseScaledDecimal(weightGrams, 3, 'الوزن بالجرام');
+    }
+
+    function toPiastres(pounds) {
+        return parseScaledDecimal(pounds, 2, 'المبلغ بالجنيه');
+    }
+
+    function multiplyWeightByPrice(weightMg, piastresPerGram) {
+        if (typeof weightMg !== 'bigint' || typeof piastresPerGram !== 'bigint') {
+            throw new Error('الحساب يتطلب أعدادًا صحيحة دقيقة (BigInt) للوزن والسعر');
+        }
+        if (weightMg < 0n) {
+            throw new Error('الوزن لا يمكن أن يكون سالبًا');
+        }
+        if (piastresPerGram < 0n) {
+            throw new Error('السعر لكل جرام لا يمكن أن يكون سالبًا');
+        }
+        return weightMg * piastresPerGram * 100000000n;
+    }
+
+    // سطر فاتورة: الوزن × سعر الذهب + الوزن × المصنعية لكل جرام — كلها أعداد صحيحة مقاسة.
+    function invoiceRow(weightGrams, goldPricePerGram, laborPerGram) {
+        var weightMg = toMilligrams(weightGrams);
+        var goldScaled = multiplyWeightByPrice(weightMg, toPiastres(goldPricePerGram));
+        var laborScaled = multiplyWeightByPrice(weightMg, toPiastres(laborPerGram));
+        return {
+            goldScaled: goldScaled,
+            laborScaled: laborScaled,
+            totalScaled: goldScaled + laborScaled
+        };
+    }
+
+    function divRoundHalfUp(num, den) {
+        if (typeof num !== 'bigint' || typeof den !== 'bigint') {
+            throw new Error('القسمة الدقيقة تتطلب أعداد BigInt');
+        }
+        if (den <= 0n) {
+            throw new Error('المقام يجب أن يكون أكبر من صفر');
+        }
+        if (num < 0n) {
+            return -divRoundHalfUp(-num, den);
+        }
+        return (2n * num + den) / (2n * den);
+    }
+
+    function groupThousands(intPart) {
+        return intPart.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    }
+
+    // التدوير النهائي الوحيد: لأقرب قرش بنصف لأعلى، ثم التنسيق للعرض فقط.
+    function formatPounds(scaled) {
+        if (typeof scaled !== 'bigint') {
+            throw new Error('تنسيق الجنيهات يتطلب عددًا مقاسًا صحيحًا (BigInt)');
+        }
+        var piastres = divRoundHalfUp(scaled, MONEY_SCALE);
+        var neg = piastres < 0n;
+        var abs = neg ? -piastres : piastres;
+        var pounds = abs / 100n;
+        var rem = abs % 100n;
+        return (neg ? '-' : '') + groupThousands(pounds.toString()) + '.' + rem.toString().padStart(2, '0');
+    }
+
+    function formatGrams(weightMg) {
+        if (typeof weightMg !== 'bigint') {
+            throw new Error('تنسيق الجرامات يتطلب عدد مليجرامات صحيحًا (BigInt)');
+        }
+        var neg = weightMg < 0n;
+        var abs = neg ? -weightMg : weightMg;
+        return (neg ? '-' : '') + (abs / 1000n).toString() + '.' + (abs % 1000n).toString().padStart(3, '0');
+    }
+
+    // نسبة المصنعية للعرض فقط: المصنعية ÷ قيمة الذهب × 100، بخانتين عشريتين.
+    function formatPercent(laborScaled, goldScaled) {
+        if (typeof laborScaled !== 'bigint' || typeof goldScaled !== 'bigint') {
+            throw new Error('حساب النسبة يتطلب أعدادًا مقاسة صحيحة (BigInt)');
+        }
+        if (goldScaled === 0n) {
+            return '0.00';
+        }
+        if (goldScaled < 0n) {
+            throw new Error('قيمة الذهب لا يمكن أن تكون سالبة عند حساب النسبة');
+        }
+        var percentScaled = divRoundHalfUp(laborScaled * 10000n, goldScaled); // النسبة × 100
+        var neg = percentScaled < 0n;
+        var abs = neg ? -percentScaled : percentScaled;
+        return (neg ? '-' : '') + (abs / 100n).toString() + '.' + (abs % 100n).toString().padStart(2, '0');
+    }
+
+    var api = {
+        MONEY_SCALE: MONEY_SCALE,
+        parseScaledDecimal: parseScaledDecimal,
+        toMilligrams: toMilligrams,
+        toPiastres: toPiastres,
+        multiplyWeightByPrice: multiplyWeightByPrice,
+        invoiceRow: invoiceRow,
+        divRoundHalfUp: divRoundHalfUp,
+        formatPounds: formatPounds,
+        formatGrams: formatGrams,
+        formatPercent: formatPercent
+    };
+
+    globalThis.GoldMath = api;
+    if (typeof module !== 'undefined' && module.exports) {
+        module.exports = api;
+    }
+})();

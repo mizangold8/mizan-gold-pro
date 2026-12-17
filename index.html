@@ -29,14 +29,14 @@
     <!-- شريط الأقسام المتجاوب -->
     <nav class="bg-white shadow-sm border-b border-slate-200 sticky top-[57px] z-30">
         <div class="container mx-auto px-4 flex gap-1 overflow-x-auto py-2.5">
-            <button onclick="switchTab('dashboard')" class="tab-btn px-4 py-2 rounded-xl font-bold text-sm bg-amber-50 text-amber-800 whitespace-nowrap transition flex items-center gap-1.5">📊 الرئيسية</button>
-            <button onclick="switchTab('customers')" class="tab-btn px-4 py-2 rounded-xl font-bold text-sm text-slate-600 hover:bg-slate-100 whitespace-nowrap transition flex items-center gap-1.5">👥 العملاء</button>
-            <button onclick="switchTab('traders')" class="tab-btn px-4 py-2 rounded-xl font-bold text-sm text-slate-600 hover:bg-slate-100 whitespace-nowrap transition flex items-center gap-1.5">🤝 التجار (المحلات)</button>
-            <button onclick="switchTab('abony')" class="tab-btn px-4 py-2 rounded-xl font-bold text-sm text-slate-600 hover:bg-slate-100 whitespace-nowrap transition flex items-center gap-1.5">📝 الأبونيهات</button>
-            <button onclick="switchTab('workshops')" class="tab-btn px-4 py-2 rounded-xl font-bold text-sm text-slate-600 hover:bg-slate-100 whitespace-nowrap transition flex items-center gap-1.5">🏭 الورش</button>
-            <button onclick="switchTab('inventory')" class="tab-btn px-4 py-2 rounded-xl font-bold text-sm text-slate-600 hover:bg-slate-100 whitespace-nowrap transition flex items-center gap-1.5">📦 المخزون والأصناف</button>
-            <button onclick="switchTab('sales')" class="tab-btn px-4 py-2 rounded-xl font-bold text-sm text-slate-600 hover:bg-slate-100 whitespace-nowrap transition flex items-center gap-1.5">🏷️ مبيعات العملاء</button>
-            <button onclick="switchTab('transactions')" class="tab-btn px-4 py-2 rounded-xl font-bold text-sm text-slate-600 hover:bg-slate-100 whitespace-nowrap transition flex items-center gap-1.5">🧾 الحركات اليومية</button>
+            <button data-tab="dashboard" onclick="switchTab('dashboard')" class="tab-btn px-4 py-2 rounded-xl font-bold text-sm bg-amber-50 text-amber-800 whitespace-nowrap transition flex items-center gap-1.5">📊 الرئيسية</button>
+            <button data-tab="customers" onclick="switchTab('customers')" class="tab-btn px-4 py-2 rounded-xl font-bold text-sm text-slate-600 hover:bg-slate-100 whitespace-nowrap transition flex items-center gap-1.5">👥 العملاء</button>
+            <button data-tab="traders" onclick="switchTab('traders')" class="tab-btn px-4 py-2 rounded-xl font-bold text-sm text-slate-600 hover:bg-slate-100 whitespace-nowrap transition flex items-center gap-1.5">🤝 التجار (المحلات)</button>
+            <button data-tab="abony" onclick="switchTab('abony')" class="tab-btn px-4 py-2 rounded-xl font-bold text-sm text-slate-600 hover:bg-slate-100 whitespace-nowrap transition flex items-center gap-1.5">📝 الأبونيهات</button>
+            <button data-tab="workshops" onclick="switchTab('workshops')" class="tab-btn px-4 py-2 rounded-xl font-bold text-sm text-slate-600 hover:bg-slate-100 whitespace-nowrap transition flex items-center gap-1.5">🏭 الورش</button>
+            <button data-tab="inventory" onclick="switchTab('inventory')" class="tab-btn px-4 py-2 rounded-xl font-bold text-sm text-slate-600 hover:bg-slate-100 whitespace-nowrap transition flex items-center gap-1.5">📦 المخزون والأصناف</button>
+            <button data-tab="sales" onclick="switchTab('sales')" class="tab-btn px-4 py-2 rounded-xl font-bold text-sm text-slate-600 hover:bg-slate-100 whitespace-nowrap transition flex items-center gap-1.5">🏷️ مبيعات العملاء</button>
+            <button data-tab="transactions" onclick="switchTab('transactions')" class="tab-btn px-4 py-2 rounded-xl font-bold text-sm text-slate-600 hover:bg-slate-100 whitespace-nowrap transition flex items-center gap-1.5">🧾 الحركات اليومية</button>
         </div>
     </nav>
 
@@ -211,6 +211,15 @@
             </div>
         </section>
 
+        <!-- الحركات اليومية -->
+        <section id="tab-transactions" class="tab-content hidden space-y-4">
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
+                <h2 class="text-lg font-black text-slate-800">الحركات اليومية والفواتير</h2>
+                <button onclick="openTransactionModal()" class="bg-amber-600 hover:bg-amber-700 text-white px-4 py-2 rounded-xl font-bold text-sm shadow transition w-full sm:w-auto">+ تسجيل حركة جديدة</button>
+            </div>
+            <div id="transactions-list" class="space-y-3"></div>
+        </section>
+
     </main>
 
     <!-- نافذة إضافة حساب -->
@@ -241,40 +250,101 @@
         </div>
     </div>
 
+    <script src="gold-math.js"></script>
     <script>
-        let store = JSON.parse(localStorage.getItem('mizan_pro_final_v2')) || {
-            name: 'فرع المعز الرئيسي',
-            accounts: [
-                { id: '1', name: 'محمد أحمد (عميل)', type: 'عميل', phone: '01000000000', cash: 5000, wallet: 1000, bank: 0, bullion: 25.5, coin: 10, jewelry: 10, scrap: 0 },
-                { id: '2', name: 'محلات الصاغة المجاورة (تاجر)', type: 'تاجر', phone: '01111111111', cash: 0, wallet: 0, bank: 50000, bullion: 100, coin: 50, jewelry: 0, scrap: 15 },
-                { id: '3', name: 'أبونيه الأسطى حسن', type: 'أبونيه', phone: '01222222222', cash: 0, wallet: 0, bank: 0, bullion: 0, coin: 0, jewelry: 45.2, scrap: 5 },
-                { id: '4', name: 'ورشة الذهب الكبرى', type: 'ورشة', phone: '01555555555', cash: 0, wallet: 0, bank: 0, bullion: 0, coin: 0, jewelry: 120, scrap: 0 }
-            ],
-            inventory: [
-                { id: 'inv1', name: 'سبيكة ذهب عيار 24', category: 'السبائك', karat: 24, weight: 50, labor: 25, status: 'متاح' },
-                { id: 'inv2', name: 'جنيه ذهب عيار 21', category: 'الجنيهات', karat: 21, weight: 8, labor: 40, status: 'متاح' },
-                { id: 'inv3', name: 'خاتم مشغولات', category: 'المشغولات الذهبية', karat: 21, weight: 12.5, labor: 75, status: 'متاح' }
-            ],
-            transactions: [
-                { id: 't1', date: '2026-12-17', type: 'بيع', account: 'محمد أحمد (عميل)', payment: 'نقدى', cash: 15000, gold: '12.5 جرام (المشغولات الذهبية)', notes: 'فاتورة بيع مشغولات' }
-            ]
-        };
+        const STORE_KEY = 'mizan_pro_final_v3';
+        const LEGACY_STORE_KEY = 'mizan_pro_final_v2';
+
+        function defaultStore() {
+            return {
+                name: 'فرع المعز الرئيسي',
+                accounts: [
+                    { id: '1', name: 'محمد أحمد (عميل)', type: 'عميل', phone: '01000000000', cash: 5000, wallet: 1000, bank: 0, bullion: 25.5, coin: 10, jewelry: 10, scrap: 0 },
+                    { id: '2', name: 'محلات الصاغة المجاورة (تاجر)', type: 'تاجر', phone: '01111111111', cash: 0, wallet: 0, bank: 50000, bullion: 100, coin: 50, jewelry: 0, scrap: 15 },
+                    { id: '3', name: 'أبونيه الأسطى حسن', type: 'أبونيه', phone: '01222222222', cash: 0, wallet: 0, bank: 0, bullion: 0, coin: 0, jewelry: 45.2, scrap: 5 },
+                    { id: '4', name: 'ورشة الذهب الكبرى', type: 'ورشة', phone: '01555555555', cash: 0, wallet: 0, bank: 0, bullion: 0, coin: 0, jewelry: 120, scrap: 0 }
+                ],
+                inventory: [
+                    { id: 'inv1', name: 'سبيكة ذهب عيار 24', category: 'السبائك', karat: 24, weight: 50, labor: 25, status: 'متاح' },
+                    { id: 'inv2', name: 'جنيه ذهب عيار 21', category: 'الجنيهات', karat: 21, weight: 8, labor: 40, status: 'متاح' },
+                    { id: 'inv3', name: 'خاتم مشغولات', category: 'المشغولات الذهبية', karat: 21, weight: 12.5, labor: 75, status: 'متاح' }
+                ],
+                transactions: [
+                    { id: 't1', date: '2026-12-17', type: 'بيع', account: 'محمد أحمد (عميل)', payment: 'نقدى', cash: 15000, gold: '12.5 جرام (المشغولات الذهبية)', notes: 'فاتورة بيع مشغولات' }
+                ]
+            };
+        }
+
+        function normalizeStore(parsed, sourceKey) {
+            if (!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.accounts) || !Array.isArray(parsed.inventory) || !Array.isArray(parsed.transactions)) {
+                throw new Error('بنية البيانات المخزنة غير صالحة في مفتاح التخزين: ' + sourceKey);
+            }
+            if (typeof parsed.name !== 'string' || parsed.name === '') parsed.name = 'فرع المعز الرئيسي';
+            parsed.accounts.forEach(function (acc) {
+                ['cash', 'wallet', 'bank', 'bullion', 'coin', 'jewelry', 'scrap'].forEach(function (field) {
+                    if (acc[field] === undefined || acc[field] === null) acc[field] = 0;
+                    if (typeof acc[field] !== 'number' || !Number.isFinite(acc[field])) {
+                        throw new Error('قيمة غير رقمية في الحساب (' + (acc.id || acc.name || '?') + ') بحقل: ' + field);
+                    }
+                });
+            });
+            return parsed;
+        }
+
+        function loadStore() {
+            const keys = [STORE_KEY, LEGACY_STORE_KEY];
+            for (const key of keys) {
+                const raw = localStorage.getItem(key);
+                if (raw === null) continue;
+                try {
+                    return normalizeStore(JSON.parse(raw), key);
+                } catch (error) {
+                    console.error('خطأ في قراءة البيانات المخزنة بالمفتاح ' + key + ':', error);
+                    const backupKey = key + '_corrupt_backup_' + Date.now();
+                    try {
+                        localStorage.setItem(backupKey, raw);
+                    } catch (backupError) {
+                        console.error('تعذّر حفظ النسخة الاحتياطية من البيانات التالفة:', backupError);
+                        alert('البيانات المحفوظة تالفة وتعذّر حفظ نسخة احتياطية منها. تم تحميل بيانات افتراضية مؤقتًا — راجع وحدة تحكم المتصفح (F12) فورًا.');
+                        return defaultStore();
+                    }
+                    alert('البيانات المحفوظة تالفة (' + error.message + '). تم حفظ نسخة احتياطية تحت مفتاح: ' + backupKey + ' وتحميل بيانات افتراضية بدلًا منها.');
+                }
+            }
+            return defaultStore();
+        }
+
+        let store = loadStore();
 
         function persist() {
-            localStorage.setItem('mizan_pro_final_v2', JSON.stringify(store));
+            try {
+                localStorage.setItem(STORE_KEY, JSON.stringify(store));
+            } catch (error) {
+                console.error('خطأ في حفظ البيانات:', error);
+                alert('تعذّر حفظ البيانات على هذا الجهاز: ' + error.message);
+                return;
+            }
             renderAll();
         }
 
         function switchTab(tabId) {
+            const panel = document.getElementById('tab-' + tabId);
+            if (!panel) {
+                console.error('لوحة غير موجودة للتنقل إليها:', tabId);
+                alert('حدث خطأ: قسم الصفحة (' + tabId + ') غير موجود. أعد تحميل الصفحة.');
+                return;
+            }
             document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
-            document.getElementById(`tab-${tabId}`).classList.remove('hidden');
+            panel.classList.remove('hidden');
 
             document.querySelectorAll('.tab-btn').forEach(btn => {
-                btn.classList.remove('bg-amber-50', 'text-amber-800');
-                btn.classList.add('text-slate-600');
+                const active = btn.dataset.tab === tabId;
+                btn.classList.toggle('bg-amber-50', active);
+                btn.classList.toggle('text-amber-800', active);
+                btn.classList.toggle('text-slate-600', !active);
             });
-            event.currentTarget.classList.add('bg-amber-50', 'text-amber-800');
-            event.currentTarget.classList.remove('text-slate-600');
+
+            if (tabId === 'sales') initSalesTab();
             renderAll();
         }
 
@@ -493,7 +563,9 @@
 
         // منطق مبيعات الفاتورة
         let invoiceItems = [];
-        const goldPricePerGram = 4150.00; // سعر افتراضي لجرام الذهب عيار 21
+        let invoiceGrandScaled = 0n;
+        let invoiceHasError = false;
+        const GOLD_PRICE_PER_GRAM = '4150.00'; // سعر افتراضي لجرام الذهب عيار 21 كنص دقيق (قروش)
 
         function initSalesTab() {
             const select = document.getElementById('inv-item-select');
@@ -526,10 +598,9 @@
                 id: item.id,
                 name: item.name,
                 karat: item.karat,
-                weight: item.weight,
-                goldPrice: goldPricePerGram,
-                laborPercent: 0,
-                laborAmount: item.labor || 50
+                weight: String(item.weight),
+                goldPrice: GOLD_PRICE_PER_GRAM,
+                laborAmount: String(item.labor === undefined || item.labor === null ? 50 : item.labor)
             });
 
             renderInvoiceTable();
@@ -538,41 +609,76 @@
         function renderInvoiceTable() {
             const tbody = document.getElementById('invoice-items-body');
             if (invoiceItems.length === 0) {
+                invoiceGrandScaled = 0n;
+                invoiceHasError = false;
                 tbody.innerHTML = `<tr><td colspan="10" class="p-10 text-center text-slate-400">لا توجد أصناف مضافة في الفاتورة بعد</td></tr>`;
                 document.getElementById('inv-grand-total').innerText = '0.00';
                 document.getElementById('inv-paid-cash').innerText = 'نقداً 0.00 ج.م';
                 return;
             }
 
-            let grandTotal = 0;
+            let grandScaled = 0n;
+            const errors = [];
             tbody.innerHTML = invoiceItems.map((item, index) => {
-                const goldValue = item.weight * item.goldPrice;
-                const totalLabor = item.weight * item.laborAmount;
-                const totalRow = goldValue + totalLabor;
-                grandTotal += totalRow;
+                try {
+                    const calc = GoldMath.invoiceRow(item.weight, item.goldPrice, item.laborAmount);
+                    grandScaled += calc.totalScaled;
+                    const percent = GoldMath.formatPercent(calc.laborScaled, calc.goldScaled);
+                    const weightText = GoldMath.formatGrams(GoldMath.toMilligrams(item.weight));
 
-                return `
+                    return `
                     <tr class="hover:bg-slate-50 border-b border-slate-100">
                         <td class="p-3 text-center font-bold text-slate-500">${index + 1}</td>
                         <td class="p-3 font-bold text-slate-800">${item.name}</td>
                         <td class="p-3">${item.karat}</td>
-                        <td class="p-3 font-semibold text-amber-700">${item.weight}</td>
+                        <td class="p-3 font-semibold text-amber-700">${weightText}</td>
                         <td class="p-3">${item.goldPrice}</td>
-                        <td class="p-3 font-semibold">${goldValue.toLocaleString()}</td>
-                        <td class="p-3"><input type="number" value="${item.laborPercent}" onchange="updateItemRow(${index}, 'laborPercent', this.value)" class="w-16 border rounded px-2 py-1 text-xs"> %</td>
-                        <td class="p-3"><input type="number" value="${item.laborAmount}" onchange="updateItemRow(${index}, 'laborAmount', this.value)" class="w-20 border rounded px-2 py-1 text-xs"></td>
-                        <td class="p-3 font-black text-emerald-700">${totalRow.toLocaleString()} ج.م</td>
+                        <td class="p-3 font-semibold">${GoldMath.formatPounds(calc.goldScaled)}</td>
+                        <td class="p-3"><input type="text" value="${percent}" readonly title="نسبة المصنعية تُحسب تلقائيًا: المصنعية ÷ قيمة الذهب" class="w-16 border rounded px-2 py-1 text-xs bg-slate-50"> %</td>
+                        <td class="p-3"><input type="number" step="0.01" min="0" value="${item.laborAmount}" onchange="updateItemRow(${index}, 'laborAmount', this.value)" class="w-20 border rounded px-2 py-1 text-xs"></td>
+                        <td class="p-3 font-black text-emerald-700">${GoldMath.formatPounds(calc.totalScaled)} ج.م</td>
                         <td class="p-3 text-center"><button onclick="removeInvoiceItem(${index})" class="text-rose-600 hover:text-rose-800 font-bold text-xs">حذف</button></td>
                     </tr>
                 `;
+                } catch (error) {
+                    console.error('خطأ في حساب سطر الفاتورة رقم ' + (index + 1) + ':', error);
+                    errors.push('سطر ' + (index + 1) + ' (' + item.name + '): ' + error.message);
+                    return `<tr><td colspan="10" class="p-3 text-rose-700 font-bold">خطأ في حساب السطر ${index + 1} (${item.name}): ${error.message} — لن تُحفظ الفاتورة حتى يُصحَّح هذا السطر</td></tr>`;
+                }
             }).join('');
 
-            document.getElementById('inv-grand-total').innerText = grandTotal.toLocaleString() + ' ج.م';
-            document.getElementById('inv-paid-cash').innerText = `نقداً ${grandTotal.toLocaleString()} ج.م`;
+            if (errors.length > 0) {
+                invoiceHasError = true;
+                invoiceGrandScaled = 0n;
+                console.error('أخطاء حساب الفاتورة:', errors.join(' | '));
+                document.getElementById('inv-grand-total').innerText = '— خطأ في الحساب';
+                document.getElementById('inv-paid-cash').innerText = '— خطأ في الحساب';
+                return;
+            }
+
+            invoiceHasError = false;
+            invoiceGrandScaled = grandScaled;
+            const grandText = GoldMath.formatPounds(grandScaled);
+            document.getElementById('inv-grand-total').innerText = grandText + ' ج.م';
+            document.getElementById('inv-paid-cash').innerText = `نقداً ${grandText} ج.م`;
         }
 
         function updateItemRow(index, field, value) {
-            invoiceItems[index][field] = parseFloat(value) || 0;
+            if (field !== 'laborAmount') {
+                console.error('حقل فاتورة غير مدعوم بالتعديل:', field);
+                alert('حدث خطأ: حقل غير معروف في الفاتورة (' + field + ').');
+                renderInvoiceTable();
+                return;
+            }
+            try {
+                GoldMath.toPiastres(value);
+            } catch (error) {
+                console.error('قيمة مصنعية غير صحيحة:', error);
+                alert('قيمة المصنعية لكل جرام غير صحيحة: ' + error.message + ' — تم الاحتفاظ بالقيمة السابقة.');
+                renderInvoiceTable();
+                return;
+            }
+            invoiceItems[index][field] = String(value).trim();
             renderInvoiceTable();
         }
 
@@ -601,6 +707,11 @@
                 return;
             }
 
+            if (invoiceHasError) {
+                alert('لا يمكن حفظ الفاتورة: توجد أخطاء حساب في الأسطر المظللة بالأحمر. صحّحها أولًا.');
+                return;
+            }
+
             try {
                 // ترحيل للحركات اليومية
                 store.transactions.unshift({
@@ -609,7 +720,8 @@
                     type: 'فاتورة مبيعات',
                     account: customerName,
                     payment: 'نقدى',
-                    cash: parseFloat(document.getElementById('inv-grand-total').innerText.replace(/,/g, '')) || 0,
+                    cash: GoldMath.formatPounds(invoiceGrandScaled),
+                    totalScaled: invoiceGrandScaled.toString(),
                     gold: invoiceItems.map(i => `${i.weight}جم (${i.name})`).join(', '),
                     notes: 'مبيعات عميل - هاتف: ' + customerPhone
                 });
@@ -630,18 +742,12 @@
             }
         }
 
-        // تعديل دالة switchTab لتحديث شاشة المبيعات عند فتحها
-        const oldSwitchTab = switchTab;
-        switchTab = function(tabId) {
-            try {
-                oldSwitchTab(tabId);
-                if (tabId === 'sales') {
-                    initSalesTab();
-                }
-            } catch (error) {
-                console.error('خطأ في التنقل بين الأقسام:', error);
-                alert('حدث خطأ أثناء فتح القسم. يرجى إعادة تحميل الصفحة.');
-            }
-        };
+        try {
+            renderAll();
+        } catch (error) {
+            console.error('خطأ أثناء تشغيل الصفحة الرئيسية:', error);
+            alert('حدث خطأ أثناء تحميل الصفحة: ' + error.message + ' — راجع وحدة تحكم المتصفح (F12) ولم تُفقد أي بيانات محفوظة.');
+        }
+    </script>
 </body>
 </html>
