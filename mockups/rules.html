@@ -540,6 +540,127 @@
         .df-note { width: 100%; margin: 0 0 .1rem; }
     }
 
+    /* ===== طريقة العرض: مربعات / أسطر ===== */
+    .view-opts { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
+    .view-opt { display: flex; align-items: center; gap: .55rem; padding: .5rem .6rem; border: 1.5px solid var(--slate-200); border-radius: .7rem; background: #fff; cursor: pointer; text-align: right; font: inherit; }
+    .view-opt:hover { border-color: var(--gold); }
+    .view-opt.on { border-color: var(--gold-dark); background: #FFFBEB; box-shadow: inset 0 0 0 1px rgba(212,175,55,.45); }
+    .vo-ico { width: 2.1rem; height: 1.6rem; flex: 0 0 auto; display: block; }
+    .vo-tiles { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 2px; }
+    .vo-rows { display: flex; flex-direction: column; gap: 3px; justify-content: center; }
+    .vo-ico i { display: block; background: var(--slate-200); border-radius: 2px; }
+    .vo-rows i { height: .28rem; }
+    .view-opt.on .vo-ico i { background: var(--gold-dark); }
+    .vo-txt b { display: block; font-size: .8rem; font-weight: 900; color: #0F172A; }
+    .vo-txt small { display: block; font-size: .64rem; font-weight: 800; color: var(--slate-500); line-height: 1.5; }
+    .view-note { margin-top: .35rem; font-size: .68rem; font-weight: 800; color: var(--slate-500); line-height: 1.7; }
+    .view-note b { color: var(--gold-deep); }
+
+    /* المعادلات كمربعات */
+    .rules-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: .55rem; padding: .7rem .8rem; }
+    .rule-card { border: 1.5px solid var(--slate-200); border-radius: .8rem; background: #fff; padding: .55rem .6rem; display: flex; flex-direction: column; gap: .3rem; }
+    .rule-card.has-error { border-color: #FCA5A5; background: #FFF8F8; }
+    .rc-top { display: flex; align-items: flex-start; justify-content: space-between; gap: .4rem; }
+    .rc-name { font-size: .84rem; font-weight: 900; color: #0F172A; line-height: 1.4; }
+    .rc-name small { display: block; font-size: .62rem; font-weight: 800; color: var(--slate-400); }
+    .rc-tags { display: flex; flex-wrap: wrap; gap: .25rem; }
+    .rc-formula { font-size: .7rem; font-weight: 800; color: #334155; background: #F8FAFC; border: 1px dashed var(--slate-200); border-radius: .5rem; padding: .2rem .4rem; }
+    .rule-card .rule-err { display: none; }
+    .rc-foot { display: flex; align-items: center; justify-content: space-between; gap: .3rem; margin-top: auto; padding-top: .15rem; }
+    .rc-actions { display: flex; gap: .25rem; }
+
+    /* المكتبة: أسطر ومربعات */
+    .lib-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: .5rem; }
+    .lib-card { border: 1.5px solid var(--slate-200); border-radius: .7rem; padding: .5rem .55rem; display: flex; flex-direction: column; gap: .22rem; cursor: pointer; background: #fff; }
+    .lib-card:hover { border-color: var(--gold); background: #FFFDF5; }
+    .lib-card.on { border-color: var(--gold-dark); background: #FFFBEB; }
+    .lib-card .lc-desc { font-size: .68rem; font-weight: 700; color: var(--slate-500); }
+    .lib-card .lc-foot { display: flex; align-items: center; justify-content: space-between; gap: .3rem; margin-top: auto; padding-top: .15rem; }
+    .lib-row { display: flex; align-items: center; gap: .5rem; border: 1.5px solid var(--slate-200); border-radius: .55rem; padding: .3rem .45rem; background: #fff; cursor: pointer; }
+    .lib-row:hover { border-color: var(--gold); background: #FFFDF5; }
+    .lib-row.on { border-color: var(--gold-dark); background: #FFFBEB; }
+    .lr-act { flex: 0 0 auto; }
+    .lr-main { flex: 1 1 auto; min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: .3rem; }
+    .lr-main b { font-size: .8rem; font-weight: 900; color: #0F172A; }
+    .lr-main i { font-style: normal; font-size: .64rem; font-weight: 900; color: var(--slate-400); }
+    .lr-meta { flex: 0 0 auto; font-size: .62rem; font-weight: 900; color: var(--slate-400); }
+
+    /* ===== شجرة الحسابات ===== */
+    .acc-tabs { display: flex; flex-wrap: wrap; gap: .3rem; padding: .5rem 1rem 0; background: #F8FAFC; border-bottom: 1px solid var(--slate-200); }
+    .acc-tab { font: inherit; font-size: .78rem; font-weight: 900; padding: .4rem .8rem; border: 1.5px solid transparent; border-bottom: 0; border-radius: .55rem .55rem 0 0; background: transparent; color: var(--slate-500); cursor: pointer; }
+    .acc-tab.on { background: #fff; color: var(--navy); border-color: var(--slate-200); }
+    .acc-body { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: .7rem; padding: .7rem 1rem; flex: 1 1 auto; min-height: 0; overflow: hidden; }
+    .acc-body.single { grid-template-columns: minmax(0,1fr); }
+    .acc-col { min-width: 0; display: flex; flex-direction: column; gap: .5rem; overflow-y: auto; }
+    .acc-bar { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; }
+    .acc-bar .acc-search { flex: 1 1 180px; min-width: 0; font: inherit; font-size: .78rem; font-weight: 800; padding: .38rem .55rem; border: 1.5px solid var(--slate-200); border-radius: .6rem; }
+    .acc-bar .acc-search:focus { outline: 0; border-color: var(--gold); box-shadow: 0 0 0 3px rgba(212,175,55,.16); }
+    .acc-tree { display: flex; flex-direction: column; gap: .1rem; border: 1.5px solid var(--slate-200); border-radius: .7rem; padding: .35rem; background: #fff; }
+    .acc-node { display: flex; align-items: center; gap: .35rem; padding: .28rem .35rem; border-radius: .5rem; border: 1px solid transparent; cursor: pointer; }
+    .acc-node:hover { background: #F8FAFC; }
+    .acc-node.on { background: #FFFBEB; border-color: var(--gold); }
+    .acc-node.lvl2 { margin-inline-start: 1rem; }
+    .acc-node.lvl3 { margin-inline-start: 2rem; }
+    .acc-node.is-hidden { opacity: .55; }
+    .acc-caret { width: .9rem; flex: 0 0 auto; font-size: .6rem; color: var(--slate-400); text-align: center; }
+    .acc-code { direction: ltr; unicode-bidi: isolate; font-size: .64rem; font-weight: 900; color: var(--gold-deep); background: #FFFBEB; border: 1px solid rgba(212,175,55,.5); border-radius: .35rem; padding: .03rem .28rem; font-variant-numeric: tabular-nums; flex: 0 0 auto; }
+    .acc-name { font-size: .78rem; font-weight: 900; color: #0F172A; }
+    .acc-type { font-size: .58rem; font-weight: 900; color: var(--slate-500); background: #F1F5F9; border-radius: 999px; padding: .03rem .35rem; flex: 0 0 auto; }
+    .acc-link { font-size: .58rem; font-weight: 900; color: #14532D; background: #F0FDF4; border: 1px solid #86EFAC; border-radius: 999px; padding: .03rem .35rem; }
+    .acc-hide { font-size: .58rem; font-weight: 900; color: var(--slate-400); }
+    .acc-acts { margin-inline-start: auto; display: flex; gap: .18rem; flex: 0 0 auto; opacity: 0; transition: opacity .12s; }
+    .acc-node:hover .acc-acts, .acc-node.on .acc-acts { opacity: 1; }
+    .acc-detail { border: 1.5px solid var(--gold); border-radius: .8rem; background: linear-gradient(180deg,#FFFDF5,#FFF9E8); padding: .6rem .7rem; display: flex; flex-direction: column; gap: .45rem; }
+    .ad-head { display: flex; align-items: center; justify-content: space-between; gap: .4rem; }
+    .ad-head b { font-size: .95rem; font-weight: 900; color: var(--navy); }
+    .ad-meta { display: flex; flex-wrap: wrap; gap: .3rem; align-items: center; }
+    .acc-eq { border: 1.5px solid #86EFAC; background: #F0FDF4; border-radius: .6rem; padding: .45rem .55rem; display: flex; flex-direction: column; gap: .15rem; }
+    .acc-eq-h { font-size: .62rem; font-weight: 900; color: var(--green); }
+    .acc-eq-name { font-size: .84rem; font-weight: 900; color: #14532D; }
+    .acc-eq-txt { font-size: .7rem; font-weight: 800; color: #166534; background: #fff; border: 1px dashed #86EFAC; border-radius: .45rem; padding: .15rem .35rem; }
+    .acc-eq-val { font-size: 1.05rem; font-weight: 900; color: #14532D; font-variant-numeric: tabular-nums; }
+    .acc-eq-none { border: 1.5px dashed var(--slate-200); background: #fff; border-radius: .6rem; padding: .45rem .55rem; font-size: .72rem; font-weight: 800; color: var(--slate-500); }
+    .acc-form { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; border: 1.5px solid var(--slate-200); border-radius: .6rem; padding: .45rem .5rem; background: #fff; }
+    .acc-form input, .acc-form select { font: inherit; font-size: .74rem; font-weight: 800; padding: .32rem .45rem; border: 1.5px solid var(--slate-200); border-radius: .5rem; background: #fff; color: var(--slate-800); min-width: 0; }
+    .acc-form input:focus, .acc-form select:focus { outline: 0; border-color: var(--gold); }
+    .acc-form .grow { flex: 1 1 140px; }
+    .acc-table { width: 100%; border-collapse: collapse; font-size: .74rem; }
+    .acc-table th { text-align: right; font-size: .66rem; font-weight: 900; color: var(--slate-500); background: #F8FAFC; border-bottom: 1.5px solid var(--slate-200); padding: .35rem .4rem; }
+    .acc-table td { padding: .32rem .4rem; border-bottom: 1px solid #F1F5F9; font-weight: 800; color: #334155; vertical-align: middle; }
+    .acc-table tr.is-hidden td { opacity: .55; }
+    .acc-warn { border: 1.5px solid #FCA5A5; border-radius: .6rem; background: #FEF2F2; padding: .45rem .55rem; font-size: .74rem; font-weight: 800; color: var(--red); line-height: 1.7; }
+    .acc-warn b { color: #7F1D1D; }
+    .pick-screen { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; }
+    .pick-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: .4rem; }
+    .pick-item { display: flex; align-items: center; gap: .4rem; border: 1.5px solid var(--slate-200); border-radius: .55rem; padding: .35rem .45rem; background: #fff; cursor: pointer; font: inherit; text-align: right; }
+    .pick-item.on { border-color: var(--gold-dark); background: #FFFBEB; }
+    .pick-tick { width: 1.1rem; height: 1.1rem; flex: 0 0 auto; border-radius: .3rem; border: 1.5px solid var(--slate-200); display: inline-flex; align-items: center; justify-content: center; font-size: .66rem; color: #fff; }
+    .pick-item.on .pick-tick { background: var(--green); border-color: var(--green); }
+    .pick-item b { font-size: .74rem; font-weight: 900; color: #0F172A; }
+    .pick-item small { display: block; font-size: .6rem; font-weight: 800; color: var(--slate-400); }
+
+    @media (max-width: 900px) {
+        .acc-body { grid-template-columns: minmax(0,1fr); overflow-y: auto; }
+        .acc-col { overflow: visible; }
+    }
+    @media (max-width: 520px) {
+        .view-opts { grid-template-columns: 1fr; }
+        .rules-tiles { grid-template-columns: minmax(0,1fr); padding: .5rem .55rem; }
+        .lib-grid { grid-template-columns: minmax(0,1fr); }
+        .acc-tabs { padding: .45rem .6rem 0; }
+        .acc-tab { font-size: .7rem; padding: .35rem .55rem; }
+        .acc-body { padding: .5rem .6rem; gap: .5rem; }
+        .acc-node.lvl2 { margin-inline-start: .55rem; }
+        .acc-node.lvl3 { margin-inline-start: 1.1rem; }
+        .acc-name { font-size: .74rem; }
+        .acc-acts .btn-mini { padding: .2rem .35rem; font-size: .62rem; }
+        .pick-grid { grid-template-columns: minmax(0,1fr); }
+        .acc-table th:nth-child(4), .acc-table td:nth-child(4) { display: none; }
+    }
+
+    .acc-body[hidden] { display: none; }
+    .lib-grid { overflow-y: auto; align-content: start; padding-inline-end: .1rem; }
+
 </style>
 </head>
 <body>
@@ -591,6 +712,7 @@
             <p class="hint">كل معادلات البرنامج معروضة هنا بالعربي — الأصلية شغالة ومتربطة زي ما هي، واليوزر يضيف قواعد جديدة من القوايم. <b>القواعد تشتغل على كل الشاشات، وأي شاشة جديدة تتضاف للقائمة تلقائيًا.</b></p>
         </div>
         <div class="page-actions">
+            <button class="btn-ghost lib-btn" id="openAccBtn" type="button">🌳 شجرة الحسابات</button>
             <button class="btn-ghost lib-btn" id="openLibHeadBtn" type="button">📚 مكتبة المعادلات</button>
             <button class="btn-3d" id="newRuleBtn" type="button">+ قاعدة جديدة</button>
         </div>
@@ -658,6 +780,7 @@
                 <tbody id="rulesBody"></tbody>
             </table>
         </div>
+        <div id="rulesTiles" class="rules-tiles" hidden></div>
     </section>
 
     <!-- المحرر -->
@@ -782,7 +905,7 @@
                     <div class="pc-example">
                         <div class="ex"><span>الوزن (جم)</span><b>12.5</b></div>
                         <div class="ex"><span>المصنعية (ج.م/جم)</span><b>60.00</b></div>
-                        <div class="ex"><span>سعر الذهب عيار 21</span><b>4,150.00</b></div>
+                        <div class="ex"><span>سعر الذهب عيار 21</span><b>4150.00</b></div>
                     </div>
                 </div>
             </div>
@@ -883,7 +1006,21 @@
                 </div>
                 <div class="lay-grid">
                     <div class="lay-col">
-                        <h3>ألوان الصفحة <span class="tag">باليتات جاهزة — بدون كود</span></h3>
+                        <h3>طريقة العرض <span class="tag">مربعات أو أسطر — بتتحفظ مع الشاشة</span></h3>
+                        <div class="view-opts" id="viewOpts">
+                            <button class="view-opt" type="button" data-view="tiles">
+                                <span class="vo-ico vo-tiles" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+                                <span class="vo-txt"><b>مربعات</b><small>كل معادلة في كارت لوحده</small></span>
+                            </button>
+                            <button class="view-opt" type="button" data-view="rows">
+                                <span class="vo-ico vo-rows" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+                                <span class="vo-txt"><b>أسطر</b><small>سطر واحد لكل معادلة</small></span>
+                            </button>
+                        </div>
+                        <div class="view-note" id="viewNote">—</div>
+
+                        <h3 class="mt">ألوان الصفحة <span class="tag">باليتات جاهزة — بدون كود</span></h3>
+
                         <div id="layPalettes" class="lay-palettes"></div>
 
                         <h3 class="mt">خلفية الشاشة <span class="tag">صورة + شفافية عشان الكلام يبان</span></h3>
@@ -1031,6 +1168,85 @@
             </div>
             <div class="dlg-body" id="delBody"></div>
             <div class="dlg-foot" id="delFoot"></div>
+        </div>
+    </div>
+
+    <!-- شجرة الحسابات: تُفتح من «معادلات البرنامج» -->
+    <div class="lib-modal" id="accModal" hidden>
+        <div class="lm-backdrop" data-acc-close="1"></div>
+        <div class="lm-panel" role="dialog" aria-modal="true" aria-labelledby="accTitle">
+            <div class="lm-head">
+                <div class="lm-title">
+                    <span class="lm-ico" aria-hidden="true">🌳</span>
+                    <div>
+                        <b id="accTitle">شجرة الحسابات</b>
+                        <small>تعديل · إضافة فرع · إضافة حساب · ربط معادلة بأي حساب — وكل ده من جوه «معادلات البرنامج»</small>
+                    </div>
+                </div>
+                <button class="tm-close" type="button" id="accClose" aria-label="إغلاق">✕</button>
+            </div>
+            <div class="acc-tabs" role="tablist">
+                <button class="acc-tab on" type="button" data-acc-tab="tree">شجرة الحسابات</button>
+                <button class="acc-tab" type="button" data-acc-tab="manage">إدارة الحسابات</button>
+                <button class="acc-tab" type="button" data-acc-tab="pick">قايمة الاختيار في الشاشات</button>
+            </div>
+            <div class="acc-body" id="accBodyTree">
+                <div class="acc-col">
+                    <div class="acc-bar">
+                        <input class="acc-search" id="accSearch" type="search" autocomplete="off" placeholder="ابحث بالكود أو الاسم أو النوع — مثال: خ-002، خزينة، أصول">
+                        <button class="btn-mini" type="button" data-acc-add="branch">+ فرع جديد</button>
+                        <button class="btn-mini" type="button" data-acc-add="account">+ حساب جديد</button>
+                    </div>
+                    <div class="acc-tree" id="accTree"></div>
+                </div>
+                <aside class="acc-col" id="accDetail"></aside>
+            </div>
+            <div class="acc-body single" id="accBodyManage" hidden>
+                <div class="acc-col">
+                    <div class="acc-form">
+                        <input class="grow" id="newAccName" type="text" placeholder="اسم الحساب الجديد — مثال: خزينة فرع طنطا">
+                        <select id="newAccType">
+                            <option value="أصول">أصول (ع)</option>
+                            <option value="خصوم">خصوم (خ)</option>
+                            <option value="إيرادات">إيرادات (ي)</option>
+                            <option value="مصروفات">مصروفات (م)</option>
+                        </select>
+                        <select id="newAccParent"></select>
+                        <button class="btn-3d" type="button" data-acc-create="1">+ إضافة حساب</button>
+                    </div>
+                    <div id="accManageWarn"></div>
+                    <div class="acc-table-wrap"><table class="acc-table" id="accTable"></table></div>
+                </div>
+            </div>
+            <div class="acc-body" id="accBodyPick" hidden>
+                <div class="acc-col">
+                    <div class="pick-screen">
+                        <label for="pickScreen">الشاشة:</label>
+                        <select id="pickScreen"></select>
+                        <span class="lay-note" id="pickSummary">—</span>
+                    </div>
+                    <div class="pick-grid" id="pickGrid"></div>
+                    <div class="view-note">المستخدم بيشوف اللي تختاره بس — الباقي بيفضل في الشجرة ومش بيظهر في قايمة الشاشة دي.</div>
+                    <div class="dlg-what"><div class="dwh">إيه اللي بيتأثر:</div><ul>
+                        <li>الحساب المخفي مش بيظهر في أي قايمة اختيار.</li>
+                        <li>الحساب اللي مش في القايمة بيفضل شغال في التقارير والحركات — بس المستخدم مش بيختاره.</li>
+                        <li>المستخدم ما ينفعش يكتب اسم حساب بالإيد — بيختار من اللي في القايمة بس.</li>
+                    </ul></div>
+
+                </div>
+                <aside class="acc-col">
+                    <div class="acc-detail">
+                        <div class="ad-head"><b>شكل القايمة عند المستخدم</b><span class="acc-type">معاينة</span></div>
+                        <div class="view-note" id="pickPreviewNote">—</div>
+                        <div class="acc-tree" id="pickPreview" style="border-style:dashed"></div>
+                        <div class="view-note">المستخدم مش هيقدر يضيف حساب من بره القايمة دي — ولو محتاج حساب جديد تضيفه من هنا.</div>
+                    </div>
+                </aside>
+            </div>
+            <div class="lm-foot">
+                <span class="lm-note">كل تعديل هنا بيتسجل في سجل التغييرات ويرجع بزرار — زي باقي الشاشة.</span>
+                <button class="btn-ghost" type="button" id="accCloseBtn">رجوع لمعادلات البرنامج</button>
+            </div>
         </div>
     </div>
 
@@ -1352,7 +1568,7 @@
         var body = document.getElementById('rulesBody');
         body.innerHTML = RULES.map(function (rule, index) {
             return '<tr' + (ruleHasError(rule) ? ' class="has-error"' : '') + '>' +
-                '<td data-label="اسم القاعدة"><span class="rule-name">' + rule.name + (rule.modified ? ' <span class="mod-tag">معدّلة</span>' : '') + '<small>' + rule.note + '</small>' + linkChip(rule) + '</span></td>' +
+                '<td data-label="اسم القاعدة"><span class="rule-name">' + rule.name + (rule.modified ? ' <span class="mod-tag">معدّلة</span>' : '') + '<small>' + rule.note + '</small>' + linkChip(rule) + ruleAccountChip(rule) + '</span></td>' +
                 '<td data-label="الشاشة"><span class="screen-tag">' + rule.screen + '</span></td>' +
                 '<td data-label="الحقل"><span class="field-tag">' + (rule.field || '—') + '</span></td>' +
                 '<td data-label="الشرط"><span class="cond">' + conditionsText(rule.conditions) + '</span></td>' +
@@ -1372,6 +1588,8 @@
         var errors = RULES.filter(ruleHasError).length;
         var active = RULES.filter(function (rule) { return !ruleHasError(rule) && rule.state === 'on'; }).length;
         document.getElementById('rulesCount').textContent = total + ' قاعدة (' + program + ' من البرنامج · ' + user + ' للمستخدم) · ' + active + ' شغالة · ' + errors + ' موقوفة بأخطاء';
+        renderRulesTiles();
+        applyViewMode();
         renderValidation();
     }
 
@@ -1838,7 +2056,7 @@
             out.title = 'نوع القيمة غلط';
             message = 'نوع القيمة غلط: المعادلة بتستخدم حقل نصي في حساب مبلغ.';
         } else {
-            out.textContent = Number(value).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            out.textContent = Number(value).toFixed(2);
             out.title = '';
         }
         if (errEl) {
@@ -2159,7 +2377,7 @@
         items.push({ label: 'زر حفظ', type: 'زر', visible: true });
         items.push({ label: 'زر طباعة', type: 'زر', visible: true });
         items.push({ label: 'زر إضافة سطر', type: 'زر', visible: true });
-        return { items: items, palette: 'gold', bg: null, bgOpacity: 35, texts: [{ text: 'فاتورة مبيعات' }] };
+        return { items: items, palette: 'gold', bg: null, bgOpacity: 35, view: 'rows', texts: [{ text: 'فاتورة مبيعات' }] };
     }
 
     var LAYOUT = {};
@@ -2241,6 +2459,7 @@
         if (lookSum) lookSum.textContent = shortScreen(screenKey) + ' · ' + (PALETTES.filter(function (p) { return p.id === lay.palette; })[0] || PALETTES[0]).name +
             (lay.bg ? ' · صورة خلفية ' + lay.bgOpacity + '%' : ' · بدون صورة');
         renderPreview();
+        renderViewMode();
     }
 
     function renderPreview() {
@@ -2771,11 +2990,11 @@
     var LIB = [
         // ---------- دوال إكسيل ----------
         libF('sum', 'مجموع', 'SUM', 'excel', 'رياضية', 'مجموع (الرقم١، الرقم٢، …)', 'بيجمع الأرقام أو الحقول اللي تختارها.',
-            'الرقم١|رقم أو حقل|1|أول رقم أو حقل|إجمالي السطر;الرقم٢|رقم أو حقل|0|تاني رقم أو حقل|المصنعية', 'مجموع (إجمالي السطر، المصنعية) = 4,270.00'),
+            'الرقم١|رقم أو حقل|1|أول رقم أو حقل|إجمالي السطر;الرقم٢|رقم أو حقل|0|تاني رقم أو حقل|المصنعية', 'مجموع (إجمالي السطر، المصنعية) = 4270.00'),
         libF('sumif', 'مجموع إذا', 'SUMIF', 'excel', 'رياضية', 'مجموع إذا (المدى، الشرط، نطاق الجمع)', 'بيجمع بس الصفوف اللي الشرط بيتحقق عليها.',
-            'المدى|مدى|1|المدى اللي بيتفحص|عمود العميل;الشرط|شرط|1|شرط الفحص|«أحمد»;نطاق الجمع|مدى|1|الأرقام اللي تتجمع|إجمالي السطر', 'مجموع إذا (عمود العميل، «أحمد»، إجمالي السطر) = 18,400.00'),
+            'المدى|مدى|1|المدى اللي بيتفحص|عمود العميل;الشرط|شرط|1|شرط الفحص|«أحمد»;نطاق الجمع|مدى|1|الأرقام اللي تتجمع|إجمالي السطر', 'مجموع إذا (عمود العميل، «أحمد»، إجمالي السطر) = 18400.00'),
         libF('sumifs', 'مجموع إذا متعدد', 'SUMIFS', 'excel', 'رياضية', 'مجموع إذا متعدد (نطاق الجمع، نطاق الشرط١، الشرط١، …)', 'بيجمع بشروط كتير مع بعض.',
-            'نطاق الجمع|مدى|1|الأرقام اللي تتجمع|إجمالي السطر;نطاق الشرط١|مدى|1|عمود أول شرط|عمود العميل;الشرط١|شرط|1|أول شرط|«أحمد»;نطاق الشرط٢|مدى|0|عمود تاني شرط|التاريخ;الشرط٢|شرط|0|تاني شرط|≥ ١ ديسمبر', 'مجموع إذا متعدد (إجمالي السطر، العميل، «أحمد»، التاريخ، ≥ ١ ديسمبر) = 9,700.00'),
+            'نطاق الجمع|مدى|1|الأرقام اللي تتجمع|إجمالي السطر;نطاق الشرط١|مدى|1|عمود أول شرط|عمود العميل;الشرط١|شرط|1|أول شرط|«أحمد»;نطاق الشرط٢|مدى|0|عمود تاني شرط|التاريخ;الشرط٢|شرط|0|تاني شرط|≥ ١ ديسمبر', 'مجموع إذا متعدد (إجمالي السطر، العميل، «أحمد»، التاريخ، ≥ ١ ديسمبر) = 9700.00'),
         libF('count', 'عدد', 'COUNT', 'excel', 'إحصاء', 'عدد (المدى)', 'بيعد الخلايا اللي فيها أرقام.',
             'المدى|مدى|1|المدى اللي يتعد|عمود إجمالي السطر', 'عدد (إجمالي السطر) = 42'),
         libF('countif', 'عدد إذا', 'COUNTIF', 'excel', 'إحصاء', 'عدد إذا (المدى، الشرط)', 'بيعد الصفوف اللي بتحقق شرط واحد.',
@@ -2785,9 +3004,9 @@
         libF('average', 'متوسط', 'AVERAGE', 'excel', 'إحصاء', 'متوسط (المدى)', 'بيجيب متوسط الأرقام.',
             'المدى|مدى|1|الأرقام اللي يتوسطها|المصنعية', 'متوسط (المصنعية) = 58.40'),
         libF('max', 'أكبر قيمة', 'MAX', 'excel', 'إحصاء', 'أكبر قيمة (المدى)', 'بيجيب أعلى رقم في المدى.',
-            'المدى|مدى|1|المدى|إجمالي الفاتورة', 'أكبر قيمة (إجمالي الفاتورة) = 96,300.00'),
+            'المدى|مدى|1|المدى|إجمالي الفاتورة', 'أكبر قيمة (إجمالي الفاتورة) = 96300.00'),
         libF('min', 'أصغر قيمة', 'MIN', 'excel', 'إحصاء', 'أصغر قيمة (المدى)', 'بيجيب أقل رقم في المدى.',
-            'المدى|مدى|1|المدى|إجمالي الفاتورة', 'أصغر قيمة (إجمالي الفاتورة) = 1,150.00'),
+            'المدى|مدى|1|المدى|إجمالي الفاتورة', 'أصغر قيمة (إجمالي الفاتورة) = 1150.00'),
         libF('if', 'لو', 'IF', 'excel', 'منطقية', 'لو (الشرط، قيمة لو صح، قيمة لو خطأ)', 'بيختار قيمة على حسب شرط.',
             'الشرط|شرط|1|الشرط اللي يتفحص|الوزن > 10;قيمة لو صح|أي قيمة|1|الناتج لو الشرط صح|المصنعية × 0.9;قيمة لو خطأ|أي قيمة|1|الناتج لو الشرط غلط|المصنعية', 'لو (الوزن > 10، المصنعية × 0.9، المصنعية) = 54.00'),
         libF('ifs', 'لو متعدد', 'IFS', 'excel', 'منطقية', 'لو متعدد (الشرط١، النتيجة١، الشرط٢، النتيجة٢، …)', 'بيفحص شروط ورا بعض ويرجع نتيجة أول شرط يتحقق.',
@@ -2805,13 +3024,13 @@
         libF('match', 'مطابقة', 'MATCH', 'excel', 'بحث ومراجع', 'مطابقة (القيمة، المدى، نوع المطابقة)', 'بيجيب رقم مكان القيمة جوه المدى.',
             'القيمة|أي قيمة|1|اللي بتدور عليه|«خاتم ٢١»;المدى|مدى|1|المدى|عمود اسم الصنف;نوع المطابقة|رقم|0|0 = بالظبط|0', 'مطابقة («خاتم ٢١»، اسم الصنف، 0) = 7'),
         libF('round', 'تقريب', 'ROUND', 'excel', 'رياضية', 'تقريب (الرقم، عدد الخانات)', 'بيقرّب الرقم لعدد خانات محدد.',
-            'الرقم|رقم أو حقل|1|الرقم اللي يتقرّب|قيمة الذهب;عدد الخانات|رقم|1|عدد الخانات العشرية|2', 'تقريب (قيمة الذهب، 2) = 51,875.00'),
+            'الرقم|رقم أو حقل|1|الرقم اللي يتقرّب|قيمة الذهب;عدد الخانات|رقم|1|عدد الخانات العشرية|2', 'تقريب (قيمة الذهب، 2) = 51875.00'),
         libF('roundup', 'تقريب لأعلى', 'ROUNDUP', 'excel', 'رياضية', 'تقريب لأعلى (الرقم، عدد الخانات)', 'بيقرّب دائمًا لأعلى — مفيد في المصنعية والتقسيط.',
             'الرقم|رقم أو حقل|1|الرقم اللي يتقرّب|المصنعية;عدد الخانات|رقم|1|عدد الخانات|0', 'تقريب لأعلى (المصنعية، 0) = 61'),
         libF('abs', 'قيمة مطلقة', 'ABS', 'excel', 'رياضية', 'قيمة مطلقة (الرقم)', 'بيشيل الإشارة السالبة من الرقم.',
-            'الرقم|رقم أو حقل|1|الرقم|رصيد العميل', 'قيمة مطلقة (رصيد العميل) = 2,300.00'),
+            'الرقم|رقم أو حقل|1|الرقم|رصيد العميل', 'قيمة مطلقة (رصيد العميل) = 2300.00'),
         libF('text', 'تحويل لنص', 'TEXT', 'excel', 'نصوص', 'تحويل لنص (الرقم، شكل النص)', 'بيحوّل الرقم لنص بشكل محدد (تاريخ، مبلغ، نسبة).',
-            'الرقم|رقم أو حقل|1|الرقم|إجمالي الفاتورة;شكل النص|نص|1|الشكل المطلوب|«#,##0.00»', 'تحويل لنص (إجمالي الفاتورة، «#,##0.00») = «18,400.00»'),
+            'الرقم|رقم أو حقل|1|الرقم|إجمالي الفاتورة;شكل النص|نص|1|الشكل المطلوب|«#,##0.00»', 'تحويل لنص (إجمالي الفاتورة، «#,##0.00») = «18400.00»'),
         libF('date', 'تاريخ', 'DATE', 'excel', 'تواريخ', 'تاريخ (السنة، الشهر، اليوم)', 'بيجمّع سنة وشهر ويوم في تاريخ واحد.',
             'السنة|رقم|1|السنة|2026;الشهر|رقم|1|الشهر|12;اليوم|رقم|1|اليوم|18', 'تاريخ (2026، 12، 18) = 18/12/2026'),
         libF('today', 'النهارده', 'TODAY', 'excel', 'تواريخ', 'النهارده ()', 'بيرجع تاريخ اليوم — بيتحدث لوحده كل يوم.',
@@ -2825,7 +3044,7 @@
         libF('mid', 'جزء من نص', 'MID', 'excel', 'نصوص', 'جزء من نص (النص، من الحرف، عدد الحروف)', 'بيقطّع جزء من النص.',
             'النص|نص أو حقل|1|النص|كود الصنف;من الحرف|رقم|1|يبدأ من|3;عدد الحروف|رقم|1|كام حرف|2', 'جزء من نص (كود الصنف، 3، 2) = «10»'),
         libF('iferror', 'لو خطأ', 'IFERROR', 'excel', 'منطقية', 'لو خطأ (المعادلة، القيمة البديلة)', 'لو المعادلة طلعت خطأ يرجّع قيمة بديلة بدل الخطأ.',
-            'المعادلة|معادلة|1|المعادلة الأصلية|قيمة الذهب / الوزن;القيمة البديلة|أي قيمة|1|البديل|0', 'لو خطأ (قيمة الذهب / الوزن، 0) = 4,150.00'),
+            'المعادلة|معادلة|1|المعادلة الأصلية|قيمة الذهب / الوزن;القيمة البديلة|أي قيمة|1|البديل|0', 'لو خطأ (قيمة الذهب / الوزن، 0) = 4150.00'),
         libF('switch', 'تبديل', 'SWITCH', 'excel', 'منطقية', 'تبديل (القيمة، الحالة١، النتيجة١، …، الافتراضي)', 'بيقارن القيمة بحالات ويرجّع نتيجة أول حالة تطابق.',
             'القيمة|أي قيمة|1|القيمة|العيار;الحالة١|أي قيمة|1|أول حالة|18;النتيجة١|أي قيمة|1|نتيجتها|0.75;الحالة٢|أي قيمة|0|تاني حالة|21;النتيجة٢|أي قيمة|0|نتيجتها|0.875;الافتراضي|أي قيمة|0|لو مفيش تطابق|1', 'تبديل (العيار، 18، 0.75، 21، 0.875، 1) = 0.875'),
         libF('mod', 'باقي القسمة', 'MOD', 'excel', 'رياضية', 'باقي القسمة (الرقم، المقسوم عليه)', 'بيرجّع باقي القسمة — مفيد في التقسيط والتقفيل.',
@@ -2833,13 +3052,13 @@
         libF('power', 'أس', 'POWER', 'excel', 'رياضية', 'أس (الأساس، الأس)', 'بيرفع رقم لأس معين.',
             'الأساس|رقم|1|الأساس|1.15;الأس|رقم|1|الأس|12', 'أس (1.15، 12) = 5.35'),
         libF('sumproduct', 'حاصل ضرب', 'SUMPRODUCT', 'excel', 'رياضية', 'حاصل ضرب (المدى١، المدى٢)', 'بيضرب كل صف في التاني ويجمع الناتج — زي قيمة المخزون.',
-            'المدى١|مدى|1|أول مدى|الوزن;المدى٢|مدى|1|تاني مدى|سعر الشراء', 'حاصل ضرب (الوزن، سعر الشراء) = 412,000.00'),
+            'المدى١|مدى|1|أول مدى|الوزن;المدى٢|مدى|1|تاني مدى|سعر الشراء', 'حاصل ضرب (الوزن، سعر الشراء) = 412000.00'),
 
         // ---------- دوال قاعدة البيانات ----------
         libF('dbsum', 'تجميع مجموع', 'DB_SUM', 'db', 'تجميع', 'تجميع مجموع (الجدول، الحقل، الفلتر)', 'بيجمع حقل من جدول كامل بفلتر تختاره.',
-            'الجدول|جدول|1|الجدول|المبيعات;الحقل|حقل|1|الحقل اللي يتجمع|إجمالي السطر;الفلتر|شرط|0|شرط على السجلات|الشهر = ديسمبر', 'تجميع مجموع (المبيعات، إجمالي السطر، الشهر = ديسمبر) = 184,300.00'),
+            'الجدول|جدول|1|الجدول|المبيعات;الحقل|حقل|1|الحقل اللي يتجمع|إجمالي السطر;الفلتر|شرط|0|شرط على السجلات|الشهر = ديسمبر', 'تجميع مجموع (المبيعات، إجمالي السطر، الشهر = ديسمبر) = 184300.00'),
         libF('dbavg', 'تجميع متوسط', 'DB_AVG', 'db', 'تجميع', 'تجميع متوسط (الجدول، الحقل، الفلتر)', 'بيجيب متوسط حقل من جدول بفلتر.',
-            'الجدول|جدول|1|الجدول|المبيعات;الحقل|حقل|1|الحقل|إجمالي السطر;الفلتر|شرط|0|الفلتر|نوع العميل = جملة', 'تجميع متوسط (المبيعات، إجمالي السطر، جملة) = 12,400.00'),
+            'الجدول|جدول|1|الجدول|المبيعات;الحقل|حقل|1|الحقل|إجمالي السطر;الفلتر|شرط|0|الفلتر|نوع العميل = جملة', 'تجميع متوسط (المبيعات، إجمالي السطر، جملة) = 12400.00'),
         libF('dbcount', 'عدد السجلات', 'DB_COUNT', 'db', 'عدد', 'عدد السجلات (الجدول، الفلتر)', 'بيعد السجلات اللي بتحقق الفلتر.',
             'الجدول|جدول|1|الجدول|الفواتير;الفلتر|شرط|0|الفلتر|التاريخ ≥ ١ ديسمبر', 'عدد السجلات (الفواتير، التاريخ ≥ ١ ديسمبر) = 64'),
         libF('dbfilter', 'فلترة السجلات', 'DB_FILTER', 'db', 'فلترة', 'فلترة (الجدول، الشرط، الترتيب)', 'بيرجّع السجلات اللي بتحقق الشرط مرتبة.',
@@ -2861,35 +3080,35 @@
 
         // ---------- معادلات بناء البرامج ----------
         libF('goldvalue', 'قيمة الذهب', 'GOLD_VALUE', 'build', 'أسعار الذهب', 'قيمة الذهب (الوزن، العيار، سعر الجرام)', 'قيمة القطعة من غير مصنعية — وزن × سعر جرام العيار.',
-            'الوزن|رقم (جم)|1|وزن القطعة بالجرام|12.5;العيار|قائمة|1|عيار القطعة|21;سعر الجرام|رقم|1|سعر جرام ٢١ اليوم|4,150', 'قيمة الذهب (12.5، 21، 4,150) = 51,875.00'),
+            'الوزن|رقم (جم)|1|وزن القطعة بالجرام|12.5;العيار|قائمة|1|عيار القطعة|21;سعر الجرام|رقم|1|سعر جرام ٢١ اليوم|4,150', 'قيمة الذهب (12.5، 21، 4,150) = 51875.00'),
         libF('karatfactor', 'معامل العيار', 'KARAT_FACTOR', 'build', 'أسعار الذهب', 'معامل العيار (العيار)', 'بيحوّل سعر جرام ٢٤ لسعر العيار المطلوب.',
             'العيار|قائمة|1|العيار|21', 'معامل العيار (21) = 0.875'),
         libF('laborvalue', 'قيمة المصنعية', 'LABOR_VALUE', 'build', 'المصنعية', 'قيمة المصنعية (الوزن، مصنعية الجرام)', 'مصنعية الجرام × الوزن.',
             'الوزن|رقم (جم)|1|وزن القطعة|12.5;مصنعية الجرام|رقم|1|مصنعية الجرام|60', 'قيمة المصنعية (12.5، 60) = 750.00'),
         libF('labortier', 'مصنعية متدرجة', 'LABOR_TIER', 'build', 'المصنعية', 'مصنعية متدرجة (الوزن، العيار، مصنعية الجرام)', 'بتقل المصنعية كل ما الوزن يزيد — بشروط متداخلة.',
-            'الوزن|رقم (جم)|1|الوزن|62;العيار|قائمة|1|العيار|21;مصنعية الجرام|رقم|1|مصنعية الجرام|60', 'مصنعية متدرجة (62، 21، 60) = 3,348.00'),
+            'الوزن|رقم (جم)|1|الوزن|62;العيار|قائمة|1|العيار|21;مصنعية الجرام|رقم|1|مصنعية الجرام|60', 'مصنعية متدرجة (62، 21، 60) = 3348.00'),
         libF('linecost', 'تكلفة السطر', 'LINE_COST', 'build', 'الحسابات', 'تكلفة السطر (قيمة الذهب، المصنعية، الأحجار)', 'تكلفة الصنف في الفاتورة قبل الربح.',
-            'قيمة الذهب|مبلغ|1|قيمة الذهب|51,875.00;المصنعية|مبلغ|1|قيمة المصنعية|750.00;الأحجار|مبلغ|0|قيمة الأحجار|0', 'تكلفة السطر (51,875، 750، 0) = 52,625.00'),
+            'قيمة الذهب|مبلغ|1|قيمة الذهب|51875.00;المصنعية|مبلغ|1|قيمة المصنعية|750.00;الأحجار|مبلغ|0|قيمة الأحجار|0', 'تكلفة السطر (51,875، 750، 0) = 52625.00'),
         libF('invoicetotal', 'إجمالي الفاتورة', 'INVOICE_TOTAL', 'build', 'الحسابات', 'إجمالي الفاتورة (إجمالي السطر، الخصم، الضريبة)', 'بيجمع السطور ويخصم ويضيف الضريبة.',
-            'إجمالي السطر|مبلغ|1|مجموع السطور|54,200.00;الخصم|مبلغ|0|الخصم|1,200.00;الضريبة|مبلغ|0|الضريبة|0', 'إجمالي الفاتورة (54,200، 1,200، 0) = 53,000.00'),
+            'إجمالي السطر|مبلغ|1|مجموع السطور|54200.00;الخصم|مبلغ|0|الخصم|1200.00;الضريبة|مبلغ|0|الضريبة|0', 'إجمالي الفاتورة (54,200، 1,200، 0) = 53000.00'),
         libF('discount', 'الخصم', 'DISCOUNT', 'build', 'الحسابات', 'الخصم (الإجمالي، نسبة الخصم، سقف الخصم)', 'بيحسب الخصم بالنسبة وبيمنعه يعدي السقف.',
-            'الإجمالي|مبلغ|1|الإجمالي|54,200.00;نسبة الخصم|نسبة|1|نسبة الخصم|2.5;سقف الخصم|مبلغ|0|أقصى خصم مسموح|1,500.00', 'الخصم (54,200، 2.5، 1,500) = 1,355.00'),
+            'الإجمالي|مبلغ|1|الإجمالي|54200.00;نسبة الخصم|نسبة|1|نسبة الخصم|2.5;سقف الخصم|مبلغ|0|أقصى خصم مسموح|1500.00', 'الخصم (54,200، 2.5، 1,500) = 1355.00'),
         libF('vat', 'ضريبة القيمة المضافة', 'VAT', 'build', 'الحسابات', 'ضريبة القيمة المضافة (الإجمالي، النسبة)', 'بيحسب الضريبة على الإجمالي.',
-            'الإجمالي|مبلغ|1|الإجمالي|53,000.00;النسبة|نسبة|1|نسبة الضريبة|14', 'ضريبة القيمة المضافة (53,000، 14) = 7,420.00'),
+            'الإجمالي|مبلغ|1|الإجمالي|53000.00;النسبة|نسبة|1|نسبة الضريبة|14', 'ضريبة القيمة المضافة (53,000، 14) = 7420.00'),
         libF('customerbalance', 'رصيد العميل', 'CUSTOMER_BALANCE', 'build', 'الحسابات', 'رصيد العميل (الرصيد السابق، مدين، دائن)', 'الرصيد السابق + اللي عليه − اللي دفع.',
-            'الرصيد السابق|مبلغ|1|الرصيد قبل الحركة|12,300.00;مدين|مبلغ|1|المبلغ عليه|4,200.00;دائن|مبلغ|1|المبلغ المدفوع|2,000.00', 'رصيد العميل (12,300، 4,200، 2,000) = 14,500.00'),
+            'الرصيد السابق|مبلغ|1|الرصيد قبل الحركة|12300.00;مدين|مبلغ|1|المبلغ عليه|4200.00;دائن|مبلغ|1|المبلغ المدفوع|2000.00', 'رصيد العميل (12,300، 4,200، 2,000) = 14500.00'),
         libF('partnercommission', 'عمولة الشريك', 'PARTNER_COMMISSION', 'build', 'التقارير', 'عمولة الشريك (سعر الشراء، نسبة العمولة)', 'عمولة الشريك على عملية الشراء.',
-            'سعر الشراء|مبلغ|1|قيمة الشراء|18,000.00;نسبة العمولة|نسبة|1|نسبة الشريك|1.5', 'عمولة الشريك (18,000، 1.5) = 270.00'),
+            'سعر الشراء|مبلغ|1|قيمة الشراء|18000.00;نسبة العمولة|نسبة|1|نسبة الشريك|1.5', 'عمولة الشريك (18,000، 1.5) = 270.00'),
         libF('profitmargin', 'هامش الربح', 'PROFIT_MARGIN', 'build', 'التقارير', 'هامش الربح (سعر البيع، التكلفة)', 'نسبة الربح من سعر البيع.',
-            'سعر البيع|مبلغ|1|سعر البيع|56,000.00;التكلفة|مبلغ|1|التكلفة|52,625.00', 'هامش الربح (56,000، 52,625) = 6.03%'),
+            'سعر البيع|مبلغ|1|سعر البيع|56000.00;التكلفة|مبلغ|1|التكلفة|52625.00', 'هامش الربح (56,000، 52,625) = 6.03%'),
         libF('installment', 'قسط التقسيط', 'INSTALLMENT', 'build', 'الحسابات', 'قسط التقسيط (المبلغ، المقدم، عدد الشهور، نسبة الفايدة)', 'بيقسّط المبلغ بعد المقدم على عدد الشهور.',
-            'المبلغ|مبلغ|1|إجمالي المبلغ|60,000.00;المقدم|مبلغ|1|المقدم المدفوع|10,000.00;عدد الشهور|رقم|1|عدد الشهور|12;نسبة الفايدة|نسبة|0|فايدة سنوية|0', 'قسط التقسيط (60,000، 10,000، 12، 0) = 4,166.67'),
+            'المبلغ|مبلغ|1|إجمالي المبلغ|60000.00;المقدم|مبلغ|1|المقدم المدفوع|10000.00;عدد الشهور|رقم|1|عدد الشهور|12;نسبة الفايدة|نسبة|0|فايدة سنوية|0', 'قسط التقسيط (60,000، 10,000، 12، 0) = 4166.67'),
         libF('revaluation', 'إعادة تقييم بسعر اليوم', 'REVALUATION', 'build', 'أسعار الذهب', 'إعادة تقييم (الوزن، العيار، سعر اليوم)', 'قيمة المخزون بسعر النهارده — لمتابعة الربح أو الخسارة.',
-            'الوزن|رقم (جم)|1|إجمالي الوزن|842.5;العيار|قائمة|1|العيار|21;سعر اليوم|رقم|1|سعر جرام ٢١ اليوم|4,310', 'إعادة تقييم (842.5، 21، 4,310) = 3,178,357.00'),
+            'الوزن|رقم (جم)|1|إجمالي الوزن|842.5;العيار|قائمة|1|العيار|21;سعر اليوم|رقم|1|سعر جرام ٢١ اليوم|4,310', 'إعادة تقييم (842.5، 21، 4,310) = 3,178357.00'),
         libF('stockvalue', 'قيمة المخزون', 'STOCK_VALUE', 'build', 'التقارير', 'قيمة المخزون (الوزن، سعر الشراء)', 'قيمة البضاعة الموجودة بسعر الشراء.',
-            'الوزن|رقم (جم)|1|الوزن الكلي|842.5;سعر الشراء|رقم|1|سعر شراء الجرام|3,950', 'قيمة المخزون (842.5، 3,950) = 3,327,875.00'),
+            'الوزن|رقم (جم)|1|الوزن الكلي|842.5;سعر الشراء|رقم|1|سعر شراء الجرام|3,950', 'قيمة المخزون (842.5، 3,950) = 3,327875.00'),
         libF('agedebt', 'أعمار الديون', 'AGE_DEBT', 'build', 'التقارير', 'أعمار الديون (تاريخ الفاتورة، المبلغ، تاريخ النهارده)', 'بيقسم الديون: أقل من ٣٠ يوم، ٣٠–٦٠، أكتر من ٦٠.',
-            'تاريخ الفاتورة|تاريخ|1|تاريخ الفاتورة|01/11/2026;المبلغ|مبلغ|1|المبلغ المتبقي|4,200.00;تاريخ النهارده|تاريخ|1|تاريخ التقييم|18/12/2026', 'أعمار الديون (01/11/2026، 4,200، 18/12/2026) = «أكتر من ٣٠ يوم»')
+            'تاريخ الفاتورة|تاريخ|1|تاريخ الفاتورة|01/11/2026;المبلغ|مبلغ|1|المبلغ المتبقي|4200.00;تاريخ النهارده|تاريخ|1|تاريخ التقييم|18/12/2026', 'أعمار الديون (01/11/2026، 4,200، 18/12/2026) = «أكتر من ٣٠ يوم»')
     ];
 
     var LIB_CATS = [
@@ -2933,27 +3152,6 @@
         host.innerHTML = LIB_CATS.map(function (c) {
             return '<button class="lm-cat' + (c.id === libState.cat ? ' on' : '') + '" type="button" data-cat="' + c.id + '">' +
                 c.label + ' <b>' + libCount(c.id) + '</b></button>';
-        }).join('');
-    }
-
-    function renderLibList(items) {
-        var host = document.getElementById('libList');
-        if (!items.length) {
-            host.innerHTML = '<div class="lay-empty">مفيش دالة بالاسم ده — جرّب كلمة تانية أو اختار «الكل».</div>';
-            return;
-        }
-        host.innerHTML = items.map(function (f) {
-            return '<div class="lib-item' + (f.id === libState.sel ? ' on' : '') + '" data-lib="' + f.id + '" role="button" tabindex="0">' +
-                '<span class="li-main">' +
-                    '<span class="li-top"><b>' + f.ar + '</b><i dir="ltr">' + f.en + '</i><span class="li-sub">' + f.sub + '</span></span>' +
-                    '<span class="li-sig">' + f.sig + '</span>' +
-                    '<span class="li-desc">' + f.desc + '</span>' +
-                '</span>' +
-                '<span class="li-act">' +
-                    '<span class="li-args">' + (f.args.length ? f.args.length + ' وسيط' : 'من غير وسائط') + '</span>' +
-                    '<button class="btn-mini lib-ins" type="button" data-insert="' + f.id + '">إدراج</button>' +
-                '</span>' +
-            '</div>';
         }).join('');
     }
 
@@ -3242,7 +3440,599 @@
         if (event.key !== 'Escape') return;
         if (!document.getElementById('libModal').hidden) closeLib();
         if (!document.getElementById('delModal').hidden) closeDeleteDialog();
+        if (!document.getElementById('accModal').hidden) closeAcc();
     });
+
+
+    // ===== شجرة الحسابات: بيانات المعاينة =====
+    var ACC_TYPE_PREFIX = { 'أصول': 'ع', 'خصوم': 'خ', 'إيرادات': 'ي', 'مصروفات': 'م' };
+
+    var ACCOUNTS = [
+        { id: 'a1', name: 'الأصول', type: 'أصول', parent: null, rule: null, entries: 0, hidden: false },
+        { id: 'a2', name: 'النقدية والخزينة', type: 'أصول', parent: 'a1', rule: null, entries: 0, hidden: false },
+        { id: 'a3', name: 'خزينة المحل', type: 'أصول', parent: 'a2', rule: 'إجمالي الفاتورة', entries: 128, hidden: false },
+        { id: 'a4', name: 'خزينة فرع طنطا', type: 'أصول', parent: 'a2', rule: null, entries: 22, hidden: true },
+        { id: 'a5', name: 'المخزون', type: 'أصول', parent: 'a1', rule: 'قيمة المخزون', entries: 0, hidden: false },
+        { id: 'a6', name: 'العملاء (مدينون)', type: 'أصول', parent: 'a1', rule: 'رصيد العميل', entries: 96, hidden: false },
+        { id: 'b1', name: 'الخصوم', type: 'خصوم', parent: null, rule: null, entries: 0, hidden: false },
+        { id: 'b2', name: 'الموردون', type: 'خصوم', parent: 'b1', rule: null, entries: 34, hidden: false },
+        { id: 'b3', name: 'التجار (دائنون)', type: 'خصوم', parent: 'b1', rule: 'عمولة الشريك', entries: 41, hidden: false },
+        { id: 'c1', name: 'الإيرادات', type: 'إيرادات', parent: null, rule: null, entries: 0, hidden: false },
+        { id: 'c2', name: 'مبيعات المصوغات', type: 'إيرادات', parent: 'c1', rule: 'إجمالي السطر', entries: 212, hidden: false },
+        { id: 'c3', name: 'المصنعية', type: 'إيرادات', parent: 'c1', rule: null, entries: 212, hidden: false },
+        { id: 'd1', name: 'المصروفات', type: 'مصروفات', parent: null, rule: null, entries: 0, hidden: false },
+        { id: 'd2', name: 'مصنعية الصاغة', type: 'مصروفات', parent: 'd1', rule: null, entries: 58, hidden: false },
+        { id: 'd3', name: 'إيجار', type: 'مصروفات', parent: 'd1', rule: null, entries: 6, hidden: false }
+    ];
+
+    var PICKERS = {};
+    var accSel = 'a3';
+    var accTab = 'tree';
+    var accQuery = '';
+
+    var accWarnId = null;
+
+    // ===== طريقة العرض: مربعات / أسطر (بتتحفظ مع الشاشة) =====
+    var VIEW_MODE = 'rows';
+
+    function viewScreenKey() {
+        var sel = document.getElementById('layScreenLook');
+        return (sel && sel.value) || (typeof SCREEN_KEYS !== 'undefined' ? SCREEN_KEYS[0] : '');
+    }
+
+    function syncViewMode() {
+        var lay = layoutFor(viewScreenKey());
+        VIEW_MODE = lay.view === 'tiles' ? 'tiles' : 'rows';
+    }
+
+    function renderViewMode() {
+        syncViewMode();
+        var host = document.getElementById('viewOpts');
+        if (host) {
+            [].slice.call(host.querySelectorAll('.view-opt')).forEach(function (b) {
+                b.classList.toggle('on', b.getAttribute('data-view') === VIEW_MODE);
+            });
+        }
+        var note = document.getElementById('viewNote');
+        if (note) {
+            note.innerHTML = 'الحالة الحالية: <b>' + (VIEW_MODE === 'tiles' ? 'مربعات' : 'أسطر') + '</b> — محفوظة مع شاشة <b>' +
+                shortScreen(viewScreenKey()) + '</b>، وبتتطبق على قايمة المعادلات والمكتبة.';
+        }
+        applyViewMode();
+    }
+
+    function setViewMode(mode) {
+        var key = viewScreenKey();
+        var lay = layoutFor(key);
+        if (lay.view === mode) return;
+        var before = lay.view || 'rows';
+        lay.view = mode;
+        logChange('طريقة العرض في «' + shortScreen(key) + '»: ' + (mode === 'tiles' ? 'مربعات' : 'أسطر'), function () {
+            lay.view = before;
+            renderViewMode();
+            renderRules();
+            renderLib();
+        });
+        renderViewMode();
+        renderRules();
+        if (!document.getElementById('libModal').hidden) renderLib();
+    }
+
+    function accountOfRule(rule) {
+        if (!rule || !rule.account) return null;
+        return ACCOUNTS.filter(function (a) { return a.id === rule.account; })[0] || null;
+    }
+
+    function ruleValueText(rule) {
+        try {
+            var v = evaluate(rule.tokens);
+            if (!isFinite(Number(v))) return '—';
+            return Number(v).toFixed(2);
+        } catch (err) {
+            return '—';
+        }
+    }
+
+    function ruleAccountChip(rule) {
+        var acc = accountOfRule(rule);
+        if (!acc) return '';
+        return '<span class="acc-link" title="مرتبطة بحساب في الشجرة">حساب: ' + acc.name + '</span>';
+    }
+
+    // المعادلات كمربعات
+    function renderRulesTiles() {
+        var host = document.getElementById('rulesTiles');
+        if (!host) return;
+        host.innerHTML = RULES.map(function (rule, index) {
+            return '<div class="rule-card' + (ruleHasError(rule) ? ' has-error' : '') + '">' +
+                '<div class="rc-top"><span class="rc-name">' + rule.name + (rule.modified ? ' <span class="mod-tag">معدّلة</span>' : '') +
+                    '<small>' + rule.note + '</small></span>' + sourceTag(rule.source) + '</div>' +
+                '<div class="rc-tags"><span class="screen-tag">' + rule.screen + '</span>' +
+                    '<span class="field-tag">' + (rule.field || '—') + '</span>' + linkChip(rule) + ruleAccountChip(rule) + '</div>' +
+                '<div class="rc-formula">' + formulaText(rule.tokens) + '</div>' +
+                '<div class="rc-foot">' + stateHtml(rule) +
+                    '<span class="rc-actions">' +
+                        '<button class="btn-mini" type="button" data-edit="' + index + '">تعديل</button>' +
+                        '<button class="btn-mini tree-btn" type="button" data-tree="' + index + '">شجرة</button>' +
+                        '<button class="btn-mini danger" type="button" data-del="' + index + '">حذف</button>' +
+                    '</span></div>' +
+            '</div>';
+        }).join('');
+    }
+
+    function applyViewMode() {
+        var wrap = document.querySelector('#panel-rules .table-wrap');
+        var host = document.getElementById('rulesTiles');
+        var tiles = VIEW_MODE === 'tiles';
+        if (wrap) wrap.style.display = tiles ? 'none' : '';
+        if (host) host.hidden = !tiles;
+    }
+
+    // قايمة المكتبة: مربعات أو أسطر
+    function renderLibList(items) {
+        var host = document.getElementById('libList');
+        if (!items.length) {
+            host.innerHTML = '<div class="lay-empty">مفيش دالة بالاسم ده — جرّب كلمة تانية أو اختار «الكل».</div>';
+            return;
+        }
+        if (VIEW_MODE === 'tiles') {
+            host.className = 'lib-grid';
+            host.innerHTML = items.map(function (f) {
+                return '<div class="lib-card' + (f.id === libState.sel ? ' on' : '') + '" data-lib="' + f.id + '" role="button" tabindex="0">' +
+                    '<div class="li-top"><b>' + f.ar + '</b><i dir="ltr">' + f.en + '</i><span class="li-sub">' + f.sub + '</span></div>' +
+                    '<div class="li-sig">' + f.sig + '</div>' +
+                    '<div class="lc-desc">' + f.desc + '</div>' +
+                    '<div class="lc-foot"><span class="li-args">' + (f.args.length ? f.args.length + ' وسيط' : 'من غير وسائط') + '</span>' +
+                        '<button class="btn-mini lib-ins" type="button" data-insert="' + f.id + '">إدراج</button></div>' +
+                '</div>';
+            }).join('');
+            return;
+        }
+        host.className = 'lm-list';
+        host.innerHTML = items.map(function (f) {
+            return '<div class="lib-row' + (f.id === libState.sel ? ' on' : '') + '" data-lib="' + f.id + '" role="button" tabindex="0">' +
+                '<span class="lr-act"><button class="btn-mini lib-ins" type="button" data-insert="' + f.id + '">إدراج</button></span>' +
+                '<span class="lr-main"><b>' + f.ar + '</b><i dir="ltr">' + f.en + '</i><span class="li-sub">' + f.sub + '</span></span>' +
+                '<span class="lr-meta">' + (f.args.length ? f.args.length + ' وسيط' : '—') + '</span>' +
+            '</div>';
+        }).join('');
+    }
+
+    // ===== شجرة الحسابات: عرض وربط وإدارة =====
+    function syncAccountLinks() {
+        ACCOUNTS.forEach(function (a) {
+            if (!a.rule) return;
+            var r = RULES.filter(function (x) { return x.name === a.rule; })[0];
+            if (r) r.account = a.id;
+        });
+    }
+
+    function accById(id) { return ACCOUNTS.filter(function (a) { return a.id === id; })[0] || null; }
+    function accChildren(id) { return ACCOUNTS.filter(function (a) { return a.parent === id; }); }
+
+    function accCode(acc) {
+        var prefix = ACC_TYPE_PREFIX[acc.type] || 'ع';
+        var n = 0;
+        for (var i = 0; i < ACCOUNTS.length; i++) {
+            if (ACCOUNTS[i].type === acc.type) {
+                n++;
+                if (ACCOUNTS[i].id === acc.id) break;
+            }
+        }
+        return prefix + '-' + (n < 10 ? '00' + n : n < 100 ? '0' + n : n);
+    }
+
+    function accDepth(acc) {
+        var d = 0, cur = acc;
+        while (cur && cur.parent) { d++; cur = accById(cur.parent); }
+        return d;
+    }
+
+    function accRule(acc) {
+        if (!acc || !acc.rule) return null;
+        return RULES.filter(function (r) { return r.name === acc.rule; })[0] || null;
+    }
+
+    function accVisibleSet(screenKey) {
+        if (!PICKERS[screenKey]) {
+            var def = ['a3', 'a6', 'c2', 'c3'];
+            PICKERS[screenKey] = ACCOUNTS.filter(function (a) { return !a.hidden && !accChildren(a.id).length; })
+                .map(function (a) { return a.id; })
+                .filter(function (id) { return def.indexOf(id) !== -1 || ['b3', 'd2'].indexOf(id) !== -1; });
+        }
+        return PICKERS[screenKey];
+    }
+
+    function renderAccTree() {
+        var host = document.getElementById('accTree');
+        if (!host) return;
+        var q = String(accQuery || '').trim().toLowerCase();
+        var rows = [];
+        var match = function (a) {
+            if (!q) return true;
+            return (accCode(a) + ' ' + a.name + ' ' + a.type).toLowerCase().indexOf(q) !== -1;
+        };
+        var include = {};
+        if (q) {
+            ACCOUNTS.forEach(function (a) {
+                if (!match(a)) return;
+                include[a.id] = true;
+                var p = a.parent;
+                while (p) { include[p] = true; p = (accById(p) || {}).parent; }
+            });
+        }
+        ACCOUNTS.forEach(function (a) {
+            if (q && !include[a.id]) return;
+            var depth = accDepth(a);
+            var kids = accChildren(a.id).length;
+            var rule = accRule(a);
+            rows.push('<div class="acc-node lvl' + depth + (a.id === accSel ? ' on' : '') + (a.hidden ? ' is-hidden' : '') + '" data-acc="' + a.id + '" role="button" tabindex="0">' +
+                '<span class="acc-caret">' + (kids ? '▾' : '·') + '</span>' +
+                '<span class="acc-code">' + accCode(a) + '</span>' +
+                '<span class="acc-name">' + a.name + '</span>' +
+                '<span class="acc-type">' + a.type + '</span>' +
+                (rule ? '<span class="acc-link">معادلة: ' + rule.name + '</span>' : '') +
+                (a.hidden ? '<span class="acc-hide">مخفي</span>' : '') +
+                '<span class="acc-acts">' +
+                    '<button class="btn-mini" type="button" data-acc-add="branch" data-parent="' + a.id + '">+ فرع</button>' +
+                    '<button class="btn-mini" type="button" data-acc-add="account" data-parent="' + a.id + '">+ حساب</button>' +
+                '</span></div>');
+        });
+        host.innerHTML = rows.join('');
+    }
+
+    function renderAccDetail() {
+        var host = document.getElementById('accDetail');
+        if (!host) return;
+        var acc = accById(accSel) || ACCOUNTS[0];
+        var rule = accRule(acc);
+        var value = rule ? ruleValueText(rule) : '';
+        var ruleOptions = RULES.map(function (r) {
+            return '<option value="' + r.name + '"' + (acc.rule === r.name ? ' selected' : '') + '>' + r.name + ' — ' + r.screen + '</option>';
+        }).join('');
+        host.innerHTML =
+            '<div class="acc-detail">' +
+                '<div class="ad-head"><b>' + acc.name + '</b><span class="acc-code">' + accCode(acc) + '</span></div>' +
+                '<div class="ad-meta"><span class="acc-type">' + acc.type + '</span>' +
+                    (acc.parent ? '<span class="acc-type">تحت: ' + (accById(acc.parent) || {}).name + '</span>' : '<span class="acc-type">حساب رئيسي</span>') +
+                    '<span class="acc-hide">' + (acc.entries || 0) + ' حركة</span>' +
+                    (acc.hidden ? '<span class="acc-hide">مخفي من القوايم</span>' : '') + '</div>' +
+                (rule
+                    ? '<div class="acc-eq"><div class="acc-eq-h">المعادلة المرتبطة</div>' +
+                        '<div class="acc-eq-name">' + rule.name + '</div>' +
+                        '<div class="acc-eq-txt">' + formulaText(rule.tokens) + '</div>' +
+                        '<div class="acc-eq-val">' + value + ' <span style="font-size:.7rem;font-weight:800">ج.م — على المثال</span></div>' +
+                        '<div style="display:flex;gap:.3rem;flex-wrap:wrap;margin-top:.2rem">' +
+                            '<button class="btn-mini" type="button" data-acc-openrule="' + rule.name + '">افتح المعادلة</button>' +
+                            '<button class="btn-mini danger" type="button" data-acc-unlink="1">فك الربط</button>' +
+                        '</div></div>'
+                    : '<div class="acc-eq-none">مفيش معادلة مربوطة بالحساب ده — تقدر تربط أي معادلة من تحت.</div>') +
+                '<div class="acc-form" style="display:block">' +
+                    '<div style="font-size:.68rem;font-weight:900;color:var(--slate-500);margin-bottom:.3rem">ربط معادلة بالحساب</div>' +
+                    '<div style="display:flex;gap:.3rem;flex-wrap:wrap">' +
+                        '<select id="accRulePick" style="flex:1 1 160px">' + ruleOptions + '</select>' +
+                        '<button class="btn-mini" type="button" data-acc-link="1">ربط</button>' +
+                    '</div></div>' +
+                '<div style="display:flex;gap:.3rem;flex-wrap:wrap">' +
+                    '<button class="btn-mini" type="button" data-acc-toggle="1">' + (acc.hidden ? 'إظهار في القوايم' : 'إخفاء من القوايم') + '</button>' +
+                    '<button class="btn-mini danger" type="button" data-acc-del="' + acc.id + '">حذف الحساب</button>' +
+                '</div>' +
+            '</div>';
+    }
+
+    function accDeleteWarning(acc) {
+        var rule = accRule(acc);
+        var kids = accChildren(acc.id);
+        var reasons = [];
+        if (rule) reasons.push('مربوط بمعادلة «' + rule.name + '»');
+        if (acc.entries) reasons.push('عليه ' + acc.entries + ' حركة مسجلة');
+        if (kids.length) reasons.push('تحته ' + kids.length + ' حساب فرعي');
+        return reasons;
+    }
+
+    function renderAccManage(warnAccId) {
+        var form = document.getElementById('newAccParent');
+        if (form) {
+            form.innerHTML = '<option value="">بدون أب (حساب رئيسي)</option>' + ACCOUNTS.map(function (a) {
+                return '<option value="' + a.id + '">' + accCode(a) + ' · ' + a.name + '</option>';
+            }).join('');
+        }
+        var warn = document.getElementById('accManageWarn');
+        var acc = warnAccId ? accById(warnAccId) : null;
+        if (warn) {
+            if (acc) {
+                var reasons = accDeleteWarning(acc);
+                warn.innerHTML = '<div class="acc-warn"><b>مش هينفع نحذف «' + acc.name + '» على طول — ' + reasons.join('، و') + '.</b><br>' +
+                    'لو فكّيت الارتباط، المعادلة هتفضل موجودة بس من غير حساب، والحركات القديمة هتفضل باسم الحساب في التقارير.' +
+                    '<div style="display:flex;gap:.3rem;flex-wrap:wrap;margin-top:.35rem">' +
+                        '<button class="btn-mini danger" type="button" data-acc-delconfirm="' + acc.id + '">فك الارتباط واحذف</button>' +
+                        '<button class="btn-mini" type="button" data-acc-delhide="' + acc.id + '">إخفاء بدل الحذف</button>' +
+                        '<button class="btn-mini" type="button" data-acc-delcancel="1">إلغاء</button>' +
+                    '</div></div>';
+            } else {
+                warn.innerHTML = '';
+            }
+        }
+        var table = document.getElementById('accTable');
+        if (!table) return;
+        table.innerHTML = '<thead><tr><th>الكود</th><th>الحساب</th><th>النوع</th><th>المعادلة المرتبطة</th><th>الحالة</th><th>إجراءات</th></tr></thead><tbody>' +
+            ACCOUNTS.map(function (a) {
+                var rule = accRule(a);
+                var kids = accChildren(a.id).length;
+                return '<tr class="' + (a.hidden ? 'is-hidden' : '') + '">' +
+                    '<td><span class="acc-code">' + accCode(a) + '</span></td>' +
+                    '<td><b>' + a.name + '</b>' + (kids ? ' <span class="acc-hide">(' + kids + ' فرعي)</span>' : '') + '</td>' +
+                    '<td>' + a.type + '</td>' +
+                    '<td>' + (rule ? '<span class="acc-link">' + rule.name + '</span>' : '<span class="acc-hide">—</span>') + '</td>' +
+                    '<td>' + (a.hidden ? '<span class="acc-hide">مخفي</span>' : '<span class="acc-link">ظاهر</span>') + '</td>' +
+                    '<td><span style="display:flex;gap:.2rem;flex-wrap:wrap">' +
+                        '<button class="btn-mini" type="button" data-acc-toggle="' + a.id + '">' + (a.hidden ? 'إظهار' : 'إخفاء') + '</button>' +
+                        '<button class="btn-mini danger" type="button" data-acc-del="' + a.id + '">حذف</button>' +
+                    '</span></td></tr>';
+            }).join('') + '</tbody>';
+    }
+
+    function renderAccPick() {
+        var sel = document.getElementById('pickScreen');
+        if (sel && !sel.options.length) {
+            sel.innerHTML = SCREEN_KEYS.map(function (k) { return '<option value="' + k + '">' + k + '</option>'; }).join('');
+        }
+        var key = sel ? sel.value : (SCREEN_KEYS[0] || '');
+        var chosen = accVisibleSet(key);
+        var grid = document.getElementById('pickGrid');
+        if (grid) {
+            grid.innerHTML = ACCOUNTS.filter(function (a) { return !accChildren(a.id).length; }).map(function (a) {
+                var on = chosen.indexOf(a.id) !== -1;
+                return '<button class="pick-item' + (on ? ' on' : '') + '" type="button" data-pick="' + a.id + '">' +
+                    '<span class="pick-tick">' + (on ? '✓' : '') + '</span>' +
+                    '<span><b>' + a.name + '</b><small>' + accCode(a) + ' · ' + a.type + (a.hidden ? ' · مخفي' : '') + '</small></span></button>';
+            }).join('');
+        }
+        var prev = document.getElementById('pickPreview');
+        if (prev) {
+            prev.innerHTML = chosen.length ? chosen.map(function (id) {
+                var a = accById(id);
+                if (!a) return '';
+                return '<div class="acc-node"><span class="acc-caret">·</span><span class="acc-code">' + accCode(a) + '</span>' +
+                    '<span class="acc-name">' + a.name + '</span><span class="acc-type">' + a.type + '</span></div>';
+            }).join('') : '<div class="lay-empty">مفيش حساب مختار — القايمة هتبقى فاضية عند المستخدم.</div>';
+        }
+        var prevNote = document.getElementById('pickPreviewNote');
+        if (prevNote) prevNote.textContent = 'قايمة الاختيار في «' + shortScreen(key) + '» — ' + chosen.length + ' حساب';
+        var sum = document.getElementById('pickSummary');
+        if (sum) {
+            var leaves = ACCOUNTS.filter(function (a) { return !accChildren(a.id).length; }).length;
+            sum.textContent = chosen.length + ' من ' + leaves + ' حساب ظاهر في قايمة «' + shortScreen(key) + '» — المستخدم يختار من دول بس.';
+        }
+    }
+
+    function renderAcc() {
+        renderAccTree();
+        renderAccDetail();
+        renderAccManage(accWarnId);
+        renderAccPick();
+        [].slice.call(document.querySelectorAll('.acc-tab')).forEach(function (t) {
+            t.classList.toggle('on', t.getAttribute('data-acc-tab') === accTab);
+        });
+        document.getElementById('accBodyTree').hidden = accTab !== 'tree';
+        document.getElementById('accBodyManage').hidden = accTab !== 'manage';
+        document.getElementById('accBodyPick').hidden = accTab !== 'pick';
+    }
+
+    function switchAccTab(name) {
+        accTab = name;
+        renderAcc();
+    }
+
+    function openAcc() {
+        document.getElementById('accModal').hidden = false;
+        accTab = 'tree';
+        renderAcc();
+    }
+
+    function closeAcc() {
+        document.getElementById('accModal').hidden = true;
+    }
+
+    function accSelect(id) {
+        accSel = id;
+        renderAccTree();
+        renderAccDetail();
+    }
+
+    function accLink(ruleName) {
+        var acc = accById(accSel);
+        if (!acc || !ruleName) return;
+        var before = acc.rule;
+        var rule = RULES.filter(function (r) { return r.name === ruleName; })[0];
+        ACCOUNTS.forEach(function (a) { if (a.id !== acc.id && a.rule === ruleName) a.rule = null; });
+        acc.rule = ruleName;
+        if (rule) rule.account = acc.id;
+        RULES.forEach(function (r) {
+            if (r.name === before && r !== rule) r.account = null;
+        });
+        logChange('ربط معادلة «' + ruleName + '» بحساب «' + acc.name + '»', function () {
+            acc.rule = before;
+            if (rule) rule.account = null;
+            renderAcc();
+            renderRules();
+        });
+        renderAcc();
+        renderRules();
+        showNotice('ok', 'اتربطت «' + ruleName + '» بحساب «' + acc.name + '» — القيمة بتتحسب وتظهر في تفاصيل الحساب.');
+    }
+
+    function accUnlink() {
+        var acc = accById(accSel);
+        if (!acc || !acc.rule) return;
+        var before = acc.rule;
+        var rule = RULES.filter(function (r) { return r.name === before; })[0];
+        acc.rule = null;
+        if (rule) rule.account = null;
+        logChange('فك ربط «' + before + '» من حساب «' + acc.name + '»', function () {
+            acc.rule = before;
+            if (rule) rule.account = acc.id;
+            renderAcc();
+            renderRules();
+        });
+        renderAcc();
+        renderRules();
+        showNotice('ok', 'اتفك الربط — «' + before + '» فضلت موجودة في المعادلات.');
+    }
+
+    function accToggle(id) {
+        var acc = accById(id || accSel);
+        if (!acc) return;
+        var before = acc.hidden;
+        acc.hidden = !acc.hidden;
+        logChange((acc.hidden ? 'إخفاء' : 'إظهار') + ' حساب «' + acc.name + '» في القوايم', function () {
+            acc.hidden = before;
+            renderAcc();
+        });
+        renderAcc();
+        showNotice('ok', (acc.hidden ? 'اتخفي' : 'اتظهر') + ' «' + acc.name + '» في قوايم الشاشات — الحساب لسه في الشجرة.');
+    }
+
+    function accAddAccount(name, type, parentId) {
+        if (!name) { showNotice('err', 'اكتب اسم الحساب الأول.'); return; }
+        var acc = { id: 'n' + (ACCOUNTS.length + 1) + Math.floor(Math.random() * 90 + 10), name: name, type: type, parent: parentId || null, rule: null, entries: 0, hidden: false };
+        ACCOUNTS.push(acc);
+        logChange('إضافة حساب «' + name + '» (' + type + ')', function () {
+            ACCOUNTS = ACCOUNTS.filter(function (a) { return a.id !== acc.id; });
+            renderAcc();
+        });
+        accSel = acc.id;
+        renderAcc();
+        showNotice('ok', 'اتضاف «' + name + '» بكود ' + accCode(acc) + ' — تقدر تربطه بمعادلة أو تحطه في قايمة شاشة.');
+    }
+
+    function accDelete(id) {
+        var acc = accById(id);
+        if (!acc) return;
+        var reasons = accDeleteWarning(acc);
+        if (reasons.length) {
+            accWarnId = acc.id;
+            accTab = 'manage';
+            renderAcc();
+            return;
+        }
+        var index = ACCOUNTS.indexOf(acc);
+        ACCOUNTS.splice(index, 1);
+        logChange('حذف حساب «' + acc.name + '»', function () {
+            ACCOUNTS.splice(index, 0, acc);
+            renderAcc();
+        });
+        renderAcc();
+        showNotice('ok', 'اتحذف «' + acc.name + '» — مكنش عليه حركات ولا ارتباطات.');
+    }
+
+    function accDeleteConfirm(id) {
+        var acc = accById(id);
+        if (!acc) return;
+        var rule = accRule(acc);
+        if (rule) {
+            rule.account = null;
+            acc.rule = null;
+        }
+        var index = ACCOUNTS.indexOf(acc);
+        var snapshot = JSON.parse(JSON.stringify(acc));
+        var ruleName = rule ? rule.name : null;
+        ACCOUNTS.splice(index, 1);
+        logChange('فك ارتباط وحذف حساب «' + acc.name + '»', function () {
+            ACCOUNTS.splice(index, 0, snapshot);
+            if (ruleName) {
+                var r = RULES.filter(function (x) { return x.name === ruleName; })[0];
+                if (r) r.account = snapshot.id;
+            }
+            renderAcc();
+            renderRules();
+        });
+        accWarnId = null;
+        accTab = 'manage';
+        renderAcc();
+        renderRules();
+        showNotice('ok', 'اتفك الارتباط واتحذف «' + acc.name + '» — ينفع ترجع الكل من سجل التغييرات.');
+    }
+
+    function accPickToggle(id) {
+        var key = document.getElementById('pickScreen').value;
+        var list = accVisibleSet(key);
+        var at = list.indexOf(id);
+        if (at === -1) list.push(id); else list.splice(at, 1);
+        logChange('قايمة «' + shortScreen(key) + '»: ' + (at === -1 ? 'إظهار' : 'إخفاء') + ' حساب «' + (accById(id) || {}).name + '»', function () {
+            var l = accVisibleSet(key);
+            if (at === -1) { var i2 = l.indexOf(id); if (i2 !== -1) l.splice(i2, 1); }
+            else l.push(id);
+            renderAccPick();
+        });
+        renderAccPick();
+    }
+
+    // ===== ربط أحداث شجرة الحسابات وطريقة العرض =====
+    document.getElementById('openAccBtn').addEventListener('click', openAcc);
+    document.getElementById('accClose').addEventListener('click', closeAcc);
+    document.getElementById('accCloseBtn').addEventListener('click', closeAcc);
+    document.getElementById('viewOpts').addEventListener('click', function (event) {
+        var v = event.target.closest('[data-view]');
+        if (v) setViewMode(v.getAttribute('data-view'));
+    });
+    document.getElementById('accModal').addEventListener('click', function (event) {
+        if (event.target.getAttribute('data-acc-close')) { closeAcc(); return; }
+        var tab = event.target.closest('[data-acc-tab]');
+        if (tab) { switchAccTab(tab.getAttribute('data-acc-tab')); return; }
+        var node = event.target.closest('[data-acc]');
+        var add = event.target.closest('[data-acc-add]');
+        if (add) {
+            accTab = 'manage';
+            renderAcc();
+            var kind = add.getAttribute('data-acc-add');
+            document.getElementById('newAccName').focus();
+            showNotice('ok', kind === 'branch' ? 'اكتب اسم الفرع الجديد واختار الأب من القايمة.' : 'اكتب اسم الحساب الجديد واختار نوعه والأب بتاعه.');
+            return;
+        }
+        if (node && !event.target.closest('button')) { accSelect(node.getAttribute('data-acc')); return; }
+        if (event.target.closest('[data-acc-link]')) {
+            accLink(document.getElementById('accRulePick').value);
+            return;
+        }
+        if (event.target.closest('[data-acc-unlink]')) { accUnlink(); return; }
+        var tog = event.target.closest('[data-acc-toggle]');
+        if (tog) { accToggle(tog.getAttribute('data-acc-toggle') || null); return; }
+        var del = event.target.closest('[data-acc-del]');
+        if (del) { accDelete(del.getAttribute('data-acc-del')); return; }
+        var conf = event.target.closest('[data-acc-delconfirm]');
+        if (conf) { accDeleteConfirm(conf.getAttribute('data-acc-delconfirm')); return; }
+        var hideInstead = event.target.closest('[data-acc-delhide]');
+        if (hideInstead) { accWarnId = null; accToggle(hideInstead.getAttribute('data-acc-delhide')); return; }
+        if (event.target.closest('[data-acc-delcancel]')) { accWarnId = null; renderAcc(); return; }
+        var openRule = event.target.closest('[data-acc-openrule]');
+        if (openRule) {
+            var name = openRule.getAttribute('data-acc-openrule');
+            var idx = -1;
+            RULES.forEach(function (r, i) { if (r.name === name) idx = i; });
+            closeAcc();
+            switchPanel('rules');
+            var btn = document.querySelector('[data-edit="' + idx + '"]');
+            if (btn) btn.click();
+            return;
+        }
+        var pick = event.target.closest('[data-pick]');
+        if (pick) { accPickToggle(pick.getAttribute('data-pick')); return; }
+        if (event.target.closest('[data-acc-create]')) {
+            accAddAccount(
+                document.getElementById('newAccName').value.trim(),
+                document.getElementById('newAccType').value,
+                document.getElementById('newAccParent').value || null
+            );
+            document.getElementById('newAccName').value = '';
+            return;
+        }
+    });
+    document.getElementById('accSearch').addEventListener('input', function (event) {
+        accQuery = event.target.value;
+        renderAccTree();
+    });
+    document.getElementById('pickScreen').addEventListener('change', function () { renderAccPick(); });
 
 
     refreshScreenUi();
@@ -3257,6 +4047,10 @@
     fillSelect(document.getElementById('layScreenLook'), SCREEN_KEYS, SCREEN_KEYS[0]);
     renderLayout();
     renderChanges();
+    syncAccountLinks();
+    renderViewMode();
+    renderRules();
+    renderAcc();
 })();
 </script>
 </body>
