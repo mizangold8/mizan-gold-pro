@@ -830,7 +830,6 @@
                 <div class="flex flex-wrap gap-1.5">
                     <button type="button" data-owner-tab="accounts" onclick="switchOwnerTab('accounts')" class="owner-subtab tab-btn tab-active px-3 py-1.5 rounded-xl font-bold text-sm">الحسابات</button>
                     <button type="button" data-owner-tab="new" onclick="switchOwnerTab('new')" class="owner-subtab tab-btn px-3 py-1.5 rounded-xl font-bold text-sm">حساب جديد</button>
-                    <button type="button" data-owner-tab="layout" onclick="switchOwnerTab('layout')" class="owner-subtab tab-btn px-3 py-1.5 rounded-xl font-bold text-sm">تخطيط الشاشات</button>
                     <button type="button" onclick="renderOwnerPanel()" class="btn-3d px-3 py-1.5 rounded-xl font-bold text-sm">تحديث القائمة</button>
                 </div>
             </div>
@@ -893,17 +892,6 @@
                 <p id="owner-new-status" class="text-[11px] font-bold text-slate-600"></p>
             </div>
 
-            <div id="owner-layout-wrap" class="hidden">
-                <div id="owner-layout-panel" class="bg-white p-3 rounded-2xl shadow-sm border border-slate-200 space-y-3">
-                    <h3 class="text-sm font-black text-white">إخفاء وإظهار خانات الشاشات</h3>
-                    <label class="block text-xs font-bold text-slate-600">الشاشة
-                        <select id="layout-screen" onchange="renderScreenLayoutTab()" class="w-full sm:w-64 border border-slate-200 rounded-xl px-3 py-2 text-sm mt-1 bg-[#12284B] text-white"></select>
-                    </label>
-                    <p id="layout-summary" class="text-[11px] font-black text-slate-700"></p>
-                    <div id="layout-fields" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
-                    <p class="text-[11px] text-slate-500 font-bold">إخفاء الخانة بيشيلها من الشاشة بس — البيانات المحفوظة والقيود القديمة ما بتتمسش، وإظهارها بيرجّعها زي ما كانت.</p>
-                </div>
-            </div>
             <div id="owner-reset-report" class="bg-white p-3 rounded-2xl shadow-sm border border-slate-200 text-[11px] font-bold text-slate-700 hidden"></div>
         </section>
 
@@ -1379,16 +1367,7 @@
                 }
                 parsed.traderPieces = [];
             }
-            // إعدادات «معادلات البرنامج» (معادلات مربوطة بحسابات): تُحفظ مع بيانات البرنامج والنسخة الاحتياطية.
-            if (parsed.program !== undefined && parsed.program !== null && typeof parsed.program !== 'object') {
-                console.error('بنية إعدادات معادلات البرنامج غير صالحة وسيتم تهيئتها فارغة:', parsed.program);
-                parsed.program = { formulas: [] };
-            }
-            if (!parsed.program || typeof parsed.program !== 'object') parsed.program = { formulas: [] };
-            if (!Array.isArray(parsed.program.formulas)) parsed.program.formulas = [];
-            parsed.program.formulas = parsed.program.formulas.filter(function (formula) {
-                return formula && typeof formula === 'object' && formula.id && formula.key;
-            });
+            // معادلات البرنامج وتخطيط الشاشات اتشالوا بالكامل — أي بيانات قديمة ليهم بتتجاهل عند التحميل.
             // شجرة الحسابات القياسية المحفوظة مع البرنامج: تُقرأ من السيرفر (chart-of-accounts.json) وتُستكمل تلقائيًا.
             if (parsed.chart !== undefined && parsed.chart !== null && !Array.isArray(parsed.chart)) {
                 console.error('بنية شجرة الحسابات المخزنة غير صالحة وسيتم تهيئتها فارغة:', parsed.chart);
@@ -2528,16 +2507,11 @@
         function switchOwnerTab(name) {
             const accountsPanel = document.getElementById('owner-accounts-panel');
             const newPanel = document.getElementById('owner-new-panel');
-            const layoutWrap = document.getElementById('owner-layout-wrap');
-            const layoutPanel = document.getElementById('owner-layout-panel');
             if (accountsPanel) accountsPanel.classList.toggle('hidden', name !== 'accounts');
             if (newPanel) newPanel.classList.toggle('hidden', name !== 'new');
-            if (layoutWrap) layoutWrap.classList.toggle('hidden', name !== 'layout');
-            if (layoutPanel) layoutPanel.classList.toggle('hidden', name !== 'layout');
             document.querySelectorAll('.owner-subtab').forEach(function (btn) {
                 btn.classList.toggle('tab-active', btn.dataset.ownerTab === name);
             });
-            if (name === 'layout') { try { renderScreenLayoutTab(); } catch (error) { console.error('تعذّر رسم تخطيط الشاشات:', error); } }
             if (name === 'accounts') { try { renderOwnerPanel(); } catch (error) { console.error('تعذّر رسم حسابات المالك:', error); } }
         }
 
@@ -2992,8 +2966,7 @@
             try {
                 report.program = {
                     hiddenAccounts: (store.accounts || []).filter(function (a) { return a.hidden; }).length,
-                    hiddenFieldsScreens: Object.keys(programData().hiddenFields || {}).length,
-                    summary: 'حسابات/فروع: ' + (store.accounts || []).length + ' · شاشات مخصّصة الحقول: ' + Object.keys(programData().hiddenFields || {}).length
+                    summary: 'حسابات/فروع: ' + (store.accounts || []).length
                 };
             } catch (error) {
                 report.programError = String(error && error.message ? error.message : error);
@@ -3689,7 +3662,6 @@
 
         function renderAll() {
             setTimeout(function () { try { applyMoneyColors(); } catch (error) { console.error('تعذر تلوين المبالغ:', error); } }, 0);
-            try { applyFieldLayout(); } catch (error) { console.error('تعذر تطبيق تخطيط الشاشات:', error); }
             renderHeaderDate();
             document.getElementById('current-store-display').innerText = store.name;
             updateDashboard();
@@ -9553,129 +9525,13 @@
         });
 
         // ===== تخطيط الشاشات: إخفاء/إظهار خانات أي شاشة (البيانات نفسها ما بتتمسش) =====
-        const SCREEN_LAYOUT = [
-            { key: 'customer', label: 'العميل', fields: [
-                { key: 'name', label: 'اسم العميل', selector: '#acc-name' },
-                { key: 'phone', label: 'رقم الهاتف', selector: '#acc-phone' }
-            ] },
-            { key: 'trader', label: 'التاجر', fields: [
-                { key: 'name', label: 'اسم التاجر', selector: '#acc-name' },
-                { key: 'phone', label: 'رقم الهاتف', selector: '#acc-phone' }
-            ] },
-            { key: 'inventory', label: 'المصوغات', fields: [
-                { key: 'name', label: 'اسم الصنف', selector: '#inv-name' },
-                { key: 'category', label: 'التصنيف', selector: '#inv-category' },
-                { key: 'karat', label: 'العيار', selector: '#inv-karat' },
-                { key: 'weight', label: 'الوزن', selector: '#inv-weight' },
-                { key: 'laborPercent', label: 'نسبة المصنعية', selector: '#inv-labor-percent' },
-                { key: 'barcode', label: 'الباركود', selector: '#inv-barcode' }
-            ] },
-            { key: 'tx', label: 'الحركة اليومية', fields: [
-                { key: 'type', label: 'نوع الحركة', selector: '#tx-type' },
-                { key: 'account', label: 'الحساب', selector: '#tx-account-search' },
-                { key: 'amount', label: 'المبلغ', selector: '#tx-amount' },
-                { key: 'gold', label: 'تفاصيل الذهب', selector: '#tx-gold' },
-                { key: 'payment', label: 'طريقة الدفع', selector: '#tx-payment' }
-            ] },
-            { key: 'invoice', label: 'فاتورة البيع', fields: [
-                { key: 'customer', label: 'اختيار العميل', selector: '#inv-customer-search' },
-                { key: 'customerPhone', label: 'رقم هاتف العميل', selector: '#inv-customer-phone' },
-                { key: 'payment', label: 'طريقة الدفع', selector: '#inv-payment-method' },
-                { key: 'approvedPrice', label: 'ملاحظة سعر البيع المعتمد', selector: '#inv-approved-price-note' }
-            ] }
-        ];
 
-        function screenLayoutEntry(key) {
-            return SCREEN_LAYOUT.find(function (screen) { return screen.key === key; }) || null;
-        }
 
-        function hiddenFieldsMap() {
-            const data = programData();
-            if (!data.hiddenFields || typeof data.hiddenFields !== 'object' || Array.isArray(data.hiddenFields)) data.hiddenFields = {};
-            return data.hiddenFields;
-        }
-
-        function isFieldHidden(screenKey, fieldKey) {
-            const map = hiddenFieldsMap();
-            return Array.isArray(map[screenKey]) && map[screenKey].indexOf(fieldKey) !== -1;
-        }
-
-        function setFieldHidden(screenKey, fieldKey, hidden) {
-            const map = hiddenFieldsMap();
-            const list = Array.isArray(map[screenKey]) ? map[screenKey].slice() : [];
-            const at = list.indexOf(fieldKey);
-            if (hidden && at === -1) list.push(fieldKey);
-            if (!hidden && at !== -1) list.splice(at, 1);
-            if (list.length) map[screenKey] = list;
-            else delete map[screenKey];
-        }
 
         // تطبيق الإخفاء على الشاشات الحقيقية: بنخفي الحقل مع اللابل بتاعه، والبيانات بتفضل زي ما هي.
-        function applyFieldLayout() {
-            document.querySelectorAll('.field-hidden').forEach(function (el) { el.classList.remove('field-hidden'); });
-            const map = hiddenFieldsMap();
-            Object.keys(map).forEach(function (screenKey) {
-                const screen = screenLayoutEntry(screenKey);
-                if (!screen) return;
-                (map[screenKey] || []).forEach(function (fieldKey) {
-                    const field = screen.fields.find(function (f) { return f.key === fieldKey; });
-                    if (!field) return;
-                    const el = document.querySelector(field.selector);
-                    if (!el) return;
-                    const wrapper = el.closest('label') || el.parentElement || el;
-                    wrapper.classList.add('field-hidden');
-                });
-            });
-        }
 
-        function renderScreenLayoutTab() {
-            const select = document.getElementById('layout-screen');
-            const list = document.getElementById('layout-fields');
-            const summary = document.getElementById('layout-summary');
-            if (!select || !list) {
-                console.error('عناصر تاب تخطيط الشاشات غير موجودة');
-                return;
-            }
-            if (!select.options.length) {
-                select.innerHTML = SCREEN_LAYOUT.map(function (screen) {
-                    return '<option value="' + screen.key + '">' + escapeHtmlText(screen.label) + '</option>';
-                }).join('');
-            }
-            const screen = screenLayoutEntry(select.value || SCREEN_LAYOUT[0].key);
-            if (!screen) return;
-            list.innerHTML = screen.fields.map(function (field) {
-                const hidden = isFieldHidden(screen.key, field.key);
-                const exists = !!document.querySelector(field.selector);
-                return '<label class="flex items-center justify-between gap-2 border border-slate-200 rounded-xl px-3 py-2 bg-slate-50">' +
-                    '<span class="text-sm font-black text-slate-800">' + escapeHtmlText(field.label) +
-                    (exists ? '' : ' <span class="text-[10px] font-bold text-slate-400">(غير موجودة في هذه النسخة)</span>') + '</span>' +
-                    '<input type="checkbox" ' + (hidden ? 'checked' : '') + ' onchange="toggleFieldVisibility(\'' + screen.key + '\',\'' + field.key + '\',this.checked)" class="w-4 h-4">' +
-                    '</label>';
-            }).join('');
-            if (summary) {
-                const map = hiddenFieldsMap();
-                const hiddenCount = Object.keys(map).reduce(function (sum, key) { return sum + (map[key] || []).length; }, 0);
-                summary.textContent = 'الشاشة: ' + screen.label + ' — الخانات المخفية في البرنامج: ' + hiddenCount + ' (المعلّم عليه = مخفي، والبيانات محفوظة زي ما هي)';
-            }
-        }
 
-        function toggleFieldVisibility(screenKey, fieldKey, hidden) {
-            setFieldHidden(screenKey, fieldKey, !!hidden);
-            persist();
-            applyFieldLayout();
-            renderScreenLayoutTab();
-            console.info((hidden ? 'إخفاء' : 'إظهار') + ' خانة:', screenKey, fieldKey);
-        }
 
-        // ===== معادلات البرنامج: حسابات/فروع ومعادلات مربوطة بحسابات =====
-        // كل الإعدادات بتتخزن كبيانات مع البرنامج (store.program) فبتتحفظ على الجهاز وبتدخل في النسخة
-        // الاحتياطية وبتظهر في شاشة التشخيص. مفيش أي تعديل على قاعدة البيانات أو RLS.
-
-        function programData() {
-            if (!store.program || typeof store.program !== 'object') store.program = { formulas: [] };
-            if (!Array.isArray(store.program.formulas)) store.program.formulas = [];
-            return store.program;
-        }
 
 
         // عدد الارتباطات قبل أي حذف: حركات، قطع تاجر، تسويات، وحسابات فرعية.
