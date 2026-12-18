@@ -2015,6 +2015,7 @@
                 } catch (error) {
                     success = false;
                     rawError = String(error && error.message ? error.message : error);
+                    logAppError('invoiceItems.upload', error, txId);
                 }
                 // التحقق بالمعرّف: النجاح ما يتأكدش إلا لما نقرأ البنود من السحابة على نفس رقم الفاتورة.
                 if (success) {
@@ -2227,6 +2228,41 @@
             { table: 'mg_accounts', label: 'الحسابات' }
         ];
 
+        // مسح جدول المحل مع تحقق حقيقي: بعد الحذف بنقرأ العدد تاني — الحذف المحجوب بـRLS بيرجع 200 من غير ما يمسح،
+        // فمش بنعتبر الجدول ممسوح غير لما count = 0.
+        async function deleteStoreTableVerified(client, step, storeId, report) {
+            const before = await client.from(step.table).select('id').eq('store_id', storeId);
+            if (before && before.error) throw before.error;
+            const count = (before && before.data) ? before.data.length : 0;
+            const del = await client.from(step.table).delete().eq('store_id', storeId);
+            if (del && del.error) throw del.error;
+            const after = await client.from(step.table).select('id').eq('store_id', storeId);
+            if (after && after.error) throw after.error;
+            const remaining = (after && after.data) ? after.data.length : 0;
+            if (remaining > 0) {
+                report.failed = true;
+                report.errors.push('فشل مسح ' + step.label + ' (' + step.table + '): متبقي ' + remaining + ' صف من ' + count);
+                return { table: step.table, label: step.label, rows: 0, remaining: remaining };
+            }
+            return { table: step.table, label: step.label, rows: count, remaining: 0 };
+        }
+
+        // ===== سجل أخطاء موحّد =====
+        // أي خطأ بيتمسك لازم يتسجل هنا (وبالتالي يظهر في تقرير التشخيص) — ممنوع أي خطأ يتبلع في صمت.
+        window.MIZAN_ERRORS = window.MIZAN_ERRORS || [];
+        function logAppError(scope, error, context) {
+            const entry = {
+                at: new Date().toISOString(),
+                scope: String(scope || 'غير معروف'),
+                context: context === undefined || context === null ? '' : String(context),
+                message: String(error && error.message ? error.message : error)
+            };
+            window.MIZAN_ERRORS.push(entry);
+            if (window.MIZAN_ERRORS.length > 50) window.MIZAN_ERRORS.shift();
+            console.error('[' + entry.scope + ']' + (entry.context ? ' ' + entry.context : '') + ': ' + entry.message, error);
+            return entry;
+        }
+
         // كل مفاتيح التخزين المحلي الخاصة بالبرنامج (كل حاجة بتبدأ بـ mizan) — تُمسح كلها في التصفير.
         function localTraceKeys() {
             const keys = [];
@@ -2278,10 +2314,10 @@
                 store: JSON.parse(JSON.stringify(store)),
                 chart: Array.isArray(store.chart) ? store.chart : [],
                 queues: {
-                    invoiceItems: (function () { try { return JSON.parse(localStorage.getItem(PENDING_INVOICE_ITEMS_KEY) || '[]'); } catch (e) { return []; } })(),
-                    goldApprovals: (function () { try { return JSON.parse(localStorage.getItem(GOLD_PRICE_PENDING_KEY) || '[]'); } catch (e) { return []; } })()
+                    invoiceItems: (function () { try { return JSON.parse(localStorage.getItem(PENDING_INVOICE_ITEMS_KEY) || '[]'); } catch (e) { logAppError('diagnostics.invoiceItemsQueue', e, PENDING_INVOICE_ITEMS_KEY); return []; } })(),
+                    goldApprovals: (function () { try { return JSON.parse(localStorage.getItem(GOLD_PRICE_PENDING_KEY) || '[]'); } catch (e) { logAppError('diagnostics.goldApprovalsQueue', e, GOLD_PRICE_PENDING_KEY); return []; } })()
                 },
-                lastUpload: (function () { try { return JSON.parse(localStorage.getItem(LAST_UPLOAD_KEY) || 'null'); } catch (e) { return null; } })()
+                lastUpload: (function () { try { return JSON.parse(localStorage.getItem(LAST_UPLOAD_KEY) || 'null'); } catch (e) { logAppError('diagnostics.lastUpload', e, LAST_UPLOAD_KEY); return null; } })()
             };
             const text = JSON.stringify(payload, null, 1);
             const stamp = new Date().toISOString().replace(/[:.]/g, '-');
@@ -2827,12 +2863,9 @@
             const client = window.MizanDB.getClient();
             for (const step of RESET_DELETE_ORDER) {
                 try {
-                    const before = await client.from(step.table).select('id').eq('store_id', storeId);
-                    const count = (before && before.data) ? before.data.length : 0;
-                    const del = await client.from(step.table).delete().eq('store_id', storeId);
-                    if (del && del.error) throw del.error;
-                    report.deleted.push({ table: step.table, label: step.label, rows: count });
+                    report.deleted.push(await deleteStoreTableVerified(client, step, storeId, report));
                 } catch (error) {
+                    report.failed = true;
                     report.errors.push(step.table + ': ' + String(error && error.message ? error.message : error));
                 }
             }
@@ -2888,14 +2921,12 @@
             if (client && storeId) {
                 for (const step of RESET_DELETE_ORDER) {
                     try {
-                        const before = await client.from(step.table).select('id').eq('store_id', storeId);
-                        const count = (before && before.data) ? before.data.length : 0;
-                        const del = await client.from(step.table).delete().eq('store_id', storeId);
-                        if (del && del.error) throw del.error;
-                        report.deleted.push({ table: step.table, label: step.label, rows: count });
-                        console.info('تصفير: ' + step.label + ' (' + step.table + ') — اتمسح ' + count + ' صف');
+                        const result = await deleteStoreTableVerified(client, step, storeId, report);
+                        report.deleted.push(result);
+                        console.info('تصفير: ' + step.label + ' (' + step.table + ') — اتمسح ' + result.rows + ' صف، متبقي ' + result.remaining);
                     } catch (error) {
                         const message = String(error && error.message ? error.message : error);
+                        report.failed = true;
                         report.errors.push(step.table + ': ' + message);
                         console.error('تعذّر مسح ' + step.table + ':', error);
                     }
@@ -2921,17 +2952,21 @@
             updateSyncStatus('synced');
             const total = report.deleted.reduce(function (sum, row) { return sum + row.rows; }, 0);
             report.balanceAfter = 0;
-            alert('تم التصفير.\n\nاتمسح ' + total + ' صف من ' + report.deleted.length + ' جدول.\nالرصيد الآن: 0.00 ج.م\nآخر نسخة احتياطية: ' + (lastBackupAt || 'غير معروفة') + (report.errors.length ? ('\n\nأخطاء: ' + report.errors.join(' | ')) : ''));
+            if (report.failed || report.errors.length) {
+                alert('التصفير ما اكتملش.\n\nاتمسح ' + total + ' صف، بس فيه مشاكل:\n' + report.errors.join('\n') + '\n\nالبيانات اللي فضلت في السحابة لسه موجودة وهترجع أول ما الصفحة تفتح.');
+            } else {
+                alert('تم التصفير.\n\nاتمسح ' + total + ' صف من ' + report.deleted.length + ' جدول، واتأكدنا إن كل جدول بقى صفر.\nالرصيد الآن: 0.00 ج.م\nآخر نسخة احتياطية: ' + (lastBackupAt || 'غير معروفة'));
+            }
             try { await openSyncDiagnostics(); } catch (error) { console.error(error); }
         }
 
         // ===== تشخيص الرفع: نسخة البرنامج، الجلسة، ولكل جدول الصالح والمرفوض وسببه =====
         async function collectSyncDiagnostics() {
-            const report = { at: new Date().toISOString(), version: {}, session: {}, tables: [], lastSync: null, store: {} };
+            const report = { at: new Date().toISOString(), version: {}, session: {}, tables: [], lastSync: null, store: {}, errors: (window.MIZAN_ERRORS || []).slice(-20) };
             try {
                 report.version.caches = await caches.keys();
                 report.version.local = currentLocalVersion();
-                try { report.version.remote = await fetchRemoteVersion(); } catch (e) { report.version.remote = 'تعذر القراءة: ' + (e.message || e); }
+                try { report.version.remote = await fetchRemoteVersion(); } catch (e) { logAppError('diagnostics.remoteVersion', e); report.version.remote = 'تعذر القراءة: ' + (e.message || e); }
                 const regs = await navigator.serviceWorker.getRegistrations();
                 report.version.serviceWorkers = regs.map(function (r) { return r.active ? r.active.scriptURL : '(غير مفعّل)'; });
                 report.version.controlled = !!navigator.serviceWorker.controller;
@@ -4062,6 +4097,7 @@
             try {
                 return localStorage.getItem(VIEW_STATE_KEY + screen) === 'rows' ? 'rows' : 'cards';
             } catch (error) {
+                logAppError('viewState', error, screen);
                 return 'cards';
             }
         }
@@ -7771,7 +7807,7 @@
                     if (parsedGold.grams > 0) {
                         const karat = Number(parsedGold.karat || 21);
                         let weightMg = 0n;
-                        try { weightMg = GoldMath.toMilligrams(parsedGold.grams); } catch (error) { weightMg = 0n; }
+                        try { weightMg = GoldMath.toMilligrams(parsedGold.grams); } catch (error) { logAppError('transaction.goldWeight', error, gold); weightMg = 0n; }
                         if (weightMg > 0n) {
                             if (txType === 'بيع') {
                                 const category = inventoryCategoryForGoldText(karat, gold);
@@ -8452,7 +8488,7 @@
             candidates.forEach(function (item) {
                 if (remaining <= 0n) return;
                 let itemMg = 0n;
-                try { itemMg = GoldMath.toMilligrams(item.weight); } catch (error) { return; }
+                try { itemMg = GoldMath.toMilligrams(item.weight); } catch (error) { logAppError('inventory.consumeWeight', error, item && item.name); return; }
                 if (itemMg <= 0n) return;
                 const take = itemMg < remaining ? itemMg : remaining;
                 const left = itemMg - take;
@@ -9449,7 +9485,7 @@
         const AUTO_RELOAD_KEY = 'mizan_auto_reload_version';
 
         function currentLocalVersion() {
-            try { return localStorage.getItem(APP_VERSION_KEY) || null; } catch (e) { return null; }
+            try { return localStorage.getItem(APP_VERSION_KEY) || null; } catch (e) { logAppError('version.local', e, APP_VERSION_KEY); return null; }
         }
 
         async function fetchRemoteVersion() {
@@ -9482,15 +9518,15 @@
                         console.error('تعذر تحديث تسجيل الـService Worker:', error);
                     }
                     let already = null;
-                    try { already = sessionStorage.getItem(AUTO_RELOAD_KEY); } catch (error) { already = null; }
+                    try { already = sessionStorage.getItem(AUTO_RELOAD_KEY); } catch (error) { logAppError('version.autoReloadRead', error, AUTO_RELOAD_KEY); already = null; }
                     if (already !== remote) {
-                        try { sessionStorage.setItem(AUTO_RELOAD_KEY, remote); } catch (error) { /* تجاهل */ }
-                        try { localStorage.setItem(APP_VERSION_KEY, remote); } catch (error) { /* تجاهل */ }
+                        try { sessionStorage.setItem(AUTO_RELOAD_KEY, remote); } catch (error) { logAppError('version.autoReloadWrite', error, AUTO_RELOAD_KEY); }
+                        try { localStorage.setItem(APP_VERSION_KEY, remote); } catch (error) { logAppError('version.store', error, APP_VERSION_KEY); }
                         location.reload();
                         return { updated: true, from: local, to: remote };
                     }
                 } else if (!local && remote) {
-                    try { localStorage.setItem(APP_VERSION_KEY, remote); } catch (error) { /* تجاهل */ }
+                    try { localStorage.setItem(APP_VERSION_KEY, remote); } catch (error) { logAppError('version.store', error, APP_VERSION_KEY); }
                 }
                 if (opts.notify) console.info('النسخة محدثة: ' + (local || remote));
                 return { updated: false, version: local || remote };
