@@ -1291,7 +1291,7 @@
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
     <script src="supabase-config.js?v=5"></script>
-    <script src="supabase-db.js?v=9"></script>
+    <script src="supabase-db.js?v=10"></script>
     <script src="gold-math.js?v=9"></script>
     <script src="qr-code.js?v=2"></script>
     <script>
@@ -2401,7 +2401,8 @@
             });
         }
 
-        // تسجيل الجهاز الحالي ومنع تجاوز الحد المسموح (الحد مفروض في قاعدة البيانات كمان)
+        // تسجيل الجهاز الحالي تلقائيًا أول فتح — من غير إذن ومن غير تدخل.
+        // الجهاز بيتسجل دايمًا ومابيمنعش الدخول: لو الحد كامل بنعرض رسالة واضحة والجلسة بتفضل زي ما هي.
         async function registerDevice(profile, user) {
             const client = (window.MizanDB && typeof window.MizanDB.getClient === 'function') ? window.MizanDB.getClient() : null;
             if (!client || !profile) return { ok: true };
@@ -2418,14 +2419,20 @@
             try {
                 const res = await client.from('mg_devices').upsert(row, { onConflict: 'profile_id,device_key' });
                 if (res && res.error) throw res.error;
-                return { ok: true };
+                console.info('تم تسجيل الجهاز الحالي للحساب:', profileId);
+                return { ok: true, registered: true };
             } catch (error) {
                 const message = String(error && error.message ? error.message : error);
                 if (message.indexOf('MG_DEVICE_LIMIT') >= 0 || message.indexOf('mg_devices_limit') >= 0) {
-                    return { ok: false, error: 'الحساب ده مسجّل على أقصى عدد أجهزة مسموح. مالك البرنامج لازم يشيل جهاز من اللوحة أو يزوّد الحد.' };
+                    logAppError('device.limit', error, profileId);
+                    return {
+                        ok: true,
+                        limit: true,
+                        warning: 'الحساب ده مسجّل على أقصى عدد أجهزة مسموح، فالجهاز الحالي مش متسجل في السحابة. البرنامج فاضل شغال عادي على الجهاز ده، ومالك البرنامج لازم يشيل جهاز قديم من اللوحة أو يزوّد الحد.'
+                    };
                 }
-                console.error('تعذر تسجيل الجهاز في السحابة:', error);
-                return { ok: true, warning: message };
+                logAppError('device.register', error, profileId);
+                return { ok: true, warning: 'تعذّر تسجيل الجهاز في السحابة (' + message + ') — البرنامج شغال عادي على الجهاز ده.' };
             }
         }
 
@@ -2458,19 +2465,15 @@
                 }
                 ownerProfile = profile;
                 const expires = profile.expires_at ? new Date(profile.expires_at) : null;
+                // انتهاء المدة: رسالة واضحة والجلسة تفضل — ممنوع أي تسجيل خروج تلقائي.
                 if (expires && !isNaN(expires.getTime()) && expires.getTime() < Date.now()) {
-                    try { await window.MizanDB.signOut(); } catch (error) { console.error('تعذر تسجيل الخروج بعد انتهاء الحساب:', error); }
-                    await updateAuthUi({ user: null });
-                    alert('انتهت مدة الحساب بتاريخ ' + latinDate(expires) + ' — تواصل مع مالك البرنامج لتجديد المدة.');
-                    return { ok: false, reason: 'expired' };
+                    logAppError('account.expired', new Error('expires_at=' + profile.expires_at), String(profile.id || ''));
+                    showAccountNotice('انتهت مدة الحساب بتاريخ ' + latinDate(expires) + ' — البرنامج فاضل شغال ببياناتك، وكلّم مالك البرنامج لتجديد المدة.');
+                    return { ok: true, profile: profile, expired: true };
                 }
+                // تسجيل الجهاز تلقائيًا: لو فشل أو الحد كامل، بنعرض السبب والجلسة تفضل — ممنوع الطرد.
                 const reg = await registerDevice(profile, info.user);
-                if (!reg.ok) {
-                    try { await window.MizanDB.signOut(); } catch (error) { console.error('تعذر تسجيل الخروج بعد رفض الجهاز:', error); }
-                    await updateAuthUi({ user: null });
-                    alert(reg.error);
-                    return { ok: false, reason: 'device' };
-                }
+                if (reg && reg.warning) showAccountNotice(reg.warning);
                 applyScreenPermissions(profile);
                 if (profile.reset_requested) await applyRemoteReset(profile);
                 return { ok: true, profile: profile };
@@ -3394,17 +3397,25 @@
                     return;
                 }
                 // مهلة: لو تهيئة الطبقة السحابية ما ردتش في 20 ثانية، الحالة تتحول لتعذّر الاتصال بدل ما تعلق «جارٍ».
-                const status = await Promise.race([
+                let status = await Promise.race([
                     window.MizanDB.init(),
                     new Promise(function (resolve) {
                         setTimeout(function () { resolve({ ok: false, timeout: true, error: 'مهلة انتظار السحابة' }); }, 20000);
                     })
                 ]);
+                // فشل التحقق في أول محاولة مع وجود جلسة محفوظة: محاولة تانية واحدة قبل أي شاشة دخول.
+                if ((!status || !status.ok) && hasStoredSession()) {
+                    console.warn('فشل التحقق من الجلسة في أول محاولة — إعادة محاولة واحدة:', status && status.error);
+                    await new Promise(function (resolve) { setTimeout(resolve, 1200); });
+                    try { status = await window.MizanDB.init(); } catch (error) { logAppError('cloud.init.retry', error); }
+                }
                 await updateAuthUi(status);
                 if (!status || !status.ok) {
                     refreshSyncStatusFromReality();
                     return;
                 }
+                // كل فتح: تسجيل الجهاز تلقائيًا وقراءة قواعد الحساب (المدة/الأجهزة/الصلاحيات) — من غير طرد.
+                try { await enforceAccountAccess(); } catch (error) { logAppError('account.access', error); }
                 const storeIdNow = status && status.storeId ? String(status.storeId) : '';
                 let lastStore = '';
                 try {
@@ -6843,10 +6854,71 @@
             storeRow.classList.toggle('hidden', roleSel.value !== 'shop_owner');
         }
 
+        // هل في جلسة دخول محفوظة على الجهاز؟ (مفتاح تخزين Supabase) — بتُستخدم عشان ما نطردش المستخدم
+        // لشاشة الدخول بسبب فشل قراءة واحدة، وبنعيد المحاولة بدل الطرد.
+        function hasStoredSession() {
+            try {
+                for (let i = 0; i < localStorage.length; i++) {
+                    const key = localStorage.key(i);
+                    if (key && /^sb-.*-auth-token/.test(key)) {
+                        const raw = localStorage.getItem(key);
+                        if (raw && raw.length > 20) return true;
+                    }
+                }
+            } catch (error) {
+                console.error('تعذر قراءة جلسة الدخول المحفوظة:', error);
+            }
+            return false;
+        }
+
+        // قرار واحد واضح: هل نعرض شاشة الدخول؟
+        // - لو قراءة الحالة نجحت: نعرضها بس لو مفيش مستخدم فعلاً.
+        // - لو القراءة فشلت (شبكة/مهلة): مانطردش حد عنده جلسة محفوظة، ونعيد المحاولة.
+        function shouldShowLogin(status, storedSession) {
+            if (!status || status.ok !== true) return !storedSession;
+            const user = status.user || (window.MIZAN_SUPABASE_STATUS && window.MIZAN_SUPABASE_STATUS.user) || null;
+            return !user;
+        }
+
+        let sessionRetryTimer = null;
+        function scheduleSessionRetry() {
+            if (sessionRetryTimer) return;
+            sessionRetryTimer = setTimeout(function () {
+                sessionRetryTimer = null;
+                console.info('إعادة محاولة التحقق من الجلسة بعد فشل القراءة الأولى');
+                try { initCloudData(); } catch (error) { console.error('تعذرت إعادة محاولة التحقق من الجلسة:', error); }
+            }, 4000);
+        }
+
+        // شريط تنبيه واضح في أعلى الشاشة — أي فحص فاشل بيشرح نفسه هنا بدل ما يطرد المستخدم.
+        function showAccountNotice(text) {
+            if (!text) return;
+            console.warn('تنبيه حساب:', text);
+            let el = document.getElementById('account-notice');
+            if (!el) {
+                el = document.createElement('div');
+                el.id = 'account-notice';
+                el.className = 'fixed top-0 inset-x-0 z-[60] bg-sky-700 text-white text-xs font-bold px-3 py-2 text-center shadow-lg';
+                el.setAttribute('dir', 'rtl');
+                el.setAttribute('role', 'status');
+                el.onclick = function () { el.classList.add('hidden'); };
+                document.body.appendChild(el);
+            }
+            el.textContent = text + ' (اضغط للإخفاء)';
+            el.classList.remove('hidden');
+        }
+
         async function updateAuthUi(status) {
             const btn = document.getElementById('auth-button');
             const logoutBtn = document.getElementById('auth-logout-btn');
             const email = (status && status.user) || (window.MIZAN_SUPABASE_STATUS && window.MIZAN_SUPABASE_STATUS.user) || null;
+            // جلسة محفوظة على الجهاز + فشل قراءة الحالة: البرنامج يفضل مفتوح، ونعيد المحاولة — ممنوع شاشة الدخول.
+            if (!email && !shouldShowLogin(status, hasStoredSession())) {
+                document.body.classList.remove('auth-locked');
+                showAccountNotice('تعذّر التحقق من الجلسة الآن (السحابة مش بترد). البرنامج مفتوح على بياناتك المحفوظة، وهنعيد المحاولة تلقائيًا.');
+                scheduleSessionRetry();
+                return;
+            }
             if (btn) {
                 btn.textContent = email ? '🚪 تسجيل خروج' : '👤 تسجيل الدخول';
                 btn.innerHTML = (email ? AUTH_ICON_OUT : AUTH_ICON_IN) + '<span>' + (email ? 'تسجيل خروج' : 'تسجيل الدخول') + '</span>';
