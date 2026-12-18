@@ -213,6 +213,83 @@
         table.rules td::before { content: attr(data-label) '  '; color: var(--slate-400); font-size: .68rem; font-weight: 900; }
         table.rules td[data-label='']::before { content: ''; }
     }
+    /* ===== شجرة المعادلة وشجرة الاعتماد ===== */
+    :root { --tree-line: #C7A94F; }
+    .tree-btn { border-color: var(--gold-dark) !important; color: var(--gold-deep) !important; background: #FFFBEB !important; font-weight: 900; }
+    .tree-modal { position: fixed; inset: 0; z-index: 90; display: flex; align-items: center; justify-content: center; padding: .8rem; }
+    .tree-modal[hidden] { display: none; }
+    .tm-backdrop { position: absolute; inset: 0; background: rgba(6,11,22,.62); }
+    .tm-panel { position: relative; display: flex; flex-direction: column; width: min(1080px, 96vw); max-height: 92vh; background: #fff; border: 2px solid var(--gold); border-radius: 1rem; box-shadow: 0 24px 60px rgba(6,11,22,.45); overflow: hidden; }
+    .tm-head { display: flex; align-items: center; justify-content: space-between; gap: .6rem; padding: .7rem .9rem; background: linear-gradient(120deg, #0B1D3A 0%, #12284B 60%, #0A1830 100%); color: var(--gold-light); }
+    .tm-title { display: flex; align-items: center; gap: .5rem; min-width: 0; }
+    .tm-title b { display: block; font-size: .95rem; font-weight: 900; }
+    .tm-title small { display: block; font-size: .68rem; font-weight: 800; color: rgba(243,217,139,.8); }
+    .tm-close { width: 2rem; height: 2rem; display: inline-flex; align-items: center; justify-content: center; border-radius: .55rem; border: 1px solid rgba(212,175,55,.55); background: rgba(255,255,255,.07); color: var(--gold-light); cursor: pointer; font-size: .9rem; }
+    .tm-close:hover { background: rgba(255,255,255,.16); }
+    .tm-tabs { display: flex; flex-wrap: wrap; gap: .3rem; padding: .6rem .9rem 0; background: #F8FAFC; }
+    .tm-body { padding: .6rem .9rem .8rem; overflow: auto; background: #fff; }
+    .tm-foot { display: flex; justify-content: flex-end; padding: .55rem .9rem; border-top: 1px solid var(--slate-200); background: #F8FAFC; }
+    .tree-tabs { display: inline-flex; gap: .3rem; padding: .25rem; background: var(--slate-200); border-radius: .7rem; margin: .1rem 0 .7rem; }
+    .ttab { font: inherit; font-weight: 900; font-size: .78rem; padding: .4rem .85rem; border: 0; border-radius: .55rem; background: transparent; color: var(--slate-500); cursor: pointer; }
+    .ttab.on { background: #fff; color: var(--navy); box-shadow: 0 1px 4px rgba(11,29,58,.15); }
+    .ttab:focus-visible { outline: 2px solid var(--gold-dark); outline-offset: 1px; }
+    .tree-pane[hidden] { display: none; }
+    .dep-bar { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; margin-bottom: .5rem; font-size: .76rem; font-weight: 800; color: var(--slate-500); }
+    .dep-bar select { font: inherit; font-weight: 800; padding: .35rem .5rem; border-radius: .5rem; border: 1.5px solid var(--slate-200); background: #fff; color: var(--slate-800); max-width: 100%; }
+    .tree-scroll { overflow-x: auto; overflow-y: hidden; padding: .5rem .2rem .8rem; border: 1.5px dashed var(--slate-200); border-radius: .8rem; background: linear-gradient(180deg, #FCFDFF, #F8FAFC); }
+    .tree-host { display: inline-block; min-width: 100%; text-align: center; padding: 0 .7rem; }
+    .tnode { display: flex; flex-direction: column; align-items: center; position: relative; }
+    .tkids { display: flex; align-items: flex-start; justify-content: center; position: relative; }
+    .tkids::before { content: ''; position: absolute; top: 0; left: 50%; width: 2px; height: 12px; margin-left: -1px; background: var(--tree-line); }
+    .tkids > .tnode { padding-top: 24px; }
+    .tkids > .tnode::before { content: ''; position: absolute; top: 12px; height: 2px; left: 0; right: 0; background: var(--tree-line); }
+    .tkids > .tnode:first-child::before { right: 50%; }
+    .tkids > .tnode:last-child::before { left: 50%; }
+    .tkids > .tnode:only-child::before { display: none; }
+    .tkids > .tnode::after { content: ''; position: absolute; top: 12px; height: 12px; width: 2px; margin-left: -1px; left: 50%; background: var(--tree-line); }
+    .tbox { position: relative; z-index: 1; display: inline-flex; flex-direction: column; align-items: center; gap: .05rem; padding: .35rem .65rem; border: 2px solid var(--slate-400); border-radius: .6rem; background: #fff; font-size: .78rem; font-weight: 900; line-height: 1.4; white-space: nowrap; box-shadow: 0 2px 6px rgba(11,29,58,.08); }
+    .tbox .tcap { font-size: .6rem; font-weight: 800; color: var(--slate-500); }
+    .tbox.t-result { background: linear-gradient(180deg, var(--navy-2), var(--navy)); color: var(--gold-light); border-color: var(--gold-dark); font-size: .84rem; }
+    .tbox.t-result .tcap { color: rgba(243,217,139,.85); }
+    .tbox.t-field { background: #FFFBEB; border-color: var(--gold); color: var(--gold-deep); }
+    .tbox.t-num { background: #F8FAFC; border-color: var(--slate-400); color: var(--slate-800); font-variant-numeric: tabular-nums; }
+    .tbox.t-op { background: var(--navy-2); border-color: var(--navy-2); color: #fff; min-width: 2.1rem; justify-content: center; font-size: .86rem; }
+    .tbox.t-fn { background: linear-gradient(180deg, var(--gold-light), var(--gold-soft)); border-color: var(--gold-dark); color: var(--navy); }
+    .tbox.t-rule { background: #fff; border-color: var(--gold-dark); color: var(--navy); }
+    .tbox.t-rule.user { border-color: var(--slate-400); }
+    .tbox.t-bad { background: #FEF2F2; border-color: var(--red); color: var(--red); }
+    .tbox.t-bad .tcap { color: var(--red); }
+    .tbox.t-cycle { background: var(--red); border-color: #7F1D1D; color: #fff; }
+    .tbox.t-cycle .tcap { color: #FEE2E2; }
+    .tbox.t-dup { border-style: dashed; border-color: var(--slate-400); color: var(--slate-500); background: #F8FAFC; }
+    .tree-legend { display: flex; flex-wrap: wrap; gap: .3rem .7rem; margin-top: .5rem; }
+    .tree-legend .lg { display: inline-flex; align-items: center; gap: .3rem; font-size: .68rem; font-weight: 800; color: var(--slate-500); }
+    .tree-legend .sw { width: .8rem; height: .8rem; border-radius: .25rem; border: 2px solid; display: inline-block; }
+    .tree-empty { font-size: .8rem; font-weight: 800; color: var(--slate-500); padding: .9rem .3rem; line-height: 1.7; }
+    .cycle-note { display: flex; align-items: flex-start; gap: .45rem; margin-top: .6rem; padding: .5rem .65rem; border-radius: .6rem; background: #FEF2F2; border: 1.5px solid #FCA5A5; color: var(--red); font-size: .74rem; font-weight: 800; line-height: 1.7; }
+    .cycle-note b { color: #7F1D1D; }
+
+    /* ===== الموبايل: شجرة أضيق + سحب أفقي ===== */
+    @media (max-width: 520px) {
+        .tree-modal { padding: .4rem; }
+        .tm-panel { width: 100%; max-height: 94vh; border-radius: .8rem; }
+        .tm-head { padding: .55rem .6rem; }
+        .tm-title b { font-size: .82rem; }
+        .tm-title small { font-size: .62rem; }
+        .tm-tabs { padding: .5rem .6rem 0; }
+        .ttab { font-size: .7rem; padding: .35rem .6rem; }
+        .tm-body { padding: .5rem .55rem .7rem; }
+        .tbox { font-size: .7rem; padding: .28rem .45rem; border-width: 1.5px; }
+        .tbox .tcap { font-size: .55rem; }
+        .tbox.t-op { min-width: 1.7rem; font-size: .78rem; }
+        .tkids > .tnode { padding-top: 20px; }
+        .tkids::before { height: 10px; }
+        .tkids > .tnode::before { top: 10px; }
+        .tkids > .tnode::after { top: 10px; height: 10px; }
+        .tree-legend { gap: .25rem .5rem; }
+        .tree-legend .lg { font-size: .62rem; }
+        .dep-bar { font-size: .7rem; }
+    }
 </style>
 </head>
 <body>
@@ -431,6 +508,7 @@
                     </select>
                     <button class="btn-mini" type="button" id="addTokenBtn">إضافة جزء</button>
                     <button class="btn-mini danger" type="button" id="clearTokensBtn">مسح المعادلة</button>
+                    <button class="btn-mini tree-btn" type="button" id="openTreeBtn">عرض كشجرة</button>
                 </div>
                 <div class="formula-text">المعادلة كما ستُحفظ: <b id="formulaText">—</b></div>
             </div>
@@ -464,6 +542,55 @@
         <b>ملاحظة:</b> القواعد تشتغل على كل الشاشات، وأي شاشة جديدة تتضاف للقائمة تلقائيًا. الحفظ هنا في المعاينة تجريبي فقط ولا يمسّ بيانات البرنامج.
     </div>
 </main>
+
+    <!-- عرض الشجرة: نافذة اختيارية تُفتح بالزرار -->
+    <div class="tree-modal" id="treeModal" hidden>
+        <div class="tm-backdrop" data-tree-close="1"></div>
+        <div class="tm-panel" role="dialog" aria-modal="true" aria-labelledby="tmTitle">
+            <div class="tm-head">
+                <div class="tm-title">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v4"/><path d="M6 21v-3a3 3 0 0 1 3-3h6a3 3 0 0 1 3 3v3"/><circle cx="12" cy="9" r="2.4"/><path d="M6 21v-2.5M18 21v-2.5"/></svg>
+                    <div><b id="tmTitle">شجرة المعادلة</b><small id="tmSub">—</small></div>
+                </div>
+                <button class="tm-close" type="button" id="tmClose" aria-label="إغلاق">✕</button>
+            </div>
+            <div class="tm-tabs" role="tablist">
+                <button class="ttab on" type="button" role="tab" aria-selected="true" data-tab="formula">شجرة المعادلة</button>
+                <button class="ttab" type="button" role="tab" aria-selected="false" data-tab="deps">شجرة الاعتماد بين القواعد</button>
+            </div>
+            <div class="tm-body">
+                <div class="tree-pane" id="paneFormula" role="tabpanel">
+                    <div class="tree-scroll"><div class="tree-host" id="formulaTree"></div></div>
+                    <div class="tree-legend">
+                        <span class="lg"><span class="sw" style="background:#0B1D3A;border-color:#B8912A"></span>الناتج</span>
+                        <span class="lg"><span class="sw" style="background:#FFFBEB;border-color:#D4AF37"></span>حقل</span>
+                        <span class="lg"><span class="sw" style="background:#F8FAFC;border-color:#94A3B8"></span>رقم</span>
+                        <span class="lg"><span class="sw" style="background:#12284B;border-color:#12284B"></span>عملية (+ − × ÷)</span>
+                        <span class="lg"><span class="sw" style="background:#F3D98B;border-color:#B8912A"></span>دالة عربية</span>
+                        <span class="lg"><span class="sw" style="background:#FEF2F2;border-color:#B91C1C"></span>حقل محسوب بقاعدة موقوفة</span>
+                    </div>
+                </div>
+                <div class="tree-pane" id="paneDeps" role="tabpanel" hidden>
+                    <div class="dep-bar">
+                        <label for="depRoot">اعرض من:</label>
+                        <select id="depRoot"></select>
+                        <span id="depNote">—</span>
+                    </div>
+                    <div class="tree-scroll"><div class="tree-host" id="depTree"></div></div>
+                    <div id="cycleNote"></div>
+                    <div class="tree-legend">
+                        <span class="lg"><span class="sw" style="background:#fff;border-color:#B8912A"></span>قاعدة من البرنامج</span>
+                        <span class="lg"><span class="sw" style="background:#fff;border-color:#94A3B8"></span>قاعدة للمستخدم</span>
+                        <span class="lg"><span class="sw" style="background:#FEF2F2;border-color:#B91C1C"></span>قاعدة موقوفة بخطأ</span>
+                        <span class="lg"><span class="sw" style="background:#B91C1C;border-color:#7F1D1D"></span>دورة (رجوع لنفس القاعدة)</span>
+                    </div>
+                </div>
+            </div>
+            <div class="tm-foot">
+                <button class="btn-ghost" type="button" id="tmCloseBtn">إغلاق</button>
+            </div>
+        </div>
+    </div>
 
 <script>
 (function () {
@@ -786,6 +913,7 @@
                 '<td data-label="الحالة">' + stateHtml(rule) + '</td>' +
                 '<td data-label="إجراءات"><span class="row-actions">' +
                     '<button class="btn-mini" type="button" data-edit="' + index + '">تعديل</button>' +
+                    '<button class="btn-mini tree-btn" type="button" data-tree="' + index + '">عرض كشجرة</button>' +
                     '<button class="btn-mini danger" type="button" data-del="' + index + '">حذف</button>' +
                 '</span></td>' +
             '</tr>';
@@ -1073,8 +1201,308 @@
         condEl.textContent = 'الشرط متحقق على المثال: ' + (holds ? 'نعم' : 'لا');
     }
 
+    // ===== شجرة المعادلة: تحليل الأجزاء لشجرة =====
+    function parseFormula(list) {
+        var parts = list.map(function (t) {
+            var i = t.indexOf(':');
+            var kind = t.slice(0, i);
+            var value = t.slice(i + 1);
+            if (kind === 'p' && value === '(') return { k: 'lparen' };
+            if (kind === 'p' && value === ')') return { k: 'rparen' };
+            if (kind === 'p' && value === ',') return { k: 'comma' };
+            return { k: kind, token: t, value: value };
+        });
+        var pos = 0;
+        function peek() { return parts[pos]; }
+        function next() { return parts[pos++]; }
+        function expr() {
+            var left = add();
+            var p = peek();
+            if (p && p.k === 'o' && ['>', '<', '>=', '<=', '='].indexOf(p.value) !== -1) {
+                next();
+                var right = add();
+                return { k: 'op', label: OP_TEXT[p.value] || p.value, op: p.value, children: [left, right] };
+            }
+            return left;
+        }
+        function add() {
+            var node = mul();
+            while (peek() && peek().k === 'o' && (peek().value === '+' || peek().value === '-')) {
+                var p = next();
+                node = { k: 'op', label: OP_TEXT[p.value], op: p.value, children: [node, mul()] };
+            }
+            return node;
+        }
+        function mul() {
+            var node = atom();
+            while (peek() && peek().k === 'o' && (peek().value === '*' || peek().value === '/')) {
+                var p = next();
+                node = { k: 'op', label: OP_TEXT[p.value], op: p.value, children: [node, atom()] };
+            }
+            return node;
+        }
+        function atom() {
+            var part = next();
+            if (!part) throw new Error('فيه جزء ناقص في آخر المعادلة');
+            if (part.k === 'n') return { k: 'num', label: part.value };
+            if (part.k === 'f') return { k: 'field', label: FIELD_LABELS[part.token] || part.value };
+            if (part.k === 'lparen') {
+                var inner = expr();
+                var shut = next();
+                if (!shut || shut.k !== 'rparen') throw new Error('فيه قوس مفتوح مش مقفول');
+                return inner;
+            }
+            if (part.k === 'fn') {
+                var name = FN_TEXT[part.token] || part.value;
+                var open = next();
+                if (!open || open.k !== 'lparen') throw new Error('الدالة «' + name + '» محتاجة قوس بعدها');
+                var args = [];
+                if (peek() && peek().k !== 'rparen') {
+                    args.push(expr());
+                    while (peek() && peek().k === 'comma') { next(); args.push(expr()); }
+                }
+                var close = next();
+                if (!close || close.k !== 'rparen') throw new Error('قوس الدالة «' + name + '» مش مقفول');
+                return { k: 'fn', label: name, fn: part.value, children: args };
+            }
+            throw new Error('فيه جزء في غير مكانه: «' + tokenLabel(part.token || '') + '»');
+        }
+        var tree = expr();
+        if (pos !== parts.length) throw new Error('فيه أجزاء زيادة بعد نهاية المعادلة');
+        return tree;
+    }
+
+    var AR_NUM = ['١', '٢', '٣', '٤', '٥', '٦'];
+
+    function argCaption(parent, i) {
+        if (parent.k === 'fn') {
+            if (parent.fn === 'if') return ['الشرط', 'لو الشرط صح', 'لو الشرط غلط'][i] || ('جزء ' + (AR_NUM[i] || i + 1));
+            if (parent.fn === 'pct') return ['القيمة', 'النسبة ٪'][i] || ('جزء ' + (AR_NUM[i] || i + 1));
+            return 'جزء ' + (AR_NUM[i] || (i + 1));
+        }
+        return '';
+    }
+
+    // القاعدة اللي بتحسب الحقل ده — لو موقوفة، الحقل بيظهر بأحمر في الشجرة
+    function brokenRuleForField(label) {
+        var hit = RULES.filter(function (r) { return r.field === label && ruleHasError(r); })[0];
+        return hit || null;
+    }
+
+    function formulaNodeHtml(node, caption) {
+        var cls = 'tbox t-' + node.k;
+        var cap = caption ? '<span class="tcap">' + caption + '</span>' : '';
+        if (node.k === 'field') {
+            var broken = brokenRuleForField(node.label);
+            if (broken) {
+                cls += ' t-bad';
+                cap = '<span class="tcap">محسوب بقاعدة موقوفة: ' + broken.name + '</span>';
+            }
+        }
+        var kids = '';
+        if (node.children && node.children.length) {
+            kids = '<div class="tkids">' + node.children.map(function (child, i) {
+                return '<div class="tnode">' + formulaNodeHtml(child, argCaption(node, i)) + '</div>';
+            }).join('') + '</div>';
+        }
+        return '<div class="' + cls + '">' + node.label + cap + '</div>' + kids;
+    }
+
+    // حالة النافذة: نسخة من المعادلة اللي بتتعرض، مستقلة عن المحرر
+    var treeState = { name: '', field: '', tokens: [], depRoot: '' };
+
+    function openTreeModal(opts) {
+        treeState.name = opts.name || 'قاعدة بدون اسم';
+        treeState.field = opts.field || 'الناتج';
+        treeState.tokens = (opts.tokens || []).slice();
+        treeState.depRoot = opts.depRoot || opts.name || '';
+        document.getElementById('tmTitle').textContent = 'شجرة المعادلة: ' + treeState.name;
+        document.getElementById('tmSub').textContent = (opts.screen ? 'الشاشة: ' + opts.screen + ' · ' : '') +
+            'الحقل: ' + treeState.field;
+        document.getElementById('treeModal').hidden = false;
+        document.body.style.overflow = 'hidden';
+        switchTreeTab('formula');
+        document.getElementById('tmClose').focus();
+    }
+
+    function closeTreeModal() {
+        document.getElementById('treeModal').hidden = true;
+        document.body.style.overflow = '';
+    }
+
+    function renderFormulaTree() {
+        var host = document.getElementById('formulaTree');
+        if (!host) return;
+        var fieldName = treeState.field || 'الناتج';
+        var tokens = treeState.tokens;
+        if (!tokens.length) {
+            host.innerHTML = '<div class="tree-empty">المعادلة فاضية — ضيف أجزاء من القائمة والشجرة هتترسم هنا.</div>';
+            return;
+        }
+        var tree;
+        try {
+            tree = parseFormula(tokens);
+        } catch (err) {
+            host.innerHTML = '<div class="tree-empty">الشجرة بتظهر لما المعادلة تكتمل: ' + err.message + '.</div>';
+            return;
+        }
+        var root = { k: 'result', label: 'الناتج: ' + fieldName, children: [tree] };
+        host.innerHTML = '<div class="tnode">' + formulaNodeHtml(root, '') + '</div>';
+    }
+
+    // ===== شجرة الاعتماد بين القواعد =====
+    function computingRules(fieldLabel) {
+        return RULES.filter(function (r) { return r.field === fieldLabel; });
+    }
+
+    function refFieldsOf(rule) {
+        return rule.tokens.filter(function (t) { return t.indexOf('f:') === 0; })
+            .map(function (t) { return FIELD_LABELS[t] || t.slice(2); });
+    }
+
+    // القواعد اللي بتعتمد على القاعدة دي (بتتغذى منها)
+    function dependentsOf(rule) {
+        var out = [];
+        RULES.forEach(function (other) {
+            if (other === rule) return;
+            var linked = (rule.deps || []).indexOf(other.name) !== -1;
+            if (!linked) {
+                linked = refFieldsOf(other).some(function (f) {
+                    return computingRules(f).some(function (c) { return c.name === rule.name; });
+                });
+            }
+            if (linked && out.indexOf(other) === -1) out.push(other);
+        });
+        return out;
+    }
+
+    function depNodeHtml(rule, path, depth, shown) {
+        if (path.indexOf(rule.name) !== -1) {
+            return '<div class="tbox t-cycle">' + rule.name + '<span class="tcap">دورة — بتلف وترجع لنفس القاعدة</span></div>';
+        }
+        if (shown[rule.name]) {
+            return '<div class="tbox t-rule t-dup">' + rule.name + '<span class="tcap">اتعرضت فوق في الشجرة</span></div>';
+        }
+        shown[rule.name] = true;
+        var cls = 'tbox t-rule' + (rule.source === 'program' ? '' : ' user');
+        if (ruleHasError(rule)) cls = 'tbox t-bad';
+        var kids = '';
+        var nextPath = path.concat([rule.name]);
+        if (depth < 6) {
+            var deps = dependentsOf(rule);
+            if (deps.length) {
+                kids = '<div class="tkids">' + deps.map(function (d) {
+                    return '<div class="tnode">' + depNodeHtml(d, nextPath, depth + 1, shown) + '</div>';
+                }).join('') + '</div>';
+            }
+        }
+        return '<div class="' + cls + '">' + rule.name +
+            '<span class="tcap">' + (rule.field || '—') + ' · ' + rule.screen + '</span>' + '</div>' + kids;
+    }
+
+    function renderDepTree() {
+        var host = document.getElementById('depTree');
+        var pick = document.getElementById('depRoot');
+        var note = document.getElementById('depNote');
+        if (!host || !pick) return;
+        var names = RULES.map(function (r) { return r.name; });
+        if (names.indexOf(treeState.depRoot) === -1) {
+            treeState.depRoot = names.indexOf('قيمة الذهب') !== -1 ? 'قيمة الذهب' : (names[0] || '');
+        }
+        pick.innerHTML = names.map(function (n) {
+            return '<option' + (n === treeState.depRoot ? ' selected' : '') + '>' + n + '</option>';
+        }).join('');
+        var root = RULES.filter(function (r) { return r.name === treeState.depRoot; })[0];
+        if (!root) {
+            host.innerHTML = '<div class="tree-empty">مفيش قواعد لعرضها.</div>';
+            if (note) note.textContent = '—';
+            return;
+        }
+        host.innerHTML = '<div class="tnode">' + depNodeHtml(root, [], 0, {}) + '</div>';
+        var deps = dependentsOf(root);
+        if (note) {
+            note.textContent = deps.length
+                ? 'تحتها ' + deps.length + ' قاعدة بتعتمد عليها — كل قاعدة بتغذي اللي تحتها'
+                : 'مفيش قواعد بتعتمد عليها';
+        }
+        renderCycleNote();
+    }
+
+    // الدورة المكتشفة بتتاخد من أخطاء القواعد نفسها (نفس اللي في لوحة التحقق)
+    function renderCycleNote() {
+        var host = document.getElementById('cycleNote');
+        if (!host) return;
+        var pairs = [];
+        RULES.forEach(function (rule) {
+            (rule.issues || []).forEach(function (issue) {
+                if (issue.type !== 'cycle' || !issue.relatedRule) return;
+                var key = [rule.name, issue.relatedRule].sort().join('|');
+                if (pairs.indexOf(key) === -1) pairs.push(key);
+            });
+        });
+        if (!pairs.length) { host.innerHTML = ''; return; }
+        host.innerHTML = pairs.map(function (key) {
+            var parts = key.split('|');
+            return '<div class="cycle-note"><span>⛔</span><div><b>دورة مكتشفة:</b> «' + parts[0] + '» و«' + parts[1] +
+                '» بيعتمدوا على بعض — القاعدتان موقوفتان تلقائيًا لحد ما الدورة تتكسر.</div></div>';
+        }).join('');
+    }
+
+    // توسيط الشجرة أفقيًا لما تكون أوسع من النافذة (خصوصًا الموبايل)
+    function centerTreePane(selector) {
+        var sc = document.querySelector(selector);
+        if (!sc) return;
+        var extra = sc.scrollWidth - sc.clientWidth;
+        if (extra <= 1) return;
+        sc.scrollLeft = -extra / 2;
+        if (Math.abs(sc.scrollLeft) < 1) sc.scrollLeft = extra / 2;
+    }
+
+    function switchTreeTab(name) {
+        Array.prototype.forEach.call(document.querySelectorAll('.ttab'), function (tab) {
+            var on = tab.getAttribute('data-tab') === name;
+            tab.classList.toggle('on', on);
+            tab.setAttribute('aria-selected', on ? 'true' : 'false');
+        });
+        var paneFormula = document.getElementById('paneFormula');
+        var paneDeps = document.getElementById('paneDeps');
+        if (paneFormula) paneFormula.hidden = name !== 'formula';
+        if (paneDeps) paneDeps.hidden = name !== 'deps';
+        if (name === 'formula') {
+            renderFormulaTree();
+            centerTreePane('#paneFormula .tree-scroll');
+        } else {
+            renderDepTree();
+            centerTreePane('#paneDeps .tree-scroll');
+        }
+    }
+
     // ===== الأحداث =====
     document.getElementById('ruleScreen').addEventListener('change', refreshScreenUi);
+    Array.prototype.forEach.call(document.querySelectorAll('.ttab'), function (tab) {
+        tab.addEventListener('click', function () { switchTreeTab(tab.getAttribute('data-tab')); });
+    });
+    document.getElementById('depRoot').addEventListener('change', function (event) {
+        treeState.depRoot = event.target.value;
+        renderDepTree();
+    });
+    document.getElementById('openTreeBtn').addEventListener('click', function () {
+        var name = (document.getElementById('ruleName').value || '').trim() || 'قاعدة جديدة';
+        openTreeModal({
+            name: name,
+            field: document.getElementById('ruleField').value,
+            screen: document.getElementById('ruleScreen').value,
+            tokens: tokens
+        });
+    });
+    document.getElementById('tmClose').addEventListener('click', closeTreeModal);
+    document.getElementById('tmCloseBtn').addEventListener('click', closeTreeModal);
+    document.getElementById('treeModal').addEventListener('click', function (event) {
+        if (event.target.getAttribute('data-tree-close') !== null) closeTreeModal();
+    });
+    document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape' && !document.getElementById('treeModal').hidden) closeTreeModal();
+    });
     document.getElementById('noticeClose').addEventListener('click', hideNotice);
 
     document.getElementById('visibleScreens').addEventListener('click', function (event) {
@@ -1154,6 +1582,19 @@
     document.getElementById('rulesBody').addEventListener('click', function (event) {
         var editIndex = event.target.getAttribute('data-edit');
         var delIndex = event.target.getAttribute('data-del');
+        var treeIndex = event.target.getAttribute('data-tree');
+        if (treeIndex !== null) {
+            var treeRule = RULES[Number(treeIndex)];
+            if (treeRule) {
+                openTreeModal({
+                    name: treeRule.name,
+                    field: treeRule.field,
+                    screen: treeRule.screen,
+                    tokens: treeRule.tokens
+                });
+            }
+            return;
+        }
         if (editIndex !== null) {
             var rule = RULES[Number(editIndex)];
             document.getElementById('editorTitle').textContent = 'تعديل القاعدة: ' + rule.name;
