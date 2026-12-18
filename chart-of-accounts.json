@@ -1,0 +1,162 @@
+{
+ "source": "Mizan web seedAccounts (قراءة فقط)",
+ "version": 1,
+ "accounts": [
+  {
+   "code": "1",
+   "name": "الأصول",
+   "type": "group",
+   "parentCode": ""
+  },
+  {
+   "code": "1.1",
+   "name": "الأصول المتداولة",
+   "type": "asset",
+   "parentCode": "1"
+  },
+  {
+   "code": "1.1.1",
+   "name": "الصناديق النقدية",
+   "type": "asset",
+   "parentCode": "1.1"
+  },
+  {
+   "code": "1.1.2",
+   "name": "البنوك والحسابات البنكية",
+   "type": "asset",
+   "parentCode": "1.1"
+  },
+  {
+   "code": "1.1.3",
+   "name": "المحافظ الإلكترونية",
+   "type": "asset",
+   "parentCode": "1.1"
+  },
+  {
+   "code": "1.1.4",
+   "name": "المخزون (بضاعة)",
+   "type": "asset",
+   "parentCode": "1.1"
+  },
+  {
+   "code": "1.1.5",
+   "name": "مديونيات العملاء",
+   "type": "asset",
+   "parentCode": "1.1"
+  },
+  {
+   "code": "1.2",
+   "name": "شيكات تحت التحصيل",
+   "type": "asset",
+   "parentCode": "1"
+  },
+  {
+   "code": "1.2.1",
+   "name": "شيكات العملاء",
+   "type": "asset",
+   "parentCode": "1.2"
+  },
+  {
+   "code": "1.3",
+   "name": "الأصول الثابتة",
+   "type": "asset",
+   "parentCode": "1"
+  },
+  {
+   "code": "1.3.1",
+   "name": "المباني والمعدات",
+   "type": "asset",
+   "parentCode": "1.3"
+  },
+  {
+   "code": "2",
+   "name": "الالتزامات",
+   "type": "group",
+   "parentCode": ""
+  },
+  {
+   "code": "2.1",
+   "name": "الالتزامات المتداولة",
+   "type": "liability",
+   "parentCode": "2"
+  },
+  {
+   "code": "2.1.1",
+   "name": "مستحقات الموردين",
+   "type": "liability",
+   "parentCode": "2.1"
+  },
+  {
+   "code": "2.1.2",
+   "name": "ضريبة القيمة المضافة المحصلة",
+   "type": "liability",
+   "parentCode": "2.1"
+  },
+  {
+   "code": "2.1.3",
+   "name": "ضريبة القيمة المضافة المدفوعة",
+   "type": "liability",
+   "parentCode": "2.1"
+  },
+  {
+   "code": "2.1.4",
+   "name": "شيكات مستحقة للموردين",
+   "type": "liability",
+   "parentCode": "2.1"
+  },
+  {
+   "code": "3",
+   "name": "حقوق الملكية",
+   "type": "group",
+   "parentCode": ""
+  },
+  {
+   "code": "3.1",
+   "name": "رأس المال",
+   "type": "equity",
+   "parentCode": "3"
+  },
+  {
+   "code": "3.2",
+   "name": "الأرباح المحتجزة",
+   "type": "equity",
+   "parentCode": "3"
+  },
+  {
+   "code": "3.3",
+   "name": "مسحوبات الشركاء",
+   "type": "equity",
+   "parentCode": "3"
+  },
+  {
+   "code": "4",
+   "name": "الإيرادات",
+   "type": "group",
+   "parentCode": ""
+  },
+  {
+   "code": "4.1",
+   "name": "إيرادات المبيعات",
+   "type": "revenue",
+   "parentCode": "4"
+  },
+  {
+   "code": "5",
+   "name": "المصروفات",
+   "type": "group",
+   "parentCode": ""
+  },
+  {
+   "code": "5.1",
+   "name": "مصروفات عمومية وإدارية",
+   "type": "expense",
+   "parentCode": "5"
+  },
+  {
+   "code": "5.2",
+   "name": "إيجارات وما شابه",
+   "type": "expense",
+   "parentCode": "5"
+  }
+ ]
+}
