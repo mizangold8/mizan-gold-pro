@@ -398,6 +398,148 @@
         .tree-legend .lg { font-size: .62rem; }
         .dep-bar { font-size: .7rem; }
     }
+    /* ===== مكتبة المعادلات ===== */
+    .lib-modal, .dlg-modal { position: fixed; inset: 0; z-index: 95; display: flex; align-items: center; justify-content: center; padding: .8rem; }
+    .lib-modal[hidden], .dlg-modal[hidden] { display: none; }
+    .lm-backdrop, .dlg-backdrop { position: absolute; inset: 0; background: rgba(6,11,22,.66); }
+    .lm-panel { position: relative; display: flex; flex-direction: column; width: min(1180px, 97vw); height: min(90vh, 780px); max-height: 92vh; background: #fff; border: 2px solid var(--gold); border-radius: 1rem; box-shadow: 0 24px 60px rgba(6,11,22,.45); overflow: hidden; }
+    .lm-head { display: flex; align-items: center; justify-content: space-between; gap: .6rem; padding: .75rem 1rem; background: linear-gradient(120deg,#0B1D3A,#12284B 60%,#0A1830); color: var(--gold-light); }
+    .lm-title { display: flex; align-items: center; gap: .6rem; min-width: 0; }
+    .lm-ico { width: 2.1rem; height: 2.1rem; display: inline-flex; align-items: center; justify-content: center; border-radius: .6rem; background: linear-gradient(180deg, rgba(247,227,155,.25), rgba(184,145,42,.15)); border: 1px solid rgba(212,175,55,.6); font-weight: 900; font-size: 1rem; flex: 0 0 auto; }
+    .lm-title b { display: block; font-size: 1rem; font-weight: 900; }
+    .lm-title small { display: block; font-size: .7rem; font-weight: 800; color: rgba(243,217,139,.8); line-height: 1.5; }
+    .lm-toolbar { display: flex; flex-direction: column; gap: .5rem; padding: .6rem 1rem; background: #F8FAFC; border-bottom: 1px solid var(--slate-200); }
+    .lm-search { display: flex; align-items: center; gap: .45rem; background: #fff; border: 1.5px solid var(--slate-200); border-radius: .7rem; padding: .42rem .6rem; }
+    .lm-search:focus-within { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(212,175,55,.18); }
+    .lm-search svg { color: var(--slate-400); flex: 0 0 auto; }
+    .lm-search input { flex: 1 1 auto; min-width: 0; border: 0; outline: 0; font: inherit; font-size: .85rem; font-weight: 800; color: var(--slate-800); background: transparent; }
+    .lm-count { flex: 0 0 auto; font-size: .7rem; font-weight: 900; color: var(--gold-deep); background: #FFFBEB; border: 1px solid var(--gold); border-radius: 999px; padding: .18rem .55rem; }
+    .lm-cats { display: flex; flex-wrap: wrap; gap: .35rem; }
+    .lm-cat { font: inherit; font-size: .74rem; font-weight: 900; padding: .3rem .7rem; border-radius: 999px; border: 1.5px solid var(--slate-200); background: #fff; color: var(--slate-500); cursor: pointer; display: inline-flex; align-items: center; gap: .35rem; }
+    .lm-cat b { font-size: .66rem; font-weight: 900; color: var(--slate-400); }
+    .lm-cat.on { background: linear-gradient(180deg,#F1DC9A,#D4AF37); border-color: var(--gold-dark); color: #000; }
+    .lm-cat.on b { color: #3F2D05; }
+    .lm-body { display: grid; grid-template-columns: minmax(0,1.12fr) minmax(0,1fr); gap: .7rem; padding: .7rem 1rem; background: #fff; align-items: stretch; flex: 1 1 auto; min-height: 0; overflow: hidden; }
+    .lm-list { display: flex; flex-direction: column; gap: .4rem; min-width: 0; overflow-y: auto; padding-inline-end: .1rem; }
+    .lib-item { display: flex; align-items: center; justify-content: space-between; gap: .6rem; padding: .5rem .65rem; border: 1.5px solid var(--slate-200); border-radius: .7rem; background: #fff; cursor: pointer; }
+    .lib-item:hover { border-color: var(--gold); background: #FFFDF5; }
+    .lib-item.on { border-color: var(--gold-dark); background: #FFFBEB; box-shadow: inset 3px 0 0 var(--gold-dark); }
+    .li-main { min-width: 0; display: flex; flex-direction: column; gap: .14rem; }
+    .li-top { display: flex; flex-wrap: wrap; align-items: baseline; gap: .35rem; }
+    .li-top b { font-size: .88rem; font-weight: 900; color: #0F172A; }
+    .li-top i { font-style: normal; font-size: .68rem; font-weight: 900; color: var(--slate-400); letter-spacing: .04em; }
+    .li-sub { font-size: .62rem; font-weight: 900; color: var(--gold-deep); background: #FFFBEB; border: 1px solid rgba(212,175,55,.55); border-radius: 999px; padding: .04rem .4rem; }
+    .li-sig { font-size: .72rem; font-weight: 800; color: #334155; background: #F8FAFC; border: 1px dashed var(--slate-200); border-radius: .45rem; padding: .12rem .4rem; align-self: flex-start; max-width: 100%; }
+    .li-desc { font-size: .7rem; font-weight: 700; color: var(--slate-500); }
+    .li-act { display: flex; flex-direction: column; align-items: flex-end; gap: .25rem; flex: 0 0 auto; }
+    .li-args { font-size: .62rem; font-weight: 900; color: var(--slate-400); white-space: nowrap; }
+    .lib-ins { white-space: nowrap; }
+    .lm-helper { border: 1.5px solid var(--gold); border-radius: .8rem; background: linear-gradient(180deg,#FFFDF5,#FFF9E8); padding: .6rem .7rem; display: flex; flex-direction: column; gap: .45rem; min-width: 0; align-self: stretch; overflow-y: auto; }
+    .lh-kicker { align-self: flex-start; font-size: .62rem; font-weight: 900; color: var(--gold-deep); background: #fff; border: 1px solid rgba(212,175,55,.55); border-radius: .45rem; padding: .1rem .45rem; }
+    .lh-back { display: none; font: inherit; font-size: .68rem; font-weight: 900; padding: .22rem .5rem; border-radius: .45rem; border: 1.5px solid var(--gold-dark); background: #fff; color: var(--gold-deep); cursor: pointer; }
+    .lh-head { display: flex; align-items: flex-start; justify-content: space-between; gap: .5rem; }
+    .lh-head b { display: block; font-size: .95rem; font-weight: 900; color: var(--navy); }
+    .lh-head i { font-style: normal; font-size: .7rem; font-weight: 900; color: var(--gold-deep); letter-spacing: .05em; }
+    .lh-tag { font-size: .62rem; font-weight: 900; color: var(--slate-500); background: #fff; border: 1px solid var(--slate-200); border-radius: 999px; padding: .12rem .45rem; white-space: nowrap; }
+    .lh-sig { font-size: .76rem; font-weight: 900; color: var(--navy); background: #fff; border: 1.5px dashed var(--gold-dark); border-radius: .55rem; padding: .35rem .5rem; }
+    .lh-desc { font-size: .72rem; font-weight: 700; color: #334155; line-height: 1.65; }
+    .lh-args { width: 100%; border-collapse: collapse; font-size: .68rem; }
+    .lh-args th { text-align: right; font-weight: 900; color: var(--slate-500); background: #fff; border-bottom: 1.5px solid var(--slate-200); padding: .25rem .3rem; font-size: .64rem; }
+    .lh-args td { padding: .25rem .3rem; border-bottom: 1px solid #F1F5F9; vertical-align: top; font-weight: 800; color: #334155; }
+    .lh-args td.an { color: var(--navy); white-space: nowrap; font-weight: 900; }
+    .lh-args td.req { color: var(--green); white-space: nowrap; }
+    .lh-args td.req.no { color: var(--slate-400); }
+    .lh-ex { border: 1.5px solid var(--green); border-radius: .55rem; background: #F0FDF4; padding: .4rem .5rem; }
+    .lh-ex-h { font-size: .64rem; font-weight: 900; color: var(--green); margin-bottom: .15rem; }
+    .lh-ex-b { font-size: .72rem; font-weight: 900; color: #14532D; line-height: 1.6; }
+    .lh-act { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: auto; padding-top: .4rem; position: sticky; bottom: -.6rem; background: linear-gradient(180deg, rgba(255,249,232,0), #FFF9E8 40%); }
+    .lh-sim { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem; }
+    .lh-sim-h { font-size: .64rem; font-weight: 900; color: var(--slate-500); }
+    .lh-sim-b { font: inherit; font-size: .68rem; font-weight: 900; padding: .2rem .5rem; border-radius: 999px; border: 1px solid var(--gold); background: #fff; color: var(--gold-deep); cursor: pointer; }
+    .lh-sim-b:hover { background: #FEF3C7; }
+    .lh-hint { font-size: .66rem; font-weight: 800; color: var(--slate-500); line-height: 1.7; border-top: 1px dashed rgba(212,175,55,.6); padding-top: .35rem; }
+    .lh-args-m { display: none; flex-direction: column; gap: .3rem; }
+    .arg-card { border: 1px solid var(--slate-200); border-radius: .5rem; background: #fff; padding: .3rem .45rem; }
+    .ac-top { display: flex; flex-wrap: wrap; align-items: baseline; gap: .3rem; }
+    .ac-top b { font-size: .74rem; font-weight: 900; color: var(--navy); }
+    .ac-type { font-size: .62rem; font-weight: 800; color: var(--slate-500); background: #F8FAFC; border: 1px solid var(--slate-200); border-radius: 999px; padding: .02rem .35rem; }
+    .ac-req { font-size: .62rem; font-weight: 900; color: var(--green); }
+    .ac-req.no { color: var(--slate-400); }
+    .ac-d { font-size: .66rem; font-weight: 800; color: #334155; }
+    .ac-ex { font-size: .64rem; font-weight: 800; color: var(--gold-deep); }
+    .lm-foot { display: flex; align-items: center; justify-content: space-between; gap: .6rem; padding: .55rem 1rem; border-top: 1px solid var(--slate-200); background: #F8FAFC; }
+    .lm-note { font-size: .68rem; font-weight: 800; color: var(--slate-500); }
+    .lib-btn { border-color: var(--gold-dark) !important; color: var(--gold-deep) !important; background: #FFFBEB !important; font-weight: 900; }
+    .page-actions { display: flex; flex-wrap: wrap; gap: .45rem; }
+    .link-chip { display: inline-block; margin-inline-start: .35rem; font-size: .6rem; font-weight: 900; color: #92400E; background: #FFFBEB; border: 1px solid var(--gold); border-radius: 999px; padding: .05rem .4rem; }
+
+    /* ===== نافذة الحذف والارتباطات ===== */
+    .dlg-panel { position: relative; width: min(580px, 95vw); max-height: 92vh; display: flex; flex-direction: column; background: #fff; border: 2px solid var(--gold); border-radius: 1rem; box-shadow: 0 24px 60px rgba(6,11,22,.45); overflow: hidden; }
+    .dlg-head { display: flex; align-items: center; justify-content: space-between; gap: .6rem; padding: .7rem .9rem; background: linear-gradient(120deg,#0B1D3A,#12284B 60%,#0A1830); color: var(--gold-light); }
+    .dlg-title { display: flex; align-items: center; gap: .55rem; min-width: 0; }
+    .dlg-ico { width: 2rem; height: 2rem; display: inline-flex; align-items: center; justify-content: center; border-radius: .55rem; background: rgba(185,28,28,.22); border: 1px solid rgba(248,113,113,.7); color: #FCA5A5; font-size: .95rem; flex: 0 0 auto; }
+    .dlg-ico.program { background: rgba(212,175,55,.2); border-color: rgba(212,175,55,.7); color: var(--gold-light); }
+    .dlg-title b { display: block; font-size: .95rem; font-weight: 900; }
+    .dlg-title small { display: block; font-size: .68rem; font-weight: 800; color: rgba(243,217,139,.8); }
+    .dlg-body { padding: .8rem .9rem; overflow: auto; display: flex; flex-direction: column; gap: .55rem; }
+    .dlg-name { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; padding: .45rem .6rem; border: 1.5px solid var(--slate-200); border-radius: .6rem; background: #F8FAFC; }
+    .dlg-name b { font-size: .9rem; font-weight: 900; color: #0F172A; margin-inline-end: auto; }
+    .dlg-warn { border: 1.5px solid #FCA5A5; border-radius: .7rem; background: #FEF2F2; padding: .5rem .6rem; }
+    .dlg-warn.program { border-color: var(--gold); background: #FFFBEB; }
+    .dw-head { font-size: .8rem; font-weight: 900; color: var(--red); line-height: 1.65; }
+    .dlg-warn.program .dw-head { color: var(--gold-deep); }
+    .dw-list { list-style: none; margin: .4rem 0 0; padding: 0; display: flex; flex-direction: column; gap: .3rem; }
+    .dw-list li { display: flex; align-items: flex-start; gap: .4rem; background: #fff; border: 1px solid #FCA5A5; border-radius: .55rem; padding: .35rem .45rem; }
+    .dw-list b { display: block; font-size: .78rem; font-weight: 900; color: #0F172A; }
+    .dw-list small { display: block; font-size: .66rem; font-weight: 800; color: var(--slate-500); }
+    .lk { flex: 0 0 auto; font-size: .6rem; font-weight: 900; border-radius: .4rem; padding: .18rem .4rem; border: 1px solid; white-space: nowrap; }
+    .lk.rule { color: var(--navy); background: #EFF6FF; border-color: #93C5FD; }
+    .lk.saved { color: #92400E; background: #FFFBEB; border-color: var(--gold); }
+    .lk.screen { color: #14532D; background: #F0FDF4; border-color: #86EFAC; }
+    .lk.report { color: #6B21A8; background: #FAF5FF; border-color: #D8B4FE; }
+    .dlg-ok { border: 1.5px solid #86EFAC; border-radius: .7rem; background: #F0FDF4; color: var(--green); font-size: .8rem; font-weight: 900; padding: .5rem .6rem; }
+    .dlg-what { border: 1.5px solid var(--slate-200); border-radius: .7rem; background: #F8FAFC; padding: .45rem .6rem; }
+    .dwh { font-size: .74rem; font-weight: 900; color: var(--slate-500); margin-bottom: .2rem; }
+    .dlg-what ul { margin: 0; padding-inline-start: 1rem; }
+    .dlg-what li { font-size: .74rem; font-weight: 800; color: #334155; line-height: 1.75; }
+    .dlg-foot { display: flex; align-items: center; justify-content: flex-end; gap: .45rem; flex-wrap: wrap; padding: .55rem .9rem; border-top: 1px solid var(--slate-200); background: #F8FAFC; }
+    .df-note { font-size: .66rem; font-weight: 900; color: var(--red); margin-inline-end: auto; }
+    .btn-danger { font-family: inherit; font-size: .82rem; font-weight: 900; padding: .55rem 1rem; border-radius: .8rem; cursor: pointer; background: linear-gradient(180deg,#EF4444,#B91C1C); color: #fff; border: 2px solid #7F1D1D; box-shadow: 0 4px 0 #7F1D1D, 0 8px 14px rgba(0,0,0,.22); }
+    .btn-danger:hover { background: linear-gradient(180deg,#F87171,#DC2626); }
+    .btn-danger:active { transform: translateY(3px); box-shadow: 0 1px 0 #7F1D1D; }
+
+    @media (max-width: 900px) {
+        .lm-body { grid-template-columns: minmax(0,1fr); }
+        .lm-helper { display: none; }
+        .lm-body.detail .lm-list { display: none; }
+        .lm-body.detail .lm-helper { display: flex; }
+        .lh-back { display: inline-flex; }
+    }
+    @media (max-width: 520px) {
+        .lib-modal, .dlg-modal { padding: .35rem; }
+        .lm-panel, .dlg-panel { width: 100%; max-height: 95vh; border-radius: .8rem; }
+        .lm-panel { height: 92vh; }
+        .lm-head, .dlg-head { padding: .55rem .6rem; }
+        .lm-title b, .dlg-title b { font-size: .84rem; }
+        .lm-title small, .dlg-title small { font-size: .62rem; }
+        .lm-toolbar { padding: .5rem .6rem; }
+        .lm-body { padding: .5rem .6rem; gap: .5rem; }
+        .lm-foot, .dlg-foot { padding: .5rem .6rem; }
+        .lib-item { padding: .45rem .5rem; }
+        .li-top b { font-size: .82rem; }
+        .li-desc { font-size: .66rem; }
+        .li-sig { font-size: .68rem; }
+        .lh-args th, .lh-args td { font-size: .62rem; padding: .2rem .22rem; }
+        .lh-args { display: none; }
+        .lh-args-m { display: flex; }
+        .lm-note { display: none; }
+        .lh-act .btn-ghost { display: none; }
+        .dlg-body { padding: .6rem .6rem; }
+        .dlg-foot { gap: .35rem; }
+        .dlg-foot .btn-3d, .dlg-foot .btn-ghost, .dlg-foot .btn-danger { font-size: .74rem; padding: .45rem .7rem; }
+        .df-note { width: 100%; margin: 0 0 .1rem; }
+    }
+
 </style>
 </head>
 <body>
@@ -448,7 +590,10 @@
             <h1>معادلات البرنامج <span class="owner-badge">🔒 مالك البرنامج فقط</span></h1>
             <p class="hint">كل معادلات البرنامج معروضة هنا بالعربي — الأصلية شغالة ومتربطة زي ما هي، واليوزر يضيف قواعد جديدة من القوايم. <b>القواعد تشتغل على كل الشاشات، وأي شاشة جديدة تتضاف للقائمة تلقائيًا.</b></p>
         </div>
-        <button class="btn-3d" id="newRuleBtn" type="button">+ قاعدة جديدة</button>
+        <div class="page-actions">
+            <button class="btn-ghost lib-btn" id="openLibHeadBtn" type="button">📚 مكتبة المعادلات</button>
+            <button class="btn-3d" id="newRuleBtn" type="button">+ قاعدة جديدة</button>
+        </div>
     </div>
 
     <div class="tabs-strip" role="tablist">
@@ -607,6 +752,7 @@
                     <button class="btn-mini" type="button" id="addTokenBtn">إضافة جزء</button>
                     <button class="btn-mini danger" type="button" id="clearTokensBtn">مسح المعادلة</button>
                     <button class="btn-mini tree-btn" type="button" id="openTreeBtn">عرض كشجرة</button>
+                    <button class="btn-mini lib-btn" type="button" id="openLibBtn">📚 مكتبة المعادلات</button>
                 </div>
                 <div class="formula-text">المعادلة كما ستُحفظ: <b id="formulaText">—</b></div>
             </div>
@@ -835,6 +981,59 @@
         </div>
     </div>
 
+
+    <!-- مكتبة المعادلات: كل الدوال والمعادلات الجاهزة -->
+    <div class="lib-modal" id="libModal" hidden>
+        <div class="lm-backdrop" data-lib-close="1"></div>
+        <div class="lm-panel" role="dialog" aria-modal="true" aria-labelledby="libTitle">
+            <div class="lm-head">
+                <div class="lm-title">
+                    <span class="lm-ico" aria-hidden="true">ƒ</span>
+                    <div>
+                        <b id="libTitle">مكتبة المعادلات</b>
+                        <small>كل الدوال اللي ممكن تحتاجها — إكسيل وقاعدة البيانات وبناء البرامج — بالعربي، وكل وسيط مشروح</small>
+                    </div>
+                </div>
+                <button class="tm-close" type="button" id="libClose" aria-label="إغلاق">✕</button>
+            </div>
+            <div class="lm-toolbar">
+                <div class="lm-search">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>
+                    <input id="libSearch" type="search" autocomplete="off" placeholder="ابحث بالعربي أو الإنجليزي — مثال: مجموع، SUMIFS، رصيد، تاريخ">
+                    <span class="lm-count" id="libCount">—</span>
+                </div>
+                <div class="lm-cats" id="libCats"></div>
+            </div>
+            <div class="lm-body">
+                <div class="lm-list" id="libList"></div>
+                <aside class="lm-helper" id="libHelper"></aside>
+            </div>
+            <div class="lm-foot">
+                <span class="lm-note">إدراج الدالة بيحطها جوه المعادلة اللي بتبنيها — وتكمل وسائطها من مساعد الوسائط.</span>
+                <button class="btn-ghost" type="button" id="libCloseBtn">إغلاق</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- الحذف والارتباطات: التحذير بالسبب واختيارات فك الارتباط -->
+    <div class="dlg-modal" id="delModal" hidden>
+        <div class="dlg-backdrop" data-del-close="1"></div>
+        <div class="dlg-panel" role="dialog" aria-modal="true" aria-labelledby="delTitle">
+            <div class="dlg-head">
+                <div class="dlg-title">
+                    <span class="dlg-ico" id="delIco" aria-hidden="true">⚠</span>
+                    <div>
+                        <b id="delTitle">حذف معادلة</b>
+                        <small id="delSub">—</small>
+                    </div>
+                </div>
+                <button class="tm-close" type="button" id="delClose" aria-label="إغلاق">✕</button>
+            </div>
+            <div class="dlg-body" id="delBody"></div>
+            <div class="dlg-foot" id="delFoot"></div>
+        </div>
+    </div>
+
 <script>
 (function () {
     'use strict';
@@ -943,6 +1142,10 @@
             tokens: ['n:50'],
             state: 'on',
             deps: ['خصم إجمالي السطر'],
+            uses: [
+                { kind: 'screen', label: 'شاشة الفاتورة — خانة المصنعية', note: 'بتتحسب أول ما تفتح الفاتورة' },
+                { kind: 'report', label: 'تقرير مصنعيات الشهر', note: 'بيجمع القيم من القاعدة دي' }
+            ],
             issues: []
         },
         {
@@ -1135,25 +1338,9 @@
         document.getElementById('notice').hidden = true;
     }
 
-    // الحذف مسموح فقط لو القاعدة مش مرتبطة بحاجة (لا قاعدة تانية ولا حساب محفوظ)
+    // الحذف: بيتفتح على نافذة بتشرح الارتباطات قبل أي حذف
     function requestDeleteRule(index) {
-        var rule = RULES[index];
-        if (!rule) return;
-        if (rule.source === 'program') {
-            showNotice('err', 'مش مسموح بحذف «' + rule.name + '»: دي قاعدة أصلية في البرنامج. تقدر توقفها من الحالة بدل ما تحذفها.');
-            return;
-        }
-        if (rule.deps && rule.deps.length) {
-            showNotice('err', 'مش مسموح بحذف «' + rule.name + '»: معتمد عليها في ' + rule.deps.map(function (d) { return '«' + d + '»'; }).join(' و ') + '. شيل الارتباط من القاعدة دي الأول، أو أوقفها بدل ما تحذفها.');
-            return;
-        }
-        if (rule.usedIn && rule.usedIn.length) {
-            showNotice('err', 'مش مسموح بحذف «' + rule.name + '»: مستخدمة في حساب محفوظ — ' + rule.usedIn.map(function (u) { return '«' + u + '»'; }).join(' و ') + '.');
-            return;
-        }
-        RULES.splice(index, 1);
-        renderRules();
-        showNotice('ok', 'تم حذف «' + rule.name + '» — مش مرتبطة بأي قاعدة تانية ولا بحساب محفوظ.');
+        openDeleteDialog(index);
     }
 
     function stateHtml(rule) {
@@ -1165,7 +1352,7 @@
         var body = document.getElementById('rulesBody');
         body.innerHTML = RULES.map(function (rule, index) {
             return '<tr' + (ruleHasError(rule) ? ' class="has-error"' : '') + '>' +
-                '<td data-label="اسم القاعدة"><span class="rule-name">' + rule.name + (rule.modified ? ' <span class="mod-tag">معدّلة</span>' : '') + '<small>' + rule.note + '</small></span></td>' +
+                '<td data-label="اسم القاعدة"><span class="rule-name">' + rule.name + (rule.modified ? ' <span class="mod-tag">معدّلة</span>' : '') + '<small>' + rule.note + '</small>' + linkChip(rule) + '</span></td>' +
                 '<td data-label="الشاشة"><span class="screen-tag">' + rule.screen + '</span></td>' +
                 '<td data-label="الحقل"><span class="field-tag">' + (rule.field || '—') + '</span></td>' +
                 '<td data-label="الشرط"><span class="cond">' + conditionsText(rule.conditions) + '</span></td>' +
@@ -1595,6 +1782,15 @@
                 if (token === 'fn:sum') return args.reduce(function (a, b) { return a + b; }, 0);
                 if (token === 'fn:avg') return args.length ? args.reduce(function (a, b) { return a + b; }, 0) / args.length : 0;
                 if (token === 'fn:pct') return args.length < 2 ? args[0] : args[0] * args[1] / 100;
+                if (token === 'fn:round') return Math.round(args[0] * Math.pow(10, args[1] || 0)) / Math.pow(10, args[1] || 0);
+                if (token === 'fn:roundup') return Math.ceil(args[0]);
+                if (token === 'fn:abs') return Math.abs(args[0]);
+                if (token === 'fn:min') return Math.min.apply(null, args);
+                if (token === 'fn:max') return Math.max.apply(null, args);
+                if (token === 'fn:count') return args.length;
+                if (token === 'fn:power') return Math.pow(args[0], args[1]);
+                if (token === 'fn:mod') return args[0] % args[1];
+                if (LIB.some(function (f) { return 'fn:' + f.id === token; })) return args.length ? args[0] : 0;
                 throw new Error('دالة غير معروفة');
             }
             throw new Error('جزء غير متوقع في المعادلة');
@@ -2558,6 +2754,496 @@
         document.getElementById('editorTitle').textContent = 'قاعدة جديدة';
         showNotice('ok', 'تمت إضافة «' + name + '» كمستخدمة جديدة على شاشة «' + document.getElementById('ruleScreen').value + '».');
     });
+
+    // ===== مكتبة المعادلات الكاملة =====
+    // كل دالة: اسم عربي + الاسم الإنجليزي + شكل الاستخدام + شرح كل وسيط + مثال جاهز.
+    function libF(id, ar, en, cat, sub, sig, desc, args, example) {
+        return {
+            id: id, ar: ar, en: en, cat: cat, sub: sub, sig: sig, desc: desc,
+            args: (args || '').split(';').filter(function (s) { return s.trim(); }).map(function (s) {
+                var p = s.split('|');
+                return { n: p[0], t: p[1] || 'قيمة', req: p[2] === '1', d: p[3] || '', ex: p[4] || '—' };
+            }),
+            example: example
+        };
+    }
+
+    var LIB = [
+        // ---------- دوال إكسيل ----------
+        libF('sum', 'مجموع', 'SUM', 'excel', 'رياضية', 'مجموع (الرقم١، الرقم٢، …)', 'بيجمع الأرقام أو الحقول اللي تختارها.',
+            'الرقم١|رقم أو حقل|1|أول رقم أو حقل|إجمالي السطر;الرقم٢|رقم أو حقل|0|تاني رقم أو حقل|المصنعية', 'مجموع (إجمالي السطر، المصنعية) = 4,270.00'),
+        libF('sumif', 'مجموع إذا', 'SUMIF', 'excel', 'رياضية', 'مجموع إذا (المدى، الشرط، نطاق الجمع)', 'بيجمع بس الصفوف اللي الشرط بيتحقق عليها.',
+            'المدى|مدى|1|المدى اللي بيتفحص|عمود العميل;الشرط|شرط|1|شرط الفحص|«أحمد»;نطاق الجمع|مدى|1|الأرقام اللي تتجمع|إجمالي السطر', 'مجموع إذا (عمود العميل، «أحمد»، إجمالي السطر) = 18,400.00'),
+        libF('sumifs', 'مجموع إذا متعدد', 'SUMIFS', 'excel', 'رياضية', 'مجموع إذا متعدد (نطاق الجمع، نطاق الشرط١، الشرط١، …)', 'بيجمع بشروط كتير مع بعض.',
+            'نطاق الجمع|مدى|1|الأرقام اللي تتجمع|إجمالي السطر;نطاق الشرط١|مدى|1|عمود أول شرط|عمود العميل;الشرط١|شرط|1|أول شرط|«أحمد»;نطاق الشرط٢|مدى|0|عمود تاني شرط|التاريخ;الشرط٢|شرط|0|تاني شرط|≥ ١ ديسمبر', 'مجموع إذا متعدد (إجمالي السطر، العميل، «أحمد»، التاريخ، ≥ ١ ديسمبر) = 9,700.00'),
+        libF('count', 'عدد', 'COUNT', 'excel', 'إحصاء', 'عدد (المدى)', 'بيعد الخلايا اللي فيها أرقام.',
+            'المدى|مدى|1|المدى اللي يتعد|عمود إجمالي السطر', 'عدد (إجمالي السطر) = 42'),
+        libF('countif', 'عدد إذا', 'COUNTIF', 'excel', 'إحصاء', 'عدد إذا (المدى، الشرط)', 'بيعد الصفوف اللي بتحقق شرط واحد.',
+            'المدى|مدى|1|المدى اللي يتفحص|عمود العميل;الشرط|شرط|1|الشرط|«جملة»', 'عدد إذا (نوع العميل، «جملة») = 7'),
+        libF('countifs', 'عدد إذا متعدد', 'COUNTIFS', 'excel', 'إحصاء', 'عدد إذا متعدد (نطاق الشرط١، الشرط١، …)', 'بيعد بشروط كتير مع بعض.',
+            'نطاق الشرط١|مدى|1|عمود أول شرط|عمود العميل;الشرط١|شرط|1|أول شرط|«جملة»;نطاق الشرط٢|مدى|0|عمود تاني شرط|التاريخ;الشرط٢|شرط|0|تاني شرط|≥ ١ ديسمبر', 'عدد إذا متعدد (العميل، «جملة»، التاريخ، ≥ ١ ديسمبر) = 3'),
+        libF('average', 'متوسط', 'AVERAGE', 'excel', 'إحصاء', 'متوسط (المدى)', 'بيجيب متوسط الأرقام.',
+            'المدى|مدى|1|الأرقام اللي يتوسطها|المصنعية', 'متوسط (المصنعية) = 58.40'),
+        libF('max', 'أكبر قيمة', 'MAX', 'excel', 'إحصاء', 'أكبر قيمة (المدى)', 'بيجيب أعلى رقم في المدى.',
+            'المدى|مدى|1|المدى|إجمالي الفاتورة', 'أكبر قيمة (إجمالي الفاتورة) = 96,300.00'),
+        libF('min', 'أصغر قيمة', 'MIN', 'excel', 'إحصاء', 'أصغر قيمة (المدى)', 'بيجيب أقل رقم في المدى.',
+            'المدى|مدى|1|المدى|إجمالي الفاتورة', 'أصغر قيمة (إجمالي الفاتورة) = 1,150.00'),
+        libF('if', 'لو', 'IF', 'excel', 'منطقية', 'لو (الشرط، قيمة لو صح، قيمة لو خطأ)', 'بيختار قيمة على حسب شرط.',
+            'الشرط|شرط|1|الشرط اللي يتفحص|الوزن > 10;قيمة لو صح|أي قيمة|1|الناتج لو الشرط صح|المصنعية × 0.9;قيمة لو خطأ|أي قيمة|1|الناتج لو الشرط غلط|المصنعية', 'لو (الوزن > 10، المصنعية × 0.9، المصنعية) = 54.00'),
+        libF('ifs', 'لو متعدد', 'IFS', 'excel', 'منطقية', 'لو متعدد (الشرط١، النتيجة١، الشرط٢، النتيجة٢، …)', 'بيفحص شروط ورا بعض ويرجع نتيجة أول شرط يتحقق.',
+            'الشرط١|شرط|1|أول شرط|الوزن > 80;النتيجة١|أي قيمة|1|نتيجة أول شرط|المصنعية × 0.75;الشرط٢|شرط|0|تاني شرط|الوزن > 50;النتيجة٢|أي قيمة|0|نتيجة تاني شرط|المصنعية × 0.8', 'لو متعدد (الوزن > 80، المصنعية × 0.75، الوزن > 50، المصنعية × 0.8) = 45.00'),
+        libF('and', 'و', 'AND', 'excel', 'منطقية', 'و (الشرط١، الشرط٢، …)', 'بيتحقق لو كل الشروط صح مع بعض.',
+            'الشرط١|شرط|1|أول شرط|العيار ≥ 21;الشرط٢|شرط|1|تاني شرط|الوزن > 10', 'و (العيار ≥ 21، الوزن > 10) = صح'),
+        libF('or', 'أو', 'OR', 'excel', 'منطقية', 'أو (الشرط١، الشرط٢، …)', 'بيتحقق لو شرط واحد على الأقل صح.',
+            'الشرط١|شرط|1|أول شرط|نوع العميل = «جملة»;الشرط٢|شرط|1|تاني شرط|الإجمالي ≥ 100000', 'أو (العميل = «جملة»، الإجمالي ≥ 100000) = صح'),
+        libF('vlookup', 'بحث عمودي', 'VLOOKUP', 'excel', 'بحث ومراجع', 'بحث عمودي (القيمة، الجدول، رقم العمود، مطابقة تقريبية؟)', 'بيدور على قيمة في أول عمود ويرجع المقابل لها.',
+            'القيمة|أي قيمة|1|اللي بتدور عليه|اسم الصنف;الجدول|جدول|1|الجدول اللي يتدور فيه|جدول الأصناف;رقم العمود|رقم|1|عمود النتيجة|3;مطابقة تقريبية|نعم/لا|0|تقريبي ولا بالظبط|لا', 'بحث عمودي («خاتم ٢١»، جدول الأصناف، 3، لا) = «ذهب»'),
+        libF('xlookup', 'بحث ذكي', 'XLOOKUP', 'excel', 'بحث ومراجع', 'بحث ذكي (القيمة، عمود البحث، عمود النتيجة، لو مش موجود)', 'بيدور في أي عمود ويرجع من أي عمود — ويديك بديل لو مش لاقي.',
+            'القيمة|أي قيمة|1|اللي بتدور عليه|كود الصنف;عمود البحث|مدى|1|العمود اللي يتدور فيه|كود الصنف;عمود النتيجة|مدى|1|العمود اللي ترجعه|اسم الصنف;لو مش موجود|أي قيمة|0|البديل|«غير معروف»', 'بحث ذكي («G-104»، كود الصنف، اسم الصنف، «غير معروف») = «سلسلة ٢١»'),
+        libF('index', 'فهرس', 'INDEX', 'excel', 'بحث ومراجع', 'فهرس (الجدول، رقم الصف، رقم العمود)', 'بيرجع قيمة من صف وعمود محددين.',
+            'الجدول|جدول|1|الجدول|جدول الأصناف;رقم الصف|رقم|1|الصف|4;رقم العمود|رقم|0|العمود|2', 'فهرس (جدول الأصناف، 4، 2) = «سلسلة ١٨»'),
+        libF('match', 'مطابقة', 'MATCH', 'excel', 'بحث ومراجع', 'مطابقة (القيمة، المدى، نوع المطابقة)', 'بيجيب رقم مكان القيمة جوه المدى.',
+            'القيمة|أي قيمة|1|اللي بتدور عليه|«خاتم ٢١»;المدى|مدى|1|المدى|عمود اسم الصنف;نوع المطابقة|رقم|0|0 = بالظبط|0', 'مطابقة («خاتم ٢١»، اسم الصنف، 0) = 7'),
+        libF('round', 'تقريب', 'ROUND', 'excel', 'رياضية', 'تقريب (الرقم، عدد الخانات)', 'بيقرّب الرقم لعدد خانات محدد.',
+            'الرقم|رقم أو حقل|1|الرقم اللي يتقرّب|قيمة الذهب;عدد الخانات|رقم|1|عدد الخانات العشرية|2', 'تقريب (قيمة الذهب، 2) = 51,875.00'),
+        libF('roundup', 'تقريب لأعلى', 'ROUNDUP', 'excel', 'رياضية', 'تقريب لأعلى (الرقم، عدد الخانات)', 'بيقرّب دائمًا لأعلى — مفيد في المصنعية والتقسيط.',
+            'الرقم|رقم أو حقل|1|الرقم اللي يتقرّب|المصنعية;عدد الخانات|رقم|1|عدد الخانات|0', 'تقريب لأعلى (المصنعية، 0) = 61'),
+        libF('abs', 'قيمة مطلقة', 'ABS', 'excel', 'رياضية', 'قيمة مطلقة (الرقم)', 'بيشيل الإشارة السالبة من الرقم.',
+            'الرقم|رقم أو حقل|1|الرقم|رصيد العميل', 'قيمة مطلقة (رصيد العميل) = 2,300.00'),
+        libF('text', 'تحويل لنص', 'TEXT', 'excel', 'نصوص', 'تحويل لنص (الرقم، شكل النص)', 'بيحوّل الرقم لنص بشكل محدد (تاريخ، مبلغ، نسبة).',
+            'الرقم|رقم أو حقل|1|الرقم|إجمالي الفاتورة;شكل النص|نص|1|الشكل المطلوب|«#,##0.00»', 'تحويل لنص (إجمالي الفاتورة، «#,##0.00») = «18,400.00»'),
+        libF('date', 'تاريخ', 'DATE', 'excel', 'تواريخ', 'تاريخ (السنة، الشهر، اليوم)', 'بيجمّع سنة وشهر ويوم في تاريخ واحد.',
+            'السنة|رقم|1|السنة|2026;الشهر|رقم|1|الشهر|12;اليوم|رقم|1|اليوم|18', 'تاريخ (2026، 12، 18) = 18/12/2026'),
+        libF('today', 'النهارده', 'TODAY', 'excel', 'تواريخ', 'النهارده ()', 'بيرجع تاريخ اليوم — بيتحدث لوحده كل يوم.',
+            '', 'النهارده () = 18/12/2026'),
+        libF('datedif', 'فرق تاريخ', 'DATEDIF', 'excel', 'تواريخ', 'فرق تاريخ (من تاريخ، إلى تاريخ، الوحدة)', 'بيحسب الفرق بين تاريخين بالأيام أو الشهور أو السنين.',
+            'من تاريخ|تاريخ|1|بداية المدة|تاريخ الفاتورة;إلى تاريخ|تاريخ|1|نهاية المدة|النهارده;الوحدة|نص|1|أيام / شهور / سنين|«أيام»', 'فرق تاريخ (تاريخ الفاتورة، النهارده، «أيام») = 37'),
+        libF('concat', 'دمج نصوص', 'CONCAT', 'excel', 'نصوص', 'دمج نصوص (النص١، النص٢، …)', 'بيلزق نصوص ورا بعض.',
+            'النص١|نص أو حقل|1|أول نص|اسم الصنف;النص٢|نص أو حقل|1|تاني نص|« — عيار »;النص٣|نص أو حقل|0|تالت نص|العيار', 'دمج نصوص (اسم الصنف، « — عيار »، العيار) = «خاتم ٢١ — عيار 21»'),
+        libF('len', 'عدد الحروف', 'LEN', 'excel', 'نصوص', 'عدد الحروف (النص)', 'بيعد حروف النص.',
+            'النص|نص أو حقل|1|النص|كود الصنف', 'عدد الحروف (كود الصنف) = 5'),
+        libF('mid', 'جزء من نص', 'MID', 'excel', 'نصوص', 'جزء من نص (النص، من الحرف، عدد الحروف)', 'بيقطّع جزء من النص.',
+            'النص|نص أو حقل|1|النص|كود الصنف;من الحرف|رقم|1|يبدأ من|3;عدد الحروف|رقم|1|كام حرف|2', 'جزء من نص (كود الصنف، 3، 2) = «10»'),
+        libF('iferror', 'لو خطأ', 'IFERROR', 'excel', 'منطقية', 'لو خطأ (المعادلة، القيمة البديلة)', 'لو المعادلة طلعت خطأ يرجّع قيمة بديلة بدل الخطأ.',
+            'المعادلة|معادلة|1|المعادلة الأصلية|قيمة الذهب / الوزن;القيمة البديلة|أي قيمة|1|البديل|0', 'لو خطأ (قيمة الذهب / الوزن، 0) = 4,150.00'),
+        libF('switch', 'تبديل', 'SWITCH', 'excel', 'منطقية', 'تبديل (القيمة، الحالة١، النتيجة١، …، الافتراضي)', 'بيقارن القيمة بحالات ويرجّع نتيجة أول حالة تطابق.',
+            'القيمة|أي قيمة|1|القيمة|العيار;الحالة١|أي قيمة|1|أول حالة|18;النتيجة١|أي قيمة|1|نتيجتها|0.75;الحالة٢|أي قيمة|0|تاني حالة|21;النتيجة٢|أي قيمة|0|نتيجتها|0.875;الافتراضي|أي قيمة|0|لو مفيش تطابق|1', 'تبديل (العيار، 18، 0.75، 21، 0.875، 1) = 0.875'),
+        libF('mod', 'باقي القسمة', 'MOD', 'excel', 'رياضية', 'باقي القسمة (الرقم، المقسوم عليه)', 'بيرجّع باقي القسمة — مفيد في التقسيط والتقفيل.',
+            'الرقم|رقم أو حقل|1|الرقم|إجمالي الفاتورة;المقسوم عليه|رقم|1|المقسوم عليه|1000', 'باقي القسمة (إجمالي الفاتورة، 1000) = 400'),
+        libF('power', 'أس', 'POWER', 'excel', 'رياضية', 'أس (الأساس، الأس)', 'بيرفع رقم لأس معين.',
+            'الأساس|رقم|1|الأساس|1.15;الأس|رقم|1|الأس|12', 'أس (1.15، 12) = 5.35'),
+        libF('sumproduct', 'حاصل ضرب', 'SUMPRODUCT', 'excel', 'رياضية', 'حاصل ضرب (المدى١، المدى٢)', 'بيضرب كل صف في التاني ويجمع الناتج — زي قيمة المخزون.',
+            'المدى١|مدى|1|أول مدى|الوزن;المدى٢|مدى|1|تاني مدى|سعر الشراء', 'حاصل ضرب (الوزن، سعر الشراء) = 412,000.00'),
+
+        // ---------- دوال قاعدة البيانات ----------
+        libF('dbsum', 'تجميع مجموع', 'DB_SUM', 'db', 'تجميع', 'تجميع مجموع (الجدول، الحقل، الفلتر)', 'بيجمع حقل من جدول كامل بفلتر تختاره.',
+            'الجدول|جدول|1|الجدول|المبيعات;الحقل|حقل|1|الحقل اللي يتجمع|إجمالي السطر;الفلتر|شرط|0|شرط على السجلات|الشهر = ديسمبر', 'تجميع مجموع (المبيعات، إجمالي السطر، الشهر = ديسمبر) = 184,300.00'),
+        libF('dbavg', 'تجميع متوسط', 'DB_AVG', 'db', 'تجميع', 'تجميع متوسط (الجدول، الحقل، الفلتر)', 'بيجيب متوسط حقل من جدول بفلتر.',
+            'الجدول|جدول|1|الجدول|المبيعات;الحقل|حقل|1|الحقل|إجمالي السطر;الفلتر|شرط|0|الفلتر|نوع العميل = جملة', 'تجميع متوسط (المبيعات، إجمالي السطر، جملة) = 12,400.00'),
+        libF('dbcount', 'عدد السجلات', 'DB_COUNT', 'db', 'عدد', 'عدد السجلات (الجدول، الفلتر)', 'بيعد السجلات اللي بتحقق الفلتر.',
+            'الجدول|جدول|1|الجدول|الفواتير;الفلتر|شرط|0|الفلتر|التاريخ ≥ ١ ديسمبر', 'عدد السجلات (الفواتير، التاريخ ≥ ١ ديسمبر) = 64'),
+        libF('dbfilter', 'فلترة السجلات', 'DB_FILTER', 'db', 'فلترة', 'فلترة (الجدول، الشرط، الترتيب)', 'بيرجّع السجلات اللي بتحقق الشرط مرتبة.',
+            'الجدول|جدول|1|الجدول|المبيعات;الشرط|شرط|1|الشرط|العميل = «أحمد»;الترتيب|نص|0|ترتيب النتيجة|التاريخ تنازلي', 'فلترة (المبيعات، العميل = «أحمد»، التاريخ تنازلي) = 9 سجلات'),
+        libF('dbjoin', 'ربط جدولين', 'DB_JOIN', 'db', 'ربط', 'ربط (الجدول١، الجدول٢، مفتاح الربط، نوع الربط)', 'بيربط جدولين على مفتاح مشترك (كود العميل، كود الصنف).',
+            'الجدول١|جدول|1|الجدول الأول|الفواتير;الجدول٢|جدول|1|الجدول التاني|العملاء;مفتاح الربط|حقل|1|الحقل المشترك|كود العميل;نوع الربط|نوع|0|داخلي / كامل|داخلي', 'ربط (الفواتير، العملاء، كود العميل، داخلي) = 64 صف'),
+        libF('dblookup', 'جلب قيمة', 'DB_LOOKUP', 'db', 'ربط', 'جلب قيمة (الجدول، المفتاح، الحقل)', 'بيجيب قيمة حقل من سجل واحد بمفتاحه.',
+            'الجدول|جدول|1|الجدول|العملاء;المفتاح|أي قيمة|1|المفتاح|كود العميل = «C-12»;الحقل|حقل|1|الحقل المطلوب|رقم التليفون', 'جلب قيمة (العملاء، C-12، رقم التليفون) = «0100…»'),
+        libF('dbdistinct', 'قيم مميزة', 'DB_DISTINCT', 'db', 'قيم مميزة', 'قيم مميزة (الجدول، الحقل)', 'بيرجّع كل قيمة مرة واحدة من غير تكرار.',
+            'الجدول|جدول|1|الجدول|المبيعات;الحقل|حقل|1|الحقل|نوع العميل', 'قيم مميزة (المبيعات، نوع العميل) = قطاعي، جملة، تاجر'),
+        libF('dbtop', 'أعلى سجلات', 'DB_TOP', 'db', 'ترتيب', 'أعلى سجلات (الجدول، الحقل، العدد، الترتيب)', 'بيرجّع أعلى (أو أقل) عدد من السجلات حسب حقل.',
+            'الجدول|جدول|1|الجدول|المبيعات;الحقل|حقل|1|حقل الترتيب|إجمالي السطر;العدد|رقم|1|كام سجل|5;الترتيب|نص|0|تنازلي / تصاعدي|تنازلي', 'أعلى سجلات (المبيعات، إجمالي السطر، 5، تنازلي) = أعلى ٥ فواتير'),
+        libF('dbgroup', 'تجميع حسب', 'DB_GROUP', 'db', 'تجميع', 'تجميع حسب (الجدول، حقل التجميع، الحقل، العملية)', 'بيجمّع السجلات في مجموعات ويحسب مجموع أو متوسط لكل مجموعة.',
+            'الجدول|جدول|1|الجدول|المبيعات;حقل التجميع|حقل|1|حقل المجموعة|نوع العميل;الحقل|حقل|1|الحقل المحسوب|إجمالي السطر;العملية|نص|1|مجموع / متوسط / عدد|مجموع', 'تجميع حسب (المبيعات، نوع العميل، إجمالي السطر، مجموع) = جملة 96,300 · قطاعي 61,200'),
+        libF('dbrunning', 'إجمالي تراكمي', 'DB_RUNNING', 'db', 'ترتيب', 'إجمالي تراكمي (الجدول، الحقل، الترتيب)', 'بيحسب مجموع جاري سجل ورا سجل — زي كشف الحساب.',
+            'الجدول|جدول|1|الجدول|الحركات;الحقل|حقل|1|الحقل|المبلغ;الترتيب|حقل|1|ترتيب الحركة|التاريخ', 'إجمالي تراكمي (الحركات، المبلغ، التاريخ) = 12,400 ثم 18,900 ثم …'),
+        libF('dbexists', 'موجود؟', 'DB_EXISTS', 'db', 'عدد', 'موجود؟ (الجدول، الشرط)', 'بيقول صح أو غلط لو فيه سجل بتحقق الشرط.',
+            'الجدول|جدول|1|الجدول|العملاء;الشرط|شرط|1|الشرط|رقم التليفون = «0100…»', 'موجود؟ (العملاء، التليفون = «0100…») = صح'),
+
+        // ---------- معادلات بناء البرامج ----------
+        libF('goldvalue', 'قيمة الذهب', 'GOLD_VALUE', 'build', 'أسعار الذهب', 'قيمة الذهب (الوزن، العيار، سعر الجرام)', 'قيمة القطعة من غير مصنعية — وزن × سعر جرام العيار.',
+            'الوزن|رقم (جم)|1|وزن القطعة بالجرام|12.5;العيار|قائمة|1|عيار القطعة|21;سعر الجرام|رقم|1|سعر جرام ٢١ اليوم|4,150', 'قيمة الذهب (12.5، 21، 4,150) = 51,875.00'),
+        libF('karatfactor', 'معامل العيار', 'KARAT_FACTOR', 'build', 'أسعار الذهب', 'معامل العيار (العيار)', 'بيحوّل سعر جرام ٢٤ لسعر العيار المطلوب.',
+            'العيار|قائمة|1|العيار|21', 'معامل العيار (21) = 0.875'),
+        libF('laborvalue', 'قيمة المصنعية', 'LABOR_VALUE', 'build', 'المصنعية', 'قيمة المصنعية (الوزن، مصنعية الجرام)', 'مصنعية الجرام × الوزن.',
+            'الوزن|رقم (جم)|1|وزن القطعة|12.5;مصنعية الجرام|رقم|1|مصنعية الجرام|60', 'قيمة المصنعية (12.5، 60) = 750.00'),
+        libF('labortier', 'مصنعية متدرجة', 'LABOR_TIER', 'build', 'المصنعية', 'مصنعية متدرجة (الوزن، العيار، مصنعية الجرام)', 'بتقل المصنعية كل ما الوزن يزيد — بشروط متداخلة.',
+            'الوزن|رقم (جم)|1|الوزن|62;العيار|قائمة|1|العيار|21;مصنعية الجرام|رقم|1|مصنعية الجرام|60', 'مصنعية متدرجة (62، 21، 60) = 3,348.00'),
+        libF('linecost', 'تكلفة السطر', 'LINE_COST', 'build', 'الحسابات', 'تكلفة السطر (قيمة الذهب، المصنعية، الأحجار)', 'تكلفة الصنف في الفاتورة قبل الربح.',
+            'قيمة الذهب|مبلغ|1|قيمة الذهب|51,875.00;المصنعية|مبلغ|1|قيمة المصنعية|750.00;الأحجار|مبلغ|0|قيمة الأحجار|0', 'تكلفة السطر (51,875، 750، 0) = 52,625.00'),
+        libF('invoicetotal', 'إجمالي الفاتورة', 'INVOICE_TOTAL', 'build', 'الحسابات', 'إجمالي الفاتورة (إجمالي السطر، الخصم، الضريبة)', 'بيجمع السطور ويخصم ويضيف الضريبة.',
+            'إجمالي السطر|مبلغ|1|مجموع السطور|54,200.00;الخصم|مبلغ|0|الخصم|1,200.00;الضريبة|مبلغ|0|الضريبة|0', 'إجمالي الفاتورة (54,200، 1,200، 0) = 53,000.00'),
+        libF('discount', 'الخصم', 'DISCOUNT', 'build', 'الحسابات', 'الخصم (الإجمالي، نسبة الخصم، سقف الخصم)', 'بيحسب الخصم بالنسبة وبيمنعه يعدي السقف.',
+            'الإجمالي|مبلغ|1|الإجمالي|54,200.00;نسبة الخصم|نسبة|1|نسبة الخصم|2.5;سقف الخصم|مبلغ|0|أقصى خصم مسموح|1,500.00', 'الخصم (54,200، 2.5، 1,500) = 1,355.00'),
+        libF('vat', 'ضريبة القيمة المضافة', 'VAT', 'build', 'الحسابات', 'ضريبة القيمة المضافة (الإجمالي، النسبة)', 'بيحسب الضريبة على الإجمالي.',
+            'الإجمالي|مبلغ|1|الإجمالي|53,000.00;النسبة|نسبة|1|نسبة الضريبة|14', 'ضريبة القيمة المضافة (53,000، 14) = 7,420.00'),
+        libF('customerbalance', 'رصيد العميل', 'CUSTOMER_BALANCE', 'build', 'الحسابات', 'رصيد العميل (الرصيد السابق، مدين، دائن)', 'الرصيد السابق + اللي عليه − اللي دفع.',
+            'الرصيد السابق|مبلغ|1|الرصيد قبل الحركة|12,300.00;مدين|مبلغ|1|المبلغ عليه|4,200.00;دائن|مبلغ|1|المبلغ المدفوع|2,000.00', 'رصيد العميل (12,300، 4,200، 2,000) = 14,500.00'),
+        libF('partnercommission', 'عمولة الشريك', 'PARTNER_COMMISSION', 'build', 'التقارير', 'عمولة الشريك (سعر الشراء، نسبة العمولة)', 'عمولة الشريك على عملية الشراء.',
+            'سعر الشراء|مبلغ|1|قيمة الشراء|18,000.00;نسبة العمولة|نسبة|1|نسبة الشريك|1.5', 'عمولة الشريك (18,000، 1.5) = 270.00'),
+        libF('profitmargin', 'هامش الربح', 'PROFIT_MARGIN', 'build', 'التقارير', 'هامش الربح (سعر البيع، التكلفة)', 'نسبة الربح من سعر البيع.',
+            'سعر البيع|مبلغ|1|سعر البيع|56,000.00;التكلفة|مبلغ|1|التكلفة|52,625.00', 'هامش الربح (56,000، 52,625) = 6.03%'),
+        libF('installment', 'قسط التقسيط', 'INSTALLMENT', 'build', 'الحسابات', 'قسط التقسيط (المبلغ، المقدم، عدد الشهور، نسبة الفايدة)', 'بيقسّط المبلغ بعد المقدم على عدد الشهور.',
+            'المبلغ|مبلغ|1|إجمالي المبلغ|60,000.00;المقدم|مبلغ|1|المقدم المدفوع|10,000.00;عدد الشهور|رقم|1|عدد الشهور|12;نسبة الفايدة|نسبة|0|فايدة سنوية|0', 'قسط التقسيط (60,000، 10,000، 12، 0) = 4,166.67'),
+        libF('revaluation', 'إعادة تقييم بسعر اليوم', 'REVALUATION', 'build', 'أسعار الذهب', 'إعادة تقييم (الوزن، العيار، سعر اليوم)', 'قيمة المخزون بسعر النهارده — لمتابعة الربح أو الخسارة.',
+            'الوزن|رقم (جم)|1|إجمالي الوزن|842.5;العيار|قائمة|1|العيار|21;سعر اليوم|رقم|1|سعر جرام ٢١ اليوم|4,310', 'إعادة تقييم (842.5، 21، 4,310) = 3,178,357.00'),
+        libF('stockvalue', 'قيمة المخزون', 'STOCK_VALUE', 'build', 'التقارير', 'قيمة المخزون (الوزن، سعر الشراء)', 'قيمة البضاعة الموجودة بسعر الشراء.',
+            'الوزن|رقم (جم)|1|الوزن الكلي|842.5;سعر الشراء|رقم|1|سعر شراء الجرام|3,950', 'قيمة المخزون (842.5، 3,950) = 3,327,875.00'),
+        libF('agedebt', 'أعمار الديون', 'AGE_DEBT', 'build', 'التقارير', 'أعمار الديون (تاريخ الفاتورة، المبلغ، تاريخ النهارده)', 'بيقسم الديون: أقل من ٣٠ يوم، ٣٠–٦٠، أكتر من ٦٠.',
+            'تاريخ الفاتورة|تاريخ|1|تاريخ الفاتورة|01/11/2026;المبلغ|مبلغ|1|المبلغ المتبقي|4,200.00;تاريخ النهارده|تاريخ|1|تاريخ التقييم|18/12/2026', 'أعمار الديون (01/11/2026، 4,200، 18/12/2026) = «أكتر من ٣٠ يوم»')
+    ];
+
+    var LIB_CATS = [
+        { id: 'all', label: 'الكل' },
+        { id: 'excel', label: 'دوال إكسيل' },
+        { id: 'db', label: 'دوال قاعدة البيانات' },
+        { id: 'build', label: 'معادلات بناء البرامج' }
+    ];
+
+
+    // ===== مكتبة المعادلات: عرض وبحث وإدراج =====
+    var libState = { cat: 'all', q: '', sel: 'sum' };
+
+    function libNorm(text) {
+        return String(text || '').toLowerCase()
+            .replace(/[\u064B-\u0652\u0670]/g, '')
+            .replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه')
+            .replace(/[«»"'،]/g, ' ').replace(/\s+/g, ' ').trim();
+    }
+
+    function libCatLabel(id) {
+        var hit = LIB_CATS.filter(function (c) { return c.id === id; })[0];
+        return hit ? hit.label : '';
+    }
+
+    function libCount(cat) {
+        return cat === 'all' ? LIB.length : LIB.filter(function (f) { return f.cat === cat; }).length;
+    }
+
+    function libItems() {
+        var q = libNorm(libState.q);
+        return LIB.filter(function (f) {
+            if (libState.cat !== 'all' && f.cat !== libState.cat) return false;
+            if (!q) return true;
+            return libNorm(f.ar + ' ' + f.en + ' ' + f.sub + ' ' + f.desc + ' ' + f.sig).indexOf(q) !== -1;
+        });
+    }
+
+    function renderLibCats() {
+        var host = document.getElementById('libCats');
+        host.innerHTML = LIB_CATS.map(function (c) {
+            return '<button class="lm-cat' + (c.id === libState.cat ? ' on' : '') + '" type="button" data-cat="' + c.id + '">' +
+                c.label + ' <b>' + libCount(c.id) + '</b></button>';
+        }).join('');
+    }
+
+    function renderLibList(items) {
+        var host = document.getElementById('libList');
+        if (!items.length) {
+            host.innerHTML = '<div class="lay-empty">مفيش دالة بالاسم ده — جرّب كلمة تانية أو اختار «الكل».</div>';
+            return;
+        }
+        host.innerHTML = items.map(function (f) {
+            return '<div class="lib-item' + (f.id === libState.sel ? ' on' : '') + '" data-lib="' + f.id + '" role="button" tabindex="0">' +
+                '<span class="li-main">' +
+                    '<span class="li-top"><b>' + f.ar + '</b><i dir="ltr">' + f.en + '</i><span class="li-sub">' + f.sub + '</span></span>' +
+                    '<span class="li-sig">' + f.sig + '</span>' +
+                    '<span class="li-desc">' + f.desc + '</span>' +
+                '</span>' +
+                '<span class="li-act">' +
+                    '<span class="li-args">' + (f.args.length ? f.args.length + ' وسيط' : 'من غير وسائط') + '</span>' +
+                    '<button class="btn-mini lib-ins" type="button" data-insert="' + f.id + '">إدراج</button>' +
+                '</span>' +
+            '</div>';
+        }).join('');
+    }
+
+    function renderLibHelper() {
+        var host = document.getElementById('libHelper');
+        var f = LIB.filter(function (x) { return x.id === libState.sel; })[0] || LIB[0];
+        if (!f) { host.innerHTML = ''; return; }
+        var similar = LIB.filter(function (x) { return x.cat === f.cat && x.sub === f.sub && x.id !== f.id; }).slice(0, 4);
+        var rows = f.args.length ? f.args.map(function (a, i) {
+            return '<tr><td>' + (i + 1) + '</td><td class="an">' + a.n + '</td><td>' + a.t + '</td>' +
+                '<td class="req' + (a.req ? '' : ' no') + '">' + (a.req ? 'مطلوب' : 'اختياري') + '</td>' +
+                '<td>' + a.d + '</td><td>' + a.ex + '</td></tr>';
+        }).join('') : '<tr><td colspan="6">الدالة دي مش محتاجة وسائط.</td></tr>';
+        host.innerHTML =
+            '<div class="lh-kicker">مساعد الوسائط — شرح كل وسيط ومثاله</div>' +
+            '<div class="lh-head"><div><b>' + f.ar + '</b><i dir="ltr">' + f.en + '</i></div>' +
+                '<span class="lh-tag">' + libCatLabel(f.cat) + ' · ' + f.sub + '</span></div>' +
+            '<div class="lh-sig">' + f.sig + '</div>' +
+            '<div class="lh-desc">' + f.desc + '</div>' +
+            '<table class="lh-args"><thead><tr><th>#</th><th>الوسيط</th><th>النوع</th><th>مطلوب</th><th>المعنى</th><th>مثال</th></tr></thead>' +
+                '<tbody>' + rows + '</tbody></table>' +
+            '<div class="lh-args-m">' + (f.args.length ? f.args.map(function (a, i) {
+                return '<div class="arg-card"><div class="ac-top"><b>' + (i + 1) + '. ' + a.n + '</b>' +
+                    '<span class="ac-type">' + a.t + '</span>' +
+                    '<span class="ac-req' + (a.req ? '' : ' no') + '">' + (a.req ? 'مطلوب' : 'اختياري') + '</span></div>' +
+                    '<div class="ac-d">' + a.d + '</div><div class="ac-ex">مثال: ' + a.ex + '</div></div>';
+            }).join('') : '<div class="arg-card">الدالة دي مش محتاجة وسائط.</div>') + '</div>' +
+            '<div class="lh-ex"><div class="lh-ex-h">مثال جاهز</div><div class="lh-ex-b">' + f.example + '</div></div>' +
+            (similar.length ? '<div class="lh-sim"><span class="lh-sim-h">زيها في نفس التصنيف:</span>' + similar.map(function (x) {
+                return '<button class="lh-sim-b" type="button" data-lib-pick="' + x.id + '">' + x.ar + '</button>';
+            }).join('') + '</div>' : '') +
+            '<div class="lh-hint">الإدراج بيحط الدالة في المعادلة اللي بتبنيها، وبعدها تختار الحقول من قوايم الأجزاء — مفيش كتابة كود.</div>' +
+            '<div class="lh-act">' +
+                '<button class="btn-3d" type="button" data-insert="' + f.id + '">إدراج في المعادلة</button>' +
+                '<button class="lh-back" type="button" data-lib-back="1">‹ رجوع للقائمة</button>' +
+                '<button class="btn-ghost" type="button" data-lib-close="1">إغلاق</button>' +
+            '</div>';
+    }
+
+    function renderLib() {
+        var items = libItems();
+        renderLibCats();
+        document.getElementById('libCount').textContent = items.length + ' من ' + LIB.length;
+        if (!items.some(function (f) { return f.id === libState.sel; }) && items.length) {
+            libState.sel = items[0].id;
+        }
+        renderLibList(items);
+        renderLibHelper();
+    }
+
+    function openLib() {
+        document.getElementById('libModal').hidden = false;
+        document.querySelector('.lm-body').classList.remove('detail');
+        renderLib();
+        var box = document.getElementById('libSearch');
+        if (box) box.focus();
+    }
+
+    function closeLib() {
+        document.getElementById('libModal').hidden = true;
+    }
+
+    // إدراج بضغطة: الدالة بتتحط جوه المعادلة اللي بتبنيها
+    function insertFromLib(id) {
+        var f = LIB.filter(function (x) { return x.id === id; })[0];
+        if (!f) return;
+        FN_TEXT['fn:' + f.id] = f.ar;
+        var call = ['fn:' + f.id, 'p:(', 'f:lineTotal', 'p:)'];
+        if (!tokens.length) {
+            tokens = call;
+            renderTokens();
+            closeLib();
+            showNotice('ok', 'أُدرجت «' + f.ar + '» في المعادلة — كمّل وسائطها من مساعد الوسائط في المكتبة.');
+            return;
+        }
+        var before = tokens.slice();
+        tokens = call;
+        renderTokens();
+        closeLib();
+        logChange('استبدال المعادلة بـ«' + f.ar + '» من المكتبة', function () {
+            tokens = before;
+            renderTokens();
+        });
+        showNotice('ok', 'بدأت معادلة جديدة بـ«' + f.ar + '» — المعادلة القديمة محفوظة وتقدر ترجعها من سجل التغييرات.');
+    }
+
+    // ===== الحذف والارتباطات =====
+    var delState = { index: null };
+
+    function linkItemsFor(rule) {
+        var out = [];
+        (rule.deps || []).forEach(function (d) {
+            out.push({ kind: 'rule', label: d, note: 'معادلة بتستخدم «' + rule.name + '» في حسابها' });
+        });
+        (rule.usedIn || []).forEach(function (u) {
+            out.push({ kind: 'saved', label: u, note: 'حساب محفوظ بيرجع للقاعدة دي' });
+        });
+        (rule.uses || []).forEach(function (u) { out.push(u); });
+        return out;
+    }
+
+    var LINK_KIND = { rule: 'معادلة', saved: 'حساب محفوظ', screen: 'خانة في شاشة', report: 'تقرير' };
+
+    function linkWord(n) {
+        if (n === 1) return 'ارتباط واحد';
+        if (n === 2) return 'ارتباطين';
+        return n + ' ارتباطات';
+    }
+
+    function linkChip(rule) {
+        var n = linkItemsFor(rule).length;
+        return n ? '<span class="link-chip">🔗 مرتبطة بـ ' + n + '</span>' : '';
+    }
+
+    function renderDeleteDialog() {
+        var rule = RULES[delState.index];
+        var body = document.getElementById('delBody');
+        var foot = document.getElementById('delFoot');
+        var ico = document.getElementById('delIco');
+        var sub = document.getElementById('delSub');
+        if (!rule) { body.innerHTML = ''; foot.innerHTML = ''; return; }
+        var links = linkItemsFor(rule);
+        var isProgram = rule.source === 'program';
+        ico.className = 'dlg-ico' + (isProgram ? ' program' : '');
+        ico.textContent = isProgram ? '🔒' : '⚠';
+        sub.textContent = rule.screen + ' · ' + (rule.field || 'بدون حقل');
+
+        var nameBlock = '<div class="dlg-name"><b>' + rule.name + '</b>' +
+            '<span class="screen-tag">' + rule.screen + '</span>' +
+            '<span class="field-tag">' + (rule.field || '—') + '</span>' +
+            sourceTag(rule.source) + '</div>';
+
+        if (isProgram) {
+            document.getElementById('delTitle').textContent = 'حذف معادلة من البرنامج';
+            body.innerHTML = nameBlock +
+                '<div class="dlg-warn program"><div class="dw-head">🔒 دي معادلة أصلية في البرنامج — مينفعش تتحذف.</div></div>' +
+                '<div class="dlg-what"><div class="dwh">البديل:</div><ul>' +
+                    '<li>تقدر توقفها من عمود «الحالة» وهي تفضل محفوظة.</li>' +
+                    '<li>ولو عدّلتها، التعديل بيتحفظ كنسخة جديدة والأصل بيرجع بزرار.</li>' +
+                '</ul></div>';
+            foot.innerHTML = '<button class="btn-ghost" type="button" data-del-cancel="1">إلغاء</button>' +
+                '<button class="btn-3d" type="button" data-del-confirm="disable">إيقافها بدل الحذف</button>';
+            return;
+        }
+
+        if (!links.length) {
+            document.getElementById('delTitle').textContent = 'حذف معادلة';
+            body.innerHTML = nameBlock +
+                '<div class="dlg-ok">✓ مفيش أي ارتباط — الحذف آمن.</div>' +
+                '<div class="dlg-what"><div class="dwh">اللي هيحصل:</div><ul>' +
+                    '<li>المعادلة هتتشال من قايمة المعادلات.</li>' +
+                    '<li>مفيش قاعدة ولا حساب محفوظ بيعتمد عليها.</li>' +
+                    '<li>ينفع ترجعها بزرار «ترجيع» من سجل التغييرات.</li>' +
+                '</ul></div>';
+            foot.innerHTML = '<span class="df-note">حذف نهائي من القايمة — مع إمكانية الترجيع</span>' +
+                '<button class="btn-ghost" type="button" data-del-cancel="1">إلغاء</button>' +
+                '<button class="btn-danger" type="button" data-del-confirm="plain">حذف المعادلة</button>';
+            return;
+        }
+
+        document.getElementById('delTitle').textContent = 'حذف معادلة مرتبطة';
+        body.innerHTML = nameBlock +
+            '<div class="dlg-warn"><div class="dw-head">⛔ مش هينفع نحذف «' + rule.name + '» — مرتبطة بـ ' + links.length + ' حاجات:</div>' +
+                '<ul class="dw-list">' + links.map(function (l) {
+                    return '<li><span class="lk ' + l.kind + '">' + (LINK_KIND[l.kind] || 'ارتباط') + '</span>' +
+                        '<div><b>' + l.label + '</b><small>' + (l.note || '') + '</small></div></li>';
+                }).join('') + '</ul></div>' +
+            '<div class="dlg-what"><div class="dwh">لو فكّيت الارتباط:</div><ul>' +
+                '<li>المعادلات المرتبطة هتوقف لحد ما تظبطها بنفسك.</li>' +
+                '<li>الحسابات المحفوظة هتفضل بأرقامها القديمة — مش هتتغير لوحدها.</li>' +
+                '<li>ينفع ترجع المعادلة والارتباطات كلها من سجل التغييرات.</li>' +
+            '</ul></div>';
+        foot.innerHTML = '<span class="df-note">هيفك ' + linkWord(links.length) + ' ويحذف المعادلة</span>' +
+            '<button class="btn-ghost" type="button" data-del-cancel="1">إلغاء</button>' +
+            '<button class="btn-danger" type="button" data-del-confirm="unlink">فك الارتباط واحذف</button>';
+    }
+
+    function openDeleteDialog(index) {
+        delState.index = index;
+        renderDeleteDialog();
+        document.getElementById('delModal').hidden = false;
+    }
+
+    function closeDeleteDialog() {
+        document.getElementById('delModal').hidden = true;
+        delState.index = null;
+    }
+
+    function confirmDelete(mode) {
+        var index = delState.index;
+        var rule = RULES[index];
+        if (!rule) { closeDeleteDialog(); return; }
+        if (mode === 'disable') {
+            var beforeState = rule.state;
+            rule.state = 'off';
+            closeDeleteDialog();
+            renderRules();
+            logChange('إيقاف «' + rule.name + '» بدل الحذف', function () {
+                rule.state = beforeState;
+                renderRules();
+            });
+            showNotice('ok', 'اتوقفت «' + rule.name + '» — محفوظة زي ما هي وينفع ترجّعها من الحالة.');
+            return;
+        }
+        var snapshot = JSON.parse(JSON.stringify(rule));
+        var linkCount = linkItemsFor(rule).length;
+        var detached = [];
+        if (mode === 'unlink') {
+            RULES.forEach(function (other) {
+                if (other === rule) return;
+                if (other.deps && other.deps.indexOf(rule.name) !== -1) {
+                    other.deps = other.deps.filter(function (d) { return d !== rule.name; });
+                    detached.push(other.name);
+                }
+            });
+        }
+        RULES.splice(index, 1);
+        closeDeleteDialog();
+        renderRules();
+        logChange((mode === 'unlink' ? 'فك ارتباط وحذف «' : 'حذف «') + rule.name + '»', function () {
+            RULES.splice(index, 0, snapshot);
+            detached.forEach(function (name) {
+                var other = RULES.filter(function (r) { return r.name === name; })[0];
+                if (other && (!other.deps || other.deps.indexOf(snapshot.name) === -1)) {
+                    other.deps = (other.deps || []).concat([snapshot.name]);
+                }
+            });
+            renderRules();
+        });
+        showNotice('ok', mode === 'unlink'
+            ? 'اتفكّت ' + linkWord(linkCount) + ' واتحذفت «' + rule.name + '» — تقدر ترجع الكل من سجل التغييرات.'
+            : 'اتحذفت «' + rule.name + '» — مكنش ليها أي ارتباط. تقدر ترجعها من سجل التغييرات.');
+    }
+
+
+    // ===== ربط الأزرار: المكتبة ونافذة الحذف =====
+    document.getElementById('openLibBtn').addEventListener('click', openLib);
+    document.getElementById('openLibHeadBtn').addEventListener('click', openLib);
+    document.getElementById('libClose').addEventListener('click', closeLib);
+    document.getElementById('libCloseBtn').addEventListener('click', closeLib);
+    document.getElementById('libModal').addEventListener('click', function (event) {
+        if (event.target.getAttribute('data-lib-close')) closeLib();
+        var cat = event.target.getAttribute('data-cat');
+        if (cat) { libState.cat = cat; renderLib(); return; }
+        var ins = event.target.getAttribute('data-insert');
+        if (ins) { insertFromLib(ins); return; }
+        var pick = event.target.getAttribute('data-lib-pick');
+        if (pick) {
+            libState.sel = pick;
+            renderLibList(libItems());
+            renderLibHelper();
+            return;
+        }
+        if (event.target.getAttribute('data-lib-back')) {
+            document.querySelector('.lm-body').classList.remove('detail');
+            return;
+        }
+        var item = event.target.closest ? event.target.closest('[data-lib]') : null;
+        if (item) {
+            libState.sel = item.getAttribute('data-lib');
+            renderLibList(libItems());
+            renderLibHelper();
+            if (window.innerWidth <= 900) {
+                document.querySelector('.lm-body').classList.add('detail');
+                var scroller = document.querySelector('.lm-body');
+                if (scroller) scroller.scrollTop = 0;
+            }
+        }
+    });
+    document.getElementById('libSearch').addEventListener('input', function (event) {
+        libState.q = event.target.value;
+        renderLib();
+    });
+    document.getElementById('libList').addEventListener('keydown', function (event) {
+        if (event.key !== 'Enter') return;
+        var item = event.target.closest ? event.target.closest('[data-lib]') : null;
+        if (item) { libState.sel = item.getAttribute('data-lib'); renderLibList(libItems()); renderLibHelper(); }
+    });
+    document.getElementById('delClose').addEventListener('click', closeDeleteDialog);
+    document.getElementById('delModal').addEventListener('click', function (event) {
+        if (event.target.getAttribute('data-del-close') || event.target.getAttribute('data-del-cancel')) { closeDeleteDialog(); return; }
+        var mode = event.target.getAttribute('data-del-confirm');
+        if (mode) confirmDelete(mode);
+    });
+    document.addEventListener('keydown', function (event) {
+        if (event.key !== 'Escape') return;
+        if (!document.getElementById('libModal').hidden) closeLib();
+        if (!document.getElementById('delModal').hidden) closeDeleteDialog();
+    });
+
 
     refreshScreenUi();
     renderPermissions();
