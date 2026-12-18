@@ -33,34 +33,40 @@
         .tab-btn.tab-active { background: linear-gradient(180deg, #F1DC9A 0%, #D4AF37 55%, #B8912A 100%); color: #000; border: 2px solid #D4AF37; box-shadow: 0 1px 0 #7A5C14, 0 4px 8px rgba(0,0,0,.45); transform: translateY(3px); }
         .tab-btn:active { transform: translateY(3px); }
         /* شبكة صور المصوغات بالمحل: خمس صور بالعرض، وأربع ثم ثلاث كلما ضاقت الشاشة */
-        .jewel-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; }
-        @media (min-width: 768px) { .jewel-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .75rem; } }
-        @media (min-width: 1280px) { .jewel-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1rem; } }
+        .jewel-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .4rem; }
+        @media (min-width: 480px) { .jewel-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+        @media (min-width: 768px) { .jewel-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .5rem; } }
+        @media (min-width: 1024px) { .jewel-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+        @media (min-width: 1280px) { .jewel-grid { grid-template-columns: repeat(10, minmax(0, 1fr)); gap: .4rem; } }
         /* كارت القطعة: الصورة هي الكارت، والبيانات مكتوبة عليها في شريط داكن شفاف أسفلها دون تغطيتها ببلوك أبيض */
-        .jewel-card { position: relative; aspect-ratio: 4 / 5; border-radius: 1rem; overflow: hidden; background: #141D2B; box-shadow: 0 2px 8px rgba(15,23,42,.18); cursor: pointer; isolation: isolate; z-index: 1; }
+        .jewel-card { position: relative; aspect-ratio: 4 / 5; border-radius: .7rem; overflow: hidden; background: #141D2B; box-shadow: 0 2px 8px rgba(15,23,42,.18); cursor: pointer; isolation: isolate; z-index: 1; }
         /* الوقوف على القطعة (أو ضغطها على الموبايل) يكبّرها فوق اللي جانبها دون أن يتحرك باقي الصف */
         .jewel-card.is-zoomed { z-index: 8; overflow: visible; }
-        .jewel-card.is-zoomed img { transform: scale(1.35); border-radius: .75rem; box-shadow: 0 14px 30px rgba(6,11,22,.5); }
-        .jewel-card.is-zoomed .jewel-photo-empty { transform: scale(1.35); border-radius: .75rem; }
+        .jewel-card.is-zoomed img { transform: scale(2.7); border-radius: .6rem; box-shadow: 0 14px 30px rgba(6,11,22,.5); }
+        .jewel-card.is-zoomed .jewel-photo-empty { transform: scale(2.7); border-radius: .6rem; }
+        @media (max-width: 767px) {
+            .jewel-card.is-zoomed img { transform: scale(2.2); }
+            .jewel-card.is-zoomed .jewel-photo-empty { transform: scale(2.2); }
+        }
         @media (prefers-reduced-motion: reduce) { .jewel-card img, .jewel-photo-empty { transition: none; } }
-        .jewel-card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; transform-origin: center; transition: transform .18s ease, box-shadow .18s ease, border-radius .18s ease; }
-        .jewel-photo-empty { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 2rem; color: #D4AF37; background: linear-gradient(135deg, #1D2739 0%, #141D2B 100%); transform-origin: center; transition: transform .18s ease; }
+        .jewel-card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; transform-origin: 50% 100%; transition: transform .18s ease, box-shadow .18s ease, border-radius .18s ease; }
+        .jewel-photo-empty { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 2rem; color: #D4AF37; background: linear-gradient(135deg, #1D2739 0%, #141D2B 100%); transform-origin: 50% 100%; transition: transform .18s ease; }
         .jewel-shade { position: absolute; inset-inline: 0; bottom: 0; height: 48%; pointer-events: none; background: linear-gradient(to top, rgba(6,11,22,.95) 0%, rgba(6,11,22,.86) 45%, rgba(6,11,22,.45) 78%, rgba(6,11,22,0) 100%); }
-        .jewel-top { position: absolute; top: .25rem; inset-inline: .25rem; display: flex; align-items: flex-start; justify-content: space-between; gap: .2rem; }
-        .jewel-actions { display: flex; gap: .2rem; }
-        .jewel-btn { width: 1.6rem; height: 1.6rem; display: inline-flex; align-items: center; justify-content: center; border-radius: 999px; background: rgba(11,29,58,.72); border: 1px solid rgba(212,175,55,.7); color: #F3D98B; font-size: .72rem; line-height: 1; cursor: pointer; }
-        .jewel-btn:hover { background: rgba(11,29,58,.95); }
-        .jewel-data { position: absolute; inset-inline: 0; bottom: 0; padding: .28rem .4rem .32rem; display: flex; flex-direction: column; gap: 0; color: #F8FAFC; text-shadow: 0 1px 2px rgba(0,0,0,.9); }
-        .jewel-name { font-size: clamp(10px, .5vw + 7px, 12.5px); font-weight: 900; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .jewel-line { display: flex; align-items: baseline; justify-content: flex-start; flex-wrap: nowrap; gap: .22rem; font-size: clamp(9.5px, .4vw + 6.9px, 11.5px); line-height: 1.3; white-space: nowrap; overflow: hidden; }
+        .jewel-actions { position: absolute; top: .18rem; inset-inline-start: .18rem; display: flex; align-items: center; gap: .15rem; z-index: 3; }
+        .jewel-btn { width: 1.1rem; height: 1.1rem; display: inline-flex; align-items: center; justify-content: center; border-radius: 999px; background: rgba(11,29,58,.78); border: 1px solid rgba(212,175,55,.65); color: #F3D98B; font-size: .58rem; line-height: 1; cursor: pointer; padding: 0; }
+        .jewel-btn:hover { background: rgba(11,29,58,1); }
+        @media (max-width: 767px) { .jewel-btn { width: 1.2rem; height: 1.2rem; font-size: .62rem; } }
+        .jewel-data { position: absolute; inset-inline: 0; bottom: 0; padding: .2rem .28rem .24rem; display: flex; flex-direction: column; gap: 0; color: #F8FAFC; text-shadow: 0 1px 2px rgba(0,0,0,.9); }
+        .jewel-name { font-size: clamp(8.4px, .3vw + 5.8px, 10.5px); font-weight: 900; line-height: 1.22; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .jewel-line { display: flex; align-items: baseline; justify-content: flex-start; flex-wrap: nowrap; gap: .16rem; font-size: clamp(8px, .22vw + 5.8px, 9.6px); line-height: 1.25; white-space: nowrap; overflow: hidden; }
         .jewel-line .k { color: #F3D98B; font-weight: 700; }
         .jewel-line .v { color: #FFFFFF; font-weight: 800; font-variant-numeric: tabular-nums; }
         .jewel-barcode { letter-spacing: .04em; unicode-bidi: embed; }
         .jewel-line .sep { color: #F3D98B; opacity: .75; }
-        @media (max-width: 639px) {
-            .jewel-data { padding: .2rem .28rem .24rem; }
-            .jewel-name { font-size: 9.5px; line-height: 1.2; }
-            .jewel-line { font-size: 8.8px; line-height: 1.18; gap: .18rem; }
+        @media (max-width: 479px) {
+            .jewel-data { padding: .18rem .24rem .22rem; }
+            .jewel-name { font-size: 8.6px; line-height: 1.2; }
+            .jewel-line { font-size: 7.8px; line-height: 1.2; gap: .14rem; }
         }
         .jewel-available .v { color: #86EFAC; }
         .jewel-unavailable .v { color: #FCA5A5; }
@@ -3196,16 +3202,15 @@
                 return '<article class="jewel-card" onpointerenter="jewelHoverEnter(event, this)" onpointerleave="jewelHoverLeave(event, this)" onclick="toggleJewelZoom(event, this)" ondblclick="openInventoryItemDetail(\'' + idAttr + '\')" title="اضغط ضغطة مزدوجة لعرض بيان القطعة">' +
                     photoHtml +
                     '<div class="jewel-shade" aria-hidden="true"></div>' +
-                    '<div class="jewel-top"><div class="jewel-actions">' + sellButton +
+                    '<div class="jewel-actions">' + sellButton +
                     '<button type="button" onclick="openBarcodePrint(\'' + idAttr + '\')" ondblclick="event.stopPropagation()" title="طباعة الباركود" aria-label="طباعة الباركود" class="jewel-btn">🖨️</button>' +
-                    '<button type="button" onclick="deleteInventoryItem(\'' + idAttr + '\')" ondblclick="event.stopPropagation()" title="حذف الصنف" aria-label="حذف الصنف" class="jewel-btn">🗑️</button>' +
-                    '</div></div>' +
+                    '<button type="button" onclick="deleteInventoryItem(\'' + idAttr + '\')" ondblclick="event.stopPropagation()" title="حذف القطعة" aria-label="حذف القطعة" class="jewel-btn">🗑️</button>' +
+                    '</div>' +
                     '<div class="jewel-data">' +
                     '<span class="jewel-name">' + escapeHtmlText(item.name) + '</span>' +
                     '<span class="jewel-line"><span class="k">' + (isSilver ? 'فضة' : 'عيار ' + escapeHtmlText(item.karat)) + '</span><span class="sep">·</span><span class="v">' + escapeHtmlText(item.weight) + ' جم</span></span>' +
-                    '<span class="jewel-line"><span class="k">المصنعية</span><span class="v">' + laborText + '</span></span>' +
-                    '<span class="jewel-line"><span class="k">باركود</span><span class="v jewel-barcode" dir="ltr">' + barcodeText + '</span></span>' +
-                    '<span class="jewel-line ' + statusClass + '"><span class="k">الحالة:</span><span class="v">' + escapeHtmlText(item.status) + '</span></span>' +
+                    '<span class="jewel-line"><span class="k">مصنعية</span><span class="v">' + laborText + '</span></span>' +
+                    '<span class="jewel-line ' + statusClass + '" title="الحالة: ' + escapeHtmlText(item.status) + '"><span class="v jewel-barcode" dir="ltr">' + barcodeText + '</span><span class="sep">·</span><span class="v">' + escapeHtmlText(item.status) + '</span></span>' +
                     '</div></article>';
             }).join('') : '<div class="py-10 text-center text-slate-400 bg-white rounded-2xl border border-slate-200" style="grid-column: 1 / -1">لا توجد أصناف في هذه المجموعة بعد — أضف صنفًا من زرار الإضافة بالأعلى</div>';
         }
