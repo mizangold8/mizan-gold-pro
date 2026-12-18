@@ -189,6 +189,23 @@
         return (neg ? '-' : '') + (abs / 100n).toString() + '.' + (abs % 100n).toString().padStart(2, '0');
     }
 
+    function parseKaratValue(karat, label) {
+        var karatValue;
+        if (typeof karat === 'number' && Number.isInteger(karat)) {
+            karatValue = BigInt(karat);
+        } else if (typeof karat === 'bigint') {
+            karatValue = karat;
+        } else if (typeof karat === 'string' && /^\d+$/.test(karat.trim())) {
+            karatValue = BigInt(karat.trim());
+        } else {
+            throw new Error((label || 'العيار') + ' يجب أن يكون عددًا صحيحًا: ' + karat);
+        }
+        if (karatValue <= 0n || karatValue > 24n) {
+            throw new Error((label || 'العيار') + ' خارج النطاق المسموح (1 إلى 24): ' + karat);
+        }
+        return karatValue;
+    }
+
     // سعر جرام عيار معين محسوبًا من سعر جرام عيار 21 (يدوي الأساس):
     // سعر العيار = سعر 21 × (العيار ÷ 21)، بدقة قروش صحيحة بتدوير نصف لأعلى مرة واحدة.
     // مثال: سعر بيع 21 = 5825.00 ← عيار 24: 6657.14، عيار 18: 4992.86، عيار 14: 3883.33.
@@ -199,20 +216,89 @@
         if (base21Piastres <= 0n) {
             throw new Error('سعر عيار 21 الأساسي يجب أن يكون أكبر من صفر');
         }
-        var karatValue;
-        if (typeof karat === 'number' && Number.isInteger(karat)) {
-            karatValue = BigInt(karat);
-        } else if (typeof karat === 'bigint') {
-            karatValue = karat;
-        } else if (typeof karat === 'string' && /^\d+$/.test(karat.trim())) {
-            karatValue = BigInt(karat.trim());
-        } else {
-            throw new Error('العيار يجب أن يكون عددًا صحيحًا: ' + karat);
-        }
-        if (karatValue <= 0n || karatValue > 24n) {
-            throw new Error('العيار خارج النطاق المسموح (1 إلى 24): ' + karat);
-        }
+        var karatValue = parseKaratValue(karat, 'العيار');
         return divRoundHalfUp(base21Piastres * karatValue, 21n);
+    }
+
+    // تحويل مليجرامات صحيحة بين عيارين مع الحفاظ على كمية الذهب الخالص نفسها:
+    // المليجرام بالعيار الجديد = الحالي × (عيار المصدر ÷ عيار الهدف)، بتدوير نصف لأعلى مرة واحدة.
+    function convertMilligramsBetweenKarats(weightMg, fromKarat, toKarat) {
+        if (typeof weightMg !== 'bigint') {
+            throw new Error('تحويل المليجرامات بين العيارات يتطلب عددًا صحيحًا دقيقًا (BigInt)');
+        }
+        if (weightMg < 0n) {
+            throw new Error('وزن تحويل العيارات لا يمكن أن يكون سالبًا');
+        }
+        var fromValue = parseKaratValue(fromKarat, 'عيار المصدر');
+        var toValue = parseKaratValue(toKarat, 'عيار الهدف');
+        if (fromValue === toValue) return weightMg;
+        return divRoundHalfUp(weightMg * fromValue, toValue);
+    }
+
+    // تحويل وزن ذهب بين عيارين مع الحفاظ على كمية الذهب الخالص نفسها:
+    // الوزن بالعيار الجديد = الوزن الحالي × (عيار المصدر ÷ عيار الهدف)، بالمليجرام الصحيح.
+    // مثال: 24.000 جم عيار 21 ← يعادل 21.000 جم عيار 24، ويعادل 28.000 جم عيار 18.
+    // التدوير مرة واحدة بنصف لأعلى عند الناتج النهائي (لأقرب مليجرام) فقط.
+    function convertWeightBetweenKarats(weightGrams, fromKarat, toKarat) {
+        return convertMilligramsBetweenKarats(toMilligrams(weightGrams), fromKarat, toKarat);
+    }
+
+    function parsePurityValue(purity, label) {
+        var purityValue;
+        if (typeof purity === 'number' && Number.isInteger(purity)) {
+            purityValue = BigInt(purity);
+        } else if (typeof purity === 'bigint') {
+            purityValue = purity;
+        } else if (typeof purity === 'string' && /^\d+$/.test(purity.trim())) {
+            purityValue = BigInt(purity.trim());
+        } else {
+            throw new Error((label || 'نقاوة الفضة') + ' يجب أن تكون عددًا صحيحًا بالألف: ' + purity);
+        }
+        if (purityValue <= 0n || purityValue > 999n) {
+            throw new Error((label || 'نقاوة الفضة') + ' خارج النطاق الألفي المسموح (1 إلى 999): ' + purity);
+        }
+        return purityValue;
+    }
+
+    // تحويل مليجرامات فضة بنقاوة معينة إلى معادل الفضة الخالصة (999) بالمليجرام الصحيح:
+    // معادل 999 = المليجرام × (النقاوة ÷ 1000)، بتدوير نصف لأعلى مرة واحدة. مثال: 1000 جم فضة 925 = 925 جم (999).
+    function convertMilligramsTo999(weightMg, purity) {
+        if (typeof weightMg !== 'bigint') {
+            throw new Error('تحويل مليجرامات الفضة يتطلب عددًا صحيحًا دقيقًا (BigInt)');
+        }
+        if (weightMg < 0n) {
+            throw new Error('وزن تحويل الفضة لا يمكن أن يكون سالبًا');
+        }
+        var purityValue = parsePurityValue(purity, 'نقاوة الفضة');
+        return divRoundHalfUp(weightMg * purityValue, 1000n);
+    }
+
+    // العكس: مليجرامات فضة بنقاوة معينة تقابل مقدارًا معلومًا بمعادل 999.
+    function convertMilligramsFrom999(weight999Mg, purity) {
+        if (typeof weight999Mg !== 'bigint') {
+            throw new Error('تحويل معادل الفضة الخالصة يتطلب عددًا صحيحًا دقيقًا (BigInt)');
+        }
+        if (weight999Mg < 0n) {
+            throw new Error('وزن تحويل الفضة لا يمكن أن يكون سالبًا');
+        }
+        var purityValue = parsePurityValue(purity, 'نقاوة الفضة');
+        return divRoundHalfUp(weight999Mg * 1000n, purityValue);
+    }
+
+    // قيمة مليجرامات ذهب بسعر جرام معين بالقروش الصحيحة: القيمة = المليجرام × سعر الجرام ÷ 1000،
+    // بتدوير نصف لأعلى لآخر قرش مرة واحدة عند الناتج النهائي فقط.
+    // تُستخدم في تسويات التجار الثنائية لتقييم جرامات مقابل سعر عيار 21 يوم أخذ القطعة.
+    function piastresFromMilligrams(weightMg, piastresPerGram) {
+        if (typeof weightMg !== 'bigint' || typeof piastresPerGram !== 'bigint') {
+            throw new Error('حساب قيمة المليجرامات يتطلب أعدادًا صحيحة دقيقة (BigInt) للوزن والسعر');
+        }
+        if (weightMg < 0n) {
+            throw new Error('وزن حساب القيمة لا يمكن أن يكون سالبًا');
+        }
+        if (piastresPerGram < 0n) {
+            throw new Error('سعر الجرام لا يمكن أن يكون سالبًا');
+        }
+        return divRoundHalfUp(weightMg * piastresPerGram, 1000n);
     }
 
     // قيمة ذهب بالوزن × سعر الجرام بالقروش، كناتج قروش صحيحة (تدوير نصف لأعلى عند الناتج النهائي فقط).
@@ -297,6 +383,13 @@
         piastresFromExternalPrice: piastresFromExternalPrice,
         plainPiastres: plainPiastres,
         priceForKaratFrom21: priceForKaratFrom21,
+        parseKaratValue: parseKaratValue,
+        convertWeightBetweenKarats: convertWeightBetweenKarats,
+        convertMilligramsBetweenKarats: convertMilligramsBetweenKarats,
+        piastresFromMilligrams: piastresFromMilligrams,
+        parsePurityValue: parsePurityValue,
+        convertMilligramsTo999: convertMilligramsTo999,
+        convertMilligramsFrom999: convertMilligramsFrom999,
         valuePiastres: valuePiastres,
         laborPerGramPiastres: laborPerGramPiastres,
         percentHundredthsFromPerGram: percentHundredthsFromPerGram,

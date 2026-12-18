@@ -7,7 +7,8 @@
     let client = null;
 
     const ACCOUNT_TYPES = ['عميل', 'تاجر', 'أبونيه', 'ورشة', 'خزينة'];
-    const GOLD_CATEGORIES = ['السبائك', 'الجنيهات', 'المشغولات الذهبية', 'الذهب الكسر', 'سبائك فضة'];
+    const GOLD_CATEGORIES = ['السبائك', 'الجنيهات', 'المشغولات الذهبية', 'الذهب الكسر', 'سبائك فضة', 'كسر فضة'];
+    const SILVER_PURITIES = [999, 958, 925, 900];
     const KARATS = [24, 21, 18, 14];
     const TX_TYPES = ['بيع', 'شراء', 'فاتورة مبيعات', 'قبض نقدى', 'صرف نقدى', 'تسليم أبونيه', 'استلام أبونيه', 'تسليم ورشة', 'استلام ورشة'];
     const PAYMENT_METHODS = ['نقدى', 'محفظة إلكترونية', 'بنكى', 'ذهب'];
@@ -138,13 +139,25 @@
         };
     }
 
+    function intMgString(value, label) {
+        const text = value === undefined || value === null || String(value).trim() === '' ? '0' : String(value).trim();
+        if (!/^-?\d+$/.test(text)) throw new Error(label + ' يجب أن يكون عدد مليجرامات صحيحًا: ' + value);
+        return text;
+    }
+
+    function plainMoneyFromPiastresString(value, label) {
+        const text = value === undefined || value === null || String(value).trim() === '' ? '0' : String(value).trim();
+        if (!/^-?\d+$/.test(text)) throw new Error(label + ' يجب أن يكون قروشًا صحيحة: ' + value);
+        return plainFromPiastres(BigInt(text));
+    }
+
     function mapInventoryItem(item) {
         if (!isUuid(item.id)) throw new Error('معرف الصنف ليس UUID صالحًا: ' + item.id);
         if (!GOLD_CATEGORIES.includes(item.category)) throw new Error('تصنيف ذهب غير معروف للصنف ' + item.name + ': ' + item.category);
-        const isSilver = item.category === 'سبائك فضة' || item.metal === 'فضة';
+        const isSilver = item.category === 'سبائك فضة' || item.category === 'كسر فضة' || item.metal === 'فضة';
         const karatValue = Number(item.karat);
         if (isSilver) {
-            if (karatValue !== 0) throw new Error('عيار سبائك الفضة يجب أن يكون صفرًا للصنف ' + item.name + ': ' + item.karat);
+            if (!(karatValue === 0 || SILVER_PURITIES.includes(karatValue))) throw new Error('نقاوة الفضة للصنف ' + item.name + ' يجب أن تكون إحدى ' + SILVER_PURITIES.join('/') + ' (أو صفرًا قديمًا): ' + item.karat);
         } else if (!KARATS.includes(karatValue)) {
             throw new Error('عيار غير مسموح للصنف ' + item.name + ': ' + item.karat);
         }
@@ -153,7 +166,7 @@
             store_id: storeId(),
             name: item.name,
             category: item.category,
-            karat: isSilver ? 0 : karatValue,
+            karat: isSilver ? (karatValue === 0 ? 999 : karatValue) : karatValue,
             barcode: item.barcode ? String(item.barcode) : null,
             photo: item.photo ? String(item.photo) : null,
             labor_percent: item.laborPercent === undefined || item.laborPercent === null || item.laborPercent === '' ? null : plainMoney(item.laborPercent, 'نسبة مصنعية الصنف'),
@@ -209,9 +222,121 @@
         };
     }
 
+    function mapTraderPiece(piece) {
+        if (!isUuid(piece.id)) throw new Error('معرف قطعة التاجر ليس UUID صالحًا: ' + piece.id);
+        if (!isUuid(piece.traderId)) throw new Error('معرف التاجر لقطعة «' + piece.name + '» ليس UUID صالحًا: ' + piece.traderId);
+        if (!(piece.direction === 'given' || piece.direction === 'taken')) throw new Error('اتجاه قطعة تاجر غير معروف للقطعة ' + piece.name + ': ' + piece.direction);
+        if (!GOLD_CATEGORIES.includes(piece.category)) throw new Error('تصنيف قطعة تاجر غير معروف للقطعة ' + piece.name + ': ' + piece.category);
+        const isSilver = piece.category === 'سبائك فضة' || piece.category === 'كسر فضة' || piece.metal === 'فضة';
+        const karatValue = Number(piece.karat);
+        if (isSilver) {
+            if (!(karatValue === 0 || SILVER_PURITIES.includes(karatValue))) throw new Error('نقاوة فضة قطعة التاجر ' + piece.name + ' يجب أن تكون إحدى ' + SILVER_PURITIES.join('/') + ': ' + piece.karat);
+        } else if (!KARATS.includes(karatValue)) {
+            throw new Error('عيار قطعة التاجر ' + piece.name + ' غير مسموح: ' + piece.karat);
+        }
+        const weightPlain = plainGrams(piece.weight, 'وزن قطعة التاجر');
+        if (weightPlain === '0.000') throw new Error('وزن قطعة التاجر ' + piece.name + ' يجب أن يكون أكبر من صفر');
+        const dateText = piece.priceDate ? String(piece.priceDate) : (piece.createdAt ? String(piece.createdAt).slice(0, 10) : '');
+        return {
+            id: piece.id,
+            store_id: storeId(),
+            trader_account_id: piece.traderId,
+            direction: piece.direction,
+            inventory_id: isUuid(piece.inventoryId) ? piece.inventoryId : null,
+            name: piece.name,
+            category: piece.category,
+            metal: isSilver ? 'فضة' : 'ذهب',
+            karat: isSilver ? (karatValue === 0 ? 999 : karatValue) : karatValue,
+            weight: weightPlain,
+            barcode: piece.barcode ? String(piece.barcode) : null,
+            wage_amount: (piece.wageAmount === undefined || piece.wageAmount === null || String(piece.wageAmount).trim() === '') ? null : plainMoney(piece.wageAmount, 'أجر قطعة التاجر'),
+            settled_gold_equiv21_mg: intMgString(piece.settledEquiv21Mg, 'المسدد من جرامات قطعة التاجر (معادل 21)'),
+            settled_silver_equiv999_mg: intMgString(piece.settledEquiv999Mg, 'المسدد من جرامات قطعة التاجر (معادل 999)'),
+            settled_wage_amount: plainMoneyFromPiastresString(piece.settledWagePiastres, 'الأجر المسدد سابقًا لقطعة التاجر'),
+            price21_buy: (piece.price21Buy === undefined || piece.price21Buy === null || String(piece.price21Buy).trim() === '') ? null : plainMoney(piece.price21Buy, 'سعر شراء 21 يوم أخذ القطعة'),
+            silver_price999_buy: (piece.silverPrice999Buy === undefined || piece.silverPrice999Buy === null || String(piece.silverPrice999Buy).trim() === '') ? null : plainMoney(piece.silverPrice999Buy, 'سعر شراء فضة 999 يوم أخذ القطعة'),
+            price_date: /^\d{4}-\d{2}-\d{2}$/.test(dateText) ? dateText : null,
+            source_invoice_id: isUuid(piece.sourceInvoiceId) ? piece.sourceInvoiceId : null,
+            settlement_id: isUuid(piece.settlementId) ? piece.settlementId : null,
+            last_settlement_id: isUuid(piece.lastSettlementId) ? piece.lastSettlementId : null,
+            updated_at: new Date().toISOString()
+        };
+    }
+
+    function mapTraderSettlement(record) {
+        if (!isUuid(record.id)) throw new Error('معرف التسوية ليس UUID صالحًا: ' + record.id);
+        if (!isUuid(record.traderId)) throw new Error('معرف التاجر للتسوية ليس UUID صالحًا: ' + record.traderId);
+        const gold = record.gold || {};
+        const silver = record.silver || {};
+        const payerOf = function (payer) { return (payer === 'trader' || payer === 'me' || payer === 'none') ? payer : 'none'; };
+        const deliveredPurity = Number(silver.deliveredPurity || 925);
+        if (!SILVER_PURITIES.includes(deliveredPurity)) throw new Error('نقاوة كسر الفضة المسدد في التسوية يجب أن تكون إحدى ' + SILVER_PURITIES.join('/') + ': ' + silver.deliveredPurity);
+        return {
+            id: record.id,
+            store_id: storeId(),
+            trader_account_id: record.traderId,
+            settlement_date: /^\d{4}-\d{2}-\d{2}$/.test(String(record.settlementDate || '')) ? record.settlementDate : new Date().toISOString().slice(0, 10),
+            gold_net_mg: intMgString(gold.netMg, 'صافي جرامات ذهب التسوية'),
+            gold_wage_net: plainMoneyFromPiastresString(gold.wageNetPiastres, 'صافي أجر ذهب التسوية'),
+            gold_net_value: plainMoneyFromPiastresString(gold.netValuePiastres, 'قيمة صافي مديونية ذهب التسوية'),
+            gold_payer: payerOf(gold.payer),
+            gold_scrap21_mg: intMgString(gold.scrap21Mg, 'كسر 21 المسدد في التسوية'),
+            gold_scrap18_mg: intMgString(gold.scrap18Mg, 'كسر 18 المسدد في التسوية'),
+            gold_cash: plainMoneyFromPiastresString(gold.cashPiastres, 'نقدي ذهب التسوية'),
+            gold_payments_value: plainMoneyFromPiastresString(gold.paymentsValuePiastres, 'قيمة مدفوعات ذهب التسوية'),
+            silver_net999_mg: intMgString(silver.netMg, 'صافي جرامات فضة التسوية'),
+            silver_wage_net: plainMoneyFromPiastresString(silver.wageNetPiastres, 'صافي أجر فضة التسوية'),
+            silver_net_value: plainMoneyFromPiastresString(silver.netValuePiastres, 'قيمة صافي مديونية فضة التسوية'),
+            silver_payer: payerOf(silver.payer),
+            silver_scrap_mg: intMgString(silver.scrapSilverMg, 'كسر الفضة المسدد في التسوية'),
+            silver_scrap_purity: deliveredPurity,
+            silver_cash: plainMoneyFromPiastresString(silver.cashPiastres, 'نقدي فضة التسوية'),
+            silver_payments_value: plainMoneyFromPiastresString(silver.paymentsValuePiastres, 'قيمة مدفوعات فضة التسوية'),
+            created_at: record.createdAt ? new Date(record.createdAt).toISOString() : new Date().toISOString()
+        };
+    }
+
+    function deterministicLineUuid(settlementId, pieceId, metal) {
+        const seed = String(settlementId) + '|' + String(pieceId) + '|' + String(metal);
+        let hash = 2166136261;
+        const hex = function () {
+            let out = '';
+            for (let i = 0; i < 8; i++) {
+                hash ^= hash >>> 13;
+                hash = Math.imul(hash, 16777619);
+                out += ((hash >>> (i * 4)) & 15).toString(16);
+            }
+            return out;
+        };
+        return hex().slice(0, 8) + '-' + hex().slice(0, 4) + '-4' + hex().slice(0, 3) + '-a' + hex().slice(0, 3) + '-' + hex() + hex().slice(0, 4);
+    }
+
+    function mapTraderSettlementLines(record) {
+        const lines = [];
+        const one = function (portion, metal) {
+            if (!portion) return;
+            if (!isUuid(portion.pieceId)) throw new Error('معرف قطعة بند التسوية ليس UUID صالحًا: ' + portion.pieceId);
+            lines.push({
+                id: deterministicLineUuid(record.id, portion.pieceId, metal),
+                settlement_id: record.id,
+                piece_id: portion.pieceId,
+                metal: metal,
+                settle_equiv_mg: intMgString(portion.settleEquivMg, 'جرامات بند التسوية المسددة الآن'),
+                price_piastres: intMgString(portion.pricePiastres, 'سعر تقييم بند التسوية'),
+                grams_value: plainMoneyFromPiastresString(portion.gramsValuePiastres, 'قيمة جرامات بند التسوية'),
+                wage_total: plainMoneyFromPiastresString(portion.wageTotalPiastres, 'الأجر الكلي لبند التسوية'),
+                wage_settled_now: plainMoneyFromPiastresString(portion.wageSettlePiastres, 'أجر بند التسوية المسدد الآن'),
+                created_at: new Date().toISOString()
+            });
+        };
+        (record.gold && record.gold.portions || []).forEach(function (p) { one(p, 'ذهب'); });
+        (record.silver && record.silver.portions || []).forEach(function (p) { one(p, 'فضة'); });
+        return lines;
+    }
+
     async function syncAll(data) {
         const errors = [];
-        const counts = { accounts: 0, inventory: 0, transactions: 0 };
+        const counts = { accounts: 0, inventory: 0, transactions: 0, traderSettlements: 0, traderPieces: 0, traderSettlementLines: 0 };
         try {
             await ensureReady();
         } catch (error) {
@@ -260,20 +385,71 @@
         } catch (e) { txOk = false; console.error('فشل رفع الحركات إلى Supabase:', e); errors.push('mg_transactions: ' + (e.message || e)); }
         if (txOk) await pruneMissing(cfg().tables.transactions, new Set(txRows.map(r => r.id)), 'mg_transactions', errors);
 
+        const settlementRecords = (data && data.traderSettlements) || [];
+        const traderPieces = (data && data.traderPieces) || [];
+        const setErrorsBefore = errors.length;
+        const setRows = [];
+        const setLineRows = [];
+        settlementRecords.forEach(record => {
+            try { setRows.push(mapTraderSettlement(record)); }
+            catch (e) { console.error('تعذر تجهيز تسوية تاجر للمزامنة:', record && record.id, e); errors.push('تسوية تاجر ' + (record && record.id) + ': ' + e.message); }
+            try { mapTraderSettlementLines(record).forEach(row => setLineRows.push(row)); }
+            catch (e) { console.error('تعذر تجهيز بنود تسوية تاجر للمزامنة:', record && record.id, e); errors.push('بنود تسوية تاجر ' + (record && record.id) + ': ' + e.message); }
+        });
+        let setOk = errors.length === setErrorsBefore;
+        try {
+            if (setRows.length) await upsertInChunks(cfg().tables.traderSettlements, setRows);
+            counts.traderSettlements = setRows.length;
+        } catch (e) { setOk = false; console.error('فشل رفع تسويات التجار إلى Supabase:', e); errors.push('mg_trader_settlements: ' + (e.message || e)); }
+
+        const pieceErrorsBefore = errors.length;
+        const pieceRows = [];
+        traderPieces.forEach(piece => {
+            try { pieceRows.push(mapTraderPiece(piece)); }
+            catch (e) { console.error('تعذر تجهيز قطعة عهدة تاجر للمزامنة:', piece && piece.name, e); errors.push('قطعة تاجر ' + (piece && piece.name) + ': ' + e.message); }
+        });
+        let pieceOk = errors.length === pieceErrorsBefore;
+        try {
+            if (pieceRows.length) await upsertInChunks(cfg().tables.traderPieces, pieceRows);
+            counts.traderPieces = pieceRows.length;
+        } catch (e) { pieceOk = false; console.error('فشل رفع قطع عهد التجار إلى Supabase:', e); errors.push('mg_trader_pieces: ' + (e.message || e)); }
+
+        let lineOk = setOk && pieceOk;
+        try {
+            if (setLineRows.length) await upsertInChunks(cfg().tables.traderSettlementLines, setLineRows);
+            counts.traderSettlementLines = setLineRows.length;
+        } catch (e) { lineOk = false; console.error('فشل رفع بنود تسويات التجار إلى Supabase:', e); errors.push('mg_trader_settlement_lines: ' + (e.message || e)); }
+
+        if (lineOk) await pruneMissing(cfg().tables.traderSettlementLines, new Set(setLineRows.map(r => r.id)), 'mg_trader_settlement_lines', errors);
+        if (pieceOk) await pruneMissing(cfg().tables.traderPieces, new Set(pieceRows.map(r => r.id)), 'mg_trader_pieces', errors);
+        if (setOk) await pruneMissing(cfg().tables.traderSettlements, new Set(setRows.map(r => r.id)), 'mg_trader_settlements', errors);
+
         return { ok: errors.length === 0, errors, counts };
     }
 
     async function loadAll() {
         await ensureReady();
-        const [accRes, invRes, txRes] = await Promise.all([
+        const [accRes, invRes, txRes, setRes, pieceRes] = await Promise.all([
             client.from(cfg().tables.accounts).select('*').eq('store_id', storeId()).order('created_at', { ascending: true }),
             client.from(cfg().tables.inventory).select('*').eq('store_id', storeId()).order('created_at', { ascending: true }),
-            client.from(cfg().tables.transactions).select('*').eq('store_id', storeId()).order('tx_date', { ascending: false }).order('created_at', { ascending: false }).limit(500)
+            client.from(cfg().tables.transactions).select('*').eq('store_id', storeId()).order('tx_date', { ascending: false }).order('created_at', { ascending: false }).limit(500),
+            client.from(cfg().tables.traderSettlements).select('*').eq('store_id', storeId()).order('settlement_date', { ascending: false }).order('created_at', { ascending: false }),
+            client.from(cfg().tables.traderPieces).select('*').eq('store_id', storeId()).order('created_at', { ascending: true })
         ]);
         if (accRes.error) { console.error('فشل تحميل الحسابات من Supabase:', accRes.error); throw accRes.error; }
         if (invRes.error) { console.error('فشل تحميل المخزون من Supabase:', invRes.error); throw invRes.error; }
         if (txRes.error) { console.error('فشل تحميل الحركات من Supabase:', txRes.error); throw txRes.error; }
-        return { accounts: accRes.data || [], inventory: invRes.data || [], transactions: txRes.data || [] };
+        if (setRes.error) { console.error('فشل تحميل تسويات التجار من Supabase:', setRes.error); throw setRes.error; }
+        if (pieceRes.error) { console.error('فشل تحميل قطع عهد التجار من Supabase:', pieceRes.error); throw pieceRes.error; }
+        // بنود التسويات ليس لها store_id مباشرة: تُجلب بمعرفات التسويات المحملة.
+        let settlementLines = [];
+        const settlementIds = (setRes.data || []).map(r => r.id);
+        if (settlementIds.length) {
+            const linesRes = await client.from(cfg().tables.traderSettlementLines).select('*').in('settlement_id', settlementIds).order('created_at', { ascending: true });
+            if (linesRes.error) { console.error('فشل تحميل بنود تسويات التجار من Supabase:', linesRes.error); throw linesRes.error; }
+            settlementLines = linesRes.data || [];
+        }
+        return { accounts: accRes.data || [], inventory: invRes.data || [], transactions: txRes.data || [], traderSettlements: setRes.data || [], traderPieces: pieceRes.data || [], traderSettlementLines: settlementLines };
     }
 
     async function insertInvoiceItems(txId, items) {

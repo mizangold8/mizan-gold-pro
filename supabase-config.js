@@ -11,6 +11,9 @@ window.MIZAN_SUPABASE = {
         transactions: 'mg_transactions',
         invoiceItems: 'mg_invoice_items',
         profiles: 'mg_profiles',
-        goldPrices: 'mg_gold_price_approvals'
+        goldPrices: 'mg_gold_price_approvals',
+        traderPieces: 'mg_trader_pieces',
+        traderSettlements: 'mg_trader_settlements',
+        traderSettlementLines: 'mg_trader_settlement_lines'
     }
 };

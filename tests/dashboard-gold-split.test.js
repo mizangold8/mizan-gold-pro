@@ -28,7 +28,7 @@ test('تجميع القطع المتاحة يقسم المشغولات حسب م
     const fn = fnBody('computeAvailableGoldTotals');
     assert.ok(fn.includes("jewelryByKarat: { '18': 0, '21': 0, '14': 0 }"), 'يجب تهجير عيارات المشغولات المعروضة لـ 18 و 21 و 14');
     assert.ok(fn.includes("totals.jewelryByKarat['18'] += weight"), 'يجب جمع وزن مشغولات 18 في مجموعتها');
-    assert.ok(fn.includes("if (!item || item.status !== 'متاح') return;"), 'يجب حصر الأوزان على القطع المتاحة فقط');
+    assert.ok(fn.includes("item.status !== 'متاح'") && fn.includes('givenIds.has(item.id)'), 'يجب حصر الأوزان على القطع المتاحة في المحل فقط (تُستبعد المباعة والمعطاة للتجار)');
     assert.ok(fn.includes('inventoryGroupOf(item)'), 'التجميع يتم عبر مجموعة القطعة');
 });
 
