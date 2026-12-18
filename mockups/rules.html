@@ -158,6 +158,25 @@
     .editor-actions { display: flex; flex-wrap: wrap; gap: .5rem; justify-content: flex-end; padding: .85rem 1rem; border-top: 1px solid var(--slate-200); background: #FCFDFF; border-radius: 0 0 1rem 1rem; }
     .foot-note { margin-top: 1rem; font-size: .74rem; font-weight: 700; color: var(--slate-500); line-height: 1.9; background: #FFFBEB; border: 1px solid #FDE68A; border-radius: .8rem; padding: .7rem .9rem; }
     .foot-note b { color: #92400E; }
+    /* قسم الصلاحيات: الشاشة لمالك البرنامج فقط */
+    .perms { margin-bottom: 1rem; border: 2px solid rgba(212,175,55,.75); }
+    .perms .card-head { background: linear-gradient(180deg, #FFFBEB 0%, #FFFDF5 100%); }
+    .perms .card-head h2 { display: flex; align-items: center; gap: .4rem; color: #78350F; }
+    .perms-body { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .8rem; padding: .9rem 1rem 1rem; }
+    .perm-block { border: 1px solid var(--slate-200); border-radius: .8rem; padding: .7rem; background: #FCFDFF; }
+    .perm-block h3 { margin: 0 0 .5rem; font-size: .78rem; font-weight: 900; color: #0F172A; display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; }
+    .perm-block h3 .tag { font-size: .64rem; font-weight: 800; color: var(--slate-500); background: #F1F5F9; border-radius: .4rem; padding: .05rem .35rem; }
+    .chips { display: flex; flex-wrap: wrap; gap: .35rem; }
+    .chip { display: inline-flex; align-items: center; gap: .3rem; font-family: inherit; font-size: .72rem; font-weight: 800; border-radius: .5rem; padding: .22rem .5rem; border: 1px solid var(--slate-200); background: #fff; color: #475569; cursor: pointer; }
+    .chip.on { background: #FEF3C7; border-color: var(--gold); color: #78350F; }
+    .chip .tick { font-weight: 900; color: var(--gold-dark); }
+    .chip button { border: 0; background: transparent; color: inherit; font-weight: 900; cursor: pointer; font-size: .8rem; line-height: 1; opacity: .6; }
+    .chip button:hover { opacity: 1; }
+    .perm-note { margin-top: .45rem; font-size: .68rem; font-weight: 800; color: var(--slate-500); line-height: 1.7; }
+    .who { list-style: none; margin: 0; padding: 0; display: grid; gap: .35rem; }
+    .who li { display: flex; align-items: center; justify-content: space-between; gap: .4rem; font-size: .74rem; font-weight: 800; color: #334155; border-bottom: 1px dashed #E2E8F0; padding-bottom: .3rem; }
+    .who li:last-child { border-bottom: 0; }
+    .owner-badge { display: inline-flex; align-items: center; gap: .3rem; font-size: .68rem; font-weight: 900; color: #78350F; background: #FEF3C7; border: 1px solid #FCD34D; border-radius: 999px; padding: .15rem .55rem; }
     .mock-banner { margin-bottom: 1rem; font-size: .74rem; font-weight: 800; color: #78350F; background: #FEF3C7; border: 1px dashed #F59E0B; border-radius: .8rem; padding: .55rem .8rem; }
 
     /* لوحة التحقق */
@@ -179,6 +198,9 @@
     .state.err { color: #7F1D1D; background: #FEE2E2; border: 1px solid #FCA5A5; }
     .rule-err { display: block; margin-top: .3rem; font-size: .68rem; font-weight: 800; color: #B91C1C; }
 
+    @media (max-width: 1100px) {
+        .perms-body { grid-template-columns: minmax(0, 1fr); }
+    }
     @media (max-width: 860px) {
         .grid-2 { grid-template-columns: minmax(0,1fr); }
         .cond-row { grid-template-columns: 1fr 1fr; }
@@ -238,11 +260,47 @@
 
     <div class="page-head">
         <div>
-            <h1>قواعد المعادلات</h1>
+            <h1>قواعد المعادلات <span class="owner-badge">🔒 مالك البرنامج فقط</span></h1>
             <p class="hint">كل معادلات البرنامج معروضة هنا بالعربي — الأصلية شغالة ومتربطة زي ما هي، واليوزر يضيف قواعد جديدة من القوايم. <b>القواعد تشتغل على كل الشاشات، وأي شاشة جديدة تتضاف للقائمة تلقائيًا.</b></p>
         </div>
         <button class="btn-3d" id="newRuleBtn" type="button">+ قاعدة جديدة</button>
     </div>
+
+    <!-- صلاحيات الشاشة: تظهر في شاشات محددة، ومخفية افتراضيًا عن صاحب المحل والموظف -->
+    <section class="card perms">
+        <div class="card-head">
+            <h2>
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+                صلاحيات الشاشة
+            </h2>
+            <span class="count">الافتراضي: مخفية عن صاحب المحل والموظف</span>
+        </div>
+        <div class="perms-body">
+            <div class="perm-block">
+                <h3>ظاهرة في الشاشات <span class="tag">المالك يحدد — مش كل الشاشات</span></h3>
+                <div class="chips" id="visibleScreens"></div>
+                <div class="perm-note" id="visibleSummary">—</div>
+            </div>
+            <div class="perm-block">
+                <h3>مين يقدر يشوفها</h3>
+                <ul class="who">
+                    <li><span>مالك البرنامج</span><span class="state on">دائمًا</span></li>
+                    <li><span>صاحب المحل</span><span class="state off">مخفية افتراضيًا</span></li>
+                    <li><span>الموظف</span><span class="state off">مخفية افتراضيًا</span></li>
+                </ul>
+                <div class="perm-note">الشاشة دي بتاعة مالك البرنامج؛ مش بتظهر لكل المستخدمين ولا في كل الشاشات.</div>
+            </div>
+            <div class="perm-block">
+                <h3>مين يقدر يعدّل المعادلات</h3>
+                <div class="chips" id="editorUsers"></div>
+                <div class="builder-bar">
+                    <select id="userPick" aria-label="اختر مستخدمًا"></select>
+                    <button class="btn-mini" type="button" id="addUserBtn">+ إضافة مستخدم</button>
+                </div>
+                <div class="perm-note">مالك البرنامج دائمًا يقدر يعدّل، وبيضيف مستخدمين محددين بالاسم.</div>
+            </div>
+        </div>
+    </section>
 
     <!-- لوحة التحقق: أخطاء القواعد قبل أي تشغيل -->
     <section class="validation" id="validation">
@@ -648,6 +706,35 @@
 
     function ruleHasError(rule) { return !!(rule.issues && rule.issues.length); }
 
+    // ===== صلاحيات الشاشة =====
+    var VISIBLE_SCREENS = ['الفاتورة', 'المخزون', 'التقارير'];
+    var EDIT_USERS = ['أحمد (مشرف)'];
+    var CANDIDATE_USERS = ['محمود (كاشير)', 'سارة (محاسبة)', 'خالد (مخزن)'];
+
+    function renderPermissions() {
+        var host = document.getElementById('visibleScreens');
+        host.innerHTML = SCREEN_KEYS.map(function (key) {
+            var short = key.replace(/\s*\(.*\)\s*/, '');
+            var on = VISIBLE_SCREENS.indexOf(short) !== -1;
+            return '<button type="button" class="chip' + (on ? ' on' : '') + '" data-screen="' + short + '">' +
+                (on ? '<span class="tick">✓</span>' : '') + short + '</button>';
+        }).join('');
+        var summary = document.getElementById('visibleSummary');
+        summary.textContent = VISIBLE_SCREENS.length
+            ? 'ظاهرة في ' + VISIBLE_SCREENS.length + ' شاشات: ' + VISIBLE_SCREENS.join('، ') + ' — باقي الشاشات مخفية.'
+            : 'مخفية من كل الشاشات — مش هتظهر لحد.';
+        var users = document.getElementById('editorUsers');
+        users.innerHTML = '<span class="chip on"><span class="tick">✓</span>مالك البرنامج</span>' +
+            EDIT_USERS.map(function (user) {
+                return '<span class="chip on">' + user + '<button type="button" data-user-del="' + user + '" aria-label="حذف">✕</button></span>';
+            }).join('');
+        var pick = document.getElementById('userPick');
+        var available = CANDIDATE_USERS.filter(function (u) { return EDIT_USERS.indexOf(u) === -1; });
+        pick.innerHTML = available.length
+            ? available.map(function (u) { return '<option>' + u + '</option>'; }).join('')
+            : '<option>لا يوجد مستخدمون آخرون</option>';
+    }
+
     function showNotice(kind, text) {
         var box = document.getElementById('notice');
         document.getElementById('noticeText').textContent = text;
@@ -990,6 +1077,31 @@
     document.getElementById('ruleScreen').addEventListener('change', refreshScreenUi);
     document.getElementById('noticeClose').addEventListener('click', hideNotice);
 
+    document.getElementById('visibleScreens').addEventListener('click', function (event) {
+        var chip = event.target.closest('[data-screen]');
+        if (!chip) return;
+        var name = chip.getAttribute('data-screen');
+        var at = VISIBLE_SCREENS.indexOf(name);
+        if (at === -1) VISIBLE_SCREENS.push(name); else VISIBLE_SCREENS.splice(at, 1);
+        renderPermissions();
+    });
+
+    document.getElementById('editorUsers').addEventListener('click', function (event) {
+        var name = event.target.getAttribute('data-user-del');
+        if (name === null) return;
+        EDIT_USERS = EDIT_USERS.filter(function (u) { return u !== name; });
+        renderPermissions();
+    });
+
+    document.getElementById('addUserBtn').addEventListener('click', function () {
+        var pick = document.getElementById('userPick');
+        var name = pick.value;
+        if (!name || CANDIDATE_USERS.indexOf(name) === -1) return;
+        if (EDIT_USERS.indexOf(name) === -1) EDIT_USERS.push(name);
+        renderPermissions();
+        showNotice('ok', 'تم منح «' + name + '» صلاحية تعديل المعادلات.');
+    });
+
     document.getElementById('addCondBtn').addEventListener('click', function () {
         conditions.push({ field: 'المصنعية', op: '>', value: '0', join: 'and' });
         renderConditions();
@@ -1100,6 +1212,7 @@
     });
 
     refreshScreenUi();
+    renderPermissions();
     renderRules();
     renderConditions();
     renderTokens();
