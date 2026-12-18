@@ -168,6 +168,15 @@
   .upload input[type=file]{font-size:12.5px;border:1px dashed #cfd6da;border-radius:8px;padding:9px;background:#fcfcfd;width:100%}
   .thumb{width:56px;height:56px;border-radius:8px;object-fit:cover;border:1px solid var(--line);display:none}
 
+  /* diamonds */
+  .diamonds{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+  .dm-head{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:12.5px;font-weight:700;margin-bottom:8px;flex-wrap:wrap}
+  .dm-table{min-width:520px;margin:0}
+  .dm-table th,.dm-table td{padding:6px;font-size:12px}
+  .dm-table input,.dm-table select{padding:6px 8px;font-size:12.5px;border:1px solid #dfe3e6;border-radius:6px;font-family:inherit;width:100%}
+  .dm-total{margin-top:8px;font-size:12.5px;color:var(--muted);display:flex;justify-content:space-between;align-items:baseline}
+  .dm-total b{color:var(--primary);font-size:13.5px}
+
   /* barcode 2D */
   .bc-row{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap;padding:10px;border:1px solid var(--line);border-radius:9px;background:#fcfcfd}
   .qr-box{width:104px;height:104px;flex:0 0 auto;background:#fff;border:1px solid var(--line);border-radius:6px;padding:4px;display:flex;align-items:center;justify-content:center}
@@ -369,9 +378,16 @@
             </div>
 
             <div class="field" data-field="weight">
-              <label for="weight">الوزن بالجرام</label>
+              <label for="weight">الوزن الصافي (جرام)</label>
               <input type="number" id="weight" inputmode="decimal" step="0.01" min="0" placeholder="0.00">
               <span class="err" id="err-weight"></span>
+            </div>
+
+            <div class="field" data-field="cover">
+              <label for="cover">وزن الغلاف (ملي) <span class="opt">÷1000 = جرام</span></label>
+              <input type="number" id="cover" inputmode="decimal" step="1" min="0" placeholder="0" value="0">
+              <span class="hint">الوزن الكلي: <b dir="ltr" id="totalWeight">0.000</b> جرام</span>
+              <span class="err" id="err-cover"></span>
             </div>
 
             <div class="field" data-field="pieces">
@@ -379,6 +395,31 @@
               <input type="number" id="pieces" inputmode="numeric" step="1" min="1" value="1">
               <span class="err" id="err-pieces"></span>
             </div>
+
+            <div class="field" data-field="status">
+              <label for="status">حالة القطعة</label>
+              <select id="status">
+                <option value="available">متاح</option>
+                <option value="reserved">محجوز</option>
+                <option value="damaged">تالف</option>
+              </select>
+              <span class="hint">المحجوز مش بيتاح للبيع</span>
+              <span class="err" id="err-status"></span>
+            </div>
+          </div>
+
+          <div class="diamonds" id="diamondsBlock">
+            <div class="dm-head">
+              <span>فصوص الألماظ <span class="opt">(حتى 5 فصوص — سعر الفص يدوي)</span></span>
+              <button type="button" class="btn btn-ghost" id="addDiamond" style="padding:6px 12px;font-size:12px">+ إضافة فص</button>
+            </div>
+            <div class="table-wrap">
+              <table class="dm-table">
+                <thead><tr><th>الشكل</th><th>CT</th><th>العدد</th><th>سعر الفص (ج.م)</th><th>القيمة</th><th></th></tr></thead>
+                <tbody id="diamondsBody"></tbody>
+              </table>
+            </div>
+            <div class="dm-total"><span>إجمالي قيمة الفصوص</span><b dir="ltr" id="dmTotal">0.00</b></div>
           </div>
         </section>
 
@@ -419,12 +460,16 @@
 
           <div class="calc-rows">
             <div class="row">
-              <span>قيمة الذهب = سعر الجرام × الوزن</span>
+              <span>قيمة الذهب = سعر الجرام × الوزن الكلي</span>
               <span dir="ltr" id="goldValue">0.00</span>
             </div>
             <div class="row">
-              <span>+ قيمة المصنعية = الوزن × المصنعية/جرام</span>
+              <span>+ قيمة المصنعية = الوزن الكلي × المصنعية/جرام</span>
               <span dir="ltr" id="makingVal">0.00</span>
+            </div>
+            <div class="row">
+              <span>+ قيمة الفصوص</span>
+              <span dir="ltr" id="dmVal">0.00</span>
             </div>
             <div class="row total">
               <span>سعر البيع المتوقع</span>
@@ -539,7 +584,7 @@
             <thead>
               <tr>
                 <th>الصنف</th><th>النوع</th><th>العيار</th><th>الوزن (جرام)</th>
-                <th>القطع</th><th>المصنعية</th><th>سعر البيع المتوقع</th><th>الباركود</th><th></th>
+                <th>القطع</th><th>المصنعية/جرام</th><th>سعر البيع المتوقع</th><th>الحالة</th><th>الباركود</th><th></th>
               </tr>
             </thead>
             <tbody id="itemsBody"></tbody>
@@ -2873,6 +2918,7 @@ var qrcode = function() {
     name: $("name"), type: $("type"), weight: $("weight"), pieces: $("pieces"),
     wages: $("wages"), making: $("making"), minMaking: $("minMaking"),
     source: $("source"), place: $("place"), entryDate: $("entryDate"),
+    cover: $("cover"), status: $("status"),
     notes: $("notes"), image: $("image"), thumb: $("thumb")
   };
 
@@ -2890,7 +2936,7 @@ var qrcode = function() {
   var calcEls = {
     gramPrice: $("gramPrice"), karatLabel: $("calcKaratLabel"),
     goldValue: $("goldValue"), makingVal: $("makingVal"), totalVal: $("totalVal"),
-    minVal: $("minVal"), netMaking: $("netMaking"), alert: $("minAlert"), wagesVal: $("wagesVal")
+    minVal: $("minVal"), netMaking: $("netMaking"), alert: $("minAlert"), wagesVal: $("wagesVal"), dmVal: $("dmVal")
   };
 
   var items = [];
@@ -2963,17 +3009,23 @@ var qrcode = function() {
       .forEach(function (f) { setError(f, ""); });
   }
 
+  var diamonds = [];
+
   function computeTotals() {
     var k = karat();
     var gram = (approved && k) ? ISAGHA[k].sell : 0;
     var w = num(els.weight);
+    var coverG = round2(num(els.cover) / 1000) ;
+    var totalW = round2(w + coverG);
     var making = num(els.making);
     var wages = num(els.wages);
     var minMaking = num(els.minMaking);
-    var goldValue = round2(gram * w);
-    var makingValue = round2(w * making);
-    var total = round2(goldValue + makingValue);
-    return { k: k, gram: gram, w: w, making: making, makingValue: makingValue, wages: wages, minMaking: minMaking, goldValue: goldValue, total: total };
+    var dmValue = round2(diamonds.reduce(function (s, d) { return s + (d.pieces * d.price); }, 0));
+    var goldValue = round2(gram * totalW);
+    var makingValue = round2(totalW * making);
+    var total = round2(goldValue + makingValue + dmValue);
+    return { k: k, gram: gram, w: w, coverG: coverG, totalW: totalW, making: making, makingValue: makingValue,
+             wages: wages, minMaking: minMaking, goldValue: goldValue, dmValue: dmValue, total: total };
   }
 
   function updateCalc() {
@@ -2981,12 +3033,14 @@ var qrcode = function() {
     calcEls.gramPrice.textContent = fmt(t.gram);
     calcEls.gramPrice.className = t.gram > 0 ? "money-in" : "money-zero";
     calcEls.karatLabel.textContent = t.k ? "(عيار " + t.k + ")" : "(اختار العيار)";
-    [["goldValue", t.goldValue], ["makingVal", t.makingValue], ["totalVal", t.total]].forEach(function (p) {
+    [["goldValue", t.goldValue], ["makingVal", t.makingValue], ["dmVal", t.dmValue], ["totalVal", t.total]].forEach(function (p) {
       var el = calcEls[p[0]];
       el.textContent = fmt(p[1]);
       el.className = p[1] > 0 ? "money-in" : "money-zero";
     });
     calcEls.minVal.textContent = fmt(t.minMaking);
+    $("totalWeight").textContent = t.totalW.toFixed(3);
+    $("dmTotal").textContent = fmt(t.dmValue);
     calcEls.wagesVal.textContent = fmt(t.wages);
     calcEls.wagesVal.className = t.wages > 0 ? "money-out" : "money-zero";
     var net = round2(t.makingValue - t.wages);
@@ -3038,6 +3092,8 @@ var qrcode = function() {
       fail("weight", "الوزن لازم يكون أكبر من صفر.");
     }
 
+    if (els.cover.value.trim() !== "" && num(els.cover) < 0) fail("cover", "وزن الغلاف مينفعش يكون بالسالب.");
+
     var pieces = els.pieces.value.trim() === "" ? 1 : num(els.pieces);
     if (!(pieces >= 1) || Math.floor(pieces) !== pieces) fail("pieces", "عدد القطع لازم يكون رقم صحيح 1 أو أكثر.");
 
@@ -3062,6 +3118,32 @@ var qrcode = function() {
     }
 
     return { ok: ok, firstBad: firstBad };
+  }
+
+  /* ---------- الفصوص ---------- */
+  var SHAPES = ["مستدير", "بيضاوي", "ماركيز", "كمثرى", "أميرة", "قلب", "أخرى"];
+
+  function statusLabel(s) {
+    return s === "reserved" ? "محجوز" : (s === "damaged" ? "تالف" : "متاح");
+  }
+
+  function renderDiamonds() {
+    var body = $("diamondsBody");
+    if (!diamonds.length) {
+      body.innerHTML = '<tr><td colspan="6" style="color:var(--muted);font-size:12px">مفيش فصوص — اضغط «إضافة فص» لو القطعة فيها ألماظ.</td></tr>';
+      return;
+    }
+    body.innerHTML = diamonds.map(function (d, i) {
+      return '<tr data-i="' + i + '">' +
+        '<td><select data-f="shape">' + SHAPES.map(function (s) {
+          return '<option' + (s === d.shape ? ' selected' : '') + '>' + s + '</option>';
+        }).join("") + '</select></td>' +
+        '<td><input type="number" data-f="ct" step="0.01" min="0" value="' + (d.ct || "") + '" placeholder="0.00"></td>' +
+        '<td><input type="number" data-f="pieces" step="1" min="0" value="' + d.pieces + '"></td>' +
+        '<td><input type="number" data-f="price" step="0.01" min="0" value="' + d.price + '"></td>' +
+        '<td dir="ltr" class="money" data-val="' + i + '">' + fmt(d.pieces * d.price) + '</td>' +
+        '<td><button type="button" class="del" data-rm="' + i + '">حذف</button></td></tr>';
+    }).join("");
   }
 
   /* ---------- قائمة ---------- */
@@ -3089,6 +3171,7 @@ var qrcode = function() {
         '<td class="num" dir="ltr">' + esc(it.pieces) + '</td>' +
         '<td class="money" dir="ltr">' + fmt(it.making) + '</td>' +
         '<td class="money" dir="ltr">' + fmt(it.total) + '</td>' +
+        '<td>' + esc(statusLabel(it.status)) + '</td>' +
         '<td dir="ltr">' + esc(it.barcode || "—") + '</td>' +
         '<td><button type="button" class="del" data-i="' + i + '">حذف</button></td>';
       body.appendChild(tr);
@@ -3122,6 +3205,35 @@ var qrcode = function() {
   form.addEventListener("change", updateCalc);
   form.addEventListener("input", updateBarcode);
   form.addEventListener("change", updateBarcode);
+  $("addDiamond").addEventListener("click", function () {
+    if (diamonds.length >= 5) { toast("الحد الأقصى 5 فصوص للقطعة."); return; }
+    diamonds.push({ shape: SHAPES[0], ct: 0, pieces: 1, price: 0 });
+    renderDiamonds();
+    updateCalc();
+  });
+
+  $("diamondsBody").addEventListener("input", function (e) {
+    var tr = e.target.closest("tr[data-i]");
+    if (!tr) return;
+    var i = parseInt(tr.getAttribute("data-i"), 10);
+    var f = e.target.getAttribute("data-f");
+    if (isNaN(i) || !f || !diamonds[i]) return;
+    diamonds[i][f] = (f === "shape") ? e.target.value : (parseFloat(e.target.value) || 0);
+    var cell = tr.querySelector('[data-val="' + i + '"]');
+    if (cell) cell.textContent = fmt(diamonds[i].pieces * diamonds[i].price);
+    updateCalc();
+  });
+
+  $("diamondsBody").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-rm]");
+    if (!b) return;
+    var i = parseInt(b.getAttribute("data-rm"), 10);
+    if (isNaN(i)) return;
+    diamonds.splice(i, 1);
+    renderDiamonds();
+    updateCalc();
+  });
+
   $("managePlaces").addEventListener("click", function () {
     var p = $("placesPanel");
     p.hidden = !p.hidden;
@@ -3261,6 +3373,9 @@ var qrcode = function() {
       type: els.type.value,
       karat: t.k,
       weight: round2(t.w),
+      cover_mils: round2(num(els.cover)),
+      total_weight: t.totalW,
+      status: els.status.value,
       pieces: Math.floor(num(els.pieces) || 1),
       wages: round2(t.wages),
       making: round2(t.making),
@@ -3269,6 +3384,7 @@ var qrcode = function() {
       source: els.source.value,
       entryDate: els.entryDate.value,
       barcode: currentBarcode(),
+      diamonds: diamonds.slice(),
       notes: els.notes.value.trim(),
       hasImage: !!(els.image.files && els.image.files[0])
     });
@@ -3286,6 +3402,8 @@ var qrcode = function() {
     els.thumb.style.display = "none";
     els.thumb.removeAttribute("src");
     clearErrors();
+    diamonds = [];
+    renderDiamonds();
     updateBarcode();
     updateCalc();
   });
@@ -3322,6 +3440,7 @@ var qrcode = function() {
   els.entryDate.value = todayISO();
   $("todayDate").textContent = todayISO();
   renderPriceBar();
+  renderDiamonds();
   updateBarcode();
   updateCalc();
 })();
