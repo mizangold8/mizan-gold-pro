@@ -3,11 +3,11 @@
  * أصول التطبيق الثابتة: كاش ثم تحديث بالخلفية. أي فشل يُسجَّل في الكونسول بوضوح. */
 'use strict';
 
-var CACHE_NAME = 'mizan-gold-pro-v11';
+var CACHE_NAME = 'mizan-gold-pro-v12';
 var APP_SHELL = [
     './',
     './index.html',
-    './gold-math.js?v=7',
+    './gold-math.js?v=8',
     './supabase-config.js?v=4',
     './supabase-db.js?v=6',
     './manifest.webmanifest',
