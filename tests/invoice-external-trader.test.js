@@ -92,7 +92,7 @@ test('حفظ فاتورة فيها قطع خارجية يسجلها «أخذت �
     assert.match(save, /wageAmount: null/, 'أجر القطعة الخارجية يبدأ غير محدد ويُعدل من صفحة التاجر');
     assert.match(save, /inventoryId: null/, 'القطعة الخارجية بلا صنف مخزون لدينا');
     assert.match(save, /if \(invItem\) invItem\.status = 'مباع'/, 'تحديث المخزون يتجاوز القطع الخارجية بلا أثر');
-    assert.match(save, /invoiceCashTargetAccount\(customerName, invoicePayment\)/, 'ترحيل نقدية الفاتورة للعميل كما هو — تسوية التاجر منفصلة وقادمة');
+    assert.match(save, /invoiceCashTargetAccount\(customerName, part\.method\)/, 'ترحيل نقدية الفاتورة للعميل كما هو — تسوية التاجر منفصلة وقادمة');
     assert.ok(!/postPiastresToAccountField\(trader/.test(save), 'لا ترحيل لأي رصيد تاجر عند حفظ الفاتورة الخارجية');
     const reset = fnBody('newInvoice');
     assert.match(reset, /inv-external-shop/, 'فاتورة جديدة تُعيد تهيئة وضع المحل الآخر');
