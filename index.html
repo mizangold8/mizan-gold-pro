@@ -289,6 +289,7 @@
                         <h3>إجمالي السيولة المالية</h3>
                     </div>
                     <div id="dash-cash" class="dash-amount">0.00 ج.م</div>
+                    <div class="text-[11px] font-bold text-white/75 mt-1">صافي أرصدة العملاء والتجار (ليه/عليه): <span id="dash-parties-net" class="num-strong">0.00 ج.م</span></div>
                     <div class="dash-channels">
                         <div class="dash-channel"><span>النقدية</span><b id="dash-money-cash">0.00 ج.م</b></div>
                         <span class="dash-plus" aria-hidden="true">+</span>
@@ -3183,7 +3184,7 @@
                         account: '',
                         payment: t.payment_method || (/^دفع آجل/.test(String(t.notes || '')) ? 'آجل' : 'نقدى'),
                         cash: String(t.cash_amount),
-                        gold: t.gold_category ? String(t.gold_weight) + ' جم (' + t.gold_category + ')' : '',
+                        gold: t.gold_category ? String(t.gold_weight) + ' جم (' + t.gold_category + ')' : goldTextFromNotes(t.notes),
                         notes: t.notes || '',
                         cashPosted: !!(t.notes && String(t.notes).includes('تم ترحيل نقدية الفاتورة إلى الرصيد'))
                     }));
@@ -3762,11 +3763,36 @@
             return totals;
         }
 
+        // ===== معادلة السيولة =====
+        // النقدية الحقيقية = أرصدة حسابات الخزينة فقط (خزينة المحل/المحافظ/البنك).
+        // أرصدة العملاء والتجار مديونيات (ليه أو عليه) وبتُعرض لوحدها — ما تختلطش بالسيولة تاني.
+        function liquidityTotals() {
+            const accounts = Array.isArray(store.accounts) ? store.accounts : [];
+            const treasuries = accounts.filter(function (a) { return a && a.type === 'خزينة'; });
+            const parties = accounts.filter(function (a) { return a && a.type !== 'خزينة'; });
+            const sumField = function (list, field) {
+                return list.reduce(function (total, account) { const value = Number(account[field]); return total + (isFinite(value) ? value : 0); }, 0);
+            };
+            const cash = sumField(treasuries, 'cash');
+            const wallet = sumField(treasuries, 'wallet');
+            const bank = sumField(treasuries, 'bank');
+            return {
+                cash: cash,
+                wallet: wallet,
+                bank: bank,
+                total: cash + wallet + bank,
+                partiesCash: sumField(parties, 'cash'),
+                partiesWallet: sumField(parties, 'wallet'),
+                partiesBank: sumField(parties, 'bank')
+            };
+        }
+
         function updateDashboard() {
-            let cash = store.accounts.reduce((s, a) => s + (a.cash || 0) + (a.wallet || 0) + (a.bank || 0), 0);
-            let moneyCash = store.accounts.reduce((s, a) => s + (a.cash || 0), 0);
-            let walletTotal = store.accounts.reduce((s, a) => s + (a.wallet || 0), 0);
-            let bankTotal = store.accounts.reduce((s, a) => s + (a.bank || 0), 0);
+            const liquidity = liquidityTotals();
+            const cash = liquidity.total;
+            const moneyCash = liquidity.cash;
+            const walletTotal = liquidity.wallet;
+            const bankTotal = liquidity.bank;
 
             // أوزان الذهب والفضة تُحسب من قطع المصوغات المتاحة في مجموعاتها فقط (لا تعديل بحركات منفصلة).
             const goldTotals = computeAvailableGoldTotals();
@@ -3783,7 +3809,8 @@
                 'dash-bank-detail': moneyText(bankTotal) + ' ج.م',
                 'dash-cash-detail': moneyText(cash) + ' ج.م',
                 'dash-money-cash-detail': moneyText(moneyCash) + ' ج.م',
-                'dash-wallet-detail': moneyText(walletTotal) + ' ج.م'
+                'dash-wallet-detail': moneyText(walletTotal) + ' ج.م',
+                'dash-parties-net': moneyText(liquidity.partiesCash) + ' ج.م'
             };
             Object.keys(dashValues).forEach(function (id) {
                 const el = document.getElementById(id);
@@ -3803,19 +3830,41 @@
         }
 
         // أرصدة الذهب في اللوحة موزعة على العيارات من قطع المصوغات المتاحة فقط (الفضة لها كارت مستقل في التفاصيل)
-        function dashboardGoldByKarat() {
+        const INVENTORY_SOLD_STATUSES = ['مباع', 'مسترد', 'تالف', 'مرتجع'];
+
+        function inventoryItemIsAvailable(item) {
+            if (!item) return false;
+            const status = String(item.status === undefined || item.status === null ? '' : item.status).trim();
+            return status === '' || INVENTORY_SOLD_STATUSES.indexOf(status) === -1;
+        }
+
+        // أرصدة الذهب المتاحة بالمحل حسب العيار: تُقرأ من المخزون، وتستثنى القطع المباعة/المردودة والفضة وقطع «أديت له».
+        function dashboardGoldBalance() {
             const out = { '24': 0, '22': 0, '21': 0, '18': 0 };
+            const unknown = { grams: 0, count: 0 };
             const givenIds = new Set((Array.isArray(store.traderPieces) ? store.traderPieces : []).filter(function (piece) { return piece && piece.direction === 'given' && piece.inventoryId; }).map(function (piece) { return piece.inventoryId; }));
+            let availableCount = 0;
+            let availableWeight = 0;
             (store.inventory || []).forEach(function (item) {
-                if (!item || item.status !== 'متاح' || givenIds.has(item.id)) return;
+                if (!inventoryItemIsAvailable(item) || givenIds.has(item.id)) return;
                 const group = inventoryGroupOf(item);
                 if (group === 'silver' || group === 'silverScrap') return;
-                const karat = String(item.karat);
-                const weight = Number(String(item.weight).replace(/,/g, '').trim() || '0') || 0;
-                if (out[karat] === undefined) return;
+                const karat = String(item.karat === undefined || item.karat === null ? '' : item.karat).trim();
+                const weight = Number(String(item.weight === undefined || item.weight === null ? '0' : item.weight).replace(/,/g, '').trim() || '0') || 0;
+                availableCount += 1;
+                availableWeight += weight;
+                if (out[karat] === undefined) {
+                    unknown.grams += weight;
+                    unknown.count += 1;
+                    return;
+                }
                 out[karat] += weight;
             });
-            return out;
+            return { byKarat: out, unknown: unknown, items: (store.inventory || []).length, availableCount: availableCount, availableWeight: availableWeight };
+        }
+
+        function dashboardGoldByKarat() {
+            return dashboardGoldBalance().byKarat;
         }
 
         function renderDashboardGoldByKarat() {
@@ -3832,8 +3881,20 @@
             const note = document.getElementById('dash-gold-note');
             if (note) {
                 const silverTotal = computeAvailableGoldTotals().silver;
-                note.textContent = 'من قطع المصوغات المتاحة بالمحل — الفضة (سبائك) ' + gramsText(silverTotal) + ' جرام';
+                const balance = dashboardGoldBalance();
+                note.textContent = 'أصناف المخزن: ' + balance.items + ' — المتاح: ' + balance.availableCount +
+                    ' — وزن المتاح: ' + gramsText(balance.availableWeight) + ' جرام' +
+                    (balance.unknown.count ? ' — بدون عيار: ' + gramsText(balance.unknown.grams) + ' جرام (' + balance.unknown.count + ' صنف)' : '') +
+                    ' — الفضة (سبائك) ' + gramsText(silverTotal) + ' جرام';
             }
+        }
+
+        // نص الذهب محفوظ جوه ملاحظات الحركة السحابية (الذهب: 2.36جم (دبله)) — لو العمود المخصص فاضي نقرأه من الملاحظات
+        function goldTextFromNotes(notes) {
+            const raw = String(notes === undefined || notes === null ? '' : notes);
+            // أول «الذهب:» في الملاحظات هي ذهب الحركة نفسها؛ اللي بعدها تكرارات من الترحيل أو نصوص أخرى.
+            const match = raw.match(/الذهب:\s*([^—]+)/);
+            return match ? String(match[1] || '').trim() : '';
         }
 
         // قراءة وزن الذهب وعياره من نص الحركة اليومية أو من سطر الفاتورة
@@ -3855,6 +3916,71 @@
             return { grams: grams, karat: karat };
         }
 
+        // تجميع جداول اليوم حسب العيار: المصدر الأساسي بنود الفاتورة (items)، والرجوع لنص الحركة عند غياب البنود.
+        // دالة صافية (بدون DOM) عشان تتختبر بالأرقام الحقيقية.
+        function dayKaratAggregate(transactions, matchFn, today) {
+            const groups = new Map();
+            const noDetails = { count: 0, grams: 0, value: 0 };
+            let count = 0;
+            const addTo = function (karatLabel, grams, value) {
+                const key = String(karatLabel === undefined || karatLabel === null || karatLabel === '' ? 'بدون عيار' : karatLabel);
+                const bucket = groups.get(key) || { karat: key, grams: 0, value: 0 };
+                bucket.grams += grams;
+                bucket.value += value;
+                groups.set(key, bucket);
+            };
+            const numberOf = function (value) {
+                const n = Number(String(value === undefined || value === null ? '0' : value).replace(/,/g, '').trim());
+                return isFinite(n) ? n : 0;
+            };
+            (Array.isArray(transactions) ? transactions : []).forEach(function (tx) {
+                if (!tx) return;
+                if (today && String(tx.date) !== String(today)) return;
+                if (matchFn && !matchFn(tx)) return;
+                count += 1;
+                const txValue = numberOf(tx.cash);
+                const items = Array.isArray(tx.items) ? tx.items.filter(function (item) { return item && typeof item === 'object'; }) : [];
+                if (items.length) {
+                    let itemsValue = 0;
+                    items.forEach(function (item) {
+                        const grams = numberOf(item.weight);
+                        const value = numberOf(item.lineTotal !== undefined && item.lineTotal !== null ? item.lineTotal : item.goldValue);
+                        itemsValue += value;
+                        addTo(item.karat, grams, value);
+                    });
+                    // فرق بين إجمالي الحركة ومجموع بنودها (خصم أو تعديل) يظهر في صف «بدون تفاصيل» بدل ما يضيع
+                    const diff = Math.round((txValue - itemsValue) * 100) / 100;
+                    if (Math.abs(diff) >= 0.01) {
+                        noDetails.count += 1;
+                        noDetails.value += diff;
+                    }
+                    return;
+                }
+                const parsed = parseGoldTextForDayTable(tx.gold);
+                if (parsed.grams > 0) {
+                    addTo(parsed.karat, parsed.grams, txValue);
+                } else {
+                    noDetails.count += 1;
+                    noDetails.grams += 0;
+                    noDetails.value += txValue;
+                }
+            });
+            const rows = Array.from(groups.values()).sort(function (a, b) {
+                const na = Number(a.karat);
+                const nb = Number(b.karat);
+                if (isFinite(na) && isFinite(nb)) return nb - na;
+                if (isFinite(na)) return -1;
+                if (isFinite(nb)) return 1;
+                return String(a.karat).localeCompare(String(b.karat));
+            });
+            const totals = rows.reduce(function (acc, row) {
+                acc.grams += row.grams;
+                acc.value += row.value;
+                return acc;
+            }, { grams: 0, value: 0 });
+            return { rows: rows, noDetails: noDetails, totals: totals, count: count };
+        }
+
         function renderDashboardDayTable(options) {
             const tbody = document.getElementById(options.rowsId);
             const gramsEl = document.getElementById(options.gramsId);
@@ -3865,23 +3991,21 @@
                 return;
             }
             const today = new Date().toISOString().slice(0, 10);
-            const rows = (store.transactions || []).filter(function (tx) {
-                return tx && String(tx.date) === today && options.match(tx);
+            const result = dayKaratAggregate(store.transactions || [], options.match, today);
+            const rowsHtml = result.rows.map(function (row) {
+                return '<tr data-karat="' + escapeHtmlText(row.karat) + '"><td>' + (row.karat === 'بدون عيار' ? 'بدون عيار' : 'عيار ' + escapeHtmlText(row.karat)) + '</td>' +
+                    '<td data-money-grams="1">' + gramsText(row.grams) + '</td>' +
+                    '<td data-money="1">' + moneyText(row.value) + '</td></tr>';
             });
-            let totalGrams = 0;
-            let totalValue = 0;
-            tbody.innerHTML = rows.length ? rows.map(function (tx) {
-                const parsed = parseGoldTextForDayTable(tx.gold);
-                const value = Number(String(tx.cash === undefined || tx.cash === null ? '0' : tx.cash).replace(/,/g, '')) || 0;
-                totalGrams += parsed.grams;
-                totalValue += value;
-                return '<tr><td>' + (parsed.karat ? 'عيار ' + parsed.karat : '—') + '</td>' +
-                    '<td>' + gramsText(parsed.grams) + '</td>' +
-                    '<td>' + moneyText(value) + '</td></tr>';
-            }).join('') : '<tr><td colspan="3" class="dash-empty">لا توجد حركات اليوم</td></tr>';
-            gramsEl.innerText = gramsText(totalGrams);
+            if (result.noDetails.count > 0) {
+                rowsHtml.push('<tr data-karat="no-details"><td>بدون تفاصيل</td><td data-money-grams="1">—</td><td data-money="1">' + moneyText(result.noDetails.value) + '</td></tr>');
+            }
+            tbody.innerHTML = rowsHtml.length ? rowsHtml.join('') : '<tr><td colspan="3" class="dash-empty">لا توجد حركات اليوم</td></tr>';
+            const totalValue = result.totals.value + result.noDetails.value;
+            gramsEl.innerText = gramsText(result.totals.grams);
             valueEl.innerText = moneyText(totalValue);
-            if (countEl) countEl.innerText = rows.length + ' حركة';
+            if (countEl) countEl.innerText = result.count + ' حركة';
+            try { applyMoneyColors(tbody); } catch (error) { console.error('تعذر تلوين مبالغ جدول اليوم:', error); }
         }
 
         function renderDashboardDayTables() {
@@ -8246,8 +8370,9 @@
         // حساب ترحيل المبلغ حسب قناة الدفع: حساب الطرف المطابق بالاسم إن وُجد في حقل القناة نفسها،
         // وإلا حساب خزينة القناة المخصص (خزينة المحل / حساب المحافظ الإلكترونية / حساب البنك) ويُنشأ مرة واحدة.
         function invoiceCashTargetAccount(customerName, payment) {
-            const byName = customerName ? store.accounts.find(a => a.type !== 'خزينة' && a.name === customerName) : null;
-            if (byName) return byName;
+            // قرار صاحب البرنامج: النقدية تروح خزينة قناة الدفع دايمًا، وحساب العميل للعرض وكشف الحساب بس.
+            // (قبل كده كانت الفاتورة تروح لحساب العميل والحركة اليومية تروح للخزينة — نفس العملية بمصيرين،
+            //  فكانت الخزينة تفضل مدينة بمقدار كل فاتورة مسجلة على عميل معروف.)
             return treasuryAccountForChannel(payment);
         }
 
