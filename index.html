@@ -433,6 +433,7 @@
                             <option value="محفظة إلكترونية">محفظة إلكترونية</option>
                             <option value="بنكى">بنكى</option>
                         </select>
+                        <div id="inv-payment-rows" class="space-y-2"></div>
                         <div id="inv-approved-price-note" class="text-[11px] text-slate-500 leading-relaxed">لا يوجد سعر بيع معتمد بعد من لوحة أسعار الذهب</div>
                         <button onclick="addPaymentMethod()" class="w-full btn-3d text-xs font-bold py-2 rounded-xl transition shadow-sm">+ إضافة طريقة سداد</button>
                     </div>
@@ -914,8 +915,8 @@
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
-    <script src="supabase-config.js?v=3"></script>
-    <script src="supabase-db.js?v=5"></script>
+    <script src="supabase-config.js?v=4"></script>
+    <script src="supabase-db.js?v=6"></script>
     <script src="gold-math.js?v=7"></script>
     <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
     <script>
@@ -1036,6 +1037,7 @@
         }
 
         const PENDING_SYNC_KEY = 'mizan_supabase_pending_sync';
+        const LAST_STORE_KEY = 'mizan_last_store_id';
         const PENDING_INVOICE_ITEMS_KEY = 'mizan_pending_invoice_items_v1';
         let supabaseSyncTimer = null;
         let supabaseRetryTimer = null;
@@ -1062,13 +1064,17 @@
             }
         }
 
-        function updateSyncStatus(state) {
+        let syncErrorDetail = '';
+
+        function updateSyncStatus(state, detail) {
             const el = document.getElementById('sync-status');
             if (!el) {
                 console.error('عنصر حالة المزامنة (sync-status) غير موجود في الهيدر');
                 return;
             }
+            el.style.color = '';
             if (state === 'synced') {
+                syncErrorDetail = '';
                 el.textContent = '☁️ متزامن';
                 el.title = 'كل البيانات مرفوعة على Supabase';
             } else if (state === 'syncing') {
@@ -1077,10 +1083,67 @@
             } else if (state === 'offline') {
                 el.textContent = '📴 أوفلاين — سيُرفع عند عودة النت';
                 el.title = 'أنت أوفلاين: الحفظ يتم على الجهاز وسيُرفع تلقائيًا عند عودة الاتصال';
+            } else if (state === 'error') {
+                // خطأ حقيقي يمنع إعلان «متزامن»: طابور تالف أو فشل حذف/رفع لم يُحل بعد.
+                if (detail) syncErrorDetail = String(detail);
+                el.textContent = '⚠️ خطأ — لم تتم المزامنة';
+                el.title = syncErrorDetail || 'توجد مشكلة تمنع اكتمال المزامنة مع Supabase';
+                el.style.color = '#DC2626';
+                console.error('حالة المزامنة: خطأ — ' + (syncErrorDetail || 'بدون تفصيل'));
             } else {
                 el.textContent = '⏳ بانتظار الرفع';
                 el.title = 'توجد تعديلات محلية لم تُرفع بعد إلى Supabase وستُرفع تلقائيًا';
             }
+        }
+
+        // قراءة طابور معلق من التخزين المحلي: أي تلف يُعاد كخطأ صريح (لا قائمة فاضية صامتة)
+        // مع حفظ نسخة احتياطية من النص التالف، حتى لا تُعلَن المزامنة ناجحة بفقدان بيانات.
+        function readQueueEntries(key, label) {
+            let raw = null;
+            try {
+                raw = localStorage.getItem(key);
+            } catch (error) {
+                console.error('تعذّر قراءة ' + label + ' من التخزين المحلي:', error);
+                return { ok: false, entries: [], error: 'تعذّر قراءة ' + label + ' من هذا الجهاز: ' + (error.message || error) };
+            }
+            if (raw === null || raw === '') return { ok: true, entries: [] };
+            try {
+                const parsed = JSON.parse(raw);
+                if (!Array.isArray(parsed)) throw new Error('المحتوى ليس قائمة');
+                return { ok: true, entries: parsed };
+            } catch (error) {
+                let backupKey = '';
+                try {
+                    backupKey = key + '_corrupt_backup_' + Date.now();
+                    localStorage.setItem(backupKey, raw);
+                } catch (backupError) {
+                    console.error('تعذّر حفظ نسخة احتياطية من ' + label + ' التالفة:', backupError);
+                    backupKey = '';
+                }
+                const message = label + ' تالفة (' + (error.message || error) + ')' + (backupKey ? ' — حُفظت نسخة احتياطية تحت المفتاح ' + backupKey : '');
+                console.error('تلف في ' + label + ':', error, backupKey ? 'نسخة احتياطية: ' + backupKey : 'تعذّر حفظ نسخة احتياطية');
+                return { ok: false, entries: [], error: message, backupKey: backupKey };
+            }
+        }
+
+        // يجمع أخطاء الطوابير المعلقة (بنود فواتير + اعتمادات أسعار) في رسالة واحدة.
+        function pendingQueuesError() {
+            const invoiceQueue = readPendingInvoiceQueue();
+            const goldQueue = readPendingGoldApprovals();
+            const messages = [];
+            if (!invoiceQueue.ok) messages.push(invoiceQueue.error);
+            if (!goldQueue.ok) messages.push(goldQueue.error);
+            return { ok: messages.length === 0, error: messages.join(' | '), invoiceQueue: invoiceQueue, goldQueue: goldQueue };
+        }
+
+        let corruptQueueAlerted = false;
+
+        // إظهار تلف الطوابير للمستخدم كخطأ يمنع علامة التزامن (مرة واحدة في الجلسة).
+        function reportQueueCorruption(message) {
+            updateSyncStatus('error', message);
+            if (corruptQueueAlerted) return;
+            corruptQueueAlerted = true;
+            alert('تنبيه مهم — لم تتم المزامنة:\n' + message + '\n\nبياناتك على هذا الجهاز كما هي ولم تُمسح. أبلغ الدعم قبل إدخال بيانات جديدة.');
         }
 
         function scheduleSyncRetry() {
@@ -1092,35 +1155,38 @@
         }
 
         function readPendingInvoiceQueue() {
-            try {
-                const raw = localStorage.getItem(PENDING_INVOICE_ITEMS_KEY);
-                if (!raw) return [];
-                const parsed = JSON.parse(raw);
-                if (!Array.isArray(parsed)) throw new Error('قائمة بنود الفواتير المعلقة ليست مصفوفة');
-                return parsed;
-            } catch (error) {
-                console.error('قائمة بنود الفواتير المعلقة تالفة:', error);
-                return [];
-            }
+            return readQueueEntries(PENDING_INVOICE_ITEMS_KEY, 'قائمة بنود الفواتير المعلقة');
         }
 
         function enqueueInvoiceItems(txId, items) {
             try {
                 const queue = readPendingInvoiceQueue();
-                queue.push({ txId: txId, items: items });
-                localStorage.setItem(PENDING_INVOICE_ITEMS_KEY, JSON.stringify(queue));
+                if (!queue.ok) {
+                    setPendingSync(true);
+                    reportQueueCorruption(queue.error);
+                    alert('تم حفظ الفاتورة على هذا الجهاز، لكن ' + queue.error + ' — لن تُرفع بنودها للسحابة حتى تُصلح المشكلة.');
+                    return false;
+                }
+                queue.entries.push({ txId: txId, items: items });
+                localStorage.setItem(PENDING_INVOICE_ITEMS_KEY, JSON.stringify(queue.entries));
                 setPendingSync(true);
+                return true;
             } catch (error) {
                 console.error('تعذر حفظ بنود الفاتورة في قائمة الرفع المعلقة:', error);
                 alert('تم حفظ الفاتورة على هذا الجهاز، لكن تعذّر حفظ بنودها للرفع السحابي: ' + error.message);
+                return false;
             }
         }
 
         async function processPendingInvoiceItems() {
             const queue = readPendingInvoiceQueue();
-            if (!queue.length) return { ok: true };
+            if (!queue.ok) {
+                reportQueueCorruption(queue.error);
+                return { ok: false, error: queue.error };
+            }
+            if (!queue.entries.length) return { ok: true };
             const remaining = [];
-            for (const entry of queue) {
+            for (const entry of queue.entries) {
                 const result = await window.MizanDB.insertInvoiceItems(entry.txId, entry.items);
                 if (!result.ok) {
                     remaining.push(entry);
@@ -1141,6 +1207,12 @@
                 console.error('طبقة Supabase (MizanDB) غير محمّلة — لا يمكن الرفع');
                 updateSyncStatus('pending');
                 scheduleSyncRetry();
+                return;
+            }
+            const queues = pendingQueuesError();
+            if (!queues.ok) {
+                console.error('توقفت المزامنة: طابور معلق تالف — ' + queues.error);
+                reportQueueCorruption(queues.error);
                 return;
             }
             updateSyncStatus('syncing');
@@ -1233,6 +1305,40 @@
                         notes: t.notes || '',
                         cashPosted: !!(t.notes && String(t.notes).includes('تم ترحيل نقدية الفاتورة إلى الرصيد'))
                     }));
+                }
+                // بنود الفواتير (mg_invoice_items) كانت تُكتب ولا تُقرأ — تُحمَّل الآن وتُربط بفاتورتها.
+                if (remote.invoiceItems && remote.invoiceItems.length) {
+                    const itemsByTx = new Map();
+                    remote.invoiceItems.forEach(function (row) {
+                        try {
+                            if (!row || !row.transaction_id) throw new Error('بند فاتورة بلا رقم حركة');
+                            const mapped = {
+                                inventoryId: row.inventory_id || null,
+                                name: row.item_name,
+                                category: row.category || null,
+                                karat: Number(row.karat || 21),
+                                weight: String(row.weight === undefined || row.weight === null ? '0' : row.weight),
+                                goldPrice: String(row.gold_price_per_gram === undefined || row.gold_price_per_gram === null ? '0' : row.gold_price_per_gram),
+                                goldValue: String(row.gold_value === undefined || row.gold_value === null ? '0' : row.gold_value),
+                                laborAmount: String(row.labor_per_gram === undefined || row.labor_per_gram === null ? '0' : row.labor_per_gram),
+                                laborTotal: String(row.labor_total === undefined || row.labor_total === null ? '0' : row.labor_total),
+                                lineTotal: String(row.line_total === undefined || row.line_total === null ? '0' : row.line_total)
+                            };
+                            if (!itemsByTx.has(row.transaction_id)) itemsByTx.set(row.transaction_id, []);
+                            itemsByTx.get(row.transaction_id).push(mapped);
+                        } catch (error) {
+                            console.error('تعذر تطبيق بند فاتورة وارد من السحابة وسيُتجاهل:', row && row.id, error);
+                        }
+                    });
+                    let attached = 0;
+                    (store.transactions || []).forEach(function (tx) {
+                        const items = itemsByTx.get(tx.id);
+                        if (items && items.length) {
+                            tx.items = items;
+                            attached++;
+                        }
+                    });
+                    console.info('تم تحميل بنود الفواتير من السحابة:', remote.invoiceItems.length, 'بند على', attached, 'فاتورة');
                 }
                 if (remote.traderPieces && remote.traderPieces.length) {
                     store.traderPieces = [];
@@ -1353,7 +1459,45 @@
                     updateSyncStatus('pending');
                     return;
                 }
-                if (hasPendingSync() || readPendingInvoiceQueue().length) {
+                const storeIdNow = status && status.storeId ? String(status.storeId) : '';
+                let lastStore = '';
+                try {
+                    lastStore = localStorage.getItem(LAST_STORE_KEY) || '';
+                } catch (error) {
+                    console.error('تعذّر قراءة آخر محل مستخدم على هذا الجهاز:', error);
+                }
+                if (storeIdNow && lastStore && lastStore !== storeIdNow) {
+                    // جهاز دخل عليه محل آخر: بيانات المحل السابق لا تُرفع إلى المحل الجديد ولا تُعرض مكانه.
+                    console.warn('محل مختلف عن آخر محل على هذا الجهاز — سيُحمَّل محل المستخدم بدل البيانات المحلية:', lastStore, '→', storeIdNow);
+                    setPendingSync(false);
+                    try {
+                        localStorage.removeItem(PENDING_INVOICE_ITEMS_KEY);
+                        localStorage.removeItem(GOLD_PRICE_PENDING_KEY);
+                    } catch (error) {
+                        console.error('تعذّر تصفير الطوابير المعلقة عند تغيير المحل:', error);
+                    }
+                    store = normalizeStore({ accounts: [], inventory: [], transactions: [] }, 'default');
+                    try {
+                        localStorage.setItem(STORE_KEY, JSON.stringify(store));
+                    } catch (error) {
+                        console.error('تعذّر حفظ بيانات المحل الفارغة محليًا:', error);
+                    }
+                    renderAll();
+                }
+                if (storeIdNow) {
+                    try {
+                        localStorage.setItem(LAST_STORE_KEY, storeIdNow);
+                    } catch (error) {
+                        console.error('تعذّر حفظ آخر محل مستخدم على هذا الجهاز:', error);
+                    }
+                }
+                const queues = pendingQueuesError();
+                if (!queues.ok) {
+                    console.error('طابور معلق تالف — لن يُعلن التزامن ولن تُحمَّل السحابة فوق بيانات الجهاز:', queues.error);
+                    reportQueueCorruption(queues.error);
+                    return;
+                }
+                if (hasPendingSync() || queues.invoiceQueue.entries.length || queues.goldQueue.entries.length) {
                     console.info('توجد تعديلات محلية معلقة (أوفلاين) — سيتم رفعها بدل تحميل السحابة فوقها');
                     updateSyncStatus(navigator.onLine ? 'pending' : 'offline');
                     scheduleSupabaseSync();
@@ -3603,6 +3747,7 @@
                             <span class="font-bold text-slate-800">${t.account}</span>
                         </div>
                         <p class="text-xs text-slate-500 mt-1">${t.notes} - ط.الدفع: ${t.payment}</p>
+                        ${Array.isArray(t.items) && t.items.length ? `<p class="text-[11px] text-slate-500 mt-1">البنود (${t.items.length}): ${t.items.map(function (i) { return escapeHtmlText(i.name) + ' ' + i.weight + ' جم'; }).join(' — ')}</p>` : ''}
                     </div>
                     <div class="text-left">
                         <span class="block text-xs text-slate-400">${t.date}</span>
@@ -3829,6 +3974,8 @@
                 const data = await window.MizanDB.signIn(loginEmail, document.getElementById('auth-password').value);
                 await updateAuthUi({ user: data && data.user ? data.user.email : null });
                 closeModal('login-modal');
+                // بعد الدخول: المحل يُقرأ من بروفايل المستخدم، وبياناته تُحمَّل قبل إعلان النجاح.
+                await initCloudData();
                 alert('تم تسجيل الدخول بنجاح');
             } catch (error) {
                 console.error('فشل تسجيل الدخول:', error);
@@ -3931,16 +4078,85 @@
             closeModal('account-modal');
         }
 
+        // حقول الأرصدة التي تمنع حذف الحساب ما دامت غير مصفّرة.
+        const ACCOUNT_BALANCE_FIELDS = [
+            { field: 'cash', label: 'النقدية', unit: 'ج.م' },
+            { field: 'wallet', label: 'المحفظة الإلكترونية', unit: 'ج.م' },
+            { field: 'bank', label: 'البنك', unit: 'ج.م' },
+            { field: 'bullion', label: 'سبائك', unit: 'جم' },
+            { field: 'coin', label: 'جنيهات', unit: 'جم' },
+            { field: 'jewelry', label: 'مشغولات', unit: 'جم' },
+            { field: 'scrap', label: 'كسر', unit: 'جم' }
+        ];
+
+        function accountNonZeroBalances(account) {
+            const out = [];
+            ACCOUNT_BALANCE_FIELDS.forEach(function (entry) {
+                const raw = account[entry.field];
+                const value = Number(String(raw === undefined || raw === null ? 0 : raw).replace(/,/g, '').replace('ج.م', '').trim());
+                if (Number.isFinite(value) && Math.abs(value) > 0.0000001) {
+                    out.push(entry.label + ': ' + String(raw) + ' ' + entry.unit);
+                }
+            });
+            return out;
+        }
+
+        function accountTransactions(account) {
+            return (store.transactions || []).filter(function (t) { return t && t.account === account.name; });
+        }
+
+        // حذف سجل واحد من السحابة بمعرّفه بعد حذفه محليًا (لا حذف جماعي مبني على مقارنة قوائم).
+        function deleteCloudRow(tableKey, id, label) {
+            if (!window.MizanDB || typeof window.MizanDB.deleteRows !== 'function') {
+                console.error('طبقة السحابة لا تدعم الحذف المباشر — لم يُحذف من السحابة:', label, id);
+                return;
+            }
+            const cfg = window.MIZAN_SUPABASE;
+            const table = cfg && cfg.tables ? cfg.tables[tableKey] : null;
+            if (!table) {
+                console.error('اسم جدول السحابة غير معروف للحذف:', tableKey);
+                return;
+            }
+            window.MizanDB.deleteRows(table, [id]).then(function (result) {
+                if (!result || !result.ok) {
+                    console.error('حُذف السجل على الجهاز ولم يُحذف من السحابة:', label, id, result && result.error);
+                    updateSyncStatus('error', 'تعذّر حذف ' + label + ' من السحابة — قد يعود عند التحميل القادم');
+                    return;
+                }
+                console.info('تم حذف السجل من السحابة أيضًا:', label, id);
+            }).catch(function (error) {
+                console.error('فشل حذف السجل من السحابة:', label, id, error);
+                updateSyncStatus('error', 'تعذّر حذف ' + label + ' من السحابة');
+            });
+        }
+
         function deleteAccount(id) {
+            const account = store.accounts.find(function (a) { return a.id === id; });
+            if (!account) {
+                console.error('الحساب المطلوب حذفه غير موجود:', id);
+                alert('حدث خطأ: الحساب المطلوب حذفه غير موجود. أعد تحميل الصفحة.');
+                return;
+            }
             const traderPieces = traderPiecesList().filter(function (p) { return p && p.traderId === id; });
             if (traderPieces.length) {
                 console.error('حُظر حذف حساب عنده قطع تجار مسجلة في صفحة حسابه:', id, traderPieces.length);
                 alert('لا يمكن حذف هذا التاجر الآن: عنده ' + traderPieces.length + ' قطع مسجلة في صفحة حسابه (أديت له/أخذت منه). أرجع القطع أولًا من صفحة حسابه ثم احذف الحساب.');
                 return;
             }
+            const balances = accountNonZeroBalances(account);
+            const accountTx = accountTransactions(account);
+            if (balances.length || accountTx.length) {
+                const reasons = [];
+                if (balances.length) reasons.push('عليه أرصدة غير مصفّرة — ' + balances.join(' — '));
+                if (accountTx.length) reasons.push('عليه ' + accountTx.length + ' حركة مسجلة في دفتر الحركات (أول حركة: ' + String(accountTx[accountTx.length - 1].date || '؟') + ')');
+                console.error('حُظر حذف الحساب لوجود رصيد أو حركات:', account.name, { balances: balances, transactions: accountTx.length });
+                alert('لا يمكن حذف حساب «' + account.name + '»:\n- ' + reasons.join('\n- ') + '\n\nالحذف متاح فقط لحساب بلا أرصدة وبلا حركات. صفّر الأرصدة أو احذف حركاته أولًا، أو اتركه كما هو.');
+                return;
+            }
             if (confirm('هل أنت متأكد من حذف هذا الحساب؟')) {
                 store.accounts = store.accounts.filter(a => a.id !== id);
                 persist();
+                deleteCloudRow('accounts', id, 'حساب ' + account.name);
             }
         }
 
@@ -4342,6 +4558,7 @@
             if (!confirm('هل أنت متأكد من حذف الصنف "' + item.name + '" نهائيًا من المصوغات بالمحل؟')) return;
             store.inventory = store.inventory.filter(function (i) { return i.id !== id; });
             persist();
+            deleteCloudRow('inventory', id, 'صنف ' + item.name);
         }
 
         function openTransactionModal() {
@@ -4666,7 +4883,7 @@
                 invoiceHasError = false;
                 tbody.innerHTML = `<tr><td colspan="10" class="p-10 text-center text-slate-400">لا توجد أصناف مضافة في الفاتورة بعد</td></tr>`;
                 document.getElementById('inv-grand-total').innerText = '0.00';
-                document.getElementById('inv-paid-cash').innerText = invoicePaidLabel(currentInvoicePaymentMethod()) + ' 0.00 ج.م';
+                refreshInvoicePaidLabel();
                 return;
             }
 
@@ -4714,7 +4931,7 @@
             invoiceGrandScaled = grandScaled;
             const grandText = GoldMath.formatPounds(grandScaled);
             document.getElementById('inv-grand-total').innerText = grandText + ' ج.م';
-            document.getElementById('inv-paid-cash').innerText = `${invoicePaidLabel(currentInvoicePaymentMethod())} ${grandText} ج.م`;
+            refreshInvoicePaidLabel();
         }
 
         let laborApprovalFailures = 0;
@@ -4807,12 +5024,127 @@
             renderInvoiceTable();
         }
 
+        // ===== طرق السداد المتعددة: القناة الأساسية تحمل المتبقي، وكل صف إضافي يحمل مبلغه =====
+        const PAYMENT_METHOD_LABELS = { 'نقدى': 'نقدى', 'محفظة إلكترونية': 'محفظة إلكترونية', 'بنكى': 'بنكى' };
+        let invoicePaymentRowSeq = 0;
+
+        function paymentMethodOptionsHtml(selected) {
+            return Object.keys(PAYMENT_METHOD_LABELS).map(function (method) {
+                return '<option value="' + method + '"' + (method === selected ? ' selected' : '') + '>' + PAYMENT_METHOD_LABELS[method] + '</option>';
+            }).join('');
+        }
+
+        // إضافة طريقة سداد فعلية للفاتورة: صف قناة + مبلغ، يُخصم من المتبقي على القناة الأساسية.
         function addPaymentMethod() {
-            alert('تم تفعيل نظام سداد متعدد الطرق.');
+            const rows = document.getElementById('inv-payment-rows');
+            if (!rows) {
+                console.error('حاوية طرق السداد (inv-payment-rows) غير موجودة في شاشة المبيعات');
+                alert('تعذّر إضافة طريقة سداد: شاشة المبيعات لم تُحمّل بشكل صحيح. أعد تحميل الصفحة.');
+                return;
+            }
+            const used = readInvoicePaymentRows().map(function (row) { return row.method; });
+            const next = ['محفظة إلكترونية', 'بنكى', 'نقدى'].find(function (method) { return used.indexOf(method) === -1; });
+            if (!next) {
+                console.warn('كل طرق السداد مضافة بالفعل في هذه الفاتورة');
+                alert('كل طرق السداد (نقدى، محفظة إلكترونية، بنكى) مضافة بالفعل في هذه الفاتورة.');
+                return;
+            }
+            invoicePaymentRowSeq += 1;
+            const rowId = 'pay-row-' + invoicePaymentRowSeq;
+            const wrapper = document.createElement('div');
+            wrapper.className = 'flex items-center gap-2';
+            wrapper.setAttribute('data-payment-row', rowId);
+            wrapper.innerHTML = '<select class="pay-method flex-1 border border-slate-200 rounded-xl px-2 py-1.5 text-xs font-bold bg-white">' + paymentMethodOptionsHtml(next) + '</select>'
+                + '<input type="number" step="0.01" min="0" inputmode="decimal" placeholder="المبلغ" class="pay-amount w-24 border border-slate-200 rounded-xl px-2 py-1.5 text-xs font-bold" dir="ltr" oninput="refreshInvoicePaidLabel()" onchange="updateInvoicePaidLabel()">'
+                + '<button type="button" class="text-slate-400 hover:text-red-600 text-xs font-bold" onclick="removePaymentMethod(&quot;' + rowId + '&quot;)">حذف</button>';
+            rows.appendChild(wrapper);
+            const input = wrapper.querySelector('.pay-amount');
+            if (input) input.focus();
+            console.info('أُضيفت طريقة سداد للفاتورة:', next);
+            refreshInvoicePaidLabel();
+        }
+
+        function removePaymentMethod(rowId) {
+            const rows = document.getElementById('inv-payment-rows');
+            const row = rows ? rows.querySelector('[data-payment-row="' + rowId + '"]') : null;
+            if (!row) {
+                console.error('صف طريقة السداد المطلوب حذفه غير موجود:', rowId);
+                return;
+            }
+            row.parentNode.removeChild(row);
+            refreshInvoicePaidLabel();
+        }
+
+        function readInvoicePaymentRows() {
+            const rows = document.getElementById('inv-payment-rows');
+            const out = [];
+            if (!rows) return out;
+            Array.prototype.forEach.call(rows.querySelectorAll('[data-payment-row]'), function (row) {
+                const sel = row.querySelector('.pay-method');
+                const amountEl = row.querySelector('.pay-amount');
+                out.push({
+                    rowId: row.getAttribute('data-payment-row'),
+                    method: normalizePaymentMethod(sel ? sel.value : '') || 'نقدى',
+                    amountText: amountEl ? String(amountEl.value || '').trim() : ''
+                });
+            });
+            return out;
+        }
+
+        // حصيلة السداد: أجزاء إضافية بمبالغها + المتبقي على القناة الأساسية المختارة.
+        function invoicePaymentSummary() {
+            const primary = currentInvoicePaymentMethod();
+            const extras = [];
+            let extrasPiastres = 0n;
+            for (const row of readInvoicePaymentRows()) {
+                const text = row.amountText.replace(/,/g, '').replace('ج.م', '').trim();
+                if (text === '') continue; // صف بلا مبلغ لم يُستخدم بعد
+                let piastres;
+                try {
+                    piastres = GoldMath.toPiastres(text);
+                } catch (error) {
+                    return { ok: false, error: 'مبلغ طريقة السداد «' + row.method + '» غير صالح: ' + error.message };
+                }
+                if (piastres <= 0n) return { ok: false, error: 'مبلغ طريقة السداد «' + row.method + '» يجب أن يكون أكبر من صفر' };
+                extras.push({ method: row.method, piastres: piastres });
+                extrasPiastres += piastres;
+            }
+            const grandPiastres = GoldMath.divRoundHalfUp(invoiceGrandScaled, GoldMath.MONEY_SCALE);
+            const primaryPiastres = grandPiastres - extrasPiastres;
+            if (primaryPiastres < 0n) {
+                return { ok: false, error: 'مجموع طرق السداد الإضافية (' + GoldMath.plainPiastres(extrasPiastres) + ') أكبر من إجمالي الفاتورة (' + GoldMath.plainPiastres(grandPiastres) + ')' };
+            }
+            const parts = [{ method: primary, piastres: primaryPiastres }].concat(extras);
+            return { ok: true, parts: parts, extras: extras, grandPiastres: grandPiastres, primaryPiastres: primaryPiastres };
+        }
+
+        // تحديث سطر «المدفوع» فقط (بدون إعادة رسم جدول الأصناف) — يُستخدم أثناء الكتابة في مبلغ السداد.
+        function refreshInvoicePaidLabel() {
+            const el = document.getElementById('inv-paid-cash');
+            if (!el) {
+                console.error('عنصر المدفوع (inv-paid-cash) غير موجود في شاشة المبيعات');
+                return;
+            }
+            if (invoiceHasError) {
+                el.innerText = '— خطأ في الحساب';
+                return;
+            }
+            const summary = invoicePaymentSummary();
+            if (!summary.ok) {
+                el.innerText = '— ' + summary.error;
+                return;
+            }
+            el.innerText = summary.parts
+                .filter(function (part) { return part.piastres > 0n || summary.parts.length === 1; })
+                .map(function (part) { return invoicePaidLabel(part.method) + ' ' + GoldMath.plainPiastres(part.piastres); })
+                .join(' + ') + ' ج.م';
         }
 
         function newInvoice() {
             invoiceItems = [];
+            const payRows = document.getElementById('inv-payment-rows');
+            if (payRows) payRows.innerHTML = '';
+            else console.error('حاوية طرق السداد (inv-payment-rows) غير موجودة لإعادة تهيئة الفاتورة');
             document.getElementById('inv-customer-name').value = '';
             document.getElementById('inv-customer-phone').value = '';
             const paymentSel = document.getElementById('inv-payment-method');
@@ -4964,6 +5296,11 @@
                 const invoiceSnapshot = invoiceItems.map(i => ({ ...i }));
                 // ترحيل للحركات اليومية
                 const invoicePayment = currentInvoicePaymentMethod();
+                const paymentSummary = invoicePaymentSummary();
+                if (!paymentSummary.ok) {
+                    alert('لا يمكن حفظ الفاتورة: ' + paymentSummary.error);
+                    return;
+                }
                 const externalItems = invoiceItems.filter(i => i.externalTraderId);
                 externalItems.forEach(item => {
                     const trader = store.accounts.find(a => a.id === item.externalTraderId && a.type === 'تاجر');
@@ -4978,15 +5315,39 @@
                     cash: GoldMath.formatPounds(invoiceGrandScaled),
                     totalScaled: invoiceGrandScaled.toString(),
                     gold: invoiceItems.map(i => `${i.weight}جم (${i.name})`).join(', '),
-                    notes: 'مبيعات عميل - هاتف: ' + customerPhone + (externalItems.length ? ' — تشمل ' + externalItems.length + ' قطعة من محل آخر: ' + externalItems.map(i => i.name + ' (' + i.externalTraderName + ')').join(', ') : '')
+                    notes: 'مبيعات عميل - هاتف: ' + customerPhone + (externalItems.length ? ' — تشمل ' + externalItems.length + ' قطعة من محل آخر: ' + externalItems.map(i => i.name + ' (' + i.externalTraderName + ')').join(', ') : ''),
+                    // بنود الفاتورة محليًا فورًا (نفس الشكل الذي تُقرأ به من mg_invoice_items) حتى تظهر بلا انتظار السحابة.
+                    items: invoiceSnapshot.map(function (i) {
+                        return {
+                            inventoryId: i.id || null,
+                            name: i.name,
+                            category: i.category || null,
+                            karat: Number(i.karat || 21),
+                            weight: String(i.weight),
+                            goldPrice: String(i.goldPrice),
+                            laborPercent: i.laborPercent === undefined || i.laborPercent === null ? null : String(i.laborPercent),
+                            laborAmount: String(i.laborAmount)
+                        };
+                    })
                 };
                 store.transactions.unshift(invoiceTx);
 
-                // ترحيل مبلغ البيع إلى قناة الدفع المختارة (نقدي/محفظة إلكترونية/بنك) حتى تتأثر كروت الشاشة الرئيسية
-                const invoiceChannel = channelForPayment(invoicePayment);
-                const cashTarget = invoiceCashTargetAccount(customerName, invoicePayment);
-                postInvoiceCashToAccount(cashTarget, invoiceGrandScaled, invoiceChannel ? invoiceChannel.field : 'cash');
+                // ترحيل كل جزء من السداد إلى قناته (نقدي/محفظة إلكترونية/بنك) حتى تتأثر كروت الشاشة الرئيسية
+                const postedParts = [];
+                paymentSummary.parts.forEach(function (part) {
+                    if (part.piastres <= 0n) return;
+                    const channel = channelForPayment(part.method);
+                    const target = invoiceCashTargetAccount(customerName, part.method);
+                    postPiastresToAccountField(target, channel ? channel.field : 'cash', part.piastres);
+                    postedParts.push({ method: part.method, amount: GoldMath.plainPiastres(part.piastres) });
+                    console.info('تم ترحيل جزء سداد الفاتورة:', part.method, GoldMath.plainPiastres(part.piastres), 'إلى', target.name);
+                });
                 invoiceTx.cashPosted = true;
+                if (postedParts.length > 1) {
+                    invoiceTx.payments = postedParts;
+                    invoiceTx.notes += ' — سداد مقسم: ' + postedParts.map(function (p) { return p.method + ' ' + p.amount; }).join(' + ');
+                    console.info('فاتورة بسداد مقسم على ' + postedParts.length + ' طرق:', postedParts);
+                }
 
                 // تحديث حالة المخزون إلى مباع (قطع المحل الآخر بلا صنف مخزون لدينا فتتجاوز هذه الخطوة بلا أثر)
                 invoiceItems.forEach(item => {
@@ -5395,23 +5756,19 @@
         }
 
         function readPendingGoldApprovals() {
-            try {
-                const raw = localStorage.getItem(GOLD_PRICE_PENDING_KEY);
-                if (!raw) return [];
-                const parsed = JSON.parse(raw);
-                if (!Array.isArray(parsed)) throw new Error('قائمة اعتمادات أسعار الذهب المعلقة ليست مصفوفة');
-                return parsed;
-            } catch (error) {
-                console.error('قائمة اعتمادات أسعار الذهب المعلقة تالفة:', error);
-                return [];
-            }
+            return readQueueEntries(GOLD_PRICE_PENDING_KEY, 'قائمة اعتمادات أسعار الذهب المعلقة');
         }
 
         function enqueueGoldApproval(entry) {
             try {
                 const queue = readPendingGoldApprovals();
-                queue.push(entry);
-                localStorage.setItem(GOLD_PRICE_PENDING_KEY, JSON.stringify(queue));
+                if (!queue.ok) {
+                    setPendingSync(true);
+                    reportQueueCorruption(queue.error);
+                    throw new Error(queue.error);
+                }
+                queue.entries.push(entry);
+                localStorage.setItem(GOLD_PRICE_PENDING_KEY, JSON.stringify(queue.entries));
                 setPendingSync(true);
             } catch (error) {
                 console.error('تعذر حفظ اعتماد سعر الذهب في قائمة الرفع المعلقة:', error);
@@ -5422,9 +5779,13 @@
         async function processPendingGoldApprovals() {
             if (!window.MizanDB || typeof window.MizanDB.saveGoldPriceApproval !== 'function') return { ok: true };
             const queue = readPendingGoldApprovals();
-            if (!queue.length) return { ok: true };
+            if (!queue.ok) {
+                reportQueueCorruption(queue.error);
+                return { ok: false, error: queue.error };
+            }
+            if (!queue.entries.length) return { ok: true };
             const remaining = [];
-            for (const entry of queue) {
+            for (const entry of queue.entries) {
                 try {
                     const result = await window.MizanDB.saveGoldPriceApproval(entry);
                     if (!result || !result.ok) throw new Error((result && result.error) || 'فشل حفظ اعتماد السعر في السحابة');

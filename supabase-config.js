@@ -3,6 +3,8 @@
 window.MIZAN_SUPABASE = {
     url: 'https://roouduzsszvorucngfut.supabase.co',
     anonKey: 'sb_publishable_zZd9uS_6D1Je0h5w0JAYtA_za3rmHLm',
+    // المحل الافتراضي: يُستخدم فقط عند غياب store_id في بروفايل المستخدم الداخل (mg_profiles)،
+    // وليس محلًا ثابتًا لكل المستخدمين — التطبيق يقرأ محل المستخدم من بروفايله أولًا.
     defaultStoreId: '11111111-1111-1111-1111-111111111111',
     tables: {
         stores: 'mg_stores',
