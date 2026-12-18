@@ -269,6 +269,114 @@
     .cycle-note { display: flex; align-items: flex-start; gap: .45rem; margin-top: .6rem; padding: .5rem .65rem; border-radius: .6rem; background: #FEF2F2; border: 1.5px solid #FCA5A5; color: var(--red); font-size: .74rem; font-weight: 800; line-height: 1.7; }
     .cycle-note b { color: #7F1D1D; }
 
+    .mod-tag { font-size: .58rem; font-weight: 900; padding: .05rem .3rem; border-radius: .3rem; background: #FEF3C7; color: #92400E; border: 1px solid #FCD34D; vertical-align: middle; }
+    /* ===== تابات الشاشة ===== */
+    .tabs-strip { display: flex; gap: .35rem; background: #fff; border: 1.5px solid var(--slate-200); border-radius: .9rem; padding: .35rem; margin-bottom: .9rem; overflow-x: auto; }
+    .big-tab { display: inline-flex; align-items: center; gap: .4rem; font: inherit; font-size: .82rem; font-weight: 900; padding: .5rem .9rem; border-radius: .65rem; border: 1.5px solid transparent; background: transparent; color: var(--slate-500); cursor: pointer; white-space: nowrap; }
+    .big-tab:hover { color: var(--gold-deep); }
+    .big-tab.on { background: linear-gradient(180deg, #F1DC9A 0%, #D4AF37 60%, #B8912A 100%); color: #000; border-color: var(--gold); box-shadow: 0 3px 10px rgba(212,175,55,.35); }
+    .tab-panel[hidden] { display: none; }
+    .log-card { margin-top: 1rem; }
+    .log-body { padding: .8rem 1rem 1rem; }
+    .log-body .lay-log { max-height: 240px; }
+    @media (max-width: 520px) {
+        .big-tab { font-size: .74rem; padding: .42rem .6rem; }
+        .tabs-strip { padding: .3rem; }
+    }
+    /* ===== تخطيط الشاشات ===== */
+    .layout-card { margin-top: 1rem; }
+    .layout-body { padding: .9rem 1rem 1rem; }
+    .lay-bar { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; margin-bottom: .8rem; font-size: .78rem; font-weight: 900; color: var(--slate-500); }
+    .lay-bar select { font: inherit; font-weight: 800; padding: .35rem .5rem; border-radius: .5rem; border: 1.5px solid var(--slate-200); background: #fff; color: var(--slate-800); max-width: 100%; }
+    .lay-note { font-size: .72rem; font-weight: 800; color: var(--slate-500); }
+    .lay-grid { display: grid; grid-template-columns: 1.15fr .85fr; gap: 1rem; align-items: start; }
+    .lay-col h3 { margin: 0 0 .5rem; font-size: .8rem; font-weight: 900; color: #0F172A; display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; }
+    .lay-col h3.mt { margin-top: 1rem; }
+    .lay-col h3 .tag { font-size: .64rem; font-weight: 800; color: var(--slate-500); background: #F1F5F9; border-radius: .4rem; padding: .05rem .4rem; }
+    .lay-items { display: flex; flex-direction: column; gap: .35rem; max-height: 420px; overflow: auto; padding-inline-end: .2rem; }
+    .lay-item { display: flex; align-items: center; gap: .4rem; border: 1.5px solid var(--slate-200); border-radius: .6rem; padding: .3rem .45rem; background: #fff; }
+    .lay-item.is-hidden { background: #F8FAFC; border-style: dashed; opacity: .85; }
+    .li-type { font-size: .62rem; font-weight: 900; padding: .1rem .4rem; border-radius: .35rem; white-space: nowrap; }
+    .li-type.زر, .li-type.btn { background: #FEF3C7; color: #92400E; border: 1px solid #FCD34D; }
+    .li-type.خانة, .li-type.field { background: #E0F2FE; color: #075985; border: 1px solid #7DD3FC; }
+    .li-type.كارت, .li-type.card { background: #EDE9FE; color: #4C1D95; border: 1px solid #C4B5FD; }
+    .li-name { flex: 1 1 auto; min-width: 6rem; font: inherit; font-size: .76rem; font-weight: 800; padding: .25rem .4rem; border-radius: .4rem; border: 1px solid transparent; background: transparent; color: var(--slate-800); }
+    .li-name:hover, .li-name:focus { border-color: var(--slate-200); background: #fff; outline: none; }
+    .li-actions { display: inline-flex; gap: .2rem; flex: 0 0 auto; }
+    .li-actions .btn-mini { padding: .2rem .4rem; font-size: .68rem; }
+    .li-actions .btn-mini[disabled] { opacity: .35; cursor: default; }
+    .lay-palettes { display: flex; flex-wrap: wrap; gap: .4rem; }
+    .pal-chip { display: inline-flex; align-items: center; gap: .4rem; border: 2px solid var(--slate-200); border-radius: .6rem; padding: .3rem .5rem; background: #fff; cursor: pointer; font: inherit; font-size: .72rem; font-weight: 900; color: var(--slate-800); }
+    .pal-chip.on { border-color: var(--gold-dark); box-shadow: 0 0 0 2px rgba(212,175,55,.25); }
+    .pal-swatches { display: inline-flex; gap: .12rem; }
+    .pal-swatches i { width: .7rem; height: 1.1rem; border-radius: .2rem; display: inline-block; }
+    .lay-bg-row { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; font-size: .74rem; font-weight: 800; color: var(--slate-500); }
+    .bg-file { font: inherit; font-size: .7rem; max-width: 100%; }
+    .lay-bg-row input[type=range] { width: 7rem; accent-color: var(--gold-dark); }
+    .lay-text-add { display: flex; gap: .4rem; margin-bottom: .45rem; }
+    .lay-text-add input { flex: 1 1 auto; font: inherit; font-size: .76rem; font-weight: 800; padding: .3rem .5rem; border-radius: .5rem; border: 1.5px solid var(--slate-200); }
+    .lay-texts { display: flex; flex-direction: column; gap: .35rem; }
+    .lay-text-item { display: flex; gap: .35rem; align-items: center; }
+    .lay-text-item input { flex: 1 1 auto; font: inherit; font-size: .76rem; font-weight: 800; padding: .25rem .45rem; border-radius: .45rem; border: 1.5px solid var(--slate-200); }
+    .lay-preview { position: relative; border: 2px solid var(--gold); border-radius: .9rem; overflow: hidden; min-height: 260px; background: #F1F5F9; }
+    .lp-bg { position: absolute; inset: 0; background-size: cover; background-position: center; }
+    .lp-content { position: relative; padding: .7rem .8rem; display: flex; flex-direction: column; gap: .5rem; }
+    .lp-head { display: flex; align-items: baseline; justify-content: space-between; gap: .4rem; }
+    .lp-head b { font-size: .95rem; font-weight: 900; }
+    .lp-sub { font-size: .62rem; font-weight: 800; opacity: .65; }
+    .lp-body { display: flex; flex-wrap: wrap; gap: .35rem; align-items: flex-start; }
+    .lp-text { flex: 1 0 100%; font-size: .82rem; font-weight: 900; }
+    .lp-btn { font-size: .7rem; font-weight: 900; padding: .3rem .6rem; border-radius: .45rem; border: 1.5px solid; }
+    .lp-field { font-size: .68rem; font-weight: 800; padding: .28rem .5rem; border-radius: .4rem; border: 1.5px solid; }
+    .lp-card { flex: 1 0 100%; font-size: .7rem; font-weight: 800; padding: .5rem .6rem; border-radius: .5rem; border: 1.5px solid; }
+    .lay-log { display: flex; flex-direction: column; gap: .35rem; max-height: 260px; overflow: auto; }
+    .lay-log-item { display: flex; align-items: center; justify-content: space-between; gap: .4rem; border: 1.5px solid var(--slate-200); border-radius: .55rem; padding: .35rem .5rem; background: #fff; }
+    .ll-main { display: flex; flex-direction: column; gap: .1rem; min-width: 0; }
+    .ll-main b { font-size: .74rem; font-weight: 900; color: var(--slate-800); }
+    .ll-meta { font-size: .62rem; font-weight: 800; color: var(--slate-500); }
+    .lay-empty { font-size: .74rem; font-weight: 800; color: var(--slate-500); padding: .5rem; }
+    .prog-banner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; margin-bottom: .7rem; padding: .5rem .65rem; border-radius: .6rem; background: #FFF7ED; border: 1.5px solid #FDBA74; color: #9A3412; font-size: .74rem; font-weight: 900; line-height: 1.6; }
+    @media (max-width: 900px) { .lay-grid { grid-template-columns: 1fr; } }
+    @media (max-width: 520px) {
+        .layout-body { padding: .7rem .6rem .8rem; }
+        .lay-items { max-height: none; }
+        .lay-item { flex-wrap: wrap; }
+        .li-name { flex: 1 1 100%; order: 3; }
+    }
+
+    /* ===== لو المتداخلة ===== */
+    .nested-block #nestedTree { display: flex; flex-direction: column; gap: .5rem; }
+    .nf-level { display: flex; flex-direction: column; gap: .45rem; border: 1.5px solid var(--slate-200); border-radius: .7rem; padding: .5rem .6rem; background: #fff; }
+    .nf-level.nf-root { border-color: var(--gold); background: #FFFDF5; }
+    .nf-level.nf-inner { background: #FCFDFF; }
+    .nf-head { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; font-size: .76rem; font-weight: 900; color: var(--slate-800); }
+    .nf-badge { font-size: .68rem; font-weight: 900; padding: .12rem .5rem; border-radius: .45rem; background: linear-gradient(180deg, var(--gold-light), var(--gold-soft)); border: 1px solid var(--gold-dark); color: var(--navy); white-space: nowrap; }
+    .nf-badge.alt { background: #E0EAFF; border-color: #93B4F5; color: #1E3A8A; }
+    .nf-badge.else { background: #EEF2F7; border-color: var(--slate-400); color: var(--slate-800); }
+    .nf-head select, .nf-head input { font: inherit; font-size: .72rem; font-weight: 800; padding: .2rem .35rem; border-radius: .45rem; border: 1.5px solid var(--slate-200); background: #fff; color: var(--slate-800); }
+    .nf-head input { width: 4.6rem; }
+    .nf-branches { display: flex; flex-direction: column; gap: .45rem; padding-inline-start: .7rem; border-inline-start: 2px dashed var(--slate-200); }
+    .nf-branch { display: flex; flex-direction: column; gap: .3rem; }
+    .nf-branch-head { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; }
+    .nf-branch-body { padding-inline-start: .5rem; }
+    .nf-label { font-size: .68rem; font-weight: 900; color: var(--slate-500); }
+    .nf-label.yes { color: var(--green); }
+    .nf-label.no { color: var(--red); }
+    .nf-expr { display: inline-block; font-size: .74rem; font-weight: 800; color: var(--navy); background: #F8FAFC; border: 1px dashed var(--slate-200); border-radius: .5rem; padding: .3rem .55rem; max-width: 100%; }
+    .nf-expr.empty { color: var(--red); background: #FEF2F2; border-color: #FCA5A5; }
+    .nf-add { font: inherit; font-size: .68rem; font-weight: 800; padding: .22rem .5rem; border-radius: .45rem; border: 1px dashed var(--gold-dark); background: #FFFBEB; color: var(--gold-deep); cursor: pointer; }
+    .nf-add:hover { background: #FEF3C7; }
+    .nest-err { margin-top: .45rem; padding: .45rem .6rem; border-radius: .55rem; background: #FEF2F2; border: 1.5px solid #FCA5A5; color: var(--red); font-size: .74rem; font-weight: 800; line-height: 1.7; }
+    .nest-ok { margin-top: .45rem; padding: .45rem .6rem; border-radius: .55rem; background: #F0FDF4; border: 1.5px solid #86EFAC; color: var(--green); font-size: .74rem; font-weight: 800; }
+    .nf-note { font-size: .68rem; font-weight: 800; color: var(--slate-500); margin-top: .3rem; }
+    @media (max-width: 520px) {
+        .nf-head { font-size: .7rem; }
+        .nf-head input { width: 3.8rem; }
+        .nf-head select { font-size: .68rem; padding: .18rem .25rem; }
+        .nf-expr { font-size: .7rem; }
+        .nf-branches { padding-inline-start: .45rem; }
+    }
+
     /* ===== الموبايل: شجرة أضيق + سحب أفقي ===== */
     @media (max-width: 520px) {
         .tree-modal { padding: .4rem; }
@@ -343,41 +451,27 @@
         <button class="btn-3d" id="newRuleBtn" type="button">+ قاعدة جديدة</button>
     </div>
 
-    <!-- صلاحيات الشاشة: تظهر في شاشات محددة، ومخفية افتراضيًا عن صاحب المحل والموظف -->
-    <section class="card perms">
-        <div class="card-head">
-            <h2>
-                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
-                صلاحيات الشاشة
-            </h2>
-            <span class="count">الافتراضي: مخفية عن صاحب المحل والموظف</span>
-        </div>
-        <div class="perms-body">
-            <div class="perm-block">
-                <h3>ظاهرة في الشاشات <span class="tag">المالك يحدد — مش كل الشاشات</span></h3>
-                <div class="chips" id="visibleScreens"></div>
-                <div class="perm-note" id="visibleSummary">—</div>
-            </div>
-            <div class="perm-block">
-                <h3>مين يقدر يشوفها</h3>
-                <ul class="who">
-                    <li><span>مالك البرنامج</span><span class="state on">دائمًا</span></li>
-                    <li><span>صاحب المحل</span><span class="state off">مخفية افتراضيًا</span></li>
-                    <li><span>الموظف</span><span class="state off">مخفية افتراضيًا</span></li>
-                </ul>
-                <div class="perm-note">الشاشة دي بتاعة مالك البرنامج؛ مش بتظهر لكل المستخدمين ولا في كل الشاشات.</div>
-            </div>
-            <div class="perm-block">
-                <h3>مين يقدر يعدّل المعادلات</h3>
-                <div class="chips" id="editorUsers"></div>
-                <div class="builder-bar">
-                    <select id="userPick" aria-label="اختر مستخدمًا"></select>
-                    <button class="btn-mini" type="button" id="addUserBtn">+ إضافة مستخدم</button>
-                </div>
-                <div class="perm-note">مالك البرنامج دائمًا يقدر يعدّل، وبيضيف مستخدمين محددين بالاسم.</div>
-            </div>
-        </div>
-    </section>
+    <div class="tabs-strip" role="tablist">
+        <button class="big-tab on" type="button" role="tab" aria-selected="true" data-panel="rules">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V4"/><path d="M4 17c3.5 0 5-9 8.5-9S17 14 20 14"/></svg>
+            المعادلات
+        </button>
+        <button class="big-tab" type="button" role="tab" aria-selected="false" data-panel="layout">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10"/></svg>
+            تخطيط الشاشات
+        </button>
+        <button class="big-tab" type="button" role="tab" aria-selected="false" data-panel="look">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="8.5" cy="9.5" r="1.2"/><circle cx="15.5" cy="9.5" r="1.2"/><circle cx="9" cy="15.5" r="1.2"/><circle cx="15" cy="15.5" r="1.2"/></svg>
+            المظهر
+        </button>
+        <button class="big-tab" type="button" role="tab" aria-selected="false" data-panel="perms">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+            الصلاحيات
+        </button>
+    </div>
+
+    <!-- ===== تاب: المعادلات ===== -->
+    <section class="tab-panel" id="panel-rules">
 
     <!-- لوحة التحقق: أخطاء القواعد قبل أي تشغيل -->
     <section class="validation" id="validation">
@@ -428,6 +522,10 @@
             <span class="count">البناء بالاختيار من قوائم فقط — بدون كتابة كود</span>
         </div>
         <div class="editor-body">
+            <div class="prog-banner" id="progBanner" hidden>
+                <span>دي معادلة أصلية في البرنامج — أي تعديل بيعمل نسخة جديدة، والأصل محفوظ وترجع له وقت ما تحب.</span>
+                <button class="btn-mini" type="button" id="revertProgBtn">رجوع للنسخة الأصلية</button>
+            </div>
             <div class="grid-2">
                 <div class="field">
                     <label for="ruleName">اسم القاعدة</label>
@@ -513,6 +611,17 @@
                 <div class="formula-text">المعادلة كما ستُحفظ: <b id="formulaText">—</b></div>
             </div>
 
+            <!-- لو المتداخلة -->
+            <div class="block nested-block">
+                <h3>لو المتداخلة <span class="tag">لو / وإلا لو / وإلا — وتقدر تضيف مستوى جوه أي فرع</span></h3>
+                <div id="nestedTree"></div>
+                <div class="builder-bar">
+                    <button class="btn-mini tree-btn" type="button" id="addIfBtn">+ مستوى «لو» جديد</button>
+                    <span class="field-note" id="nestedDepth">—</span>
+                </div>
+                <div id="nestedErrs"></div>
+            </div>
+
             <!-- المعاينة الفورية -->
             <div class="preview-card">
                 <div class="pc-head">
@@ -535,6 +644,140 @@
         <div class="editor-actions">
             <button class="btn-ghost" type="button" id="cancelBtn">إلغاء</button>
             <button class="btn-3d" type="button" id="saveBtn">حفظ القاعدة</button>
+        </div>
+    </section>
+
+    </section>
+
+    <!-- ===== تاب: الصلاحيات ===== -->
+    <section class="tab-panel" id="panel-perms" hidden>
+    <!-- صلاحيات الشاشة: تظهر في شاشات محددة، ومخفية افتراضيًا عن صاحب المحل والموظف -->
+    <section class="card perms">
+        <div class="card-head">
+            <h2>
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+                صلاحيات الشاشة
+            </h2>
+            <span class="count">الافتراضي: مخفية عن صاحب المحل والموظف</span>
+        </div>
+        <div class="perms-body">
+            <div class="perm-block">
+                <h3>ظاهرة في الشاشات <span class="tag">المالك يحدد — مش كل الشاشات</span></h3>
+                <div class="chips" id="visibleScreens"></div>
+                <div class="perm-note" id="visibleSummary">—</div>
+            </div>
+            <div class="perm-block">
+                <h3>مين يقدر يشوفها</h3>
+                <ul class="who">
+                    <li><span>مالك البرنامج</span><span class="state on">دائمًا</span></li>
+                    <li><span>صاحب المحل</span><span class="state off">مخفية افتراضيًا</span></li>
+                    <li><span>الموظف</span><span class="state off">مخفية افتراضيًا</span></li>
+                </ul>
+                <div class="perm-note">الشاشة دي بتاعة مالك البرنامج؛ مش بتظهر لكل المستخدمين ولا في كل الشاشات.</div>
+            </div>
+            <div class="perm-block">
+                <h3>مين يقدر يعدّل المعادلات</h3>
+                <div class="chips" id="editorUsers"></div>
+                <div class="builder-bar">
+                    <select id="userPick" aria-label="اختر مستخدمًا"></select>
+                    <button class="btn-mini" type="button" id="addUserBtn">+ إضافة مستخدم</button>
+                </div>
+                <div class="perm-note">مالك البرنامج دائمًا يقدر يعدّل، وبيضيف مستخدمين محددين بالاسم.</div>
+            </div>
+        </div>
+    </section>
+    </section>
+
+    <!-- ===== تاب: تخطيط الشاشات ===== -->
+    <section class="tab-panel" id="panel-layout" hidden>
+        <div class="card layout-card">
+            <div class="card-head">
+                <h2>تخطيط الشاشات</h2>
+                <span class="count">إخفاء / إظهار · ترتيب · تسمية</span>
+            </div>
+            <div class="layout-body">
+                <div class="lay-bar">
+                    <label for="layScreen">الشاشة:</label>
+                    <select id="layScreen"></select>
+                    <span class="lay-note" id="laySummary">—</span>
+                    <button class="btn-mini" type="button" id="restoreScreenBtn">رجوع للوضع الأصلي</button>
+                </div>
+                <div class="lay-grid">
+                    <div class="lay-col">
+                        <h3>عناصر الشاشة <span class="tag">كل عنصر: ظاهر / مخفي · ترتيب · تسمية</span></h3>
+                        <div id="layItems" class="lay-items"></div>
+                    </div>
+                    <div class="lay-col">
+                        <h3>المعاينة <span class="tag">زي ما هتظهر للعميل</span></h3>
+                        <div class="lay-preview">
+                            <div class="lp-bg" hidden></div>
+                            <div class="lp-content">
+                                <div class="lp-head"><b class="lp-title">—</b><span class="lp-sub">معاينة مباشرة</span></div>
+                                <div class="lp-body"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== تاب: المظهر ===== -->
+    <section class="tab-panel" id="panel-look" hidden>
+        <div class="card layout-card">
+            <div class="card-head">
+                <h2>المظهر</h2>
+                <span class="count">ألوان من باليتات · خلفية صورة · نصوص</span>
+            </div>
+            <div class="layout-body">
+                <div class="lay-bar">
+                    <label for="layScreenLook">الشاشة:</label>
+                    <select id="layScreenLook"></select>
+                    <span class="lay-note" id="lookSummary">—</span>
+                </div>
+                <div class="lay-grid">
+                    <div class="lay-col">
+                        <h3>ألوان الصفحة <span class="tag">باليتات جاهزة — بدون كود</span></h3>
+                        <div id="layPalettes" class="lay-palettes"></div>
+
+                        <h3 class="mt">خلفية الشاشة <span class="tag">صورة + شفافية عشان الكلام يبان</span></h3>
+                        <div class="lay-bg-row">
+                            <input type="file" id="bgFile" accept="image/*" class="bg-file">
+                            <label for="bgOpacity">الشفافية: <b id="bgOpacityVal">35%</b></label>
+                            <input type="range" id="bgOpacity" min="0" max="100" value="35">
+                            <button class="btn-mini danger" type="button" id="bgClearBtn">شيل الصورة</button>
+                        </div>
+
+                        <h3 class="mt">نصوص وعناوين <span class="tag">أضف نص أو عدّل كلامه</span></h3>
+                        <div class="lay-text-add">
+                            <input type="text" id="newText" placeholder="مثال: فاتورة مبيعات — فرع المهندسين">
+                            <button class="btn-mini" type="button" id="addTextBtn">+ إضافة نص</button>
+                        </div>
+                        <div id="layTexts" class="lay-texts"></div>
+                    </div>
+                    <div class="lay-col">
+                        <h3>المعاينة <span class="tag">الألوان والخلفية والنصوص</span></h3>
+                        <div class="lay-preview">
+                            <div class="lp-bg" hidden></div>
+                            <div class="lp-content">
+                                <div class="lp-head"><b class="lp-title">—</b><span class="lp-sub">معاينة مباشرة</span></div>
+                                <div class="lp-body"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== سجل التغييرات (مشترك) ===== -->
+    <section class="card log-card">
+        <div class="card-head">
+            <h2>سجل التغييرات</h2>
+            <span class="count">مين وامتى — وكل سطر بيترجع</span>
+        </div>
+        <div class="log-body">
+            <div id="layLog" class="lay-log"></div>
         </div>
     </section>
 
@@ -668,6 +911,24 @@
             source: 'user',
             conditions: [{ field: 'الوزن', op: '>', value: '10' }],
             tokens: ['fn:if', 'p:(', 'f:weight', 'o:>', 'n:10', 'p:,', 'f:labor', 'o:*', 'n:0.9', 'p:,', 'f:labor', 'p:)'],
+            state: 'on',
+            deps: [],
+            issues: []
+        },
+        {
+            name: 'مصنعية متدرجة',
+            note: 'أضافها المستخدم',
+            field: 'المصنعية',
+            screen: 'الفاتورة',
+            source: 'user',
+            conditions: [{ field: 'نوع العميل', op: '=', value: 'جملة' }],
+            tokens: ['fn:if', 'p:(', 'f:karat', 'o:>=', 'n:21', 'p:,',
+                'fn:if', 'p:(', 'f:weight', 'o:>', 'n:50', 'p:,',
+                    'fn:if', 'p:(', 'f:weight', 'o:>', 'n:80', 'p:,', 'f:labor', 'o:*', 'n:0.75', 'p:,', 'f:labor', 'o:*', 'n:0.8', 'p:)',
+                    'p:,', 'f:labor', 'o:*', 'n:0.85', 'p:)',
+                'p:,',
+                'fn:if', 'p:(', 'f:weight', 'o:>', 'n:10', 'p:,', 'f:labor', 'o:*', 'n:0.9', 'p:,', 'f:labor', 'p:)',
+                'p:)'],
             state: 'on',
             deps: [],
             issues: []
@@ -904,7 +1165,7 @@
         var body = document.getElementById('rulesBody');
         body.innerHTML = RULES.map(function (rule, index) {
             return '<tr' + (ruleHasError(rule) ? ' class="has-error"' : '') + '>' +
-                '<td data-label="اسم القاعدة"><span class="rule-name">' + rule.name + '<small>' + rule.note + '</small></span></td>' +
+                '<td data-label="اسم القاعدة"><span class="rule-name">' + rule.name + (rule.modified ? ' <span class="mod-tag">معدّلة</span>' : '') + '<small>' + rule.note + '</small></span></td>' +
                 '<td data-label="الشاشة"><span class="screen-tag">' + rule.screen + '</span></td>' +
                 '<td data-label="الحقل"><span class="field-tag">' + (rule.field || '—') + '</span></td>' +
                 '<td data-label="الشرط"><span class="cond">' + conditionsText(rule.conditions) + '</span></td>' +
@@ -1059,7 +1320,7 @@
     // ===== محرر المعادلة =====
     var tokens = ['fn:if', 'p:(', 'f:weight', 'o:>', 'n:10', 'p:,', 'f:labor', 'o:*', 'n:0.9', 'p:,', 'f:labor', 'p:)'];
 
-    function renderTokens() {
+    function renderTokens(astOverride) {
         var host = document.getElementById('tokens');
         host.innerHTML = tokens.map(function (t, index) {
             var kind = t.slice(0, t.indexOf(':'));
@@ -1067,6 +1328,203 @@
                 '<button type="button" data-token-del="' + index + '" aria-label="حذف">✕</button></span>';
         }).join('');
         document.getElementById('formulaText').textContent = formulaText(tokens) || '—';
+        renderNested(astOverride);
+        updatePreview();
+    }
+
+    // ===== لو المتداخلة: شجرة ← أجزاء والعكس =====
+    var PREC = { cmp: 1, add: 2, mul: 3 };
+    function opClass(op) {
+        if (['>', '<', '>=', '<=', '='].indexOf(op) !== -1) return 'cmp';
+        if (op === '+' || op === '-') return 'add';
+        return 'mul';
+    }
+
+    function fieldTokenFor(label) {
+        var hit = Object.keys(FIELD_LABELS).filter(function (k) { return FIELD_LABELS[k] === label; })[0];
+        return hit || ('f:' + label);
+    }
+
+    function astToTokens(node, parent, side) {
+        if (!node) return [];
+        if (node.k === 'empty') return ['n:0'];
+        if (node.k === 'num') return ['n:' + node.label];
+        if (node.k === 'field') return [fieldTokenFor(node.label)];
+        if (node.k === 'op') {
+            var inner = astToTokens(node.children[0], node, 'left').concat(['o:' + node.op], astToTokens(node.children[1], node, 'right'));
+            if (parent && parent.k === 'op') {
+                var pc = PREC[opClass(parent.op)];
+                var cc = PREC[opClass(node.op)];
+                if (cc < pc || (cc === pc && side === 'right' && (parent.op === '-' || parent.op === '/'))) {
+                    return ['p:('].concat(inner, ['p:)']);
+                }
+            }
+            return inner;
+        }
+        if (node.k === 'fn') {
+            var out = ['fn:' + node.fn, 'p:('];
+            (node.children || []).forEach(function (child, i) {
+                if (i) out.push('p:,');
+                out = out.concat(astToTokens(child));
+            });
+            out.push('p:)');
+            return out;
+        }
+        return [];
+    }
+
+    function nodeAtPath(ast, path) {
+        var node = ast;
+        for (var i = 0; i < path.length; i++) {
+            if (!node || !node.children) return null;
+            node = node.children[path[i]];
+        }
+        return node;
+    }
+
+    function setAtPath(ast, path, newNode) {
+        if (!path.length) return newNode;
+        var parent = nodeAtPath(ast, path.slice(0, -1));
+        if (!parent || !parent.children) return ast;
+        parent.children[path[path.length - 1]] = newNode;
+        return ast;
+    }
+
+    function isIfNode(node) { return !!node && node.k === 'fn' && node.fn === 'if'; }
+
+    function defaultCond() {
+        var fields = screenFields(currentScreen());
+        var field = fields.indexOf('الوزن') !== -1 ? 'الوزن' : (fields[0] || 'الوزن');
+        return { k: 'op', label: '>', op: '>', children: [{ k: 'field', label: field }, { k: 'num', label: '10' }] };
+    }
+
+    // عمق التداخل = أطول سلسلة «لو» جوه بعض
+    function nestingDepth(node) {
+        if (!node) return 0;
+        if (isIfNode(node)) {
+            return 1 + Math.max(nestingDepth(node.children[1]), nestingDepth(node.children[2]));
+        }
+        var best = 0;
+        (node.children || []).forEach(function (c) { best = Math.max(best, nestingDepth(c)); });
+        return best;
+    }
+
+    var MAX_DEPTH = 4;
+
+    function nestingProblems(ast) {
+        var out = [];
+        var depth = nestingDepth(ast);
+        if (depth > MAX_DEPTH) {
+            out.push('التداخل وصل ' + depth + ' مستويات — الحد المنطقي ' + MAX_DEPTH + '. المستويات الأعمق مش هتتنفذ، اختصر الشجرة.');
+        }
+        function walk(node, level) {
+            if (!node) return;
+            if (node.k === 'empty') return;
+            if (isIfNode(node)) {
+                var cond = node.children[0];
+                if (!cond || cond.k === 'empty') out.push('مستوى «لو» رقم ' + level + ' من غير شرط — لازم تحدد الشرط.');
+                if (!node.children[1] || node.children[1].k === 'empty') out.push('فرع «لو صح» في المستوى ' + level + ' من غير نتيجة — محتاج رقم أو حقل أو معادلة.');
+                if (!node.children[2] || node.children[2].k === 'empty') out.push('فرع «لو غلط» في المستوى ' + level + ' من غير نتيجة — محتاج رقم أو حقل أو مستوى «وإلا لو».');
+                walk(node.children[1], level + 1);
+                walk(node.children[2], level + 1);
+                return;
+            }
+            (node.children || []).forEach(function (c) { walk(c, level); });
+        }
+        walk(ast, 1);
+        return out;
+    }
+
+    function condEditorHtml(node, pathKey) {
+        if (node && node.k === 'op' && opClass(node.op) === 'cmp' &&
+            node.children[0] && node.children[0].k === 'field' && node.children[1] && node.children[1].k === 'num') {
+            var field = node.children[0].label;
+            var fields = screenFields(currentScreen()).slice();
+            if (fields.indexOf(field) === -1) fields.push(field);
+            return '<select data-nf-path="' + pathKey + '" data-nf-role="condfield">' +
+                fields.map(function (f) { return '<option' + (f === field ? ' selected' : '') + '>' + f + '</option>'; }).join('') + '</select>' +
+                '<select data-nf-path="' + pathKey + '" data-nf-role="condop">' +
+                ['>', '<', '≥', '≤', '='].map(function (o) { return '<option value="' + o + '"' + (o === node.op ? ' selected' : '') + '>' + o + '</option>'; }).join('') + '</select>' +
+                '<input data-nf-path="' + pathKey + '" data-nf-role="condval" value="' + node.children[1].label + '" inputmode="decimal">';
+        }
+        return '<span class="nf-note">الشرط: ' + (node ? exprText(node) : '—') + ' (مركّب — عدّله من أجزاء المعادلة)</span>';
+    }
+
+    function exprText(node) {
+        if (!node) return '—';
+        if (node.k === 'empty') return '(فاضي)';
+        return formulaText(astToTokens(node));
+    }
+
+    function branchHtml(node, path, label, labelClass) {
+        var key = path.join(',');
+        var addBtn = '<button class="nf-add" type="button" data-nf-add="' + key + '">+ مستوى «لو» جوه الفرع ده</button>';
+        if (isIfNode(node)) {
+            return '<div class="nf-branch"><div class="nf-branch-head"><span class="nf-label ' + labelClass + '">' + label + '</span>' + addBtn + '</div>' +
+                '<div class="nf-branch-body">' + ifChainHtml(node, path, 'nested') + '</div></div>';
+        }
+        var empty = !node || node.k === 'empty';
+        return '<div class="nf-branch"><div class="nf-branch-head"><span class="nf-label ' + labelClass + '">' + label + '</span>' + addBtn + '</div>' +
+            '<div class="nf-branch-body"><span class="nf-expr' + (empty ? ' empty' : '') + '">' + exprText(node) + '</span></div></div>';
+    }
+
+    // سلسلة لو / وإلا لو / وإلا
+    function ifChainHtml(node, path, kind) {
+        var isRoot = kind === 'root';
+        var badgeText = isRoot ? 'لو' : (kind === 'elseif' ? 'وإلا لو' : 'لو جوه الفرع');
+        var badgeClass = isRoot ? '' : (kind === 'elseif' ? ' alt' : ' else');
+        var html = '<div class="nf-level' + (isRoot ? ' nf-root' : ' nf-inner') + '">';
+        html += '<div class="nf-head"><span class="nf-badge' + badgeClass + '">' + badgeText + '</span>' +
+            condEditorHtml(node.children[0], path.join(',') + ',0') + '</div>';
+        html += '<div class="nf-branches">';
+        html += branchHtml(node.children[1], path.concat([1]), 'لو الشرط صح', 'yes');
+        if (isIfNode(node.children[2])) {
+            html += ifChainHtml(node.children[2], path.concat([2]), 'elseif');
+        } else {
+            html += branchHtml(node.children[2], path.concat([2]), 'وإلا (لو الشرط غلط)', 'no');
+        }
+        html += '</div></div>';
+        return html;
+    }
+
+    function renderNested(astOverride) {
+        var host = document.getElementById('nestedTree');
+        var errsHost = document.getElementById('nestedErrs');
+        var depthEl = document.getElementById('nestedDepth');
+        if (!host) return;
+        var ast = astOverride || null;
+        if (!ast) try {
+            ast = parseFormula(tokens);
+        } catch (err) {
+            host.innerHTML = '<div class="tree-empty">المعادلة مش مكتملة — كمّل الأجزاء الأول عشان تضيف مستويات «لو».</div>';
+            errsHost.innerHTML = '';
+            if (depthEl) depthEl.textContent = '—';
+            return;
+        }
+        currentAst = ast;
+        if (isIfNode(ast)) {
+            host.innerHTML = ifChainHtml(ast, [], 'root');
+        } else {
+            host.innerHTML = '<div class="nf-level"><div class="nf-head"><span class="nf-badge else">معادلة بسيطة</span>' +
+                '<span class="nf-expr">' + exprText(ast) + '</span></div>' +
+                '<button class="nf-add" type="button" data-nf-add="">+ حوّلها لـ «لو» بمستوى جديد</button></div>';
+        }
+        var depth = nestingDepth(ast);
+        if (depthEl) depthEl.textContent = 'عمق التداخل: ' + depth + ' مستوى (الحد ' + MAX_DEPTH + ')';
+        var problems = nestingProblems(ast);
+        var shown = problems.slice(0, 3);
+        errsHost.innerHTML = problems.length
+            ? shown.map(function (msg) { return '<div class="nest-err">⛔ ' + msg + '</div>'; }).join('') +
+              (problems.length > shown.length ? '<div class="nf-note">و' + (problems.length - shown.length) + ' رسالة تانية — اتصحح اللي فوق الأول.</div>' : '')
+            : '<div class="nest-ok">✓ التداخل سليم — كل شرط ليه نتيجة، والعمق ' + depth + ' مستوى.</div>';
+    }
+
+    var currentAst = null;
+
+    function applyAst(ast) {
+        currentAst = ast;
+        tokens = astToTokens(ast);
+        renderTokens(ast);
         updatePreview();
     }
 
@@ -1274,9 +1732,12 @@
 
     var AR_NUM = ['١', '٢', '٣', '٤', '٥', '٦'];
 
-    function argCaption(parent, i) {
+    function argCaption(parent, i, child) {
         if (parent.k === 'fn') {
-            if (parent.fn === 'if') return ['الشرط', 'لو الشرط صح', 'لو الشرط غلط'][i] || ('جزء ' + (AR_NUM[i] || i + 1));
+            if (parent.fn === 'if') {
+                if (i === 2 && child && child.k === 'fn' && child.fn === 'if') return 'وإلا لو';
+                return ['الشرط', 'لو الشرط صح', 'وإلا (لو الشرط غلط)'][i] || ('جزء ' + (AR_NUM[i] || i + 1));
+            }
             if (parent.fn === 'pct') return ['القيمة', 'النسبة ٪'][i] || ('جزء ' + (AR_NUM[i] || i + 1));
             return 'جزء ' + (AR_NUM[i] || (i + 1));
         }
@@ -1292,6 +1753,10 @@
     function formulaNodeHtml(node, caption) {
         var cls = 'tbox t-' + node.k;
         var cap = caption ? '<span class="tcap">' + caption + '</span>' : '';
+        if (node.k === 'empty') {
+            cls = 'tbox t-bad';
+            cap = '<span class="tcap">' + (caption ? caption + ' — ' : '') + 'فرع من غير نتيجة</span>';
+        }
         if (node.k === 'field') {
             var broken = brokenRuleForField(node.label);
             if (broken) {
@@ -1302,7 +1767,7 @@
         var kids = '';
         if (node.children && node.children.length) {
             kids = '<div class="tkids">' + node.children.map(function (child, i) {
-                return '<div class="tnode">' + formulaNodeHtml(child, argCaption(node, i)) + '</div>';
+                return '<div class="tnode">' + formulaNodeHtml(child, argCaption(node, i, child)) + '</div>';
             }).join('') + '</div>';
         }
         return '<div class="' + cls + '">' + node.label + cap + '</div>' + kids;
@@ -1477,6 +1942,334 @@
         }
     }
 
+    // ===== تخطيط الشاشات =====
+    var PALETTES = [
+        { id: 'gold', name: 'الذهبي (الحالي)', bg: '#F1F5F9', card: '#FFFFFF', accent: '#D4AF37', ink: '#0B1D3A', btn: 'linear-gradient(180deg,#F1DC9A,#B8912A)', btnInk: '#000000' },
+        { id: 'royal', name: 'أزرق ملكي', bg: '#EEF3FB', card: '#FFFFFF', accent: '#1D4ED8', ink: '#0B1D3A', btn: 'linear-gradient(180deg,#93B4F5,#1D4ED8)', btnInk: '#FFFFFF' },
+        { id: 'emerald', name: 'أخضر زمردي', bg: '#ECFDF5', card: '#FFFFFF', accent: '#047857', ink: '#052E23', btn: 'linear-gradient(180deg,#6EE7B7,#047857)', btnInk: '#052E23' },
+        { id: 'slate', name: 'رمادي حديث', bg: '#F1F5F9', card: '#FFFFFF', accent: '#334155', ink: '#0F172A', btn: 'linear-gradient(180deg,#CBD5E1,#334155)', btnInk: '#FFFFFF' },
+        { id: 'violet', name: 'بنفسجي', bg: '#F5F3FF', card: '#FFFFFF', accent: '#6D28D9', ink: '#2E1065', btn: 'linear-gradient(180deg,#C4B5FD,#6D28D9)', btnInk: '#FFFFFF' }
+    ];
+
+    function shortScreen(key) { return String(key || '').replace(/\s*\(.*\)\s*/, ''); }
+
+    function defaultLayout(screenKey) {
+        var fields = SCREENS[screenKey] || [];
+        var items = [
+            { label: 'كارت الملخص', type: 'كارت', visible: true },
+            { label: 'جدول ' + shortScreen(screenKey), type: 'كارت', visible: true }
+        ];
+        fields.forEach(function (f) { items.push({ label: 'خانة ' + f, type: 'خانة', visible: true }); });
+        items.push({ label: 'زر حفظ', type: 'زر', visible: true });
+        items.push({ label: 'زر طباعة', type: 'زر', visible: true });
+        items.push({ label: 'زر إضافة سطر', type: 'زر', visible: true });
+        return { items: items, palette: 'gold', bg: null, bgOpacity: 35, texts: [{ text: 'فاتورة مبيعات' }] };
+    }
+
+    var LAYOUT = {};
+    var CHANGES = [];
+    var editingIndex = null;
+    var ORIGINAL_RULES = null;
+
+    function layoutFor(screenKey) {
+        if (!LAYOUT[screenKey]) LAYOUT[screenKey] = defaultLayout(screenKey);
+        return LAYOUT[screenKey];
+    }
+
+    function snapshotLayout(screenKey) { return JSON.parse(JSON.stringify(layoutFor(screenKey))); }
+
+    function nowText() {
+        var d = new Date();
+        var hh = String(d.getHours()).padStart(2, '0');
+        var mm = String(d.getMinutes()).padStart(2, '0');
+        return hh + ':' + mm;
+    }
+
+    function logChange(what, undo) {
+        CHANGES.unshift({ who: 'عادل (مالك البرنامج)', at: nowText(), what: what, undo: undo });
+        renderChanges();
+    }
+
+    function renderChanges() {
+        var host = document.getElementById('layLog');
+        if (!host) return;
+        if (!CHANGES.length) { host.innerHTML = '<div class="lay-empty">مفيش تغييرات لسه — أي تغيير هنا بيتسجل وبيترجع.</div>'; return; }
+        host.innerHTML = CHANGES.map(function (c, i) {
+            return '<div class="lay-log-item"><div class="ll-main"><b>' + c.what + '</b>' +
+                '<span class="ll-meta">' + c.who + ' · ' + c.at + '</span></div>' +
+                '<button class="btn-mini" type="button" data-undo="' + i + '">ترجيع</button></div>';
+        }).join('');
+    }
+
+    function currentLayoutScreen() { return document.getElementById('layScreen').value; }
+
+    function renderLayout() {
+        var screenKey = currentLayoutScreen();
+        if (!screenKey) return;
+        var lay = layoutFor(screenKey);
+        var host = document.getElementById('layItems');
+        host.innerHTML = lay.items.map(function (it, i) {
+            return '<div class="lay-item' + (it.visible ? '' : ' is-hidden') + '">' +
+                '<span class="li-type ' + it.type + '">' + it.type + '</span>' +
+                '<input class="li-name" data-li-name="' + i + '" value="' + it.label.replace(/"/g, '&quot;') + '">' +
+                '<span class="li-actions">' +
+                    '<button class="btn-mini" type="button" data-li-up="' + i + '"' + (i === 0 ? ' disabled' : '') + ' aria-label="لأعلى">▲</button>' +
+                    '<button class="btn-mini" type="button" data-li-down="' + i + '"' + (i === lay.items.length - 1 ? ' disabled' : '') + ' aria-label="لأسفل">▼</button>' +
+                    '<button class="btn-mini' + (it.visible ? '' : ' danger') + '" type="button" data-li-toggle="' + i + '">' + (it.visible ? 'ظاهر' : 'مخفي') + '</button>' +
+                '</span></div>';
+        }).join('');
+
+        var hidden = lay.items.filter(function (i) { return !i.visible; }).length;
+        document.getElementById('laySummary').textContent = lay.items.length + ' عنصر · ' + hidden + ' مخفي · ' + (PALETTES.filter(function (p) { return p.id === lay.palette; })[0] || PALETTES[0]).name;
+
+        var pal = document.getElementById('layPalettes');
+        pal.innerHTML = PALETTES.map(function (p) {
+            return '<button class="pal-chip' + (p.id === lay.palette ? ' on' : '') + '" type="button" data-pal="' + p.id + '">' +
+                '<span class="pal-swatches"><i style="background:' + p.accent + '"></i><i style="background:' + p.bg + '"></i><i style="background:' + p.ink + '"></i></span>' +
+                p.name + '</button>';
+        }).join('');
+
+        var texts = document.getElementById('layTexts');
+        texts.innerHTML = lay.texts.length ? lay.texts.map(function (t, i) {
+            return '<div class="lay-text-item"><input data-text-edit="' + i + '" value="' + t.text.replace(/"/g, '&quot;') + '">' +
+                '<button class="btn-mini danger" type="button" data-text-del="' + i + '">حذف</button></div>';
+        }).join('') : '<div class="lay-empty">مفيش نصوص — ضيف نص من فوق.</div>';
+
+        var op = document.getElementById('bgOpacity');
+        op.value = lay.bgOpacity;
+        document.getElementById('bgOpacityVal').textContent = lay.bgOpacity + '%';
+
+        var lookSel = document.getElementById('layScreenLook');
+        if (lookSel && lookSel.value !== screenKey) lookSel.value = screenKey;
+        var lookSum = document.getElementById('lookSummary');
+        if (lookSum) lookSum.textContent = shortScreen(screenKey) + ' · ' + (PALETTES.filter(function (p) { return p.id === lay.palette; })[0] || PALETTES[0]).name +
+            (lay.bg ? ' · صورة خلفية ' + lay.bgOpacity + '%' : ' · بدون صورة');
+        renderPreview();
+    }
+
+    function renderPreview() {
+        var screenKey = currentLayoutScreen();
+        if (!screenKey) return;
+        var lay = layoutFor(screenKey);
+        var p = PALETTES.filter(function (x) { return x.id === lay.palette; })[0] || PALETTES[0];
+        Array.prototype.forEach.call(document.querySelectorAll('.lay-preview'), function (wrap) {
+            wrap.style.background = p.bg;
+            wrap.style.borderColor = p.accent;
+            var bg = wrap.querySelector('.lp-bg');
+            if (lay.bg) {
+                bg.style.backgroundImage = 'url(' + lay.bg + ')';
+                bg.style.opacity = (lay.bgOpacity / 100);
+                bg.hidden = false;
+            } else {
+                bg.hidden = true;
+            }
+            var title = wrap.querySelector('.lp-title');
+            title.textContent = lay.texts.length ? lay.texts[0].text : shortScreen(screenKey);
+            title.style.color = p.ink;
+            var chips = lay.items.filter(function (i) { return i.visible; }).map(function (i) {
+                var cls = i.type === 'زر' ? 'lp-btn' : (i.type === 'خانة' ? 'lp-field' : 'lp-card');
+                var style = i.type === 'زر'
+                    ? 'background:' + p.btn + ';color:' + p.btnInk + ';border-color:' + p.accent
+                    : 'background:' + p.card + ';color:' + p.ink + ';border-color:' + p.accent + '66';
+                return '<span class="' + cls + '" style="' + style + '">' + i.label + '</span>';
+            }).join('');
+            var extraTexts = lay.texts.slice(1).map(function (t) {
+                return '<div class="lp-text" style="color:' + p.ink + '">' + t.text + '</div>';
+            }).join('');
+            wrap.querySelector('.lp-body').innerHTML = chips + extraTexts;
+        });
+    }
+
+    function setLayoutAndRender(screenKey, snap) {
+        LAYOUT[screenKey] = snap;
+        renderLayout();
+    }
+
+    // تبديل تابات الشاشة
+    function switchPanel(name) {
+        Array.prototype.forEach.call(document.querySelectorAll('.big-tab'), function (t) {
+            var on = t.getAttribute('data-panel') === name;
+            t.classList.toggle('on', on);
+            t.setAttribute('aria-selected', on ? 'true' : 'false');
+        });
+        ['rules', 'layout', 'look', 'perms'].forEach(function (n) {
+            var panel = document.getElementById('panel-' + n);
+            if (panel) panel.hidden = n !== name;
+        });
+        if (name === 'layout' || name === 'look') renderLayout();
+    }
+
+    Array.prototype.forEach.call(document.querySelectorAll('.big-tab'), function (tab) {
+        tab.addEventListener('click', function () { switchPanel(tab.getAttribute('data-panel')); });
+    });
+
+    // أحداث تخطيط الشاشات
+    document.getElementById('layScreen').addEventListener('change', function (event) {
+        var lookSel = document.getElementById('layScreenLook');
+        if (lookSel) lookSel.value = event.target.value;
+        renderLayout();
+    });
+    document.getElementById('layScreenLook').addEventListener('change', function (event) {
+        document.getElementById('layScreen').value = event.target.value;
+        renderLayout();
+    });
+
+    document.getElementById('layItems').addEventListener('click', function (event) {
+        var screenKey = currentLayoutScreen();
+        var lay = layoutFor(screenKey);
+        var up = event.target.getAttribute('data-li-up');
+        var down = event.target.getAttribute('data-li-down');
+        var toggle = event.target.getAttribute('data-li-toggle');
+        if (up !== null) {
+            var i = Number(up);
+            if (i > 0) {
+                var before = snapshotLayout(screenKey);
+                var tmp = lay.items[i - 1]; lay.items[i - 1] = lay.items[i]; lay.items[i] = tmp;
+                renderLayout();
+                logChange('ترتيب: «' + lay.items[i - 1].label + '» طلع فوق في ' + shortScreen(screenKey), function () { setLayoutAndRender(screenKey, before); });
+            }
+        }
+        if (down !== null) {
+            var j = Number(down);
+            if (j < lay.items.length - 1) {
+                var before2 = snapshotLayout(screenKey);
+                var tmp2 = lay.items[j + 1]; lay.items[j + 1] = lay.items[j]; lay.items[j] = tmp2;
+                renderLayout();
+                logChange('ترتيب: «' + lay.items[j + 1].label + '» نزل تحت في ' + shortScreen(screenKey), function () { setLayoutAndRender(screenKey, before2); });
+            }
+        }
+        if (toggle !== null) {
+            var k = Number(toggle);
+            var before3 = snapshotLayout(screenKey);
+            var item = lay.items[k];
+            item.visible = !item.visible;
+            renderLayout();
+            logChange((item.visible ? 'إظهار «' : 'إخفاء «') + item.label + '» في ' + shortScreen(screenKey), function () { setLayoutAndRender(screenKey, before3); });
+        }
+    });
+
+    document.getElementById('layItems').addEventListener('change', function (event) {
+        var idx = event.target.getAttribute('data-li-name');
+        if (idx === null) return;
+        var screenKey = currentLayoutScreen();
+        var lay = layoutFor(screenKey);
+        var item = lay.items[Number(idx)];
+        var newName = (event.target.value || '').trim();
+        if (!newName || newName === item.label) { event.target.value = item.label; return; }
+        var before = snapshotLayout(screenKey);
+        var oldName = item.label;
+        item.label = newName;
+        renderLayout();
+        logChange('إعادة تسمية «' + oldName + '» لـ «' + newName + '» في ' + shortScreen(screenKey), function () { setLayoutAndRender(screenKey, before); });
+    });
+
+    document.getElementById('layPalettes').addEventListener('click', function (event) {
+        var btn = event.target.closest('[data-pal]');
+        if (!btn) return;
+        var screenKey = currentLayoutScreen();
+        var lay = layoutFor(screenKey);
+        var id = btn.getAttribute('data-pal');
+        if (lay.palette === id) return;
+        var before = snapshotLayout(screenKey);
+        lay.palette = id;
+        renderLayout();
+        var name = (PALETTES.filter(function (p) { return p.id === id; })[0] || {}).name || id;
+        logChange('ألوان ' + shortScreen(screenKey) + ' بقت «' + name + '»', function () { setLayoutAndRender(screenKey, before); });
+    });
+
+    document.getElementById('bgFile').addEventListener('change', function (event) {
+        var file = event.target.files && event.target.files[0];
+        if (!file) return;
+        var screenKey = currentLayoutScreen();
+        var before = snapshotLayout(screenKey);
+        var reader = new FileReader();
+        reader.onload = function () {
+            layoutFor(screenKey).bg = reader.result;
+            renderLayout();
+            logChange('صورة خلفية لشاشة ' + shortScreen(screenKey) + ' (' + file.name + ')', function () { setLayoutAndRender(screenKey, before); });
+        };
+        reader.readAsDataURL(file);
+    });
+
+    document.getElementById('bgOpacity').addEventListener('input', function (event) {
+        var screenKey = currentLayoutScreen();
+        layoutFor(screenKey).bgOpacity = Number(event.target.value);
+        document.getElementById('bgOpacityVal').textContent = event.target.value + '%';
+        renderPreview();
+    });
+
+    document.getElementById('bgOpacity').addEventListener('change', function (event) {
+        var screenKey = currentLayoutScreen();
+        var val = Number(event.target.value);
+        logChange('شفافية خلفية ' + shortScreen(screenKey) + ' بقت ' + val + '%', function () {
+            layoutFor(screenKey).bgOpacity = 35;
+            renderLayout();
+        });
+    });
+
+    document.getElementById('bgClearBtn').addEventListener('click', function () {
+        var screenKey = currentLayoutScreen();
+        var lay = layoutFor(screenKey);
+        if (!lay.bg) return;
+        var before = snapshotLayout(screenKey);
+        lay.bg = null;
+        renderLayout();
+        logChange('شيل صورة خلفية ' + shortScreen(screenKey), function () { setLayoutAndRender(screenKey, before); });
+    });
+
+    document.getElementById('addTextBtn').addEventListener('click', function () {
+        var input = document.getElementById('newText');
+        var text = (input.value || '').trim();
+        if (!text) return;
+        var screenKey = currentLayoutScreen();
+        var before = snapshotLayout(screenKey);
+        layoutFor(screenKey).texts.push({ text: text });
+        input.value = '';
+        renderLayout();
+        logChange('إضافة نص «' + text + '» في ' + shortScreen(screenKey), function () { setLayoutAndRender(screenKey, before); });
+    });
+
+    document.getElementById('layTexts').addEventListener('click', function (event) {
+        var idx = event.target.getAttribute('data-text-del');
+        if (idx === null) return;
+        var screenKey = currentLayoutScreen();
+        var before = snapshotLayout(screenKey);
+        var removed = layoutFor(screenKey).texts.splice(Number(idx), 1)[0];
+        renderLayout();
+        logChange('حذف نص «' + removed.text + '» من ' + shortScreen(screenKey), function () { setLayoutAndRender(screenKey, before); });
+    });
+
+    document.getElementById('layTexts').addEventListener('change', function (event) {
+        var idx = event.target.getAttribute('data-text-edit');
+        if (idx === null) return;
+        var screenKey = currentLayoutScreen();
+        var before = snapshotLayout(screenKey);
+        var item = layoutFor(screenKey).texts[Number(idx)];
+        var oldText = item.text;
+        item.text = (event.target.value || '').trim() || oldText;
+        renderLayout();
+        logChange('تغيير نص «' + oldText + '» لـ «' + item.text + '»', function () { setLayoutAndRender(screenKey, before); });
+    });
+
+    document.getElementById('restoreScreenBtn').addEventListener('click', function () {
+        var screenKey = currentLayoutScreen();
+        var before = snapshotLayout(screenKey);
+        LAYOUT[screenKey] = defaultLayout(screenKey);
+        renderLayout();
+        logChange('رجوع شاشة ' + shortScreen(screenKey) + ' للوضع الأصلي', function () { setLayoutAndRender(screenKey, before); });
+    });
+
+    document.getElementById('layLog').addEventListener('click', function (event) {
+        var idx = event.target.getAttribute('data-undo');
+        if (idx === null) return;
+        var change = CHANGES[Number(idx)];
+        if (!change) return;
+        change.undo();
+        CHANGES.splice(Number(idx), 1);
+        renderChanges();
+        showNotice('ok', 'تم ترجيع التغيير: ' + change.what);
+    });
+
     // ===== الأحداث =====
     document.getElementById('ruleScreen').addEventListener('change', refreshScreenUi);
     Array.prototype.forEach.call(document.querySelectorAll('.ttab'), function (tab) {
@@ -1528,6 +2321,55 @@
         if (EDIT_USERS.indexOf(name) === -1) EDIT_USERS.push(name);
         renderPermissions();
         showNotice('ok', 'تم منح «' + name + '» صلاحية تعديل المعادلات.');
+    });
+
+    // إضافة مستوى «لو» جوه فرع (أو تحويل المعادلة البسيطة لـ لو)
+    document.getElementById('nestedTree').addEventListener('click', function (event) {
+        var btn = event.target.closest('[data-nf-add]');
+        if (!btn || !currentAst) return;
+        var key = btn.getAttribute('data-nf-add');
+        var path = key ? key.split(',').map(Number) : [];
+        var target = path.length ? nodeAtPath(currentAst, path) : currentAst;
+        var newIf = {
+            k: 'fn', fn: 'if', label: 'لو',
+            children: [defaultCond(), target || { k: 'empty' }, { k: 'empty' }]
+        };
+        applyAst(setAtPath(currentAst, path, newIf));
+        showNotice('ok', 'تمت إضافة مستوى «لو» جوه الفرع — املأ الشرط والنتيجة، والشجرة هتترسم على طول.');
+    });
+
+    document.getElementById('addIfBtn').addEventListener('click', function () {
+        if (!currentAst) return;
+        applyAst({ k: 'fn', fn: 'if', label: 'لو', children: [defaultCond(), currentAst, { k: 'empty' }] });
+        showNotice('ok', 'اتضاف مستوى «لو» جديد حوالين المعادلة.');
+    });
+
+    document.getElementById('nestedTree').addEventListener('change', function (event) {
+        var pathKey = event.target.getAttribute('data-nf-path');
+        var role = event.target.getAttribute('data-nf-role');
+        if (pathKey === null || !role || !currentAst) return;
+        var path = pathKey.split(',').map(Number);
+        var cond = nodeAtPath(currentAst, path);
+        if (!cond || !cond.children) return;
+        if (role === 'condfield') cond.children[0] = { k: 'field', label: event.target.value };
+        if (role === 'condop') {
+            var rawOp = { '≥': '>=', '≤': '<=', '>': '>', '<': '<', '=': '=' }[event.target.value] || event.target.value;
+            cond.op = rawOp;
+            cond.label = OP_TEXT[rawOp] || rawOp;
+        }
+        if (role === 'condval') cond.children[1] = { k: 'num', label: event.target.value || '0' };
+        applyAst(currentAst);
+    });
+
+    document.getElementById('nestedTree').addEventListener('input', function (event) {
+        if (event.target.getAttribute('data-nf-role') !== 'condval' || !currentAst) return;
+        var path = event.target.getAttribute('data-nf-path').split(',').map(Number);
+        var cond = nodeAtPath(currentAst, path);
+        if (!cond || !cond.children) return;
+        cond.children[1] = { k: 'num', label: event.target.value || '0' };
+        tokens = astToTokens(currentAst);
+        document.getElementById('formulaText').textContent = formulaText(tokens) || '—';
+        updatePreview();
     });
 
     document.getElementById('addCondBtn').addEventListener('click', function () {
@@ -1597,6 +2439,9 @@
         }
         if (editIndex !== null) {
             var rule = RULES[Number(editIndex)];
+            editingIndex = Number(editIndex);
+            switchPanel('rules');
+            document.getElementById('progBanner').hidden = rule.source !== 'program';
             document.getElementById('editorTitle').textContent = 'تعديل القاعدة: ' + rule.name;
             document.getElementById('ruleName').value = rule.name;
             var screenKey = SCREEN_KEYS.find(function (k) { return k === rule.screen || k.replace(/\s*\(.*\)\s*/, '') === rule.screen; }) || SCREEN_KEYS[0];
@@ -1615,7 +2460,33 @@
         }
     });
 
+    document.getElementById('revertProgBtn').addEventListener('click', function () {
+        if (editingIndex === null || !ORIGINAL_RULES) return;
+        var rule = RULES[editingIndex];
+        var original = ORIGINAL_RULES.filter(function (r) { return r.name === rule.name; })[0] ||
+            ORIGINAL_RULES.filter(function (r) { return r.field === rule.field && r.screen === rule.screen; })[0];
+        if (!original) { showNotice('err', 'مفيش نسخة أصلية محفوظة للقاعدة دي.'); return; }
+        var beforeTokens = rule.tokens.slice();
+        rule.tokens = original.tokens.slice();
+        rule.conditions = JSON.parse(JSON.stringify(original.conditions || []));
+        rule.modified = false;
+        tokens = rule.tokens.slice();
+        conditions = rule.conditions.map(function (c) { return { field: c.field, op: c.op, value: c.value, join: c.join || 'and' }; });
+        renderConditions();
+        renderTokens();
+        renderRules();
+        logChange('رجوع «' + rule.name + '» للنسخة الأصلية', function () {
+            rule.tokens = beforeTokens;
+            rule.modified = true;
+            renderRules();
+        });
+        showNotice('ok', 'رجعت «' + rule.name + '» للنسخة الأصلية.');
+    });
+
     document.getElementById('newRuleBtn').addEventListener('click', function () {
+        switchPanel('rules');
+        editingIndex = null;
+        document.getElementById('progBanner').hidden = true;
         document.getElementById('editorTitle').textContent = 'قاعدة جديدة';
         document.getElementById('ruleName').value = '';
         refreshScreenUi();
@@ -1634,6 +2505,42 @@
         // معاينة فقط: لا حفظ ولا اتصال بأي بيانات
         var nameEl = document.getElementById('ruleName');
         var name = (nameEl.value || '').trim() || 'قاعدة بدون اسم';
+        if (editingIndex !== null && RULES[editingIndex]) {
+            var target = RULES[editingIndex];
+            var beforeTokens = target.tokens.slice();
+            var beforeConds = JSON.parse(JSON.stringify(target.conditions || []));
+            var beforeName = target.name;
+            var beforeState = target.state;
+            target.name = name;
+            target.field = document.getElementById('ruleField').value;
+            target.conditions = conditions.slice();
+            target.tokens = tokens.slice();
+            target.state = document.getElementById('ruleState').value;
+            if (target.source === 'program') {
+                target.modified = true;
+                document.getElementById('progBanner').hidden = false;
+                logChange('تعديل معادلة البرنامج «' + beforeName + '» — نسخة جديدة والأصل محفوظ', function () {
+                    target.tokens = beforeTokens;
+                    target.conditions = beforeConds;
+                    target.name = beforeName;
+                    target.state = beforeState;
+                    target.modified = false;
+                    renderRules();
+                });
+                showNotice('ok', 'اتحفظت نسخة جديدة من «' + name + '» — الأصل محفوظ وتقدر ترجع له من البانر أو من سجل التغييرات.');
+            } else {
+                logChange('تعديل القاعدة «' + beforeName + '»', function () {
+                    target.tokens = beforeTokens;
+                    target.conditions = beforeConds;
+                    target.name = beforeName;
+                    target.state = beforeState;
+                    renderRules();
+                });
+                showNotice('ok', 'اتعدلت «' + name + '».');
+            }
+            renderRules();
+            return;
+        }
         RULES.push({
             name: name,
             note: 'أُضيفت في هذه المعاينة (تجريبي)',
@@ -1657,6 +2564,13 @@
     renderRules();
     renderConditions();
     renderTokens();
+
+    ORIGINAL_RULES = JSON.parse(JSON.stringify(RULES));
+    var layScreenSel = document.getElementById('layScreen');
+    fillSelect(layScreenSel, SCREEN_KEYS, SCREEN_KEYS[0]);
+    fillSelect(document.getElementById('layScreenLook'), SCREEN_KEYS, SCREEN_KEYS[0]);
+    renderLayout();
+    renderChanges();
 })();
 </script>
 </body>
