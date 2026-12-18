@@ -93,6 +93,14 @@
     table.rules tr:last-child td { border-bottom: 0; }
     .rule-name { font-weight: 900; color: #0F172A; }
     .rule-name small { display: block; font-weight: 700; color: var(--slate-400); font-size: .68rem; margin-top: .15rem; }
+    .src-tag { display: inline-flex; align-items: center; gap: .25rem; font-size: .68rem; font-weight: 900; border-radius: .45rem; padding: .1rem .45rem; border: 1px solid; white-space: nowrap; }
+    .src-tag.program { color: #78350F; background: #FFFBEB; border-color: #FCD34D; }
+    .src-tag.user { color: #1E3A8A; background: #EFF6FF; border-color: #BFDBFE; }
+    .notice { display: flex; align-items: flex-start; gap: .5rem; margin-bottom: 1rem; border-radius: .8rem; padding: .7rem .9rem; font-size: .8rem; font-weight: 800; line-height: 1.8; }
+    .notice[hidden] { display: none; }
+    .notice.err { color: #7F1D1D; background: #FEF2F2; border: 1px solid #FCA5A5; }
+    .notice.ok { color: #14532D; background: #F0FDF4; border: 1px solid #86EFAC; }
+    .notice button { margin-inline-start: auto; border: 0; background: transparent; color: inherit; font-weight: 900; cursor: pointer; font-size: .95rem; line-height: 1; }
     .field-tag { display: inline-block; font-size: .7rem; font-weight: 800; color: #065F46; background: #ECFDF5; border: 1px solid #A7F3D0; border-radius: .5rem; padding: .1rem .45rem; white-space: nowrap; }
     .screen-tag { display: inline-block; font-size: .7rem; font-weight: 800; color: #1E3A8A; background: #EFF6FF; border: 1px solid #BFDBFE; border-radius: .5rem; padding: .1rem .45rem; white-space: nowrap; }
     .formula { font-family: 'Consolas', 'Courier New', monospace; direction: rtl; unicode-bidi: plaintext; font-size: .76rem; font-weight: 700; color: #0F172A; background: #F8FAFC; border: 1px dashed #CBD5E1; border-radius: .5rem; padding: .3rem .5rem; display: inline-block; max-width: 100%; }
@@ -231,7 +239,7 @@
     <div class="page-head">
         <div>
             <h1>قواعد المعادلات</h1>
-            <p class="hint">قواعد تحكم حساب الحقول في كل الشاشات. <b>القواعد تشتغل على كل الشاشات، وأي شاشة جديدة تتضاف للقائمة تلقائيًا.</b></p>
+            <p class="hint">كل معادلات البرنامج معروضة هنا بالعربي — الأصلية شغالة ومتربطة زي ما هي، واليوزر يضيف قواعد جديدة من القوايم. <b>القواعد تشتغل على كل الشاشات، وأي شاشة جديدة تتضاف للقائمة تلقائيًا.</b></p>
         </div>
         <button class="btn-3d" id="newRuleBtn" type="button">+ قاعدة جديدة</button>
     </div>
@@ -248,6 +256,11 @@
         <div class="v-list" id="vList"></div>
     </section>
 
+    <div class="notice" id="notice" hidden>
+        <span id="noticeText"></span>
+        <button type="button" id="noticeClose" aria-label="إغلاق">✕</button>
+    </div>
+
     <!-- جدول القواعد -->
     <section class="card">
         <div class="card-head">
@@ -263,6 +276,7 @@
                         <th>الحقل</th>
                         <th>الشرط</th>
                         <th>المعادلة</th>
+                        <th>المصدر</th>
                         <th>الحالة</th>
                         <th>إجراءات</th>
                     </tr>
@@ -398,35 +412,103 @@
     'use strict';
 
     // ===== بيانات تجريبية للجدول =====
+    // كل المعادلات: الأصلية في البرنامج (source: program) + اللي اليوزر أضافها (source: user)
+    // deps = القواعد التانية اللي بتعتمد على القاعدة دي (تمنع الحذف)
     var RULES = [
         {
+            name: 'قيمة الذهب',
+            note: 'قاعدة أصلية في البرنامج',
+            field: 'قيمة الذهب',
+            screen: 'الفاتورة',
+            source: 'program',
+            conditions: [],
+            tokens: ['f:weight', 'o:*', 'f:goldPrice'],
+            state: 'on',
+            deps: ['إجمالي السطر'],
+            issues: []
+        },
+        {
+            name: 'إجمالي السطر',
+            note: 'قاعدة أصلية في البرنامج',
+            field: 'إجمالي السطر',
+            screen: 'الفاتورة',
+            source: 'program',
+            conditions: [],
+            tokens: ['f:goldValue', 'o:+', 'f:labor'],
+            state: 'on',
+            deps: ['إجمالي الفاتورة'],
+            issues: []
+        },
+        {
+            name: 'إجمالي الفاتورة',
+            note: 'قاعدة أصلية في البرنامج',
+            field: 'إجمالي الفاتورة',
+            screen: 'الفاتورة',
+            source: 'program',
+            conditions: [],
+            tokens: ['fn:sum', 'p:(', 'f:lineTotal', 'p:)'],
+            state: 'on',
+            deps: ['خصم العميل الجملة'],
+            issues: []
+        },
+        {
+            name: 'رصيد العميل',
+            note: 'قاعدة أصلية في البرنامج',
+            field: 'الرصيد',
+            screen: 'العملاء',
+            source: 'program',
+            conditions: [],
+            tokens: ['f:prevBalance', 'o:+', 'f:debit', 'o:-', 'f:credit'],
+            state: 'on',
+            deps: [],
+            issues: []
+        },
+        {
+            name: 'قيمة المخزون',
+            note: 'قاعدة أصلية في البرنامج',
+            field: 'قيمة المخزون',
+            screen: 'المخزون',
+            source: 'program',
+            conditions: [],
+            tokens: ['fn:sum', 'p:(', 'f:weight', 'o:*', 'f:purchasePrice', 'p:)'],
+            state: 'on',
+            deps: [],
+            issues: []
+        },
+        {
             name: 'خصم مصنعية الوزن الثقيل',
-            note: 'تلقائي عند إضافة سطر في الفاتورة',
+            note: 'أضافها المستخدم',
             field: 'المصنعية',
             screen: 'الفاتورة',
+            source: 'user',
             conditions: [{ field: 'الوزن', op: '>', value: '10' }],
             tokens: ['fn:if', 'p:(', 'f:weight', 'o:>', 'n:10', 'p:,', 'f:labor', 'o:*', 'n:0.9', 'p:,', 'f:labor', 'p:)'],
             state: 'on',
+            deps: [],
             issues: []
         },
         {
             name: 'حد أدنى للمصنعية',
-            note: 'يمنع النزول تحت 50 ج.م/جم',
+            note: 'أضافها المستخدم',
             field: 'حد أدنى للمصنعية',
             screen: 'الفاتورة',
+            source: 'user',
             conditions: [{ field: 'المصنعية', op: '<', value: '50' }],
             tokens: ['n:50'],
             state: 'on',
+            deps: ['خصم إجمالي السطر'],
             issues: []
         },
         {
             name: 'حساب مصنعية الجملة',
-            note: 'معتمدة على إجمالي السطر',
+            note: 'أضافها المستخدم',
             field: 'المصنعية',
             screen: 'الفاتورة',
+            source: 'user',
             conditions: [{ field: 'نوع العميل', op: '=', value: 'جملة' }],
             tokens: ['f:lineTotal', 'o:*', 'n:0.03'],
             state: 'on',
+            deps: [],
             issues: [{
                 type: 'cycle',
                 message: 'القاعدة دي بتعمل دورة: الحقل «المصنعية» بيعتمد على «إجمالي السطر» و«إجمالي السطر» بيرجع على «المصنعية».',
@@ -438,12 +520,14 @@
         },
         {
             name: 'خصم إجمالي السطر',
-            note: 'معتمدة على المصنعية',
+            note: 'أضافها المستخدم',
             field: 'إجمالي السطر',
             screen: 'الفاتورة',
+            source: 'user',
             conditions: [{ field: 'نوع العميل', op: '=', value: 'جملة' }],
             tokens: ['f:labor', 'o:*', 'n:0.97'],
             state: 'on',
+            deps: [],
             issues: [{
                 type: 'cycle',
                 message: 'القاعدة دي بتعمل دورة مع «حساب مصنعية الجملة»: كل واحدة بتعتمد على حقل التانية، فالحساب بيلف بلا نهاية.',
@@ -455,12 +539,15 @@
         },
         {
             name: 'عمولة الشريك',
-            note: 'كانت مكتوبة على شاشة الفاتورة القديمة',
+            note: 'أضافها المستخدم',
+            usedIn: ['تقرير عمولات التجار'],
             field: 'عمولة الشريك',
             screen: 'التقارير',
+            source: 'user',
             conditions: [{ field: 'النوع', op: '=', value: 'تاجر' }],
             tokens: ['fn:pct', 'p:(', 'f:purchasePrice', 'p:,', 'n:1.5', 'p:)'],
             state: 'on',
+            deps: [],
             issues: [{
                 type: 'missing_field',
                 message: 'المعادلة فيها حقل مش موجود في الشاشة دي: «سعر الشراء» مش من حقول شاشة «التقارير».',
@@ -471,12 +558,14 @@
         },
         {
             name: 'خصم العميل الجملة',
-            note: 'مرتبطة بقاعدة فيها خطأ',
+            note: 'أضافها المستخدم',
             field: 'إجمالي الفاتورة',
             screen: 'الفاتورة',
+            source: 'user',
             conditions: [{ field: 'إجمالي الفاتورة', op: '≥', value: '100000' }],
             tokens: ['f:invoiceTotal', 'o:*', 'n:0.97'],
             state: 'on',
+            deps: [],
             issues: [{
                 type: 'dependency',
                 message: 'مربوطة بحقل تاني مش مضبوط: «إجمالي الفاتورة» معتمد على قاعدة «حساب مصنعية الجملة» اللي فيها خطأ (دورة).',
@@ -488,12 +577,14 @@
         },
         {
             name: 'قيمة تنبيه نقص المخزون',
-            note: 'بتحسب مبلغ من اسم الصنف',
+            note: 'أضافها المستخدم',
             field: 'قيمة التنبيه',
             screen: 'المخزون',
+            source: 'user',
             conditions: [{ field: 'الوزن', op: '≤', value: '5' }],
             tokens: ['f:itemName', 'o:*', 'n:10'],
             state: 'on',
+            deps: [],
             issues: [{
                 type: 'type',
                 message: 'نوع القيمة غلط: بتحسب مبلغ من حقل نص — «اسم الصنف» حقل نصي، ومينفعش يتضرب في رقم.',
@@ -512,7 +603,11 @@
         'f:invoiceTotal': 'إجمالي الفاتورة',
         'f:karat': 'العيار',
         'f:purchasePrice': 'سعر الشراء',
-        'f:itemName': 'اسم الصنف'
+        'f:itemName': 'اسم الصنف',
+        'f:goldValue': 'قيمة الذهب',
+        'f:prevBalance': 'الرصيد السابق',
+        'f:debit': 'مدين',
+        'f:credit': 'دائن'
     };
     var TOKEN_CLASS = { f: 'field', n: 'num', o: 'op', fn: 'fn', p: 'paren' };
     var OP_TEXT = { '+': '+', '-': '−', '*': '×', '/': '÷', '>': '>', '<': '<', '>=': '≥', '<=': '≤', '=': '=' };
@@ -539,12 +634,52 @@
     }
 
     function conditionsText(conditions) {
+        if (!conditions || !conditions.length) return 'دائمًا';
         return conditions.map(function (c) {
             return c.field + ' ' + c.op + ' ' + c.value;
         }).join(' و ');
     }
 
+    function sourceTag(source) {
+        return source === 'program'
+            ? '<span class="src-tag program">برنامج</span>'
+            : '<span class="src-tag user">المستخدم</span>';
+    }
+
     function ruleHasError(rule) { return !!(rule.issues && rule.issues.length); }
+
+    function showNotice(kind, text) {
+        var box = document.getElementById('notice');
+        document.getElementById('noticeText').textContent = text;
+        box.className = 'notice ' + kind;
+        box.hidden = false;
+        box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function hideNotice() {
+        document.getElementById('notice').hidden = true;
+    }
+
+    // الحذف مسموح فقط لو القاعدة مش مرتبطة بحاجة (لا قاعدة تانية ولا حساب محفوظ)
+    function requestDeleteRule(index) {
+        var rule = RULES[index];
+        if (!rule) return;
+        if (rule.source === 'program') {
+            showNotice('err', 'مش مسموح بحذف «' + rule.name + '»: دي قاعدة أصلية في البرنامج. تقدر توقفها من الحالة بدل ما تحذفها.');
+            return;
+        }
+        if (rule.deps && rule.deps.length) {
+            showNotice('err', 'مش مسموح بحذف «' + rule.name + '»: معتمد عليها في ' + rule.deps.map(function (d) { return '«' + d + '»'; }).join(' و ') + '. شيل الارتباط من القاعدة دي الأول، أو أوقفها بدل ما تحذفها.');
+            return;
+        }
+        if (rule.usedIn && rule.usedIn.length) {
+            showNotice('err', 'مش مسموح بحذف «' + rule.name + '»: مستخدمة في حساب محفوظ — ' + rule.usedIn.map(function (u) { return '«' + u + '»'; }).join(' و ') + '.');
+            return;
+        }
+        RULES.splice(index, 1);
+        renderRules();
+        showNotice('ok', 'تم حذف «' + rule.name + '» — مش مرتبطة بأي قاعدة تانية ولا بحساب محفوظ.');
+    }
 
     function stateHtml(rule) {
         if (ruleHasError(rule)) return '<span class="state err">⛔ موقوفة — خطأ</span><span class="rule-err">متوقفة تلقائيًا لحد ما تتصحح</span>';
@@ -560,6 +695,7 @@
                 '<td data-label="الحقل"><span class="field-tag">' + (rule.field || '—') + '</span></td>' +
                 '<td data-label="الشرط"><span class="cond">' + conditionsText(rule.conditions) + '</span></td>' +
                 '<td data-label="المعادلة"><span class="formula">' + formulaText(rule.tokens) + '</span></td>' +
+                '<td data-label="المصدر">' + sourceTag(rule.source) + '</td>' +
                 '<td data-label="الحالة">' + stateHtml(rule) + '</td>' +
                 '<td data-label="إجراءات"><span class="row-actions">' +
                     '<button class="btn-mini" type="button" data-edit="' + index + '">تعديل</button>' +
@@ -568,10 +704,11 @@
             '</tr>';
         }).join('');
         var total = RULES.length;
+        var program = RULES.filter(function (rule) { return rule.source === 'program'; }).length;
+        var user = total - program;
         var errors = RULES.filter(ruleHasError).length;
         var active = RULES.filter(function (rule) { return !ruleHasError(rule) && rule.state === 'on'; }).length;
-        var off = RULES.filter(function (rule) { return !ruleHasError(rule) && rule.state !== 'on'; }).length;
-        document.getElementById('rulesCount').textContent = total + ' قواعد · ' + active + ' مفعّلة · ' + off + ' موقوفة · ' + errors + ' فيها أخطاء';
+        document.getElementById('rulesCount').textContent = total + ' قاعدة (' + program + ' من البرنامج · ' + user + ' للمستخدم) · ' + active + ' شغالة · ' + errors + ' موقوفة بأخطاء';
         renderValidation();
     }
 
@@ -719,7 +856,7 @@
     }
 
     // ===== تقييم المعادلة على المثال (للمعاينة فقط) =====
-    var EXAMPLE = { 'f:weight': 12.5, 'f:labor': 60, 'f:goldPrice': 4150, 'f:lineTotal': 21615, 'f:invoiceTotal': 21615, 'f:karat': 21, 'f:purchasePrice': 3800, 'f:itemName': 'خاتم' };
+    var EXAMPLE = { 'f:weight': 12.5, 'f:labor': 60, 'f:goldPrice': 4150, 'f:goldValue': 51875, 'f:lineTotal': 21615, 'f:invoiceTotal': 21615, 'f:karat': 21, 'f:purchasePrice': 3800, 'f:itemName': 'خاتم', 'f:prevBalance': 1000, 'f:debit': 250, 'f:credit': 100 };
 
     function evaluate(list) {
         var pos = 0;
@@ -851,6 +988,7 @@
 
     // ===== الأحداث =====
     document.getElementById('ruleScreen').addEventListener('change', refreshScreenUi);
+    document.getElementById('noticeClose').addEventListener('click', hideNotice);
 
     document.getElementById('addCondBtn').addEventListener('click', function () {
         conditions.push({ field: 'المصنعية', op: '>', value: '0', join: 'and' });
@@ -920,8 +1058,7 @@
             document.getElementById('editor').scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
         if (delIndex !== null) {
-            RULES.splice(Number(delIndex), 1);
-            renderRules();
+            requestDeleteRule(Number(delIndex));
         }
     });
 
@@ -949,12 +1086,17 @@
             note: 'أُضيفت في هذه المعاينة (تجريبي)',
             screen: document.getElementById('ruleScreen').value.replace(' (مبيعات العملاء)', '').replace(' (المصوغات بالمحل)', '').replace(' (المحلات)', ''),
             field: document.getElementById('ruleField').value,
+            source: 'user',
             conditions: conditions.slice(),
             tokens: tokens.slice(),
-            state: document.getElementById('ruleState').value
+            state: document.getElementById('ruleState').value,
+            deps: [],
+            usedIn: [],
+            issues: []
         });
         renderRules();
         document.getElementById('editorTitle').textContent = 'قاعدة جديدة';
+        showNotice('ok', 'تمت إضافة «' + name + '» كمستخدمة جديدة على شاشة «' + document.getElementById('ruleScreen').value + '».');
     });
 
     refreshScreenUi();
