@@ -32,6 +32,38 @@
         .tab-btn { border: 2px solid rgba(212,175,55,.55); }
         .tab-btn.tab-active { background: linear-gradient(180deg, #F1DC9A 0%, #D4AF37 55%, #B8912A 100%); color: #000; border: 2px solid #D4AF37; box-shadow: 0 1px 0 #7A5C14, 0 4px 8px rgba(0,0,0,.45); transform: translateY(3px); }
         .tab-btn:active { transform: translateY(3px); }
+        /* شبكة صور المصوغات بالمحل: خمس صور بالعرض، وأربع ثم ثلاث كلما ضاقت الشاشة */
+        .jewel-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; }
+        @media (min-width: 768px) { .jewel-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .75rem; } }
+        @media (min-width: 1280px) { .jewel-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1rem; } }
+        /* كارت القطعة: الصورة هي الكارت، والبيانات مكتوبة عليها في شريط داكن شفاف أسفلها دون تغطيتها ببلوك أبيض */
+        .jewel-card { position: relative; aspect-ratio: 4 / 5; border-radius: 1rem; overflow: hidden; background: #141D2B; box-shadow: 0 2px 8px rgba(15,23,42,.18); cursor: pointer; isolation: isolate; z-index: 1; }
+        /* الوقوف على القطعة (أو ضغطها على الموبايل) يكبّرها فوق اللي جانبها دون أن يتحرك باقي الصف */
+        .jewel-card.is-zoomed { z-index: 8; overflow: visible; }
+        .jewel-card.is-zoomed img { transform: scale(1.35); border-radius: .75rem; box-shadow: 0 14px 30px rgba(6,11,22,.5); }
+        .jewel-card.is-zoomed .jewel-photo-empty { transform: scale(1.35); border-radius: .75rem; }
+        @media (prefers-reduced-motion: reduce) { .jewel-card img, .jewel-photo-empty { transition: none; } }
+        .jewel-card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; transform-origin: center; transition: transform .18s ease, box-shadow .18s ease, border-radius .18s ease; }
+        .jewel-photo-empty { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 2rem; color: #D4AF37; background: linear-gradient(135deg, #1D2739 0%, #141D2B 100%); transform-origin: center; transition: transform .18s ease; }
+        .jewel-shade { position: absolute; inset-inline: 0; bottom: 0; height: 48%; pointer-events: none; background: linear-gradient(to top, rgba(6,11,22,.95) 0%, rgba(6,11,22,.86) 45%, rgba(6,11,22,.45) 78%, rgba(6,11,22,0) 100%); }
+        .jewel-top { position: absolute; top: .25rem; inset-inline: .25rem; display: flex; align-items: flex-start; justify-content: space-between; gap: .2rem; }
+        .jewel-actions { display: flex; gap: .2rem; }
+        .jewel-btn { width: 1.6rem; height: 1.6rem; display: inline-flex; align-items: center; justify-content: center; border-radius: 999px; background: rgba(11,29,58,.72); border: 1px solid rgba(212,175,55,.7); color: #F3D98B; font-size: .72rem; line-height: 1; cursor: pointer; }
+        .jewel-btn:hover { background: rgba(11,29,58,.95); }
+        .jewel-data { position: absolute; inset-inline: 0; bottom: 0; padding: .28rem .4rem .32rem; display: flex; flex-direction: column; gap: 0; color: #F8FAFC; text-shadow: 0 1px 2px rgba(0,0,0,.9); }
+        .jewel-name { font-size: clamp(10px, .5vw + 7px, 12.5px); font-weight: 900; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .jewel-line { display: flex; align-items: baseline; justify-content: flex-start; flex-wrap: nowrap; gap: .22rem; font-size: clamp(9.5px, .4vw + 6.9px, 11.5px); line-height: 1.3; white-space: nowrap; overflow: hidden; }
+        .jewel-line .k { color: #F3D98B; font-weight: 700; }
+        .jewel-line .v { color: #FFFFFF; font-weight: 800; font-variant-numeric: tabular-nums; }
+        .jewel-barcode { letter-spacing: .04em; unicode-bidi: embed; }
+        .jewel-line .sep { color: #F3D98B; opacity: .75; }
+        @media (max-width: 639px) {
+            .jewel-data { padding: .2rem .28rem .24rem; }
+            .jewel-name { font-size: 9.5px; line-height: 1.2; }
+            .jewel-line { font-size: 8.8px; line-height: 1.18; gap: .18rem; }
+        }
+        .jewel-available .v { color: #86EFAC; }
+        .jewel-unavailable .v { color: #FCA5A5; }
         body.auth-locked { background-color: #141D2B; }
         body.auth-locked header, body.auth-locked nav, body.auth-locked main { display: none !important; }
         body.auth-locked #login-modal { background: transparent; backdrop-filter: none; -webkit-backdrop-filter: none; }
@@ -207,7 +239,7 @@
             </div>
             <div id="inventory-groups" class="btn-group flex flex-wrap gap-1 items-center" role="tablist" aria-label="مجموعات المصوغات بالمحل"></div>
             <p id="inventory-group-summary" class="text-xs font-bold text-slate-500"></p>
-            <div id="inventory-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+            <div id="inventory-grid" class="jewel-grid"></div>
         </section>
 
         <!-- مبيعات العملاء (فاتورة) -->
@@ -3065,6 +3097,78 @@
             renderInventoryGrid();
         }
 
+        // مبلغ مصنعية القطعة كاملة بالجنيه = مصنعية الجرام × الوزن، بسعر بيع عيار القطعة المعتمد اليوم.
+        // تُرجع نصًا منسقًا، أو null إذا تعذّر الحساب بأمان فلا يُخترع مبلغ ويُعرض نص المصنعية المحفوظ كما هو.
+        function inventoryPieceLaborPounds(item) {
+            if (!item) return null;
+            try {
+                const weightText = String(item.weight === undefined || item.weight === null ? '' : item.weight).trim();
+                if (weightText === '') return null;
+                const hasPercent = item.laborPercent !== undefined && item.laborPercent !== null && String(item.laborPercent).trim() !== '';
+                const hasPerGram = item.labor !== undefined && item.labor !== null && String(item.labor).trim() !== '';
+                if (!hasPercent && !hasPerGram) return null;
+                const group = inventoryGroupOf(item);
+                const isSilver = group === 'silver' || group === 'silverScrap';
+                if (isSilver) {
+                    // الفضة بلا سعر عيار في لوحة أسعار الذهب: يُحسب المبلغ فقط إن كانت مصنعية الجرام مسجلة.
+                    if (!hasPerGram) return null;
+                    return GoldMath.formatPounds(GoldMath.invoiceRow(weightText, '0', String(item.labor)).laborScaled);
+                }
+                const sellPriceText = approvedGoldPriceText(item.karat, 'بيع');
+                if (hasPercent) {
+                    return GoldMath.formatPounds(GoldMath.invoiceRowPercent(weightText, sellPriceText, String(item.laborPercent)).laborScaled);
+                }
+                return GoldMath.formatPounds(GoldMath.invoiceRow(weightText, sellPriceText, String(item.labor)).laborScaled);
+            } catch (error) {
+                console.error('تعذر حساب مبلغ مصنعية القطعة للعرض على الصورة:', item && item.name, error);
+                return null;
+            }
+        }
+
+        // نص المصنعية البديل عند تعذر حساب المبلغ: النسبة المحفوظة أو مبلغ الجرام القديم كما هو.
+        function inventoryPieceLaborFallback(item) {
+            if (!item) return '—';
+            if (item.laborPercent !== undefined && item.laborPercent !== null && String(item.laborPercent).trim() !== '') {
+                return escapeHtmlText(item.laborPercent) + '%';
+            }
+            if (item.labor !== undefined && item.labor !== null && String(item.labor).trim() !== '') {
+                return escapeHtmlText(item.labor) + ' ج.م/جم';
+            }
+            return '—';
+        }
+
+        // تكبير القطعة عند الوقوف عليها بالماوس، وعند الضغط عليها على شاشات اللمس (لا يوجد وقوف بالماوس هناك).
+        function zoomJewelCard(card) {
+            if (!card) return;
+            card.classList.add('is-zoomed');
+        }
+
+        function unzoomJewelCard(card) {
+            if (!card) return;
+            card.classList.remove('is-zoomed');
+        }
+
+        // اللمس لا يملك وقوفًا بالماوس: نتجاهل أحداث المؤشر اللمسية حتى لا تلغي تكبير الضغط
+        function jewelHoverEnter(event, card) {
+            if (event && event.pointerType === 'touch') return;
+            zoomJewelCard(card);
+        }
+
+        function jewelHoverLeave(event, card) {
+            if (event && event.pointerType === 'touch') return;
+            unzoomJewelCard(card);
+        }
+
+        function toggleJewelZoom(event, card) {
+            if (!card) return;
+            if (event && event.target && event.target.closest && event.target.closest('button')) return;
+            const wasZoomed = card.classList.contains('is-zoomed');
+            document.querySelectorAll('#inventory-grid .jewel-card.is-zoomed').forEach(function (el) {
+                el.classList.remove('is-zoomed');
+            });
+            if (!wasZoomed) card.classList.add('is-zoomed');
+        }
+
         function renderInventoryGrid() {
             renderInventoryGroupTabs();
             const container = document.getElementById('inventory-grid');
@@ -3077,38 +3181,33 @@
             });
             container.innerHTML = items.length ? items.map(function (item) {
                 const group = inventoryGroupOf(item);
-                const isSilver = group === 'silver';
+                const isSilver = group === 'silver' || group === 'silverScrap';
+                const idAttr = escapeHtmlText(item.id);
                 const photoHtml = item.photo
-                    ? '<img src="' + escapeHtmlText(item.photo) + '" alt="' + escapeHtmlText(item.name) + '" class="w-full h-40 object-cover">'
-                    : '<div class="w-full h-32 bg-[#12284B] flex items-center justify-center text-5xl" aria-hidden="true">⚖️</div>';
-                const barcodeHtml = item.barcode
-                    ? '<p>الباركود: <span dir="ltr" class="font-bold text-slate-700">' + escapeHtmlText(item.barcode) + '</span></p>'
-                    : '';
-                const laborDisplay = (item.laborPercent !== undefined && item.laborPercent !== null && item.laborPercent !== '')
-                    ? escapeHtmlText(item.laborPercent) + '%' + (item.laborMinPercent ? ' (حد أدنى ' + escapeHtmlText(item.laborMinPercent) + '%)' : '')
-                    : escapeHtmlText(item.labor) + ' ج.م/جرام';
+                    ? '<img src="' + escapeHtmlText(item.photo) + '" alt="' + escapeHtmlText(item.name) + '" loading="lazy" decoding="async">'
+                    : '<div class="jewel-photo-empty" aria-hidden="true">⚖️</div>';
+                const laborPounds = inventoryPieceLaborPounds(item);
+                const laborText = laborPounds !== null ? escapeHtmlText(laborPounds) + ' ج.م' : inventoryPieceLaborFallback(item);
+                const barcodeText = item.barcode ? escapeHtmlText(item.barcode) : 'بدون باركود';
+                const statusClass = item.status === 'متاح' ? 'jewel-available' : 'jewel-unavailable';
                 const sellButton = item.status === 'متاح' && !isSilver
-                    ? '<button onclick="sellInventoryItem(\'' + item.id + '\')" ondblclick="event.stopPropagation()" class="btn-3d px-3 py-1.5 rounded-lg text-xs font-bold">بيع</button>'
+                    ? '<button type="button" onclick="sellInventoryItem(\'' + idAttr + '\')" ondblclick="event.stopPropagation()" title="بيع القطعة" aria-label="بيع القطعة" class="jewel-btn">💰</button>'
                     : '';
-                return '<div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden cursor-pointer" ondblclick="openInventoryItemDetail(\'' + item.id + '\')">' +
+                return '<article class="jewel-card" onpointerenter="jewelHoverEnter(event, this)" onpointerleave="jewelHoverLeave(event, this)" onclick="toggleJewelZoom(event, this)" ondblclick="openInventoryItemDetail(\'' + idAttr + '\')" title="اضغط ضغطة مزدوجة لعرض بيان القطعة">' +
                     photoHtml +
-                    '<div class="p-4 space-y-2">' +
-                    '<div class="flex justify-between items-start gap-2">' +
-                    '<h4 class="font-black text-slate-800">' + escapeHtmlText(item.name) + '</h4>' +
-                    '<span class="bg-[#12284B] text-[#D4AF37] text-xs px-2.5 py-1 rounded-full font-bold whitespace-nowrap">' + inventoryGroupLabel(group) + '</span>' +
-                    '</div>' +
-                    '<div class="text-xs text-slate-500 space-y-1">' +
-                    '<p>العيار: <span class="font-bold text-slate-700">' + (isSilver ? 'فضة' : escapeHtmlText(item.karat)) + '</span></p>' +
-                    '<p>الوزن: <span class="font-bold text-slate-800">' + escapeHtmlText(item.weight) + ' جرام</span></p>' +
-                    '<p>المصنعية: <span class="font-bold text-slate-700">' + laborDisplay + '</span></p>' +
-                    barcodeHtml +
-                    '<p>الحالة: <span class="font-bold text-slate-700">' + escapeHtmlText(item.status) + '</span></p>' +
-                    '</div>' +
-                    '<div class="flex gap-2 pt-1">' + sellButton +
-                    '<button onclick="openBarcodePrint(\'' + item.id + '\')" ondblclick="event.stopPropagation()" class="btn-3d-secondary bg-slate-700 text-[#D4AF37] px-3 py-1.5 rounded-lg text-xs font-bold">🖨️ طباعة الباركود</button>' +
-                    '<button onclick="deleteInventoryItem(\'' + item.id + '\')" ondblclick="event.stopPropagation()" class="btn-3d-secondary bg-slate-700 text-[#D4AF37] px-3 py-1.5 rounded-lg text-xs font-bold">حذف</button>' +
-                    '</div></div></div>';
-            }).join('') : '<div class="col-span-full py-10 text-center text-slate-400 bg-white rounded-2xl border border-slate-200">لا توجد أصناف في هذه المجموعة بعد — أضف صنفًا من زرار الإضافة بالأعلى</div>';
+                    '<div class="jewel-shade" aria-hidden="true"></div>' +
+                    '<div class="jewel-top"><div class="jewel-actions">' + sellButton +
+                    '<button type="button" onclick="openBarcodePrint(\'' + idAttr + '\')" ondblclick="event.stopPropagation()" title="طباعة الباركود" aria-label="طباعة الباركود" class="jewel-btn">🖨️</button>' +
+                    '<button type="button" onclick="deleteInventoryItem(\'' + idAttr + '\')" ondblclick="event.stopPropagation()" title="حذف الصنف" aria-label="حذف الصنف" class="jewel-btn">🗑️</button>' +
+                    '</div></div>' +
+                    '<div class="jewel-data">' +
+                    '<span class="jewel-name">' + escapeHtmlText(item.name) + '</span>' +
+                    '<span class="jewel-line"><span class="k">' + (isSilver ? 'فضة' : 'عيار ' + escapeHtmlText(item.karat)) + '</span><span class="sep">·</span><span class="v">' + escapeHtmlText(item.weight) + ' جم</span></span>' +
+                    '<span class="jewel-line"><span class="k">المصنعية</span><span class="v">' + laborText + '</span></span>' +
+                    '<span class="jewel-line"><span class="k">باركود</span><span class="v jewel-barcode" dir="ltr">' + barcodeText + '</span></span>' +
+                    '<span class="jewel-line ' + statusClass + '"><span class="k">الحالة:</span><span class="v">' + escapeHtmlText(item.status) + '</span></span>' +
+                    '</div></article>';
+            }).join('') : '<div class="py-10 text-center text-slate-400 bg-white rounded-2xl border border-slate-200" style="grid-column: 1 / -1">لا توجد أصناف في هذه المجموعة بعد — أضف صنفًا من زرار الإضافة بالأعلى</div>';
         }
 
         function renderTransactionsList() {
