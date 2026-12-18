@@ -16,6 +16,9 @@
     <meta name="apple-mobile-web-app-title" content="Mizan Gold">
     <style>
         body { font-family: 'Cairo', sans-serif; background-color: #F1F5F9; }
+        /* التكبير عند الوقوف لا يكبر الصفحة ولا يظهر شريط تمرير: القص أفقيًا فقط، والتكبير نفسه لا يغيّر أي مقاس */
+        html, body { overflow-x: clip; }
+        @supports not (overflow-x: clip) { html, body { overflow-x: hidden; } }
         .gold-gradient { background: linear-gradient(135deg, #1D2739 0%, #141D2B 100%); }
         .price-hero { background: linear-gradient(135deg, #31435F 0%, #24344D 100%); }
         @media print {
@@ -33,34 +36,40 @@
         .tab-btn.tab-active { background: linear-gradient(180deg, #F1DC9A 0%, #D4AF37 55%, #B8912A 100%); color: #000; border: 2px solid #D4AF37; box-shadow: 0 1px 0 #7A5C14, 0 4px 8px rgba(0,0,0,.45); transform: translateY(3px); }
         .tab-btn:active { transform: translateY(3px); }
         /* شبكة صور المصوغات بالمحل: خمس صور بالعرض، وأربع ثم ثلاث كلما ضاقت الشاشة */
-        .jewel-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; }
-        @media (min-width: 768px) { .jewel-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .75rem; } }
-        @media (min-width: 1280px) { .jewel-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1rem; } }
+        .jewel-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .4rem; }
+        @media (min-width: 480px) { .jewel-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+        @media (min-width: 768px) { .jewel-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .5rem; } }
+        @media (min-width: 1024px) { .jewel-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+        @media (min-width: 1280px) { .jewel-grid { grid-template-columns: repeat(10, minmax(0, 1fr)); gap: .4rem; } }
         /* كارت القطعة: الصورة هي الكارت، والبيانات مكتوبة عليها في شريط داكن شفاف أسفلها دون تغطيتها ببلوك أبيض */
-        .jewel-card { position: relative; aspect-ratio: 4 / 5; border-radius: 1rem; overflow: hidden; background: #141D2B; box-shadow: 0 2px 8px rgba(15,23,42,.18); cursor: pointer; isolation: isolate; z-index: 1; }
+        .jewel-card { position: relative; aspect-ratio: 4 / 5; border-radius: .7rem; overflow: hidden; background: #141D2B; box-shadow: 0 2px 8px rgba(15,23,42,.18); cursor: pointer; isolation: isolate; z-index: 1; }
         /* الوقوف على القطعة (أو ضغطها على الموبايل) يكبّرها فوق اللي جانبها دون أن يتحرك باقي الصف */
         .jewel-card.is-zoomed { z-index: 8; overflow: visible; }
-        .jewel-card.is-zoomed img { transform: scale(1.35); border-radius: .75rem; box-shadow: 0 14px 30px rgba(6,11,22,.5); }
-        .jewel-card.is-zoomed .jewel-photo-empty { transform: scale(1.35); border-radius: .75rem; }
+        .jewel-card.is-zoomed img { transform: scale(2.7); border-radius: .6rem; box-shadow: 0 14px 30px rgba(6,11,22,.5); }
+        .jewel-card.is-zoomed .jewel-photo-empty { transform: scale(2.7); border-radius: .6rem; }
+        @media (max-width: 767px) {
+            .jewel-card.is-zoomed img { transform: scale(2.2); }
+            .jewel-card.is-zoomed .jewel-photo-empty { transform: scale(2.2); }
+        }
         @media (prefers-reduced-motion: reduce) { .jewel-card img, .jewel-photo-empty { transition: none; } }
-        .jewel-card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; transform-origin: center; transition: transform .18s ease, box-shadow .18s ease, border-radius .18s ease; }
-        .jewel-photo-empty { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 2rem; color: #D4AF37; background: linear-gradient(135deg, #1D2739 0%, #141D2B 100%); transform-origin: center; transition: transform .18s ease; }
+        .jewel-card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; transform-origin: 50% 100%; will-change: transform; backface-visibility: hidden; transition: transform .18s ease, box-shadow .18s ease, border-radius .18s ease; }
+        .jewel-photo-empty { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 2rem; color: #D4AF37; background: linear-gradient(135deg, #1D2739 0%, #141D2B 100%); transform-origin: 50% 100%; will-change: transform; transition: transform .18s ease; }
         .jewel-shade { position: absolute; inset-inline: 0; bottom: 0; height: 48%; pointer-events: none; background: linear-gradient(to top, rgba(6,11,22,.95) 0%, rgba(6,11,22,.86) 45%, rgba(6,11,22,.45) 78%, rgba(6,11,22,0) 100%); }
-        .jewel-top { position: absolute; top: .25rem; inset-inline: .25rem; display: flex; align-items: flex-start; justify-content: space-between; gap: .2rem; }
-        .jewel-actions { display: flex; gap: .2rem; }
-        .jewel-btn { width: 1.6rem; height: 1.6rem; display: inline-flex; align-items: center; justify-content: center; border-radius: 999px; background: rgba(11,29,58,.72); border: 1px solid rgba(212,175,55,.7); color: #F3D98B; font-size: .72rem; line-height: 1; cursor: pointer; }
-        .jewel-btn:hover { background: rgba(11,29,58,.95); }
-        .jewel-data { position: absolute; inset-inline: 0; bottom: 0; padding: .28rem .4rem .32rem; display: flex; flex-direction: column; gap: 0; color: #F8FAFC; text-shadow: 0 1px 2px rgba(0,0,0,.9); }
-        .jewel-name { font-size: clamp(10px, .5vw + 7px, 12.5px); font-weight: 900; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .jewel-line { display: flex; align-items: baseline; justify-content: flex-start; flex-wrap: nowrap; gap: .22rem; font-size: clamp(9.5px, .4vw + 6.9px, 11.5px); line-height: 1.3; white-space: nowrap; overflow: hidden; }
+        .jewel-actions { position: absolute; top: .18rem; inset-inline-start: .18rem; display: flex; align-items: center; gap: .15rem; z-index: 3; }
+        .jewel-btn { width: 1.1rem; height: 1.1rem; display: inline-flex; align-items: center; justify-content: center; border-radius: 999px; background: rgba(11,29,58,.78); border: 1px solid rgba(212,175,55,.65); color: #F3D98B; font-size: .58rem; line-height: 1; cursor: pointer; padding: 0; }
+        .jewel-btn:hover { background: rgba(11,29,58,1); }
+        @media (max-width: 767px) { .jewel-btn { width: 1.2rem; height: 1.2rem; font-size: .62rem; } }
+        .jewel-data { position: absolute; inset-inline: 0; bottom: 0; padding: .2rem .28rem .24rem; display: flex; flex-direction: column; gap: 0; color: #F8FAFC; text-shadow: 0 1px 2px rgba(0,0,0,.9); }
+        .jewel-name { font-size: clamp(8.4px, .3vw + 5.8px, 10.5px); font-weight: 900; line-height: 1.22; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .jewel-line { display: flex; align-items: baseline; justify-content: flex-start; flex-wrap: nowrap; gap: .16rem; font-size: clamp(8px, .22vw + 5.8px, 9.6px); line-height: 1.25; white-space: nowrap; overflow: hidden; }
         .jewel-line .k { color: #F3D98B; font-weight: 700; }
         .jewel-line .v { color: #FFFFFF; font-weight: 800; font-variant-numeric: tabular-nums; }
         .jewel-barcode { letter-spacing: .04em; unicode-bidi: embed; }
         .jewel-line .sep { color: #F3D98B; opacity: .75; }
-        @media (max-width: 639px) {
-            .jewel-data { padding: .2rem .28rem .24rem; }
-            .jewel-name { font-size: 9.5px; line-height: 1.2; }
-            .jewel-line { font-size: 8.8px; line-height: 1.18; gap: .18rem; }
+        @media (max-width: 479px) {
+            .jewel-data { padding: .18rem .24rem .22rem; }
+            .jewel-name { font-size: 8.6px; line-height: 1.2; }
+            .jewel-line { font-size: 7.8px; line-height: 1.2; gap: .14rem; }
         }
         .jewel-available .v { color: #86EFAC; }
         .jewel-unavailable .v { color: #FCA5A5; }
@@ -540,7 +549,7 @@
     <!-- نافذة إضافة صنف إلى المصوغات بالمحل -->
     <div id="inventory-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden flex items-center justify-center p-4 z-50">
         <div class="gold-gradient border-2 border-[#D4AF37] rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4 text-[#D4AF37] max-h-[92vh] overflow-y-auto">
-            <h3 class="text-xl font-black text-[#D4AF37]">إضافة صنف إلى المصوغات بالمحل</h3>
+            <h3 id="inventory-modal-title" class="text-xl font-black text-[#D4AF37]">إضافة صنف إلى المصوغات بالمحل</h3>
             <form onsubmit="saveInventoryItem(event)" class="space-y-3">
                 <div>
                     <label class="block text-xs font-bold text-[#D4AF37]/80 mb-1">اسم الصنف</label>
@@ -593,7 +602,7 @@
                 </div>
                 <div class="btn-group flex justify-end gap-2 pt-4">
                     <button type="button" onclick="closeModal('inventory-modal')" class="btn-3d-secondary bg-slate-700 hover:bg-slate-600 text-[#D4AF37]/80 px-4 py-2 rounded-xl text-sm font-bold transition">إلغاء</button>
-                    <button type="submit" class="btn-3d px-5 py-2 rounded-xl text-sm font-bold">حفظ الصنف</button>
+                    <button type="submit" id="inventory-modal-submit" class="btn-3d px-5 py-2 rounded-xl text-sm font-bold">حفظ الصنف</button>
                 </div>
             </form>
         </div>
@@ -3196,16 +3205,16 @@
                 return '<article class="jewel-card" onpointerenter="jewelHoverEnter(event, this)" onpointerleave="jewelHoverLeave(event, this)" onclick="toggleJewelZoom(event, this)" ondblclick="openInventoryItemDetail(\'' + idAttr + '\')" title="اضغط ضغطة مزدوجة لعرض بيان القطعة">' +
                     photoHtml +
                     '<div class="jewel-shade" aria-hidden="true"></div>' +
-                    '<div class="jewel-top"><div class="jewel-actions">' + sellButton +
+                    '<div class="jewel-actions">' + sellButton +
+                    '<button type="button" onclick="openInventoryEdit(\'' + idAttr + '\')" ondblclick="event.stopPropagation()" title="تعديل" aria-label="تعديل" class="jewel-btn">✏️</button>' +
                     '<button type="button" onclick="openBarcodePrint(\'' + idAttr + '\')" ondblclick="event.stopPropagation()" title="طباعة الباركود" aria-label="طباعة الباركود" class="jewel-btn">🖨️</button>' +
-                    '<button type="button" onclick="deleteInventoryItem(\'' + idAttr + '\')" ondblclick="event.stopPropagation()" title="حذف الصنف" aria-label="حذف الصنف" class="jewel-btn">🗑️</button>' +
-                    '</div></div>' +
+                    '<button type="button" onclick="deleteInventoryItem(\'' + idAttr + '\')" ondblclick="event.stopPropagation()" title="حذف القطعة" aria-label="حذف القطعة" class="jewel-btn">🗑️</button>' +
+                    '</div>' +
                     '<div class="jewel-data">' +
                     '<span class="jewel-name">' + escapeHtmlText(item.name) + '</span>' +
                     '<span class="jewel-line"><span class="k">' + (isSilver ? 'فضة' : 'عيار ' + escapeHtmlText(item.karat)) + '</span><span class="sep">·</span><span class="v">' + escapeHtmlText(item.weight) + ' جم</span></span>' +
-                    '<span class="jewel-line"><span class="k">المصنعية</span><span class="v">' + laborText + '</span></span>' +
-                    '<span class="jewel-line"><span class="k">باركود</span><span class="v jewel-barcode" dir="ltr">' + barcodeText + '</span></span>' +
-                    '<span class="jewel-line ' + statusClass + '"><span class="k">الحالة:</span><span class="v">' + escapeHtmlText(item.status) + '</span></span>' +
+                    '<span class="jewel-line"><span class="k">مصنعية</span><span class="v">' + laborText + '</span></span>' +
+                    '<span class="jewel-line ' + statusClass + '" title="الحالة: ' + escapeHtmlText(item.status) + '"><span class="v jewel-barcode" dir="ltr">' + barcodeText + '</span><span class="sep">·</span><span class="v">' + escapeHtmlText(item.status) + '</span></span>' +
                     '</div></article>';
             }).join('') : '<div class="py-10 text-center text-slate-400 bg-white rounded-2xl border border-slate-200" style="grid-column: 1 / -1">لا توجد أصناف في هذه المجموعة بعد — أضف صنفًا من زرار الإضافة بالأعلى</div>';
         }
@@ -3569,7 +3578,96 @@
             setPieceKaratOptions(karatEl, labelEl, isSilverCategory(categoryEl.value));
         }
 
+        let inventoryEditId = null;
+
+        function setInventoryModalMode(editingItem) {
+            const title = document.getElementById('inventory-modal-title');
+            const submit = document.getElementById('inventory-modal-submit');
+            if (title) title.textContent = editingItem ? 'تعديل صنف في المصوغات بالمحل' : 'إضافة صنف إلى المصوغات بالمحل';
+            if (submit) submit.textContent = editingItem ? 'حفظ التعديل' : 'حفظ الصنف';
+        }
+
+        // تعديل قطعة قائمة: لا يُفتح إلا بعد التحقق الحقيقي من حساب صاحب المحل عبر Supabase
+        async function openInventoryEdit(id) {
+            const item = store.inventory.find(function (i) { return i.id === id; });
+            if (!item) {
+                console.error('قطعة المصوغات المطلوب تعديلها غير موجودة:', id);
+                alert('حدث خطأ: القطعة المطلوبة غير موجودة. أعد تحميل الصفحة.');
+                return;
+            }
+            if (!window.MizanDB || typeof window.MizanDB.verifyShopOwnerCredentials !== 'function' || typeof window.MizanDB.getMyAccountInfo !== 'function') {
+                console.error('طبقة التحقق من حساب صاحب المحل غير محمّلة لتعديل القطعة');
+                alert('تعذر التحقق من صلاحية التعديل الآن — أعد تحميل الصفحة ثم حاول مرة أخرى');
+                return;
+            }
+            let info = currentAccountInfo;
+            if (!info) {
+                try { info = await window.MizanDB.getMyAccountInfo(); }
+                catch (error) { console.error('تعذر قراءة صلاحية الحساب الداخل لتعديل القطعة:', error); }
+            }
+            const role = info && info.profile ? info.profile.role : null;
+            if (role !== 'shop_owner') {
+                console.error('محاولة تعديل قطعة بحساب ليس صاحب محل:', role);
+                alert('تعديل القطعة متاح لحساب صاحب المحل فقط.');
+                return;
+            }
+            const ownerUsername = prompt('تعديل القطعة «' + item.name + '»\nأدخل اسم مستخدم صاحب المحل للمتابعة');
+            if (!ownerUsername) {
+                console.info('أُلغي تعديل القطعة لعدم إدخال اسم مستخدم صاحب المحل');
+                return;
+            }
+            const ownerPassword = prompt('أدخل كلمة مرور صاحب المحل للتأكيد:');
+            if (!ownerPassword) {
+                console.info('أُلغي تعديل القطعة لعدم إدخال كلمة مرور صاحب المحل');
+                return;
+            }
+            let ownerEmail;
+            try { ownerEmail = resolveLoginEmail(ownerUsername); }
+            catch (error) {
+                alert('اسم مستخدم غير صالح: ' + error.message);
+                return;
+            }
+            const result = await window.MizanDB.verifyShopOwnerCredentials(ownerEmail, ownerPassword);
+            if (!result.ok) {
+                console.error('رفض التحقق من صاحب المحل قبل تعديل القطعة:', item.name, result.error);
+                alert('رفض التعديل: ' + (result.error || 'بيانات صاحب المحل غير صحيحة'));
+                return;
+            }
+            console.info('تم التحقق من صاحب المحل قبل تعديل القطعة:', item.name, result.email);
+            fillInventoryModalForEdit(item);
+        }
+
+        function fillInventoryModalForEdit(item) {
+            const setValue = function (id, value) {
+                const el = document.getElementById(id);
+                if (el) el.value = value === undefined || value === null ? '' : String(value);
+                else console.error('حقل نموذج الصنف غير موجود لتعبئته بالتعديل:', id);
+            };
+            inventoryEditId = item.id;
+            setValue('inv-name', item.name);
+            setValue('inv-weight', item.weight);
+            setValue('inv-labor-percent', item.laborPercent !== undefined && item.laborPercent !== null ? item.laborPercent : '0');
+            setValue('inv-labor-min-percent', item.laborMinPercent !== undefined && item.laborMinPercent !== null ? item.laborMinPercent : '0');
+            setValue('inv-barcode', item.barcode || '');
+            setValue('inv-photo', '');
+            const categoryEl = document.getElementById('inv-category');
+            if (categoryEl) categoryEl.value = normalizeGoldCategory(item.category) || 'المشغولات الذهبية';
+            // تبديل خيارات العيار/النقاوة يعيد بناء القائمة ويختار 21 افتراضيًا، فيُضبط العيار بعدها
+            toggleSilverItemFields();
+            const karatEl = document.getElementById('inv-karat');
+            if (karatEl) {
+                karatEl.value = String(item.karat);
+                if (karatEl.value !== String(item.karat)) {
+                    console.error('عيار القطعة غير موجود في خيارات نموذج التعديل:', item.karat);
+                }
+            }
+            setInventoryModalMode(item);
+            document.getElementById('inventory-modal').classList.remove('hidden');
+        }
+
         function openInventoryModal() {
+            inventoryEditId = null;
+            setInventoryModalMode(null);
             const fields = ['inv-name', 'inv-weight', 'inv-labor-percent', 'inv-labor-min-percent', 'inv-barcode', 'inv-photo'];
             fields.forEach(function (id) {
                 const el = document.getElementById(id);
@@ -3677,7 +3775,13 @@
                     karat = Number(GoldMath.parseKaratValue(document.getElementById('inv-karat').value, 'عيار الصنف').toString());
                 }
                 const barcode = document.getElementById('inv-barcode').value.trim();
-                if (barcode && store.inventory.some(function (item) { return item.barcode === barcode; })) {
+                const editingItem = inventoryEditId ? store.inventory.find(function (i) { return i.id === inventoryEditId; }) : null;
+                if (barcode && store.inventory.some(function (item) { return item.barcode === barcode && (!editingItem || item.id !== editingItem.id); })) {
+                    if (editingItem) {
+                        // تعديل قطعة قائمة: الباركود الجديد لا يُقبل إن كان مستخدمًا لقطعة أخرى
+                        console.error('رُفض تعديل القطعة لباركود مستخدم بالفعل:', barcode);
+                        throw new Error('الباركود ' + barcode + ' مستخدم بالفعل لقطعة أخرى — اختر باركودًا مختلفًا أو ولّد باركودًا فريدًا');
+                    }
                     if (!confirm('يوجد صنف آخر مسجل بنفس الباركود (' + barcode + '). هل تريد حفظ هذا الصنف على أي حال؟')) {
                         console.info('أُلغي حفظ الصنف لتكرار الباركود:', barcode);
                         return;
@@ -3687,6 +3791,25 @@
                 const photoInput = document.getElementById('inv-photo');
                 if (photoInput && photoInput.files && photoInput.files[0]) {
                     photo = await readItemPhotoAsDataUrl(photoInput.files[0]);
+                }
+                if (editingItem) {
+                    editingItem.name = name;
+                    editingItem.category = category;
+                    editingItem.metal = isSilver ? 'فضة' : 'ذهب';
+                    editingItem.karat = karat;
+                    editingItem.weight = Number(weightText);
+                    editingItem.labor = 0;
+                    editingItem.laborPercent = laborPercentText;
+                    editingItem.laborMinPercent = laborMinPercentText;
+                    editingItem.barcode = barcode || null;
+                    if (photo) editingItem.photo = photo;
+                    editingItem.updatedAt = new Date().toISOString();
+                    inventoryEditId = null;
+                    setInventoryModalMode(null);
+                    closeModal('inventory-modal');
+                    persist();
+                    alert('تم حفظ تعديل الصنف «' + name + '» في المصوغات بالمحل');
+                    return;
                 }
                 store.inventory.unshift({
                     id: newUuid(),
