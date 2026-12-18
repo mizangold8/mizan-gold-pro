@@ -93,6 +93,7 @@
     table.rules tr:last-child td { border-bottom: 0; }
     .rule-name { font-weight: 900; color: #0F172A; }
     .rule-name small { display: block; font-weight: 700; color: var(--slate-400); font-size: .68rem; margin-top: .15rem; }
+    .field-tag { display: inline-block; font-size: .7rem; font-weight: 800; color: #065F46; background: #ECFDF5; border: 1px solid #A7F3D0; border-radius: .5rem; padding: .1rem .45rem; white-space: nowrap; }
     .screen-tag { display: inline-block; font-size: .7rem; font-weight: 800; color: #1E3A8A; background: #EFF6FF; border: 1px solid #BFDBFE; border-radius: .5rem; padding: .1rem .45rem; white-space: nowrap; }
     .formula { font-family: 'Consolas', 'Courier New', monospace; direction: rtl; unicode-bidi: plaintext; font-size: .76rem; font-weight: 700; color: #0F172A; background: #F8FAFC; border: 1px dashed #CBD5E1; border-radius: .5rem; padding: .3rem .5rem; display: inline-block; max-width: 100%; }
     .cond { font-size: .74rem; font-weight: 700; color: #334155; }
@@ -109,6 +110,7 @@
     .field label { display: block; font-size: .72rem; font-weight: 900; color: var(--slate-500); margin-bottom: .3rem; }
     .field input, .field select { width: 100%; font-family: inherit; font-size: .8rem; font-weight: 700; color: #0F172A; background: #fff; border: 1px solid var(--slate-200); border-radius: .7rem; padding: .5rem .6rem; }
     .field input:focus, .field select:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 3px rgba(212,175,55,.18); }
+    .field-note { margin-top: .3rem; font-size: .68rem; font-weight: 800; color: var(--slate-400); line-height: 1.6; }
     .block { border: 1px solid var(--slate-200); border-radius: .8rem; padding: .75rem; background: #FCFDFF; }
     .block > h3 { margin: 0 0 .6rem; font-size: .8rem; font-weight: 900; color: #0F172A; display: flex; align-items: center; gap: .4rem; }
     .block > h3 .tag { font-size: .66rem; font-weight: 800; color: var(--slate-500); background: #F1F5F9; border-radius: .4rem; padding: .05rem .4rem; }
@@ -136,6 +138,7 @@
     .pc-out { color: #fff; font-weight: 900; font-size: 1.9rem; letter-spacing: .5px; font-variant-numeric: tabular-nums; text-shadow: 0 2px 6px rgba(0,0,0,.55); }
     .pc-out span { font-size: .9rem; color: rgba(243,217,139,.9); }
     .pc-note { color: rgba(243,217,139,.85); font-size: .72rem; font-weight: 700; margin-top: .25rem; }
+    .pc-err { margin-top: .45rem; font-size: .74rem; font-weight: 900; color: #FECACA; background: rgba(185,28,28,.25); border: 1px solid rgba(252,165,165,.6); border-radius: .5rem; padding: .3rem .55rem; line-height: 1.7; }
     .pc-cond { margin-top: .6rem; display: inline-flex; align-items: center; gap: .35rem; font-size: .72rem; font-weight: 900; border-radius: .5rem; padding: .2rem .55rem; }
     .pc-cond.ok { color: #BBF7D0; background: rgba(22,163,74,.22); border: 1px solid rgba(134,239,172,.6); }
     .pc-cond.no { color: #FECACA; background: rgba(185,28,28,.22); border: 1px solid rgba(252,165,165,.6); }
@@ -257,6 +260,7 @@
                     <tr>
                         <th>اسم القاعدة</th>
                         <th>الشاشة</th>
+                        <th>الحقل</th>
                         <th>الشرط</th>
                         <th>المعادلة</th>
                         <th>الحالة</th>
@@ -282,30 +286,13 @@
                 </div>
                 <div class="field">
                     <label for="ruleScreen">الشاشة اللي بتشتغل عليها</label>
-                    <select id="ruleScreen">
-                        <option>الفاتورة (مبيعات العملاء)</option>
-                        <option>المشتريات</option>
-                        <option>المخزون (المصوغات بالمحل)</option>
-                        <option>العملاء</option>
-                        <option>التجار (المحلات)</option>
-                        <option>الأبونيهات</option>
-                        <option>الورش</option>
-                        <option>الخزينة</option>
-                        <option>التقارير</option>
-                        <option>الحركات اليومية</option>
-                    </select>
+                    <select id="ruleScreen"></select>
+                    <div class="field-note" id="screensNote">—</div>
                 </div>
                 <div class="field">
                     <label for="ruleField">الحقل اللي القاعدة بتحسبه</label>
-                    <select id="ruleField">
-                        <option>المصنعية لكل جرام</option>
-                        <option>إجمالي السطر</option>
-                        <option>إجمالي الفاتورة</option>
-                        <option>نسبة الخصم</option>
-                        <option>قيمة الذهب</option>
-                        <option>حد أدنى للمصنعية</option>
-                        <option>عمولة التاجر</option>
-                    </select>
+                    <select id="ruleField"></select>
+                    <div class="field-note">قاعدة = (شاشة + حقل) + شروط + معادلة</div>
                 </div>
                 <div class="field">
                     <label for="ruleState">الحالة</label>
@@ -331,7 +318,7 @@
                 <div class="tokens" id="tokens"></div>
                 <div class="builder-bar">
                     <select id="tokenPick" aria-label="اختر جزءًا لإضافته">
-                        <optgroup label="الحقول">
+                        <optgroup label="الحقول" id="tokenFieldsGroup">
                             <option value="f:weight">الوزن</option>
                             <option value="f:labor">المصنعية</option>
                             <option value="f:goldPrice">سعر الذهب</option>
@@ -385,6 +372,7 @@
                 <div class="pc-body">
                     <div class="pc-out"><span>الناتج المتوقع =</span> <b id="previewOut">—</b> <span>ج.م</span></div>
                     <div class="pc-note">محسوبة على المثال أدناه بقيم تجريبية</div>
+                    <div class="pc-err" id="previewErr" hidden></div>
                     <div class="pc-cond ok" id="previewCond">الشرط متحقق على المثال: نعم</div>
                     <div class="pc-example">
                         <div class="ex"><span>الوزن (جم)</span><b>12.5</b></div>
@@ -569,6 +557,7 @@
             return '<tr' + (ruleHasError(rule) ? ' class="has-error"' : '') + '>' +
                 '<td data-label="اسم القاعدة"><span class="rule-name">' + rule.name + '<small>' + rule.note + '</small></span></td>' +
                 '<td data-label="الشاشة"><span class="screen-tag">' + rule.screen + '</span></td>' +
+                '<td data-label="الحقل"><span class="field-tag">' + (rule.field || '—') + '</span></td>' +
                 '<td data-label="الشرط"><span class="cond">' + conditionsText(rule.conditions) + '</span></td>' +
                 '<td data-label="المعادلة"><span class="formula">' + formulaText(rule.tokens) + '</span></td>' +
                 '<td data-label="الحالة">' + stateHtml(rule) + '</td>' +
@@ -626,9 +615,78 @@
     }
 
     // ===== محرر الشروط =====
+    // تعريف الشاشات وحقولها: قائمة الشاشات وحقولها تُبنى من هذا التعريف، فأي شاشة جديدة تظهر تلقائيًا
+    var SCREENS = {
+        'الفاتورة (مبيعات العملاء)': ['المصنعية', 'إجمالي السطر', 'إجمالي الفاتورة', 'قيمة الذهب', 'الوزن', 'العيار', 'سعر الذهب', 'نوع العميل'],
+        'المشتريات': ['سعر الشراء', 'إجمالي السطر', 'الوزن', 'العيار', 'المورد'],
+        'المخزون (المصوغات بالمحل)': ['الوزن', 'اسم الصنف', 'الحالة', 'قيمة التنبيه', 'الكمية'],
+        'العملاء': ['الرصيد', 'حد الائتمان', 'إجمالي المبيعات', 'نوع العميل'],
+        'التجار (المحلات)': ['الرصيد', 'عمولة الشريك', 'الوزن', 'النوع'],
+        'الأبونيهات': ['الرصيد', 'الوزن', 'العيار', 'العميل'],
+        'الورش': ['الأجر', 'الوزن', 'الحالة', 'الورشة'],
+        'الخزينة': ['الرصيد', 'الحركة', 'طريقة السداد'],
+        'التقارير': ['إجمالي السطر', 'عمولة الشريك', 'إجمالي المبيعات', 'النوع']
+    };
+    var SCREEN_KEYS = Object.keys(SCREENS);
+
+    function screenFields(screenLabel) {
+        if (SCREENS[screenLabel]) return SCREENS[screenLabel];
+        var short = String(screenLabel || '').replace(/\s*\(.*\)\s*/, '');
+        var key = SCREEN_KEYS.find(function (k) { return k.replace(/\s*\(.*\)\s*/, '') === short; });
+        return key ? SCREENS[key] : [];
+    }
+
+    var FIELD_TOKENS = {
+        'الوزن': 'f:weight',
+        'المصنعية': 'f:labor',
+        'سعر الذهب': 'f:goldPrice',
+        'إجمالي السطر': 'f:lineTotal',
+        'إجمالي الفاتورة': 'f:invoiceTotal',
+        'العيار': 'f:karat',
+        'سعر الشراء': 'f:purchasePrice',
+        'اسم الصنف': 'f:itemName'
+    };
+
+    function tokenKeyForField(name) {
+        return FIELD_TOKENS[name] || ('f:' + name);
+    }
+
+    function fillSelect(select, values, selected) {
+        select.innerHTML = values.map(function (v) {
+            return '<option' + (v === selected ? ' selected' : '') + '>' + v + '</option>';
+        }).join('');
+    }
+
+    function currentScreen() { return document.getElementById('ruleScreen').value; }
+
+    function refreshScreenUi() {
+        var screens = document.getElementById('ruleScreen');
+        if (!screens.options.length) fillSelect(screens, SCREEN_KEYS, 'الفاتورة (مبيعات العملاء)');
+        var fields = screenFields(screens.value);
+        var fieldSel = document.getElementById('ruleField');
+        var keep = fieldSel.value;
+        fillSelect(fieldSel, fields, fields.indexOf(keep) !== -1 ? keep : fields[0]);
+        var totalFields = SCREEN_KEYS.reduce(function (sum, k) { return sum + SCREENS[k].length; }, 0);
+        document.getElementById('screensNote').textContent = SCREEN_KEYS.length + ' شاشة · ' + totalFields + ' حقلًا — القائمة متولدة من تعريف الشاشات، أي شاشة جديدة تظهر تلقائيًا';
+        var group = document.getElementById('tokenFieldsGroup');
+        if (group) {
+            group.innerHTML = fields.map(function (name) {
+                return '<option value="' + tokenKeyForField(name) + '">' + name + '</option>';
+            }).join('');
+        }
+        renderConditions();
+    }
+
     var COND_FIELDS = ['الوزن', 'المصنعية', 'سعر الذهب', 'إجمالي السطر', 'إجمالي الفاتورة', 'العيار', 'نوع العميل', 'النوع', 'الكمية'];
     var COND_OPS = ['=', '>', '<', '≥', '≤', 'يحتوي'];
     var conditions = [{ field: 'الوزن', op: '>', value: '10' }];
+
+    function condFieldOptions(selected) {
+        var list = screenFields(currentScreen()).slice();
+        COND_FIELDS.forEach(function (f) { if (list.indexOf(f) === -1) list.push(f); });
+        if (selected && list.indexOf(selected) === -1) list.push(selected);
+        return list.map(function (f) { return '<option' + (f === selected ? ' selected' : '') + '>' + f + '</option>'; }).join('');
+    }
 
     function renderConditions() {
         var host = document.getElementById('condRows');
@@ -637,7 +695,7 @@
                 '<option value="and"' + (c.join !== 'or' ? ' selected' : '') + '>و</option>' +
                 '<option value="or"' + (c.join === 'or' ? ' selected' : '') + '>أو</option></select>';
             return '<div class="cond-row">' +
-                '<select data-cond-field="' + index + '">' + COND_FIELDS.map(function (f) { return '<option' + (f === c.field ? ' selected' : '') + '>' + f + '</option>'; }).join('') + '</select>' +
+                '<select data-cond-field="' + index + '">' + condFieldOptions(c.field) + '</select>' +
                 '<select data-cond-op="' + index + '">' + COND_OPS.map(function (o) { return '<option' + (o === c.op ? ' selected' : '') + '>' + o + '</option>'; }).join('') + '</select>' +
                 '<input data-cond-value="' + index + '" value="' + c.value + '" inputmode="decimal">' +
                 (index === 0 ? '<span></span>' : join) +
@@ -763,15 +821,28 @@
         } catch (err) {
             error = err.message;
         }
+        var errEl = document.getElementById('previewErr');
+        var message = '';
         if (error) {
             out.textContent = '—';
             out.title = error;
+            message = 'المعادلة مش مكتملة: ' + error;
         } else if (!isFinite(Number(value))) {
             out.textContent = '—';
-            out.title = 'نوع القيمة غلط: المعادلة بتستخدم حقل نصي في حساب مبلغ';
+            out.title = 'نوع القيمة غلط';
+            message = 'نوع القيمة غلط: المعادلة بتستخدم حقل نصي في حساب مبلغ.';
         } else {
             out.textContent = Number(value).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
             out.title = '';
+        }
+        if (errEl) {
+            if (message) {
+                errEl.textContent = message;
+                errEl.hidden = false;
+            } else {
+                errEl.textContent = '';
+                errEl.hidden = true;
+            }
         }
         var holds = conditionHolds();
         condEl.className = 'pc-cond ' + (holds ? 'ok' : 'no');
@@ -779,6 +850,8 @@
     }
 
     // ===== الأحداث =====
+    document.getElementById('ruleScreen').addEventListener('change', refreshScreenUi);
+
     document.getElementById('addCondBtn').addEventListener('click', function () {
         conditions.push({ field: 'المصنعية', op: '>', value: '0', join: 'and' });
         renderConditions();
@@ -835,7 +908,10 @@
             var rule = RULES[Number(editIndex)];
             document.getElementById('editorTitle').textContent = 'تعديل القاعدة: ' + rule.name;
             document.getElementById('ruleName').value = rule.name;
-            document.getElementById('ruleScreen').value = rule.screen === 'الفاتورة' ? 'الفاتورة (مبيعات العملاء)' : rule.screen;
+            var screenKey = SCREEN_KEYS.find(function (k) { return k === rule.screen || k.replace(/\s*\(.*\)\s*/, '') === rule.screen; }) || SCREEN_KEYS[0];
+            document.getElementById('ruleScreen').value = screenKey;
+            refreshScreenUi();
+            document.getElementById('ruleField').value = rule.field || '';
             document.getElementById('ruleState').value = rule.state;
             conditions = rule.conditions.map(function (c) { return { field: c.field, op: c.op, value: c.value, join: c.join || 'and' }; });
             tokens = rule.tokens.slice();
@@ -852,6 +928,7 @@
     document.getElementById('newRuleBtn').addEventListener('click', function () {
         document.getElementById('editorTitle').textContent = 'قاعدة جديدة';
         document.getElementById('ruleName').value = '';
+        refreshScreenUi();
         conditions = [{ field: 'الوزن', op: '>', value: '10' }];
         tokens = [];
         renderConditions();
@@ -870,7 +947,8 @@
         RULES.push({
             name: name,
             note: 'أُضيفت في هذه المعاينة (تجريبي)',
-            screen: document.getElementById('ruleScreen').value.replace(' (مبيعات العملاء)', ''),
+            screen: document.getElementById('ruleScreen').value.replace(' (مبيعات العملاء)', '').replace(' (المصوغات بالمحل)', '').replace(' (المحلات)', ''),
+            field: document.getElementById('ruleField').value,
             conditions: conditions.slice(),
             tokens: tokens.slice(),
             state: document.getElementById('ruleState').value
@@ -879,6 +957,7 @@
         document.getElementById('editorTitle').textContent = 'قاعدة جديدة';
     });
 
+    refreshScreenUi();
     renderRules();
     renderConditions();
     renderTokens();
