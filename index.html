@@ -15,6 +15,20 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Mizan Gold">
     <style>
+        /* قائمة اختيار الحساب: ارتفاع محدود وسكرول جوّاها حتى لا تغطي ما تحتها (خصوصًا الموبايل) */
+        #tx-account-results,
+        #inv-customer-results {
+            max-height: 9.5rem;
+            overflow-y: auto;
+            overflow-x: hidden;
+            padding-inline-end: .25rem;
+            overscroll-behavior: contain;
+            scrollbar-width: thin;
+        }
+        @media (max-width: 640px) {
+            #tx-account-results { max-height: 7.5rem; }
+            #inv-customer-results { max-height: 6.5rem; }
+        }
         body { font-family: 'Cairo', sans-serif; background-color: #F1F5F9; }
         /* التكبير عند الوقوف لا يكبر الصفحة ولا يظهر شريط تمرير: القص أفقيًا فقط، والتكبير نفسه لا يغيّر أي مقاس */
         html, body { overflow-x: clip; }
@@ -405,9 +419,12 @@
                 <div class="lg:col-span-1 space-y-6">
                     <!-- بيانات العميل -->
                     <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 space-y-3">
-                        <h4 class="text-xs font-black text-slate-800 uppercase tracking-wider">اسم العميل:</h4>
+                        <h4 class="text-xs font-black text-slate-800 uppercase tracking-wider">العميل (من شجرة الحسابات):</h4>
                         <div>
-                            <input type="text" id="inv-customer-name" placeholder="اسم العميل" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-blue-900 bg-slate-50 font-bold">
+                            <input type="text" id="inv-customer-search" autocomplete="off" placeholder="ابحث بالكود أو الاسم…" oninput="renderInvoiceCustomerResults()" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-blue-900 bg-slate-50 font-bold">
+                            <input type="hidden" id="inv-customer-name" value="">
+                            <div id="inv-customer-results" class="flex flex-wrap gap-1.5 mt-2 max-h-32 overflow-y-auto"></div>
+                            <p id="inv-customer-error" class="hidden text-[11px] font-black text-red-500 mt-1"></p>
                         </div>
                         <h4 class="text-xs font-black text-slate-800 uppercase tracking-wider pt-2">رقم التليفون</h4>
                         <div>
@@ -689,6 +706,59 @@
                 <div class="btn-group flex justify-end gap-2 pt-4">
                     <button type="button" onclick="closeModal('account-modal')" class="btn-3d-secondary bg-slate-700 hover:bg-slate-600 text-[#D4AF37]/80 px-4 py-2 rounded-xl text-sm font-bold transition">إلغاء</button>
                     <button type="submit" class="btn-3d px-5 py-2 rounded-xl text-sm font-bold">حفظ الحساب</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- نافذة تسجيل حركة يومية: الحساب يُختار من شجرة الحسابات -->
+    <div id="tx-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden flex items-center justify-center p-4 z-50">
+        <div class="gold-gradient border-2 border-[#D4AF37] rounded-3xl max-w-lg w-full p-6 shadow-2xl space-y-4 text-[#D4AF37] max-h-[92vh] overflow-y-auto">
+            <h3 class="text-xl font-black text-[#D4AF37]">تسجيل حركة يومية</h3>
+            <form onsubmit="saveManualTransaction(event)" class="space-y-3">
+                <div>
+                    <label class="block text-xs font-bold text-[#D4AF37]/80 mb-1">نوع الحركة</label>
+                    <select id="tx-type" class="w-full border border-[#D4AF37]/40 rounded-xl px-3 py-2 text-sm bg-slate-800/60 focus:outline-none focus:border-[#D4AF37]">
+                        <option value="بيع">بيع</option>
+                        <option value="شراء">شراء</option>
+                        <option value="قبض نقدى">قبض نقدى</option>
+                        <option value="صرف نقدى">صرف نقدى</option>
+                        <option value="تسليم أبونيه">تسليم أبونيه</option>
+                        <option value="استلام أبونيه">استلام أبونيه</option>
+                        <option value="تسليم ورشة">تسليم ورشة</option>
+                        <option value="استلام ورشة">استلام ورشة</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-[#D4AF37]/80 mb-1">الحساب (من شجرة الحسابات)</label>
+                    <input type="text" id="tx-account-search" autocomplete="off" placeholder="ابحث بالكود أو الاسم أو النوع…" oninput="renderManualTxAccountResults()" class="w-full border border-[#D4AF37]/40 rounded-xl px-3 py-2 text-sm bg-slate-800/60 focus:outline-none focus:border-[#D4AF37]">
+                    <div id="tx-account-results" class="flex flex-wrap gap-1.5 mt-2 max-h-40 overflow-y-auto"></div>
+                    <p class="text-[10px] font-bold text-[#D4AF37]/70 mt-1 leading-relaxed">ممنوع كتابة اسم حساب بالإيد — لازم تختار من الشجرة (كود · اسم · نوع).</p>
+                    <p id="tx-account-error" class="hidden text-[11px] font-black text-red-400 mt-1"></p>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-[#D4AF37]/80 mb-1">المبلغ (ج.م)</label>
+                        <input type="text" id="tx-amount" inputmode="decimal" value="0" class="w-full border border-[#D4AF37]/40 rounded-xl px-3 py-2 text-sm bg-slate-800/60 focus:outline-none focus:border-[#D4AF37]">
+                        <p class="text-[10px] font-bold text-[#D4AF37]/70 mt-1">اتركه 0 في «شراء» ليُحسب من سعر الشراء المعتمد.</p>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-[#D4AF37]/80 mb-1">طريقة الدفع</label>
+                        <select id="tx-payment" class="w-full border border-[#D4AF37]/40 rounded-xl px-3 py-2 text-sm bg-slate-800/60 focus:outline-none focus:border-[#D4AF37]">
+                            <option value="نقدى">نقدى</option>
+                            <option value="محفظة إلكترونية">محفظة إلكترونية</option>
+                            <option value="بنكى">بنكى</option>
+                            <option value="ذهب">ذهب</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-[#D4AF37]/80 mb-1">تفاصيل الذهب والوزن (إن وجد)</label>
+                    <input type="text" id="tx-gold" placeholder="مثال: 10 جرام المشغولات الذهبية عيار 21" class="w-full border border-[#D4AF37]/40 rounded-xl px-3 py-2 text-sm bg-slate-800/60 focus:outline-none focus:border-[#D4AF37]">
+                </div>
+                <div class="btn-group flex justify-end gap-2 pt-3">
+                    <button type="button" onclick="closeTransactionModal()" class="btn-3d-secondary bg-slate-700 hover:bg-slate-600 text-[#D4AF37]/80 px-4 py-2 rounded-xl text-sm font-bold transition">إلغاء</button>
+                    <button type="submit" class="btn-3d px-5 py-2 rounded-xl text-sm font-bold">حفظ الحركة</button>
                 </div>
             </form>
         </div>
@@ -4561,17 +4631,172 @@
             deleteCloudRow('inventory', id, 'صنف ' + item.name);
         }
 
+        // ===== شجرة الحسابات: كود عرض وبحث وتحقق =====
+        // لا يوجد عمود كود في mg_accounts (ولا نغيّر قاعدة البيانات)، فالكود مشتق من نوع الحساب وترتيبه داخل نوعه.
+        function accountTypePrefix(type) {
+            const map = { 'عميل': 'ع', 'تاجر': 'ت', 'أبونيه': 'أ', 'ورشة': 'و', 'خزينة': 'خ' };
+            return map[type] || 'ح';
+        }
+
+        function accountDisplayCode(account, accounts) {
+            if (!account) return '';
+            const list = (accounts || []).filter(function (a) { return a && a.type === account.type; });
+            const index = list.findIndex(function (a) { return a.id === account.id; });
+            return accountTypePrefix(account.type) + '-' + String((index < 0 ? 0 : index) + 1).padStart(3, '0');
+        }
+
+        function accountOptionLabel(account, accounts) {
+            return accountDisplayCode(account, accounts) + ' · ' + account.name + ' · ' + account.type;
+        }
+
+        // بحث فوري بالكود أو الاسم أو النوع أو الهاتف (يتجاهل الهمزات ونقطتي الياء)
+        function matchAccountsByQuery(accounts, query) {
+            const list = (accounts || []).slice();
+            const q = normalizeArabicSearchText(query);
+            if (!q) return list;
+            return list.filter(function (a) {
+                return normalizeArabicSearchText(a.name).includes(q)
+                    || normalizeArabicSearchText(accountDisplayCode(a, accounts)).includes(q)
+                    || normalizeArabicSearchText(a.type || '').includes(q)
+                    || normalizeArabicSearchText(a.phone || '').includes(q);
+            });
+        }
+
+        // الحساب لازم يكون من الشجرة: كود مطابق، أو اسم مطابق، وإلا خطأ واضح
+        function resolveAccountChoice(accounts, query) {
+            const list = (accounts || []).filter(Boolean);
+            const text = String(query == null ? '' : query).trim();
+            if (!list.length) {
+                return { ok: false, error: 'مفيش حسابات مسجلة في الشجرة — أضف حساب من تبويب العملاء أو التجار الأول.' };
+            }
+            if (!text) {
+                return { ok: false, error: 'اختار الحساب من شجرة الحسابات — الحساب مطلوب ومينفعش يتكتب بالإيد.' };
+            }
+            const byCode = list.filter(function (a) { return accountDisplayCode(a, list) === text; });
+            if (byCode.length === 1) return { ok: true, account: byCode[0] };
+            const exactName = list.filter(function (a) { return a.name === text; });
+            if (exactName.length === 1) return { ok: true, account: exactName[0] };
+            if (exactName.length > 1) {
+                return { ok: false, error: 'فيه أكتر من حساب بالاسم «' + text + '» — اختار بالكود من القائمة.' };
+            }
+            const norm = normalizeArabicSearchText(text);
+            const byNorm = list.filter(function (a) { return normalizeArabicSearchText(a.name) === norm; });
+            if (byNorm.length === 1) return { ok: true, account: byNorm[0] };
+            if (byNorm.length > 1) {
+                return { ok: false, error: 'فيه أكتر من حساب بالاسم «' + text + '» — اختار بالكود من القائمة.' };
+            }
+            return { ok: false, error: '«' + text + '» مش موجود في شجرة الحسابات — اختار حساب من القائمة.' };
+        }
+
+        // ===== الحركة اليومية: اختيار الحساب من الشجرة =====
+        let manualTxAccountId = null;
+
+        function renderManualTxAccountResults() {
+            const searchEl = document.getElementById('tx-account-search');
+            const resultsEl = document.getElementById('tx-account-results');
+            if (!searchEl || !resultsEl) {
+                console.error('عناصر اختيار حساب الحركة اليومية غير موجودة');
+                return;
+            }
+            const accounts = (store.accounts || []).slice();
+            if (!accounts.length) {
+                resultsEl.innerHTML = '<span class="text-[11px] font-bold text-red-500">مفيش حسابات في الشجرة — أضف حساب من تبويب العملاء أو التجار الأول.</span>';
+                return;
+            }
+            const matches = matchAccountsByQuery(accounts, searchEl.value);
+            if (!matches.length) {
+                resultsEl.innerHTML = '<span class="text-[11px] font-bold text-red-500">مفيش حساب مطابق للبحث — اختار من الأسماء أو الأكواد الموجودة، أو أضف حساب جديد.</span>';
+                return;
+            }
+            resultsEl.innerHTML = matches.slice(0, 40).map(function (a) {
+                const selected = manualTxAccountId === a.id;
+                return '<button type="button" onclick="selectManualTxAccount(\'' + a.id + '\')" class="px-2.5 py-1.5 rounded-xl text-xs font-bold transition border ' +
+                    (selected ? 'bg-[#D4AF37] text-[#0B1D3A] border-[#D4AF37]' : 'bg-slate-100 text-slate-700 border-slate-200 hover:border-[#D4AF37]') + '">' +
+                    escapeHtmlText(accountOptionLabel(a, accounts)) + (selected ? ' ✓' : '') + '</button>';
+            }).join('');
+        }
+
+        function selectManualTxAccount(id) {
+            const account = (store.accounts || []).find(function (a) { return a.id === id; });
+            if (!account) {
+                console.error('الحساب المختار للحركة اليومية غير موجود:', id);
+                alert('حدث خطأ: الحساب المختار غير موجود. أعد الاختيار من القائمة.');
+                return;
+            }
+            manualTxAccountId = account.id;
+            const searchEl = document.getElementById('tx-account-search');
+            if (searchEl) searchEl.value = accountOptionLabel(account, store.accounts);
+            const errEl = document.getElementById('tx-account-error');
+            if (errEl) { errEl.textContent = ''; errEl.classList.add('hidden'); }
+            renderManualTxAccountResults();
+        }
+
+        function manualTxSelectedAccount() {
+            if (!manualTxAccountId) return null;
+            return (store.accounts || []).find(function (a) { return a.id === manualTxAccountId; }) || null;
+        }
+
+        function showManualTxAccountError(message) {
+            const errEl = document.getElementById('tx-account-error');
+            if (!errEl) return;
+            errEl.textContent = message;
+            errEl.classList.remove('hidden');
+        }
+
         function openTransactionModal() {
-            const type = prompt('نوع الحركة (بيع / شراء / قبض نقدى / صرف نقدى / تسليم أبونيه / استلام أبونيه / تسليم ورشة / استلام ورشة):', 'بيع');
-            if (!type) return;
-            const accountName = prompt('اسم الطرف (العميل أو التاجر):', 'محمد أحمد (عميل)');
-            if (accountName === null) return;
-            const amountText = prompt('المبلغ (ج.م) — اتركه 0 ليُحسب تلقائيًا من سعر شراء عيار الذهب المعتمد في لوحة الأسعار:', '0');
-            if (amountText === null) return;
-            const gold = prompt('تفاصيل الذهب والوزن (إن وجد):', '10 جرام المشغولات الذهبية');
-            if (gold === null) return;
-            const paymentRaw = prompt('طريقة الدفع (نقدى / محفظة إلكترونية / بنكى / ذهب):', 'نقدى');
-            if (paymentRaw === null) return;
+            manualTxAccountId = null;
+            const typeEl = document.getElementById('tx-type');
+            const amountEl = document.getElementById('tx-amount');
+            const goldEl = document.getElementById('tx-gold');
+            const payEl = document.getElementById('tx-payment');
+            const searchEl = document.getElementById('tx-account-search');
+            const errEl = document.getElementById('tx-account-error');
+            if (!typeEl || !amountEl || !goldEl || !payEl || !searchEl) {
+                console.error('عناصر نافذة الحركة اليومية غير موجودة');
+                alert('تعذّر فتح نافذة الحركة: عناصر النموذج غير مكتملة. أعد تحميل الصفحة.');
+                return;
+            }
+            typeEl.value = 'بيع';
+            amountEl.value = '0';
+            goldEl.value = '';
+            payEl.value = 'نقدى';
+            searchEl.value = '';
+            if (errEl) { errEl.textContent = ''; errEl.classList.add('hidden'); }
+            renderManualTxAccountResults();
+            document.getElementById('tx-modal').classList.remove('hidden');
+            searchEl.focus();
+        }
+
+        function closeTransactionModal() {
+            const modal = document.getElementById('tx-modal');
+            if (modal) modal.classList.add('hidden');
+        }
+
+        function saveManualTransaction(event) {
+            if (event && event.preventDefault) event.preventDefault();
+
+            const typeEl = document.getElementById('tx-type');
+            const amountEl = document.getElementById('tx-amount');
+            const goldEl = document.getElementById('tx-gold');
+            const payEl = document.getElementById('tx-payment');
+            const searchEl = document.getElementById('tx-account-search');
+
+            // 1) الحساب: لازم يكون من شجرة الحسابات — لا نص حر
+            const selected = manualTxSelectedAccount();
+            const resolved = selected ? { ok: true, account: selected } : resolveAccountChoice(store.accounts || [], searchEl ? searchEl.value : '');
+            if (!resolved.ok) {
+                console.error('حساب الحركة اليومية غير صالح ولن تُسجل الحركة:', resolved.error);
+                showManualTxAccountError(resolved.error);
+                alert(resolved.error + ' لم تُسجل الحركة.');
+                return;
+            }
+            manualTxAccountId = resolved.account.id;
+
+            const type = typeEl ? typeEl.value : 'بيع';
+            const accountName = resolved.account.name;
+            const amountText = amountEl ? amountEl.value : '0';
+            const gold = goldEl ? goldEl.value : '';
+            const paymentRaw = payEl ? payEl.value : 'نقدى';
 
             const payment = normalizePaymentMethod(paymentRaw);
             if (!payment) {
@@ -4606,7 +4831,7 @@
                         console.info(purchaseAutoNote + ' بمبلغ قدره ' + GoldMath.plainPiastres(amountPiastres) + ' ج.م');
                     } else {
                         console.error('تعذر حساب مبلغ الشراء التلقائي: لم يتم التعرف على وزن الذهب من النص:', gold);
-                        alert('لم يتم التعرف على وزن الذهب في تفاصيل الشراء ("' + gold + '"))، فأدخل المبلغ يدويًا بدلًا من 0. لم تُسجل الحركة.');
+                        alert('لم يتم التعرف على وزن الذهب في تفاصيل الشراء ("' + gold + '")، فأدخل المبلغ يدويًا بدلًا من 0. لم تُسجل الحركة.');
                         return;
                     }
                 } catch (autoError) {
@@ -4625,7 +4850,8 @@
                     id: newUuid(),
                     date: new Date().toISOString().split('T')[0],
                     type: txType,
-                    account: accountName || 'عام',
+                    account: accountName,
+                    accountId: resolved.account.id,
                     payment: payment,
                     cash: Number((amountPiastres / 100n).toString() + '.' + (amountPiastres % 100n).toString().padStart(2, '0')),
                     gold: gold || '',
@@ -4652,6 +4878,8 @@
 
                 store.transactions.unshift(tx);
                 persist();
+                closeTransactionModal();
+                alert('تم تسجيل حركة «' + txType + '» على حساب «' + accountName + '» بمبلغ ' + tx.cash + ' ج.م.');
             } catch (error) {
                 console.error('فشل تسجيل الحركة اليومية:', error);
                 alert('تعذّر تسجيل الحركة: ' + error.message);
@@ -5145,7 +5373,14 @@
             const payRows = document.getElementById('inv-payment-rows');
             if (payRows) payRows.innerHTML = '';
             else console.error('حاوية طرق السداد (inv-payment-rows) غير موجودة لإعادة تهيئة الفاتورة');
-            document.getElementById('inv-customer-name').value = '';
+            invoiceCustomerId = null;
+            const custSearchEl = document.getElementById('inv-customer-search');
+            if (custSearchEl) custSearchEl.value = '';
+            const custNameEl = document.getElementById('inv-customer-name');
+            if (custNameEl) custNameEl.value = '';
+            const custErrEl = document.getElementById('inv-customer-error');
+            if (custErrEl) { custErrEl.textContent = ''; custErrEl.classList.add('hidden'); }
+            if (typeof renderInvoiceCustomerResults === 'function') renderInvoiceCustomerResults();
             document.getElementById('inv-customer-phone').value = '';
             const paymentSel = document.getElementById('inv-payment-method');
             if (paymentSel) paymentSel.value = 'نقدى';
@@ -5277,8 +5512,95 @@
             }
         }
 
+        // ===== عميل الفاتورة: من شجرة الحسابات أو «عميل نقدي» صريح — لا نص حر =====
+        let invoiceCustomerId = null;
+
+        function renderInvoiceCustomerResults() {
+            const searchEl = document.getElementById('inv-customer-search');
+            const resultsEl = document.getElementById('inv-customer-results');
+            if (!searchEl || !resultsEl) {
+                console.error('عناصر اختيار عميل الفاتورة غير موجودة');
+                return;
+            }
+            const accounts = (store.accounts || []).filter(function (a) { return a && a.type !== 'خزينة'; });
+            const matches = matchAccountsByQuery(accounts, searchEl.value).slice(0, 30);
+            const walkInSelected = invoiceCustomerId === '__walkin__';
+            const walkInBtn = '<button type="button" onclick="selectWalkInCustomer()" class="px-2.5 py-1.5 rounded-xl text-xs font-bold transition border ' +
+                (walkInSelected ? 'bg-blue-900 text-white border-blue-900' : 'bg-slate-100 text-slate-700 border-slate-200 hover:border-blue-900') + '">' +
+                'عميل نقدي (بدون حساب)' + (walkInSelected ? ' ✓' : '') + '</button>';
+            if (!accounts.length) {
+                resultsEl.innerHTML = walkInBtn + '<span class="text-[11px] font-bold text-red-500">مفيش حسابات عملاء في الشجرة — أضف عميل من تبويب العملاء، أو اختر «عميل نقدي».</span>';
+                return;
+            }
+            const buttons = matches.map(function (a) {
+                const selected = invoiceCustomerId === a.id;
+                return '<button type="button" onclick="selectInvoiceCustomer(\'' + a.id + '\')" class="px-2.5 py-1.5 rounded-xl text-xs font-bold transition border ' +
+                    (selected ? 'bg-blue-900 text-white border-blue-900' : 'bg-slate-100 text-slate-700 border-slate-200 hover:border-blue-900') + '">' +
+                    escapeHtmlText(accountOptionLabel(a, accounts)) + (selected ? ' ✓' : '') + '</button>';
+            }).join('');
+            resultsEl.innerHTML = walkInBtn + (buttons || '<span class="text-[11px] font-bold text-red-500">مفيش حساب مطابق للبحث — اختار من القائمة أو أضف عميل جديد.</span>');
+        }
+
+        function selectInvoiceCustomer(id) {
+            const account = (store.accounts || []).find(function (a) { return a.id === id && a.type !== 'خزينة'; });
+            if (!account) {
+                console.error('العميل المختار في الفاتورة غير موجود:', id);
+                alert('حدث خطأ: العميل المختار غير موجود. أعد الاختيار من القائمة.');
+                return;
+            }
+            invoiceCustomerId = account.id;
+            document.getElementById('inv-customer-search').value = accountOptionLabel(account, store.accounts);
+            document.getElementById('inv-customer-name').value = account.name;
+            if (account.phone) {
+                const phoneEl = document.getElementById('inv-customer-phone');
+                if (phoneEl && !phoneEl.value) phoneEl.value = account.phone;
+            }
+            const errEl = document.getElementById('inv-customer-error');
+            if (errEl) { errEl.textContent = ''; errEl.classList.add('hidden'); }
+            renderInvoiceCustomerResults();
+        }
+
+        function selectWalkInCustomer() {
+            invoiceCustomerId = '__walkin__';
+            document.getElementById('inv-customer-search').value = 'عميل نقدي (بدون حساب)';
+            document.getElementById('inv-customer-name').value = 'عميل نقدي';
+            const errEl = document.getElementById('inv-customer-error');
+            if (errEl) { errEl.textContent = ''; errEl.classList.add('hidden'); }
+            renderInvoiceCustomerResults();
+        }
+
+        // العميل لازم يكون مختار من القائمة (حساب أو عميل نقدي) — الكتابة الحرة مرفوضة
+        function resolveInvoiceCustomer() {
+            const nameEl = document.getElementById('inv-customer-name');
+            const searchEl = document.getElementById('inv-customer-search');
+            const chosenName = nameEl ? String(nameEl.value || '').trim() : '';
+            if (!chosenName) {
+                const typed = searchEl ? String(searchEl.value || '').trim() : '';
+                return {
+                    ok: false,
+                    error: typed
+                        ? '«' + typed + '» مش حساب من شجرة الحسابات — اختار عميل من القائمة أو «عميل نقدي (بدون حساب)».'
+                        : 'اختار العميل من شجرة الحسابات أو «عميل نقدي (بدون حساب)».'
+                };
+            }
+            if (chosenName === 'عميل نقدي') return { ok: true, name: chosenName };
+            const exists = (store.accounts || []).some(function (a) { return a.name === chosenName; });
+            if (!exists) {
+                return { ok: false, error: 'العميل «' + chosenName + '» مش موجود في شجرة الحسابات — اختار من القائمة.' };
+            }
+            return { ok: true, name: chosenName };
+        }
+
         function saveInvoice() {
-            const customerName = document.getElementById('inv-customer-name').value || 'عميل نقدي';
+            const customerResolved = resolveInvoiceCustomer();
+            if (!customerResolved.ok) {
+                const errEl = document.getElementById('inv-customer-error');
+                if (errEl) { errEl.textContent = customerResolved.error; errEl.classList.remove('hidden'); }
+                console.error('عميل الفاتورة غير صالح ولن تُحفظ الفاتورة:', customerResolved.error);
+                alert(customerResolved.error + ' لم تُحفظ الفاتورة.');
+                return;
+            }
+            const customerName = customerResolved.name;
             const customerPhone = document.getElementById('inv-customer-phone').value || '';
             
             if (invoiceItems.length === 0) {
