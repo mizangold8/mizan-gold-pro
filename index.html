@@ -590,6 +590,9 @@
     <div id="trader-settlement-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden flex items-center justify-center p-4 z-50">
         <div class="gold-gradient border-2 border-[#D4AF37] rounded-3xl max-w-2xl w-full p-6 shadow-2xl space-y-4 text-[#D4AF37] max-h-[92vh] overflow-y-auto">
             <h3 class="text-xl font-black text-[#D4AF37]">تسوية مع التاجر: <span id="trader-settlement-trader-name">—</span></h3>
+            <p id="trader-settlement-name-net" class="text-base sm:text-lg font-black text-[#F1DC9A] leading-relaxed"></p>
+            <p id="trader-settlement-wage-cash" class="text-base sm:text-lg font-black text-white leading-relaxed"></p>
+            <p id="trader-settlement-payer" class="text-lg sm:text-2xl font-black text-white leading-relaxed border-2 border-[#D4AF37] rounded-xl px-3 py-2 bg-slate-900/50">اختر القطع ليتضح من يدفع لمن</p>
             <div>
                 <label class="block text-xs font-bold text-[#D4AF37]/80 mb-1">تاريخ التسوية</label>
                 <input type="date" id="trader-settlement-date" onchange="updateTraderSettlementSummary()" class="border border-[#D4AF37]/40 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-[#D4AF37] bg-slate-800/60" dir="ltr">
@@ -633,6 +636,7 @@
             </div>
             </div>
             <p id="trader-settlement-summary" class="text-sm font-black text-[#F1DC9A] leading-relaxed border border-[#D4AF37]/40 rounded-xl px-3 py-2 bg-slate-900/40">اختر القطع</p>
+            <div id="trader-settlement-payer-table" class="hidden space-y-2"></div>
             <div class="btn-group flex justify-end gap-2 pt-2">
                 <button type="button" onclick="closeModal('trader-settlement-modal')" class="btn-3d-secondary bg-slate-700 hover:bg-slate-600 text-[#D4AF37]/80 px-4 py-2 rounded-xl text-sm font-bold transition">إلغاء</button>
                 <button type="button" onclick="saveTraderSettlement()" class="btn-3d px-5 py-2 rounded-xl text-sm font-bold">حفظ التسوية</button>
@@ -2045,13 +2049,13 @@
                 } catch (error) { console.error('تعذر قراءة سعر يوم أخذ قطعة التسوية للعرض:', piece.name, error); }
                 const settledWage = pieceSettledWagePiastres(piece);
                 const recordedWage = piece.wageAmount === null || piece.wageAmount === undefined || String(piece.wageAmount).trim() === '' ? '' : escapeHtmlText(piece.wageAmount);
-                let wageNowValue = recordedWage;
+                let wagePlaceholder = '0.00';
                 try {
                     if (recordedWage !== '') {
                         const remainingWagePiastres = GoldMath.parseScaledDecimal(recordedWage, 2, 'أجر قطعة التسوية') - settledWage;
-                        wageNowValue = remainingWagePiastres > 0n ? GoldMath.plainPiastres(remainingWagePiastres) : '0.00';
+                        wagePlaceholder = remainingWagePiastres > 0n ? GoldMath.plainPiastres(remainingWagePiastres) : '0.00';
                     }
-                } catch (error) { console.error('تعذر حساب الأجر المتبقي لقطعة التسوية وسيُعرض الأجر المسجل كما هو:', piece.name, error); }
+                } catch (error) { console.error('تعذر حساب الأجر المتبقي لقطعة التسوية لخانة الأجر الواحدة:', piece.name, error); }
                 const directionLabel = piece.direction === 'given' ? 'أخذها التاجر منا' : 'أخذناها منه';
                 const karatLabel = isSilver ? 'نقاوة ' + silverPurityOf(piece) : 'عيار ' + piece.karat;
                 const prefix = isSilver ? 'silver' : 'gold';
@@ -2059,14 +2063,12 @@
                     '<label class="flex items-start gap-2 cursor-pointer">' +
                     '<input type="checkbox" class="trader-settle-' + prefix + '-check mt-1 w-4 h-4" data-piece-id="' + escapeHtmlText(piece.id) + '" onchange="updateTraderSettlementSummary()">' +
                     '<span class="min-w-0"><span class="block font-black text-base sm:text-lg text-white">' + escapeHtmlText(piece.name) + '</span>' +
-                    '<span class="block text-sm sm:text-base text-white font-black leading-relaxed">' + escapeHtmlText(directionLabel) + ' · ' + escapeHtmlText(karatLabel) + ' · الوزن: ' + escapeHtmlText(traderPieceWeightText(piece)) + ' جم · المتبقي: ' + escapeHtmlText(remainingText) + ' · ' + (isSilver ? 'شراء فضة 999 يوم الأخذ' : 'شراء 21 يوم الأخذ') + ': ' + escapeHtmlText(priceText) + ' ج.م/جم' + (settledWage > 0n ? ' · أجر مسدد سابقًا: ' + GoldMath.plainPiastres(settledWage) + ' ج.م' : '') + '</span></span></label>' +
-                    '<div class="grid grid-cols-1 sm:grid-cols-3 gap-2" ondblclick="event.stopPropagation()">' +
-                    '<div><label class="text-xs font-bold text-[#D4AF37]/80">الجرامات الآن (جم)</label>' +
+                    '<span class="block text-sm sm:text-base text-white font-black leading-relaxed">' + escapeHtmlText(directionLabel) + ' · ' + escapeHtmlText(karatLabel) + ' · الوزن الأصلي (ثابت): ' + escapeHtmlText(traderPieceWeightText(piece)) + ' جم · المتبقي: ' + escapeHtmlText(remainingText) + ' · ' + (isSilver ? 'شراء فضة 999 يوم الأخذ' : 'شراء 21 يوم الأخذ') + ': ' + escapeHtmlText(priceText) + ' ج.م/جم' + (settledWage > 0n ? ' · أجر مسدد سابقًا: ' + GoldMath.plainPiastres(settledWage) + ' ج.م' : '') + '</span></span></label>' +
+                    '<div class="grid grid-cols-1 sm:grid-cols-2 gap-2" ondblclick="event.stopPropagation()">' +
+                    '<div><label class="text-xs font-bold text-[#D4AF37]/80">المسدد الآن (بعيار القطعة، جم)</label>' +
                     '<input type="number" step="0.001" min="0" dir="ltr" placeholder="' + escapeHtmlText(remainingActualText) + '" class="trader-settle-' + prefix + '-grams w-full border border-[#D4AF37]/40 rounded-lg px-2 py-1 text-sm bg-slate-800/60 text-white font-bold" data-piece-id="' + escapeHtmlText(piece.id) + '" oninput="updateTraderSettlementSummary()"></div>' +
-                    '<div><label class="text-xs font-bold text-[#D4AF37]/80">الأجر الكلي (ج.م)</label>' +
-                    '<input type="number" step="0.01" min="0" dir="ltr" value="' + recordedWage + '" class="trader-settle-' + prefix + '-wage-total w-full border border-[#D4AF37]/40 rounded-lg px-2 py-1 text-sm bg-slate-800/60 text-white font-bold" data-piece-id="' + escapeHtmlText(piece.id) + '" oninput="updateTraderSettlementSummary()"></div>' +
-                    '<div><label class="text-xs font-bold text-[#D4AF37]/80">الأجر الآن (ج.م)</label>' +
-                    '<input type="number" step="0.01" min="0" dir="ltr" value="' + wageNowValue + '" class="trader-settle-' + prefix + '-wage-now w-full border border-[#D4AF37]/40 rounded-lg px-2 py-1 text-sm bg-slate-800/60 text-white font-bold" data-piece-id="' + escapeHtmlText(piece.id) + '" oninput="updateTraderSettlementSummary()"></div>' +
+                    '<div><label class="text-xs font-bold text-[#D4AF37]/80">الأجر (ج.م)</label>' +
+                    '<input type="number" step="0.01" min="0" dir="ltr" placeholder="' + escapeHtmlText(wagePlaceholder) + '" class="trader-settle-' + prefix + '-wage w-full border border-[#D4AF37]/40 rounded-lg px-2 py-1 text-sm bg-slate-800/60 text-white font-bold" data-piece-id="' + escapeHtmlText(piece.id) + '" oninput="updateTraderSettlementSummary()"></div>' +
                     '</div></div>';
             };
             const openPieces = traderPiecesList().filter(function (piece) { return piece && piece.traderId === trader.id && !piece.settlementId; });
@@ -2095,6 +2097,9 @@
             }
             const nameEl = document.getElementById('trader-settlement-trader-name');
             if (nameEl) nameEl.textContent = trader.name;
+            const nameNetEl = document.getElementById('trader-settlement-name-net');
+            if (nameNetEl) nameNetEl.textContent = traderNetPositionText(trader.id);
+            else console.error('سطر صافي التسوية جنب اسم التاجر (trader-settlement-name-net) غير موجود');
             const dateEl = document.getElementById('trader-settlement-date');
             if (dateEl) dateEl.value = new Date().toISOString().slice(0, 10);
             else console.error('حقل تاريخ التسوية (trader-settlement-date) غير موجود');
@@ -2116,7 +2121,7 @@
             const dateEl = document.getElementById('trader-settlement-date');
             const settlementDateISO = dateEl ? dateEl.value.trim() : '';
             if (!/^\d{4}-\d{2}-\d{2}$/.test(settlementDateISO)) throw new Error('اكتب تاريخ التسوية بصيغة صحيحة');
-            const readLines = function (checkClass, gramsClass, totalClass, nowClass, isSilver) {
+            const readLines = function (checkClass, gramsClass, wageClass, isSilver) {
                 return Array.from(document.querySelectorAll('.' + checkClass + ':checked')).map(function (check) {
                     const pieceId = check.getAttribute('data-piece-id');
                     const piece = traderPiecesList().find(function (p) { return p.id === pieceId; });
@@ -2132,14 +2137,15 @@
                             : GoldMath.convertWeightBetweenKarats(gramsText, piece.karat, 21);
                     }
                     const settledWageBefore = pieceSettledWagePiastres(piece);
-                    const totalEl = document.querySelector('.' + totalClass + '[data-piece-id="' + pieceId + '"]');
-                    const totalText = totalEl ? totalEl.value.trim() : '';
-                    const wageTotalPiastres = totalText === ''
-                        ? (piece.wageAmount !== null && piece.wageAmount !== undefined && String(piece.wageAmount).trim() !== '' ? GoldMath.toPiastres(String(piece.wageAmount)) : settledWageBefore)
-                        : GoldMath.toPiastres(totalText);
-                    const nowEl = document.querySelector('.' + nowClass + '[data-piece-id="' + pieceId + '"]');
-                    const nowText = nowEl ? nowEl.value.trim() : '';
-                    const wageSettlePiastres = nowText === '' ? wageTotalPiastres - settledWageBefore : GoldMath.toPiastres(nowText);
+                    // خانة أجر واحدة: المكتوب فيها هو أجر هذه الجلسة لهذه القطعة، والفارغ يعني صفرًا الآن (تأجيل الأجر).
+                    // الأجر الكلي يبقى المسجل إن وُجد، وإلا يُتفق عليه الآن فيصبح الكلي = ما دُفع سابقًا + مكتوب هذه الجلسة.
+                    const wageEl = document.querySelector('.' + wageClass + '[data-piece-id="' + pieceId + '"]');
+                    const wageText = wageEl ? wageEl.value.trim() : '';
+                    const wageSettlePiastres = wageText === '' ? 0n : GoldMath.toPiastres(wageText);
+                    const recordedWageTotalPiastres = piece.wageAmount !== null && piece.wageAmount !== undefined && String(piece.wageAmount).trim() !== ''
+                        ? GoldMath.toPiastres(String(piece.wageAmount))
+                        : null;
+                    const wageTotalPiastres = recordedWageTotalPiastres !== null ? recordedWageTotalPiastres : settledWageBefore + wageSettlePiastres;
                     return { pieceId: pieceId, settleEquivMg: settleEquivMg, wageTotalPiastres: wageTotalPiastres, wageSettlePiastres: wageSettlePiastres };
                 });
             };
@@ -2160,8 +2166,8 @@
             return {
                 trader: trader,
                 settlementDateISO: settlementDateISO,
-                goldLines: readLines('trader-settle-gold-check', 'trader-settle-gold-grams', 'trader-settle-gold-wage-total', 'trader-settle-gold-wage-now', false),
-                silverLines: hasOpenSilver ? readLines('trader-settle-silver-check', 'trader-settle-silver-grams', 'trader-settle-silver-wage-total', 'trader-settle-silver-wage-now', true) : [],
+                goldLines: readLines('trader-settle-gold-check', 'trader-settle-gold-grams', 'trader-settle-gold-wage', false),
+                silverLines: hasOpenSilver ? readLines('trader-settle-silver-check', 'trader-settle-silver-grams', 'trader-settle-silver-wage', true) : [],
                 goldPayments: {
                     scrap21Mg: gramsInputMg('trader-settle-scrap21', 'جرامات كسر عيار 21 المسددة'),
                     scrap18Mg: gramsInputMg('trader-settle-scrap18', 'جرامات كسر عيار 18 المسددة'),
@@ -2175,6 +2181,30 @@
             };
         }
 
+        // فرق نقدية الأجر: أجر قطعنا عند التاجر (لينا) وأجر قطع التاجر عندنا (علينا) منفصلَين دائمًا،
+        // فأخذ قطعة وإعطاء قطعة لا يعنيان تعادل الأجر. الفرق صافي الاتجاهين بالقروش الصحيحة.
+        function traderSettlementWageCashText(metal) {
+            const givenWage = metal && metal.givenWageSettlePiastres !== undefined ? metal.givenWageSettlePiastres : 0n;
+            const takenWage = metal && metal.takenWageSettlePiastres !== undefined ? metal.takenWageSettlePiastres : 0n;
+            const netWage = givenWage - takenWage;
+            const wageText = function (value) { return GoldMath.formatPounds(value * GoldMath.MONEY_SCALE) + ' ج.م'; };
+            const diffText = netWage > 0n ? 'لينا ' + wageText(netWage) : netWage < 0n ? 'علينا ' + wageText(-netWage) : 'متعادل';
+            return 'أجر لينا: ' + wageText(givenWage) + ' · أجر علينا: ' + wageText(takenWage) + ' · فرق النقدية: ' + diffText;
+        }
+
+        function traderSettlementPayerText(metal, label) {
+            const amountText = GoldMath.formatPounds(metal.obligationValuePiastres * GoldMath.MONEY_SCALE) + ' ج.م';
+            if (metal.payer === 'trader') return label + ': التاجر يدفع لنا ' + amountText;
+            if (metal.payer === 'me') return label + ': نحن ندفع للتاجر ' + amountText;
+            return label + ': لا مدفوعات — مقاصة كاملة';
+        }
+
+        function traderSettlementDiffSuffix(metal) {
+            if (metal.differencePiastres === 0n) return '';
+            const amountText = GoldMath.formatPounds((metal.differencePiastres > 0n ? metal.differencePiastres : -metal.differencePiastres) * GoldMath.MONEY_SCALE) + ' ج.م';
+            return metal.differencePiastres > 0n ? ' · زيادة ' + amountText : ' · متبقي لم يُسدد ' + amountText;
+        }
+
         function traderMetalSummaryText(label, metal, basisLabel) {
             const directionWord = metal.netMg > 0n ? 'لينا عند التاجر' : metal.netMg < 0n ? 'علينا للتاجر' : 'متقاصة الجرامات';
             const payerWord = metal.payer === 'trader' ? 'التاجر يدفع لنا الصافي' : metal.payer === 'me' ? 'نحن ندفع للتاجر الصافي' : 'لا مدفوعات (تقاص كامل)';
@@ -2186,27 +2216,79 @@
             return label + ': جرامات معطاة ' + GoldMath.formatGrams(metal.givenTotalMg) + ' جم (' + basisLabel + ') مقابل مأخوذة ' + GoldMath.formatGrams(metal.takenTotalMg) + ' جم = صافي ' + GoldMath.formatGrams(metal.netMg >= 0n ? metal.netMg : -metal.netMg) + ' جم ' + directionWord + ' · صافي أجر ' + GoldMath.formatPounds((metal.wageNetPiastres >= 0n ? metal.wageNetPiastres : -metal.wageNetPiastres) * GoldMath.MONEY_SCALE) + ' ج.م · قيمة الصافي ' + GoldMath.formatPounds(metal.obligationValuePiastres * GoldMath.MONEY_SCALE) + ' ج.م — ' + payerWord + ' · المدفوعات بقيمة ' + GoldMath.formatPounds(metal.paymentsValuePiastres * GoldMath.MONEY_SCALE) + ' ج.م — ' + diffWord;
         }
 
+        // جدول «الدائن / المُدين»: اليسار دائن (من يدفع) واليمين مُدين (إلى من يستلم)، مع المبلغ المتفق عليه.
+        function renderTraderSettlementPayerTable(result) {
+            const container = document.getElementById('trader-settlement-payer-table');
+            if (!container) {
+                console.error('حاوية جدول الدائن/المُدين (trader-settlement-payer-table) غير موجودة');
+                return;
+            }
+            const metals = [];
+            if (result && result.gold && (result.gold.obligationValuePiastres > 0n || result.gold.netMg !== 0n || result.gold.wageNetPiastres !== 0n)) metals.push({ label: 'الذهب', metal: result.gold });
+            if (result && result.silver && (result.silver.obligationValuePiastres > 0n || result.silver.netMg !== 0n || result.silver.wageNetPiastres !== 0n)) metals.push({ label: 'الفضة', metal: result.silver });
+            if (!metals.length) {
+                container.innerHTML = '<p class="text-sm font-black text-[#F1DC9A]">لا توجد مدفوعات — التسوية مقصودة (تقاص كامل)</p>';
+                container.classList.remove('hidden');
+                return;
+            }
+            let debtorName = 'متعادل';
+            let creditorName = 'متعادل';
+            let totalValuePiastres = 0n;
+            metals.forEach(function (entry) {
+                totalValuePiastres += entry.metal.obligationValuePiastres;
+                if (entry.metal.payer === 'trader') { debtorName = 'التاجر'; creditorName = 'نحن (المحل)'; }
+                else if (entry.metal.payer === 'me') { debtorName = 'نحن (المحل)'; creditorName = 'التاجر'; }
+            });
+            if (debtorName === 'متعادل') {
+                container.innerHTML = '<p class="text-sm font-black text-[#F1DC9A]">لا توجد مدفوعات — التسوية مقصودة (تقاص كامل)</p>';
+            } else {
+                container.innerHTML = '<table class="w-full text-sm font-bold">' +
+                    '<thead><tr class="text-[#D4AF37]"><th class="p-2 text-start">الدائن</th><th class="p-2 text-start">المُدين</th></tr></thead>' +
+                    '<tbody><tr>' +
+                    '<td class="p-2 text-white">' + escapeHtmlText(debtorName) + '</td>' +
+                    '<td class="p-2 text-white">' + escapeHtmlText(creditorName) + '</td>' +
+                    '</tr><tr>' +
+                    '<td class="p-2 font-black text-[#F1DC9A]" colspan="2">المبلغ المتفق عليه: ' + GoldMath.formatPounds(totalValuePiastres * GoldMath.MONEY_SCALE) + ' ج.م</td>' +
+                    '</tr></tbody></table>';
+            }
+            container.classList.remove('hidden');
+        }
+
         function updateTraderSettlementSummary() {
             const summaryEl = document.getElementById('trader-settlement-summary');
-            if (!summaryEl) {
-                console.error('عنصر خلاصة التسوية (trader-settlement-summary) غير موجود');
+            const wageCashEl = document.getElementById('trader-settlement-wage-cash');
+            const payerEl = document.getElementById('trader-settlement-payer');
+            if (!summaryEl || !wageCashEl || !payerEl) {
+                console.error('عناصر خلاصة التسوية أو فرق النقدية أو من يدفع لمن غير موجودة في نافذة التسوية');
                 return;
             }
             try {
                 updateTraderSettlementAvailability();
                 const input = readTraderSettlementInputs();
                 const result = computeTraderSettlement(input.trader.id, input.goldLines, input.goldPayments, input.silverLines, input.silverPayments, input.settlementDateISO);
+                const hasSilver = traderHasOpenSilverExchange(input.trader.id);
                 if (!input.goldLines.length && !input.silverLines.length) {
+                    const pos = traderNetPosition(input.trader.id);
+                    wageCashEl.textContent = 'فرق نقدية الأجر المفتوح: ' + traderSettlementWageCashText({ givenWageSettlePiastres: pos.givenWagePiastres, takenWageSettlePiastres: pos.takenWagePiastres }) + (hasSilver ? ' · فضة: ' + traderSettlementWageCashText({ givenWageSettlePiastres: pos.givenSilverWagePiastres, takenWageSettlePiastres: pos.takenSilverWagePiastres }) : '');
+                    payerEl.textContent = 'اختر القطع ليتضح من يدفع لمن';
                     summaryEl.textContent = 'اختر القطع';
+                    const payerTableEl = document.getElementById('trader-settlement-payer-table');
+                    if (payerTableEl) payerTableEl.classList.add('hidden');
                     return;
                 }
+                wageCashEl.textContent = 'فرق نقدية أجر الجلسة: ' + traderSettlementWageCashText(result.gold) + (hasSilver ? ' · فضة: ' + traderSettlementWageCashText(result.silver) : '');
+                payerEl.textContent = traderSettlementPayerText(result.gold, 'الذهب') + traderSettlementDiffSuffix(result.gold) + (hasSilver ? ' | ' + traderSettlementPayerText(result.silver, 'الفضة') + traderSettlementDiffSuffix(result.silver) : '');
                 const cashEffect = settlementCashEffect(result, input.goldPayments, input.silverPayments);
                 const cashWord = cashEffect.deltaPiastres > 0n ? 'يزيد الرصيد ' + GoldMath.formatPounds(cashEffect.deltaPiastres * GoldMath.MONEY_SCALE) + ' ج.م' : cashEffect.deltaPiastres < 0n ? 'يُنقص الرصيد ' + GoldMath.formatPounds(-cashEffect.deltaPiastres * GoldMath.MONEY_SCALE) + ' ج.م' : 'بلا أثر نقدي';
-                const hasSilver = traderHasOpenSilverExchange(input.trader.id);
                 summaryEl.textContent = traderMetalSummaryText('الذهب', result.gold, '21') + (hasSilver ? ' | ' + traderMetalSummaryText('الفضة', result.silver, '999') : '') + ' | رصيد النقدية بالمحل: ' + GoldMath.formatPounds(cashEffect.currentPiastres * GoldMath.MONEY_SCALE) + ' ج.م — أثر التسوية: ' + cashWord + ' — المشروع: ' + GoldMath.formatPounds(cashEffect.projectedPiastres * GoldMath.MONEY_SCALE) + ' ج.م' + (cashEffect.projectedPiastres < 0n ? ' ⛔ سيصبح الرصيد سالبًا ولن تُحفظ التسوية' : '') + (result.covered ? ' — جاهزة للحفظ' : '');
+                renderTraderSettlementPayerTable(result);
             } catch (error) {
                 console.error('تعذر حساب خلاصة التسوية الحالية:', error);
+                wageCashEl.textContent = 'فرق نقدية أجر الجلسة: —';
+                payerEl.textContent = 'تعذر الحساب: ' + error.message;
                 summaryEl.textContent = 'تعذر الحساب: ' + error.message;
+                const payerTableEl = document.getElementById('trader-settlement-payer-table');
+                if (payerTableEl) payerTableEl.classList.add('hidden');
             }
         }
 

@@ -43,11 +43,11 @@ function fnBody(name) {
     return html.slice(start, end);
 }
 
-const ENGINE_FNS = ['traderPiecesList', 'traderPieceWeightText', 'traderPieceMetaText', 'traderPieceWageText', 'isSilverPiece', 'silverPurityOf', 'goldPrice21BuyPiastresOnDate', 'traderPiecePrice21BuyPiastres', 'silverPricesStore', 'silverPrice999BuyPiastresOnDate', 'traderSilverPrice999BuyPiastres', 'pieceTotalEquivMg', 'pieceSettledEquivMg', 'pieceSettledWagePiastres', 'pieceRemainingEquivMg', 'computeMetalPortions', 'computeMetalSettlement', 'computeTraderSettlement', 'shopTreasuryCashPiastres', 'settlementCashEffect', 'traderNetPosition', 'traderHasSilverExchange', 'traderHasOpenSilverExchange', 'netAmountText', 'traderNetPositionText', 'traderPieceDetailLines'];
+const ENGINE_FNS = ['traderPiecesList', 'traderPieceWeightText', 'traderPieceMetaText', 'traderPieceWageText', 'isSilverPiece', 'silverPurityOf', 'goldPrice21BuyPiastresOnDate', 'traderPiecePrice21BuyPiastres', 'silverPricesStore', 'silverPrice999BuyPiastresOnDate', 'traderSilverPrice999BuyPiastres', 'pieceTotalEquivMg', 'pieceSettledEquivMg', 'pieceSettledWagePiastres', 'pieceRemainingEquivMg', 'computeMetalPortions', 'computeMetalSettlement', 'computeTraderSettlement', 'shopTreasuryCashPiastres', 'settlementCashEffect', 'traderNetPosition', 'traderHasSilverExchange', 'traderHasOpenSilverExchange', 'netAmountText', 'traderNetPositionText', 'traderPieceDetailLines', 'traderSettlementWageCashText', 'traderSettlementPayerText', 'traderSettlementDiffSuffix', 'renderTraderSettlementPayerTable'];
 
 function makeEngine(store, approvedStub) {
     const code = ENGINE_FNS.map(extractFn).join('\n');
-    const factory = new Function('GoldMath', 'store', 'approvedGoldPriceText', code + '\nreturn { computeTraderSettlement: computeTraderSettlement, traderNetPosition: traderNetPosition, traderNetPositionText: traderNetPositionText, traderHasOpenSilverExchange: traderHasOpenSilverExchange, traderPieceDetailLines: traderPieceDetailLines, settlementCashEffect: settlementCashEffect, goldPrice21BuyPiastresOnDate: goldPrice21BuyPiastresOnDate };');
+    const factory = new Function('GoldMath', 'store', 'approvedGoldPriceText', code + '\nreturn { computeTraderSettlement: computeTraderSettlement, traderNetPosition: traderNetPosition, traderNetPositionText: traderNetPositionText, traderHasOpenSilverExchange: traderHasOpenSilverExchange, traderPieceDetailLines: traderPieceDetailLines, traderSettlementWageCashText: traderSettlementWageCashText, traderSettlementPayerText: traderSettlementPayerText, traderSettlementDiffSuffix: traderSettlementDiffSuffix, renderTraderSettlementPayerTable: renderTraderSettlementPayerTable, settlementCashEffect: settlementCashEffect, goldPrice21BuyPiastresOnDate: goldPrice21BuyPiastresOnDate };');
     return factory(GoldMath, store, approvedStub || function () { return '6000.00'; });
 }
 
@@ -262,11 +262,45 @@ test('تاجر الذهب فقط: لا قسم فضة في التسوية ولا 
     const partial = engine.computeTraderSettlement('t1', [{ pieceId: 'g4', settleEquivMg: 4000n, wageTotalPiastres: 3000n, wageSettlePiastres: 1500n }], { scrap21Mg: 0n, scrap18Mg: 4667n, cashPiastres: 1500n }, [], { scrapSilverMg: 0n, deliveredPurity: 925, cashPiastres: 0n }, '2026-12-18');
     assert.strictEqual(partial.covered, true, 'تسوية جزئية بجرامات وأجر جزئي تُقبل وتُغطى تمامًا في حدود المختار');
     assert.strictEqual(partial.gold.portions[0].weight, '10.000', 'وزن القطعة الأصلي في بند التسوية ثابت 10 جم لا يتغير بالجزئي');
-    assert.match(renderPieces, /الجرامات الآن \(جم\)/, 'خانة الجرامات الآن للمسدد في الجلسة فقط لا لتعديل وزن القطعة');
-    assert.match(renderPieces, /wageNowValue/, 'الأجر الآن يُملأ بالمتبقي من الأجر ليسدد منه أي جزء جزئي');
+    assert.match(renderPieces, /المسدد الآن \(بعيار القطعة، جم\)/, 'خانة المسدد الآن للمسدد في الجلسة فقط بعيار القطعة لا لتعديل وزنها');
+    assert.match(renderPieces, /الوزن الأصلي \(ثابت\):/, 'وزن القطعة الأصلي معروض ثابتًا نصيًا لا خانة قابلة للتعديل');
+    assert.match(renderPieces, /trader-settle-' \+ prefix \+ '-wage/, 'خانة أجر واحدة لكل قطعة في التسوية');
+    assert.ok(!renderPieces.includes('wage-total') && !renderPieces.includes('wage-now'), 'لا خانتا أجر كلي/الآن بعد اليوم');
+    assert.match(html, /id="trader-settlement-payer-table" class="hidden space-y-2"/, 'جدول الدائن/المُدين داخل نافذة التسوية');
+    assert.match(html, /<th class="p-2 text-start">الدائن<\/th>/, 'الجدول يحتوي على عمود الدائن');
+    assert.match(html, /<th class="p-2 text-start">المُدين<\/th>/, 'الجدول يحتوي على عمود المُدين');
+    assert.match(html, /المبلغ المتفق عليه:/, 'الجدول يعرض المبلغ المتفق عليه');
+    assert.match(html, /id="trader-settlement-wage-cash"/, 'فرق النقدية للأجر بجانب اسم العميل في شاشة التسوية');
+    assert.match(html, /id="trader-settlement-payer"/, 'بانر من يدفع لمن بجانب اسم العميل');
+    assert.ok(!html.includes('wage-total') && !html.includes('wage-now'), 'لا خانتا الأجر الكلي والأجر الآن');
     const save = fnBody('saveTraderSettlement');
     assert.ok(!/piece\.weight\s*=/.test(save) && !/piece\.karat\s*=/.test(save) && !/piece\.name\s*=/.test(save), 'حفظ التسوية لا يمس وزن القطعة الأصلي ولا عيارها ولا اسمها أبدًا — يحدث المسدد فقط');
     assert.match(save, /piece\.settledWagePiastres = newSettledWagePiastres\.toString\(\)/, 'المحدث في الجزئي هو المسدد من الأجر فقط');
+});
+
+test('جدول الدائن/المُدين يعرض الطرف المُدين والمبلغ المتفق عليه', () => {
+    const engine = makeEngine(baseStore());
+    const result = engine.computeTraderSettlement('t1', [{ pieceId: 'g1', settleEquivMg: 21000n, wageTotalPiastres: 10000n, wageSettlePiastres: 10000n }], { scrap21Mg: 21000n, scrap18Mg: 0n, cashPiastres: 10000n }, [], { scrapSilverMg: 0n, deliveredPurity: 925, cashPiastres: 0n }, '2026-12-18');
+    const container = { innerHTML: '', classList: { add: function () {}, remove: function () {} } };
+    const vmSandbox = { GoldMath: GoldMath, store: baseStore(), document: { getElementById: function (id) { return id === 'trader-settlement-payer-table' ? container : null; } } };
+    const vmContext = vm.createContext(vmSandbox);
+    const vmCode = 'function escapeHtmlText(s){return String(s);}\n' + ENGINE_FNS.map(extractFn).join('\n') + '\n;globalThis.__render = renderTraderSettlementPayerTable;';
+    vm.runInContext(vmCode, vmContext);
+    const renderTable = vmContext.__render;
+    assert.ok(typeof renderTable === 'function', 'يجب نشر دالة جدول الدائن/المُدين');
+    renderTable(result);
+    assert.ok(container.innerHTML.includes('الدائن'), 'الجدول يعرض عمود الدائن: ' + container.innerHTML);
+    assert.ok(container.innerHTML.includes('المُدين'), 'الجدول يعرض عمود المُدين');
+    assert.ok(container.innerHTML.includes('المبلغ المتفق عليه'), 'الجدول يعرض المبلغ المتفق عليه');
+    assert.ok(container.innerHTML.includes('التاجر'), 'الجدول يعرض اسم الدائن (التاجر) عندما يدفع التاجر: ' + container.innerHTML);
+    assert.ok(container.innerHTML.includes('نحن (المحل)'), 'الجدول يعرض اسم المُدين (نحن المحل)');
+    assert.ok(container.innerHTML.includes('ج.م'), 'الجدول يعرض المبلغ بصيغة ج.م');
+    const cancelResult = engine.computeTraderSettlement('t1', [
+        { pieceId: 'g3', settleEquivMg: 8571n, wageTotalPiastres: 0n, wageSettlePiastres: 0n },
+        { pieceId: 'g5', settleEquivMg: 8571n, wageTotalPiastres: 0n, wageSettlePiastres: 0n }
+    ], { scrap21Mg: 0n, scrap18Mg: 0n, cashPiastres: 0n }, [], { scrapSilverMg: 0n, deliveredPurity: 925, cashPiastres: 0n }, '2026-12-18');
+    renderTable(cancelResult);
+    assert.ok(container.innerHTML.includes('لا توجد مدفوعات'), 'التقاص الكامل يعرض رسالة لا توجد مدفوعات: ' + container.innerHTML);
 });
 
 test('بلا شرح في خانات التجار والفضة، وبيان القطعة بخط واضح والضغط المزدوج يظهر البيان التفصيلي', () => {
@@ -306,4 +340,42 @@ test('بلا شرح في خانات التجار والفضة، وبيان ال�
     assert.ok(lines.includes('الحالة: مسددة جزئيًا'), 'البيان التفصيلي يعلن الحالة الجزئية صراحة');
     const noWagePiece = baseStore().traderPieces.find(function (p) { return p.id === 'g1'; });
     assert.ok(engine.traderPieceDetailLines(noWagePiece).join('\n').includes('المتبقي من الأجر: غير محدد بعد'), 'قطعة بلا أجر متفق يظهر متبقي أجرها غير محدد لا صفرًا مخفيًا');
+});
+
+test('تسوية جزئية تُقبل مع تأجيل الأجر، وفرق النقدية ومن يدفع لمن يظهران جنب اسم التاجر في شاشة التسوية', () => {
+    const engine = makeEngine(baseStore());
+    // قطعة مأخوذة من التاجر بأجر مسجل 50 ج: تسوية جرامات جزئية الآن مع تأجيل الأجر كليًا (خانة الأجر فارغة = صفر الآن).
+    const deferredWage = engine.computeTraderSettlement('t1', [{ pieceId: 'g2', settleEquivMg: 2857n, wageTotalPiastres: 5000n, wageSettlePiastres: 0n }], { scrap21Mg: 2857n, scrap18Mg: 0n, cashPiastres: 0n }, [], { scrapSilverMg: 0n, deliveredPurity: 925, cashPiastres: 0n }, '2026-12-18');
+    assert.strictEqual(deferredWage.covered, true, 'جزئي جرامات مع أجر مؤجل يُقبل لأن المديونية تُحسب على المسدد الآن فقط');
+    assert.strictEqual(deferredWage.gold.portions[0].wageSettlePiastres, 0n, 'أجر هذه الجلسة صفر فلا يدخل في مديونية الجلسة');
+    assert.strictEqual(deferredWage.gold.portions[0].weight, '5.000', 'وزن القطعة الأصلي ثابت لا يتعدل بالتسوية الجزئية');
+    // جرامات كاملة مع أجر جزئي مدفوع الآن والباقي مفتوح أيضًا مقبول في حدود المختار.
+    const partialWage = engine.computeTraderSettlement('t1', [{ pieceId: 'g4', settleEquivMg: 6000n, wageTotalPiastres: 3000n, wageSettlePiastres: 1000n }], { scrap21Mg: 6000n, scrap18Mg: 0n, cashPiastres: 1000n }, [], { scrapSilverMg: 0n, deliveredPurity: 925, cashPiastres: 0n }, '2026-12-18');
+    assert.strictEqual(partialWage.covered, true, 'أجر جزئي مكتوب في الخانة الواحدة يُسدد منه جزء ويبقى الباقي مفتوحًا');
+
+    const read = fnBody('readTraderSettlementInputs');
+    assert.match(read, /wageText === '' \? 0n/, 'خانة الأجر الفارغة تعني صفرًا في هذه الجلسة لا الأجر الكامل افتراضيًا');
+    assert.match(read, /recordedWageTotalPiastres !== null \? recordedWageTotalPiastres : settledWageBefore \+ wageSettlePiastres/, 'الأجر الكلي يبقى المسجل إن وُجد وإلا يُتفق عليه من خانة الجلسة');
+    assert.ok(!html.includes('wage-total') && !html.includes('wage-now'), 'حُذفت خانتا الأجر الكلي والأجر الآن من البرنامج كله');
+
+    const fakeMetal = { givenWageSettlePiastres: 10000n, takenWageSettlePiastres: 5000n, payer: 'trader', obligationValuePiastres: 7638000n, differencePiastres: -2000n };
+    const wageCash = engine.traderSettlementWageCashText(fakeMetal);
+    assert.ok(wageCash.includes('أجر لينا: 100.00 ج.م'), 'أجر قطعنا عند التاجر منفصلًا: ' + wageCash);
+    assert.ok(wageCash.includes('أجر علينا: 50.00 ج.م'), 'أجر قطع التاجر عندنا منفصلًا لا يُفترض متعادلًا: ' + wageCash);
+    assert.ok(wageCash.includes('فرق النقدية: لينا 50.00 ج.م'), 'فرق النقدية الصافي معلن باتجاهه: ' + wageCash);
+    const payer = engine.traderSettlementPayerText(fakeMetal, 'الذهب');
+    assert.ok(payer.includes('الذهب: التاجر يدفع لنا 76,380.00 ج.م'), 'من يدفع لمن معلنًا صراحة بمبلغ الصافي: ' + payer);
+    assert.ok(engine.traderSettlementPayerText({ payer: 'me', obligationValuePiastres: 100000n }, 'الذهب').includes('نحن ندفع للتاجر'), 'الاتجاه العكسي معلن بنفس الوضوح');
+    assert.ok(engine.traderSettlementDiffSuffix(fakeMetal).includes('متبقي لم يُسدد 20.00 ج.م'), 'المتبقي بعد المدفوعات معلن في بانر التسوية');
+
+    assert.match(html, /id="trader-settlement-name-net" class="text-base sm:text-lg font-black/, 'صافي التاجر جنب اسمه في شاشة التسوية بخط واضح');
+    assert.match(html, /id="trader-settlement-wage-cash" class="text-base sm:text-lg font-black/, 'فرق نقدية الأجر جنب اسم التاجر بخط واضح');
+    assert.match(html, /id="trader-settlement-payer" class="text-lg sm:text-2xl font-black/, 'بانر من يدفع لمن بأكبر خط في الشاشة');
+    assert.match(fnBody('openTraderSettlementModal'), /nameNetEl\.textContent = traderNetPositionText\(trader\.id\)/, 'الصافي جنب الاسم يظهر فور فتح شاشة التسوية قبل أي إدخال');
+    const summary = fnBody('updateTraderSettlementSummary');
+    assert.match(summary, /فرق نقدية الأجر المفتوح/, 'قبل الاختيار يظهر فرق نقدية الأجر المفتوح جنب الاسم');
+    assert.match(summary, /فرق نقدية أجر الجلسة/, 'بعد كتابة الأجر يظهر فرق نقدية أجر الجلسة المكتوب فورًا');
+    assert.match(summary, /payerEl\.textContent = traderSettlementPayerText/, 'بانر من يدفع لمن يتحدث حيًا مع كل إدخال');
+    const renderPieces = fnBody('renderTraderSettlementPieces');
+    assert.ok(!/<input[^>]*piece-weight/.test(renderPieces) && !/class="[^"]*-weight\b[^"]*"[^>]*data-piece-id/.test(renderPieces), 'لا خانة إدخال لوزن القطعة الأصلي في شاشة التسوية إطلاقًا');
 });
