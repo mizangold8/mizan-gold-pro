@@ -2034,7 +2034,6 @@
             const pieceRow = function (piece, isSilver) {
                 let remainingText = '—';
                 let remainingActualText = '';
-                let priceText = 'غير مدخل بعد';
                 try {
                     const remainingMg = pieceRemainingEquivMg(piece, isSilver);
                     remainingText = GoldMath.formatGrams(remainingMg) + (isSilver ? ' جم (999)' : ' جم (21)');
@@ -2043,10 +2042,6 @@
                         : GoldMath.convertMilligramsBetweenKarats(remainingMg, 21, Number(piece.karat));
                     remainingActualText = GoldMath.formatGrams(actualMg);
                 } catch (error) { console.error('تعذر حساب متبقي قطعة التسوية:', piece.name, error); }
-                try {
-                    const pricePiastres = isSilver ? traderSilverPrice999BuyPiastres(piece) : traderPiecePrice21BuyPiastres(piece);
-                    priceText = GoldMath.plainPiastres(pricePiastres);
-                } catch (error) { console.error('تعذر قراءة سعر يوم أخذ قطعة التسوية للعرض:', piece.name, error); }
                 const settledWage = pieceSettledWagePiastres(piece);
                 const recordedWage = piece.wageAmount === null || piece.wageAmount === undefined || String(piece.wageAmount).trim() === '' ? '' : escapeHtmlText(piece.wageAmount);
                 let wagePlaceholder = '0.00';
@@ -2063,7 +2058,7 @@
                     '<label class="flex items-start gap-2 cursor-pointer">' +
                     '<input type="checkbox" class="trader-settle-' + prefix + '-check mt-1 w-4 h-4" data-piece-id="' + escapeHtmlText(piece.id) + '" onchange="updateTraderSettlementSummary()">' +
                     '<span class="min-w-0"><span class="block font-black text-base sm:text-lg text-white">' + escapeHtmlText(piece.name) + '</span>' +
-                    '<span class="block text-sm sm:text-base text-white font-black leading-relaxed">' + escapeHtmlText(directionLabel) + ' · ' + escapeHtmlText(karatLabel) + ' · الوزن الأصلي (ثابت): ' + escapeHtmlText(traderPieceWeightText(piece)) + ' جم · المتبقي: ' + escapeHtmlText(remainingText) + ' · ' + (isSilver ? 'شراء فضة 999 يوم الأخذ' : 'شراء 21 يوم الأخذ') + ': ' + escapeHtmlText(priceText) + ' ج.م/جم' + (settledWage > 0n ? ' · أجر مسدد سابقًا: ' + GoldMath.plainPiastres(settledWage) + ' ج.م' : '') + '</span></span></label>' +
+                    '<span class="block text-sm sm:text-base text-white font-black leading-relaxed">' + escapeHtmlText(directionLabel) + ' · ' + escapeHtmlText(karatLabel) + ' · الوزن الأصلي (ثابت): ' + escapeHtmlText(traderPieceWeightText(piece)) + ' جم · المتبقي: ' + escapeHtmlText(remainingText) + (settledWage > 0n ? ' · أجر مسدد سابقًا: ' + GoldMath.plainPiastres(settledWage) + ' ج.م' : '') + '</span></span></label>' +
                     '<div class="grid grid-cols-1 sm:grid-cols-2 gap-2" ondblclick="event.stopPropagation()">' +
                     '<div><label class="text-xs font-bold text-[#D4AF37]/80">المسدد الآن (بعيار القطعة، جم)</label>' +
                     '<input type="number" step="0.001" min="0" dir="ltr" placeholder="' + escapeHtmlText(remainingActualText) + '" class="trader-settle-' + prefix + '-grams w-full border border-[#D4AF37]/40 rounded-lg px-2 py-1 text-sm bg-slate-800/60 text-white font-bold" data-piece-id="' + escapeHtmlText(piece.id) + '" oninput="updateTraderSettlementSummary()"></div>' +
@@ -2485,12 +2480,6 @@
             lines.push('الوزن الأصلي: ' + traderPieceWeightText(piece) + ' جرام');
             if (piece.barcode) lines.push('الباركود: ' + piece.barcode);
             lines.push(traderPieceWageText(piece));
-            try {
-                if (!isSilver && piece.price21Buy !== undefined && piece.price21Buy !== null && String(piece.price21Buy).trim() !== '') lines.push('شراء 21 يوم الأخذ: ' + GoldMath.plainPiastres(GoldMath.toPiastres(String(piece.price21Buy))) + ' ج.م/جم');
-            } catch (error) { console.error('سعر شراء 21 المحفوظ لقطعة تاجر غير صالح للعرض في البيان التفصيلي:', piece.name, error); }
-            try {
-                if (isSilver && piece.silverPrice999Buy !== undefined && piece.silverPrice999Buy !== null && String(piece.silverPrice999Buy).trim() !== '') lines.push('شراء فضة 999 يوم الأخذ: ' + GoldMath.plainPiastres(GoldMath.toPiastres(String(piece.silverPrice999Buy))) + ' ج.م/جم');
-            } catch (error) { console.error('سعر شراء فضة 999 المحفوظ لقطعة تاجر غير صالح للعرض في البيان التفصيلي:', piece.name, error); }
             lines.push('المسدد من الجرامات: ' + GoldMath.formatGrams(settledEquivMg) + ' جم (' + basis + ')');
             lines.push('المتبقي من الجرامات: ' + GoldMath.formatGrams(remainingEquivMg) + ' جم (' + basis + ')');
             lines.push('الأجر المسدد: ' + GoldMath.plainPiastres(settledWagePiastres) + ' ج.م');

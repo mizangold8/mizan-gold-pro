@@ -266,6 +266,9 @@ test('تاجر الذهب فقط: لا قسم فضة في التسوية ولا 
     assert.match(renderPieces, /الوزن الأصلي \(ثابت\):/, 'وزن القطعة الأصلي معروض ثابتًا نصيًا لا خانة قابلة للتعديل');
     assert.match(renderPieces, /trader-settle-' \+ prefix \+ '-wage/, 'خانة أجر واحدة لكل قطعة في التسوية');
     assert.ok(!renderPieces.includes('wage-total') && !renderPieces.includes('wage-now'), 'لا خانتا أجر كلي/الآن بعد اليوم');
+    assert.ok(!renderPieces.includes('سعر'), 'لا يذكر سعر الذهب في صفوف التسوية');
+    assert.ok(!renderPieces.includes('ج.م/جم'), 'لا يظهر سعر الجرام في صفوف التسوية');
+    assert.ok(!renderPieces.includes('priceText') && !renderPieces.includes('pricePiastres'), 'لا حساب سعر في صفوف التسوية');
     assert.match(html, /id="trader-settlement-payer-table" class="hidden space-y-2"/, 'جدول الدائن/المُدين داخل نافذة التسوية');
     assert.match(html, /<th class="p-2 text-start">الدائن<\/th>/, 'الجدول يحتوي على عمود الدائن');
     assert.match(html, /<th class="p-2 text-start">المُدين<\/th>/, 'الجدول يحتوي على عمود المُدين');
@@ -295,6 +298,12 @@ test('جدول الدائن/المُدين يعرض الطرف المُدين و
     assert.ok(container.innerHTML.includes('التاجر'), 'الجدول يعرض اسم الدائن (التاجر) عندما يدفع التاجر: ' + container.innerHTML);
     assert.ok(container.innerHTML.includes('نحن (المحل)'), 'الجدول يعرض اسم المُدين (نحن المحل)');
     assert.ok(container.innerHTML.includes('ج.م'), 'الجدول يعرض المبلغ بصيغة ج.م');
+    const includedMetals = [result.gold, result.silver].filter(function (m) { return m && (m.obligationValuePiastres > 0n || m.netMg !== 0n || m.wageNetPiastres !== 0n); });
+    const totalPiastres = includedMetals.reduce(function (sum, m) { return sum + m.obligationValuePiastres; }, 0n);
+    const expectedTotalText = GoldMath.formatPounds(totalPiastres * GoldMath.MONEY_SCALE) + ' ج.م';
+    assert.ok(container.innerHTML.includes(expectedTotalText), 'الجدول يعرض المبلغ المتفق عليه مطابقًا لإجمالي قيم المعادلات: ' + expectedTotalText);
+    const debtorTotalPiastres = includedMetals.filter(function (m) { return m.payer === 'trader'; }).reduce(function (sum, m) { return sum + m.obligationValuePiastres; }, 0n);
+    assert.strictEqual(totalPiastres, debtorTotalPiastres, 'المبلغ المتفق عليه يساوي إجمالي الدائن (التاجر) في هذه الحالة');
     const cancelResult = engine.computeTraderSettlement('t1', [
         { pieceId: 'g3', settleEquivMg: 8571n, wageTotalPiastres: 0n, wageSettlePiastres: 0n },
         { pieceId: 'g5', settleEquivMg: 8571n, wageTotalPiastres: 0n, wageSettlePiastres: 0n }
@@ -304,6 +313,8 @@ test('جدول الدائن/المُدين يعرض الطرف المُدين و
 });
 
 test('بلا شرح في خانات التجار والفضة، وبيان القطعة بخط واضح والضغط المزدوج يظهر البيان التفصيلي', () => {
+    assert.ok(!fnBody('traderPieceDetailLines').includes('سعر'), 'بيان القطعة لا يذكر سعر');
+    assert.ok(!fnBody('traderPieceDetailLines').includes('شراء'), 'بيان القطعة لا يذكر سعر شراء');
     const banned = [
         'التسوية بمقاصة بين الاتجاهين في جلسة واحدة وبصافي واحد لكل معدن',
         'الأجر مبلغ ثابت بالجنيه عن كل قطعة وليس نسبة مئوية، ويمكن حفظ القطعة بتركه فارغًا',
