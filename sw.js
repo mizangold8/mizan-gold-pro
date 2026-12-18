@@ -3,7 +3,7 @@
  * أصول التطبيق الثابتة: كاش ثم تحديث بالخلفية. أي فشل يُسجَّل في الكونسول بوضوح. */
 'use strict';
 
-var CACHE_NAME = 'mizan-gold-pro-v37';
+var CACHE_NAME = 'mizan-gold-pro-v38';
 var APP_SHELL = [
     './',
     './index.html',

@@ -30,6 +30,40 @@
             #inv-customer-results { max-height: 6.5rem; }
         }
         body { font-family: 'Cairo', sans-serif; background-color: #F1F5F9; }
+        /* ===== الثيم الموحّد: كحلي غامق + أبيض (بدون ذهبي في العناصر الأساسية) ===== */
+        :root { --navy-950: #081426; --navy-900: #0B1B33; --navy-800: #12284B; --line-soft: rgba(255,255,255,.16); }
+        body { background: var(--navy-950) !important; color: #FFFFFF; font-family: 'Cairo', 'Tajawal', system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif; font-variant-numeric: tabular-nums lining-nums; }
+        [class*="text-[#D4AF37]"] { color: #FFFFFF !important; }
+        [class*="bg-[#D4AF37]"] { background: #FFFFFF !important; color: #0B1B33 !important; }
+        [class*="border-[#D4AF37]"] { border-color: var(--line-soft) !important; }
+        [class*="bg-[#12284B]"], [class*="bg-[#0F1B31]"] { background: var(--navy-800) !important; color: #FFFFFF !important; }
+        .gold-gradient { background: linear-gradient(135deg, #12284B 0%, #0B1B33 100%) !important; }
+        .price-hero { background: linear-gradient(135deg, #12284B 0%, #0B1B33 100%) !important; border-color: var(--line-soft) !important; }
+        .bg-white { background: #0F2440 !important; color: #F5F8FC !important; }
+        .bg-slate-50, .bg-slate-100 { background: #12284B !important; color: #FFFFFF !important; }
+        [class*="text-slate-8"], [class*="text-slate-7"], [class*="text-slate-6"], [class*="text-slate-5"], [class*="text-blue-900"] { color: #E9EFF8 !important; }
+        [class*="border-slate-2"], [class*="border-slate-1"] { border-color: var(--line-soft) !important; }
+        .divide-slate-100 > * + *, .divide-slate-200 > * + * { border-color: var(--line-soft) !important; }
+        table thead { color: #CFE0F5 !important; }
+        input, select, textarea { color: #FFFFFF; font-variant-numeric: tabular-nums; }
+        input[type="number"] { font-size: .95rem; font-weight: 600; }
+        .btn-3d { background: #FFFFFF !important; color: #0B1B33 !important; border: 1px solid #FFFFFF !important; font-weight: 900; }
+        .btn-3d:hover { background: #E8EEF7 !important; }
+        .btn-3d-secondary { background: transparent !important; color: #FFFFFF !important; border: 1px solid rgba(255,255,255,.45) !important; font-weight: 800; }
+        .tab-btn { color: #FFFFFF !important; }
+        .tab-btn.tab-active { background: #FFFFFF !important; color: #0B1B33 !important; }
+        .owner-subtab.tab-active { background: #FFFFFF !important; color: #0B1B33 !important; }
+        /* أرقام أوضح: خط أكبر ووزن أثقل في الجداول والبطاقات */
+        td, th, .num-strong { font-variant-numeric: tabular-nums; }
+        td { font-size: .86rem; font-weight: 600; }
+        .dash-karat b { font-size: clamp(1rem, 1.5vw, 1.2rem) !important; font-weight: 900; letter-spacing: .01em; }
+        .dash-karat span { color: #FFFFFF !important; font-size: .74rem; }
+        .dash-karat em { color: rgba(255,255,255,.75) !important; }
+        .dash-karat { border-color: var(--line-soft) !important; }
+        @media print {
+            body, .bg-white, .bg-slate-50, .bg-slate-100, [class*="bg-"] { background: #FFFFFF !important; color: #000000 !important; }
+        }
+
         /* التكبير عند الوقوف لا يكبر الصفحة ولا يظهر شريط تمرير: القص أفقيًا فقط، والتكبير نفسه لا يغيّر أي مقاس */
         html, body { overflow-x: clip; }
         @supports not (overflow-x: clip) { html, body { overflow-x: hidden; } }
@@ -639,49 +673,56 @@
         </section>
 
         <!-- لوحة أسعار الذهب -->
-        <section id="tab-goldprices" class="tab-content hidden space-y-4 -mt-6">
-            <div class="price-hero border-x-2 border-b-2 border-[#D4AF37] rounded-b-2xl p-5 shadow-sm space-y-3">
-                <div class="grid grid-cols-1 md:grid-cols-[1fr_auto_1fr] gap-3 items-stretch">
-                    <div class="bg-slate-800/60 border border-[#D4AF37]/60 rounded-xl px-4 py-3 flex justify-between items-center gap-2">
-                        <span class="text-xs font-bold text-[#D4AF37]">سعر الشراء للجرام</span>
-                        <span id="gold-approved-buy-21" class="text-xl font-black text-[#D4AF37]">—</span>
-                        <span class="text-[10px] text-[#D4AF37]/80">جنيه مصري</span>
+        <section id="tab-goldprices" class="tab-content hidden space-y-3">
+            <div class="price-hero border border-white/20 rounded-2xl px-3 py-2 shadow-sm">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2 bg-[#12284B] border border-white/20 rounded-xl px-3 py-1">
+                        <span class="text-[11px] font-bold text-white/75">شراء الجرام</span>
+                        <span id="gold-approved-buy-21" class="text-lg md:text-xl font-black text-white">—</span>
+                        <span class="text-[10px] text-white/60">ج.م</span>
                     </div>
-                    <div class="flex flex-col items-center justify-center text-center gap-2 px-2">
-                        <h2 class="text-xl md:text-2xl font-black text-[#D4AF37] whitespace-nowrap">السعر المعتمد الآن · جرام عيار 21</h2>
-                        <span id="gold-price-status" class="text-xs font-bold text-[#0B1D3A] bg-[#D4AF37] px-3 py-1 rounded-full">مسودة غير معتمدة</span>
+                    <div class="flex items-center gap-2">
+                        <h2 class="text-sm md:text-base font-black text-white whitespace-nowrap">السعر المعتمد · عيار 21</h2>
+                        <span id="gold-price-status" class="text-[11px] font-bold text-[#0B1B33] bg-white px-2.5 py-0.5 rounded-full">مسودة غير معتمدة</span>
                     </div>
-                    <div class="bg-slate-800/60 border border-[#D4AF37]/60 rounded-xl px-4 py-3 flex justify-between items-center gap-2">
-                        <span class="text-xs font-bold text-[#D4AF37]">سعر البيع للجرام</span>
-                        <span id="gold-approved-sell-21" class="text-xl font-black text-[#6EE7B7]">—</span>
-                        <span class="text-[10px] text-[#D4AF37]/80">جنيه مصري</span>
+                    <div class="flex items-center gap-2 bg-[#12284B] border border-white/20 rounded-xl px-3 py-1">
+                        <span class="text-[11px] font-bold text-white/75">بيع الجرام</span>
+                        <span id="gold-approved-sell-21" class="text-lg md:text-xl font-black text-white">—</span>
+                        <span class="text-[10px] text-white/60">ج.م</span>
                     </div>
                 </div>
-                <p id="gold-approved-meta" class="text-[11px] text-[#F1DC9A]">لا يوجد سعر معتمد بعد</p>
+                <p id="gold-approved-meta" class="text-[11px] text-white/70 mt-1">لا يوجد سعر معتمد بعد</p>
             </div>
 
-            <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-3">
-                <div class="flex flex-wrap justify-between items-center gap-2">
-                    <h3 class="text-base font-black text-slate-800">أسعار العيارات محسوبة من عيار 21</h3>
-                    <p class="text-[11px] text-slate-500 leading-relaxed">الحساب التلقائي من 21: سعر العيار = سعر 21 × (العيار ÷ 21) — مثال: 24 = سعر 21 × 24/21. عيار 21 يُدخل يدويًا، وباقي العيارات تلقائيًا ويمكن تعديل أي عيار يدويًا أو إعادته للحساب من 21.</p>
+            <div class="bg-white rounded-2xl p-3 shadow-sm border border-slate-200 space-y-2">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h3 class="text-sm font-black text-white">أسعار العيارات محسوبة من عيار 21</h3>
+                    <div class="flex items-center gap-2">
+                        <input id="gold-karat-search" type="search" autocomplete="off" oninput="onGoldKaratSearchInput(this.value)" placeholder="ابحث في العيارات…" aria-label="بحث في العيارات" class="w-40 sm:w-52 border border-white/25 rounded-xl px-3 py-1.5 text-xs font-bold bg-[#12284B] text-white placeholder-white/50 focus:outline-none focus:border-white">
+                        <button type="button" id="approve-gold-price-btn" onclick="approveGoldPrices()" class="btn-3d px-4 py-1.5 rounded-xl text-sm font-bold">✅ اعتماد السعر</button>
+                    </div>
                 </div>
                 <div class="overflow-x-auto">
                     <table class="w-full text-right border-collapse">
                         <thead class="text-slate-800 text-xs font-bold border-b border-slate-200">
                             <tr>
-                                <th class="p-3">العيار</th>
-                                <th class="p-3">سعر الشراء / جرام</th>
-                                <th class="p-3">سعر البيع / جرام</th>
-                                <th class="p-3">المصدر</th>
-                                <th class="p-3">أوامر</th>
+                                <th class="p-2">العيار</th>
+                                <th class="p-2">سعر الشراء / جرام</th>
+                                <th class="p-2">سعر البيع / جرام</th>
+                                <th class="p-2">المصدر</th>
+                                <th class="p-2">أوامر</th>
                             </tr>
                         </thead>
                         <tbody id="gold-price-rows" class="divide-y divide-slate-100 text-sm"></tbody>
                     </table>
                 </div>
-                <div class="btn-group flex flex-wrap justify-end gap-2 pt-1">
-                    <button type="button" onclick="recalcAllGoldPricesFrom21()" class="btn-3d-secondary bg-slate-700 hover:bg-slate-100 text-slate-800 px-4 py-2 rounded-xl text-sm font-bold">🔄 إعادة حساب الكل من 21</button>
-                    <button type="button" id="approve-gold-price-btn" onclick="approveGoldPrices()" class="btn-3d px-5 py-2 rounded-xl text-sm font-bold">✅ اعتماد السعر</button>
+                <p id="gold-karat-empty" class="hidden text-center text-xs font-bold text-white/70 py-3">لا توجد عيارات مطابقة للبحث</p>
+                <div class="flex justify-end pt-1">
+                    <button type="button" onclick="toggleGoldActionsMenu()" aria-haspopup="true" aria-expanded="false" id="gold-actions-btn" class="btn-3d-secondary px-4 py-1.5 rounded-xl text-sm font-bold">⋮ أوامر الأسعار</button>
+                </div>
+                <div id="gold-actions-menu" class="hidden fixed z-[60] w-60 bg-[#12284B] border border-white/25 rounded-xl shadow-2xl p-2 space-y-1">
+                    <button type="button" onclick="recalcAllGoldPricesFrom21();toggleGoldActionsMenu(false)" class="w-full text-right px-3 py-2 rounded-lg text-xs font-bold bg-white text-[#0B1B33]">🔄 إعادة حساب كل العيارات من 21</button>
+                    <button type="button" onclick="closeGoldActionsMenuAndFocus()" class="w-full text-right px-3 py-2 rounded-lg text-xs font-bold bg-white text-[#0B1B33]">✏️ تعديل يدوي لعيار 21</button>
                 </div>
                 <div id="gold-price-approval-line" class="text-xs font-bold text-slate-600 leading-relaxed">لم يتم اعتماد أي سعر بعد</div>
                 <div id="gold-price-history" class="space-y-1"></div>
@@ -803,189 +844,93 @@
         </section>
 
         <!-- لوحة المالك: تظهر للمالك فقط. قائمة الحسابات وصلاحياتها وحالة كل حساب، وتصفير بيانات حساب بباسورد المالك. -->
-        <section id="tab-owner" class="tab-content hidden space-y-4">
-            <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+        <!-- لوحة المالك: تظهر للمالك فقط. إنشاء حسابات، دور وصلاحيات ومدة وأجهزة، وحالة كل حساب، وتصفير بباسورد المالك. -->
+        <section id="tab-owner" class="tab-content hidden space-y-3">
+            <div class="bg-white p-3 rounded-2xl shadow-sm border border-slate-200 flex flex-wrap justify-between items-center gap-2">
                 <div>
-                    <h2 class="text-lg font-black text-slate-800">لوحة المالك</h2>
+                    <h2 class="text-lg font-black text-white">لوحة المالك</h2>
                     <p id="owner-summary" class="text-[11px] text-slate-500 font-bold">إدارة الحسابات والصلاحيات والتصفير — للمالك فقط</p>
                 </div>
-                <div class="btn-group flex gap-2">
-                    <button type="button" onclick="renderOwnerPanel()" class="btn-3d px-4 py-2 rounded-xl font-bold text-sm">تحديث القائمة</button>
+                <div class="flex flex-wrap gap-1.5">
+                    <button type="button" data-owner-tab="accounts" onclick="switchOwnerTab('accounts')" class="owner-subtab tab-btn tab-active px-3 py-1.5 rounded-xl font-bold text-sm">الحسابات</button>
+                    <button type="button" data-owner-tab="new" onclick="switchOwnerTab('new')" class="owner-subtab tab-btn px-3 py-1.5 rounded-xl font-bold text-sm">حساب جديد</button>
+                    <button type="button" data-owner-tab="layout" onclick="switchOwnerTab('layout')" class="owner-subtab tab-btn px-3 py-1.5 rounded-xl font-bold text-sm">تخطيط الشاشات</button>
+                    <button type="button" onclick="renderOwnerPanel()" class="btn-3d px-3 py-1.5 rounded-xl font-bold text-sm">تحديث القائمة</button>
                 </div>
             </div>
-            <div class="flex flex-wrap gap-2">
-                <button type="button" data-owner-tab="accounts" onclick="switchOwnerTab('accounts')" class="owner-subtab tab-btn tab-active px-4 py-2 rounded-xl font-bold text-sm bg-[#12284B] text-[#D4AF37]">الحسابات والتصفير</button>
-                <button type="button" data-owner-tab="program" onclick="switchOwnerTab('program')" class="owner-subtab tab-btn px-4 py-2 rounded-xl font-bold text-sm text-slate-700 bg-slate-100">معادلات البرنامج</button>
-            </div>
-            <div id="owner-program-panel" class="hidden"></div>
-            <div id="owner-accounts-panel" class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 space-y-2">
-                <h3 class="text-sm font-black text-slate-800">الحسابات على البرنامج</h3>
+
+            <div id="owner-accounts-panel" class="bg-white p-3 rounded-2xl shadow-sm border border-slate-200 space-y-2">
+                <h3 class="text-sm font-black text-white">الحسابات على البرنامج</h3>
                 <div class="overflow-x-auto">
                     <table class="w-full text-right border-collapse text-sm">
                         <thead class="text-slate-700 text-xs font-bold border-b border-slate-200">
                             <tr>
                                 <th class="p-2">الحساب</th>
-                                <th class="p-2">الدور / الصلاحية</th>
+                                <th class="p-2">الدور</th>
                                 <th class="p-2">المحل</th>
-                                <th class="p-2">الانتهاء</th>
+                                <th class="p-2">ينتهي في</th>
                                 <th class="p-2">الأجهزة</th>
+                                <th class="p-2">الصلاحيات</th>
                                 <th class="p-2">الحالة</th>
-                                <th class="p-2">تصفير</th>
+                                <th class="p-2">أوامر</th>
                             </tr>
                         </thead>
                         <tbody id="owner-accounts-body"></tbody>
                     </table>
                 </div>
-                <p class="text-[11px] text-slate-500 font-bold">التصفير محتاج باسورد المالك، ونفس الحساب المالك مش مستثنى. النسخة الاحتياطية بتتنزّل على الجهاز قبل أي مسح.</p>
-            </div>
-            <div id="owner-reset-report" class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 text-[11px] font-bold text-slate-700 hidden"></div>
-        </section>
-
-        <!-- معادلات البرنامج: إنشاء الحسابات/الفروع وإخفائها وحذفها بتحذير ارتباطات، ومكتبة معادلات مربوطة بحسابات -->
-        <section id="tab-program" class="tab-content hidden space-y-4">
-            <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
-                <div>
-                    <h2 class="text-lg font-black text-slate-800">معادلات البرنامج</h2>
-                    <p id="program-summary" class="text-[11px] text-slate-500 font-bold">حسابات/فروع ومعادلات — كل الإعدادات تُحفظ كبيانات مع البرنامج</p>
-                </div>
-                <div class="btn-group flex gap-2">
-                    <button type="button" data-program-tab="accounts" onclick="switchProgramTab('accounts')" class="program-subtab tab-btn tab-active px-4 py-2 rounded-xl font-bold text-sm bg-[#12284B] text-[#D4AF37]">الحسابات</button>
-                    <button type="button" data-program-tab="formulas" onclick="switchProgramTab('formulas')" class="program-subtab tab-btn px-4 py-2 rounded-xl font-bold text-sm text-slate-700 bg-slate-100">المعادلات</button>
-                    <button type="button" data-program-tab="layout" onclick="switchProgramTab('layout')" class="program-subtab tab-btn px-4 py-2 rounded-xl font-bold text-sm text-slate-700 bg-slate-100">تخطيط الشاشات</button>
-                </div>
+                <p class="text-[11px] text-slate-500 font-bold">الصلاحيات لكل شاشة، والمدة، وعدد الأجهزة تتحدد من «تعديل». التصفير محتاج باسورد المالك، ونفس حساب المالك مش مستثنى.</p>
             </div>
 
-            <div id="program-accounts-panel" class="space-y-4">
-                <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 space-y-3">
-                    <h3 class="text-sm font-black text-slate-800">إضافة حساب أو فرع جديد</h3>
-                    <form onsubmit="addProgramAccount(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-2 items-end">
-                        <label class="block text-xs font-bold text-slate-600">اسم الحساب أو الفرع
-                            <input id="program-new-account-label" type="text" autocomplete="off" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm mt-1">
-                        </label>
-                        <label class="block text-xs font-bold text-slate-600">النوع
-                            <select id="program-account-type" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm mt-1">
-                                <option value="حساب عام">حساب عام</option>
-                                <option value="فرع">فرع</option>
-                                <option value="خزينة">خزينة</option>
-                                <option value="عميل">عميل</option>
-                                <option value="تاجر">تاجر</option>
-                                <option value="ورشة">ورشة</option>
-                                <option value="أبونيه">أبونيه</option>
-                            </select>
-                        </label>
-                        <label class="block text-xs font-bold text-slate-600">تابع لحساب (اختياري)
-                            <select id="program-account-parent" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm mt-1"></select>
-                        </label>
-                        <button type="submit" class="btn-3d px-4 py-2 rounded-xl font-bold text-sm">إنشاء</button>
-                    </form>
-                </div>
-                <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 space-y-2">
-                    <h3 class="text-sm font-black text-slate-800">الحسابات والفروع والارتباطات</h3>
-                    <div class="overflow-x-auto">
-                        <table class="w-full text-right border-collapse text-sm">
-                            <thead class="text-slate-700 text-xs font-bold border-b border-slate-200">
-                                <tr>
-                                    <th class="p-2">الحساب</th>
-                                    <th class="p-2">النوع</th>
-                                    <th class="p-2">النقدي</th>
-                                    <th class="p-2">الارتباطات</th>
-                                    <th class="p-2">أوامر</th>
-                                </tr>
-                            </thead>
-                            <tbody id="program-accounts-body"></tbody>
-                        </table>
+            <div id="owner-new-panel" class="bg-white p-3 rounded-2xl shadow-sm border border-slate-200 space-y-2 hidden">
+                <h3 class="text-sm font-black text-white">إنشاء حساب جديد</h3>
+                <form onsubmit="createOwnerAccount(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <label class="block text-xs font-bold text-slate-600">اسم المستخدم (إنجليزي)
+                        <input id="owner-new-username" required dir="ltr" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-[#12284B] text-white mt-1" placeholder="samir2">
+                    </label>
+                    <label class="block text-xs font-bold text-slate-600">كلمة المرور
+                        <input id="owner-new-password" required type="password" dir="ltr" minlength="6" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-[#12284B] text-white mt-1">
+                    </label>
+                    <label class="block text-xs font-bold text-slate-600">الدور
+                        <select id="owner-new-role" onchange="toggleOwnerNewStoreRow()" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-[#12284B] text-white mt-1">
+                            <option value="program_owner">مالك البرنامج</option>
+                            <option value="shop_owner">صاحب محل</option>
+                            <option value="employee">موظف</option>
+                        </select>
+                    </label>
+                    <label id="owner-new-store-row" class="block text-xs font-bold text-slate-600">اسم المحل (لصاحب المحل)
+                        <input id="owner-new-store" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-[#12284B] text-white mt-1" placeholder="محل تجريبي">
+                    </label>
+                    <label class="block text-xs font-bold text-slate-600">المدة تنتهي في (فاضي = بدون انتهاء)
+                        <input id="owner-new-expires" type="date" dir="ltr" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-[#12284B] text-white mt-1">
+                    </label>
+                    <label class="block text-xs font-bold text-slate-600">أقصى عدد أجهزة
+                        <input id="owner-new-devices" type="number" min="1" max="50" step="1" value="2" dir="ltr" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-[#12284B] text-white mt-1">
+                    </label>
+                    <div class="sm:col-span-2">
+                        <p class="text-xs font-bold text-slate-600 mb-1">صلاحيات الشاشات (المفكوك = مسموح)</p>
+                        <div id="owner-new-perm-boxes" class="grid grid-cols-2 sm:grid-cols-3 gap-1"></div>
                     </div>
-                    <p class="text-[11px] text-slate-500 font-bold">الحذف بيوقف لو فيه قطع أو تسويات تجار مرتبطة. «إخفاء» بيشيل الحساب من القوايم والاختيارات من غير ما يمس أي بيانات.</p>
-                </div>
-
-                <!-- شجرة الحسابات القياسية: تُقرأ من ملف على السيرفر (chart-of-accounts.json) وتُستكمل تلقائيًا مع كل فتح -->
-                <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 space-y-3">
-                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
-                        <h3 class="text-sm font-black text-slate-800">شجرة الحسابات القياسية</h3>
-                        <button type="button" onclick="previewChartCompletion()" class="btn-3d px-4 py-2 rounded-xl font-bold text-sm">استكمال شجرة الحسابات</button>
+                    <div class="sm:col-span-2 flex justify-end">
+                        <button type="submit" class="btn-3d px-5 py-2 rounded-xl text-sm font-bold">إنشاء الحساب</button>
                     </div>
-                    <p id="chart-summary" class="text-[11px] font-black text-slate-700">جارٍ قراءة شجرة الحسابات من السيرفر…</p>
-                    <div id="chart-preview" class="hidden space-y-2 border border-[#D4AF37]/40 rounded-xl p-3 bg-slate-50">
-                        <p class="text-[11px] font-black text-slate-700">الحسابات الناقصة اللي هتتضاف (كود · اسم · نوع · الحساب الأب):</p>
-                        <div class="overflow-x-auto max-h-64 overflow-y-auto">
-                            <table class="w-full text-right border-collapse text-xs">
-                                <thead class="text-slate-700 font-bold border-b border-slate-200">
-                                    <tr><th class="p-1.5">الكود</th><th class="p-1.5">الاسم</th><th class="p-1.5">النوع</th><th class="p-1.5">الحساب الأب</th></tr>
-                                </thead>
-                                <tbody id="chart-preview-body"></tbody>
-                            </table>
-                        </div>
-                        <div class="btn-group flex flex-wrap gap-2">
-                            <button type="button" onclick="applyChartCompletionFromPreview()" class="btn-3d px-4 py-2 rounded-xl font-bold text-sm">تنفيذ الإضافة</button>
-                            <button type="button" onclick="hideChartPreview()" class="px-4 py-2 rounded-xl font-bold text-sm bg-slate-200 text-slate-700">إلغاء</button>
-                        </div>
-                    </div>
-                    <p id="chart-report" class="text-[11px] font-bold text-slate-700"></p>
-                    <details class="text-[11px] text-slate-600 font-bold">
-                        <summary class="cursor-pointer">عرض الشجرة كاملة كما هي محفوظة في البرنامج</summary>
-                        <div class="overflow-x-auto max-h-72 overflow-y-auto mt-2">
-                            <table class="w-full text-right border-collapse text-xs">
-                                <thead class="text-slate-700 font-bold border-b border-slate-200">
-                                    <tr><th class="p-1.5">الكود</th><th class="p-1.5">الاسم</th><th class="p-1.5">النوع</th><th class="p-1.5">الحساب الأب</th></tr>
-                                </thead>
-                                <tbody id="chart-full-body"></tbody>
-                            </table>
-                        </div>
-                    </details>
-                    <p class="text-[11px] text-slate-500 font-bold">الشجرة بتتقرأ من السيرفر وتُستكمل تلقائيًا مع كل فتح — الإضافة بتحصل للناقص بس، والنوع بيتصلح لو غلط، ومفيش أي حساب موجود بيتعدّل أو بيتحذف أو بيتعاد ترتيبه، ومفيش أي حركة أو قيد بيتلمس.</p>
-                </div>
+                </form>
+                <p id="owner-new-status" class="text-[11px] font-bold text-slate-600"></p>
             </div>
 
-            <div id="program-layout-panel" class="hidden space-y-4">
-                <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 space-y-3">
-                    <h3 class="text-sm font-black text-slate-800">إخفاء وإظهار خانات الشاشات</h3>
+            <div id="owner-layout-wrap" class="hidden">
+                <div id="owner-layout-panel" class="bg-white p-3 rounded-2xl shadow-sm border border-slate-200 space-y-3">
+                    <h3 class="text-sm font-black text-white">إخفاء وإظهار خانات الشاشات</h3>
                     <label class="block text-xs font-bold text-slate-600">الشاشة
-                        <select id="layout-screen" onchange="renderScreenLayoutTab()" class="w-full sm:w-64 border border-slate-200 rounded-xl px-3 py-2 text-sm mt-1"></select>
+                        <select id="layout-screen" onchange="renderScreenLayoutTab()" class="w-full sm:w-64 border border-slate-200 rounded-xl px-3 py-2 text-sm mt-1 bg-[#12284B] text-white"></select>
                     </label>
                     <p id="layout-summary" class="text-[11px] font-black text-slate-700"></p>
                     <div id="layout-fields" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
                     <p class="text-[11px] text-slate-500 font-bold">إخفاء الخانة بيشيلها من الشاشة بس — البيانات المحفوظة والقيود القديمة ما بتتمسش، وإظهارها بيرجّعها زي ما كانت.</p>
                 </div>
             </div>
-            <div id="program-formulas-panel" class="hidden space-y-4">
-                <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 space-y-3">
-                    <h3 class="text-sm font-black text-slate-800">إضافة معادلة من المكتبة</h3>
-                    <form onsubmit="addProgramFormula(event)" class="space-y-3">
-                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                            <label class="block text-xs font-bold text-slate-600">اسم المعادلة
-                                <input id="program-formula-name" type="text" autocomplete="off" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm mt-1">
-                            </label>
-                            <label class="block text-xs font-bold text-slate-600">الدالة
-                                <select id="program-formula-key" onchange="onProgramFormulaLibraryChange()" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm mt-1"></select>
-                            </label>
-                            <label class="block text-xs font-bold text-slate-600">ربط بحساب (اختياري)
-                                <select id="program-formula-account" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm mt-1"></select>
-                            </label>
-                        </div>
-                        <div id="program-formula-params" class="grid grid-cols-1 sm:grid-cols-3 gap-2"></div>
-                        <button type="submit" class="btn-3d px-4 py-2 rounded-xl font-bold text-sm">إضافة المعادلة</button>
-                    </form>
-                </div>
-                <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 space-y-2">
-                    <h3 class="text-sm font-black text-slate-800">المعادلات المحفوظة</h3>
-                    <div class="overflow-x-auto">
-                        <table class="w-full text-right border-collapse text-sm">
-                            <thead class="text-slate-700 text-xs font-bold border-b border-slate-200">
-                                <tr>
-                                    <th class="p-2">المعادلة</th>
-                                    <th class="p-2">الدالة</th>
-                                    <th class="p-2">المعاملات</th>
-                                    <th class="p-2">القيمة الحالية</th>
-                                    <th class="p-2">مرتبطة بحساب</th>
-                                    <th class="p-2">أوامر</th>
-                                </tr>
-                            </thead>
-                            <tbody id="program-formulas-body"></tbody>
-                        </table>
-                    </div>
-                </div>
-            </div>
+            <div id="owner-reset-report" class="bg-white p-3 rounded-2xl shadow-sm border border-slate-200 text-[11px] font-bold text-slate-700 hidden"></div>
         </section>
+
 
     </main>
 
@@ -1697,7 +1642,7 @@
             if (!last) return '';
             let when = last.at || '';
             try {
-                when = new Date(last.at).toLocaleString('ar-EG', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+                when = new Date(last.at).toLocaleString('ar-EG-u-nu-latn', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
             } catch (error) {
                 console.error('تعذر تنسيق وقت آخر رفع:', error);
             }
@@ -2366,7 +2311,7 @@
                 link.click();
                 document.body.removeChild(link);
                 setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
-                lastBackupAt = new Date().toLocaleString('ar-EG');
+                lastBackupAt = new Date().toLocaleString('ar-EG-u-nu-latn');
                 console.info('تم تنزيل نسخة احتياطية كاملة:', name, text.length, 'حرف');
                 return { ok: true, name: name, bytes: text.length };
             } catch (error) {
@@ -2375,35 +2320,230 @@
             }
         }
 
+
+        // ===== قواعد حساب المستخدم: المدة، الأجهزة، صلاحيات الشاشات، وعلامة التصفير =====
+        const SCREEN_TABS = {
+            dashboard: 'الرئيسية', goldprices: 'أسعار الذهب', customers: 'العملاء', traders: 'التجار',
+            abony: 'الأبونيهات', workshops: 'الورش', inventory: 'المصوغات بالمحل',
+            sales: 'مبيعات العملاء', transactions: 'الحركات اليومية'
+        };
+        const ACCOUNT_DEVICE_KEY = 'mizan_device_key_v1';
+        let ownerRowsCache = [];
+        let ownerEditId = null;
+
+        function latinDate(value) {
+            const d = value instanceof Date ? value : new Date(value);
+            if (isNaN(d.getTime())) return '—';
+            const part = function (n) { return String(n).padStart(2, '0'); };
+            return d.getFullYear() + '-' + part(d.getMonth() + 1) + '-' + part(d.getDate());
+        }
+
+        function deviceKey() {
+            try {
+                let key = localStorage.getItem(ACCOUNT_DEVICE_KEY);
+                if (!key) {
+                    key = (window.crypto && typeof window.crypto.randomUUID === 'function')
+                        ? window.crypto.randomUUID()
+                        : 'dev-' + Date.now() + '-' + Math.random().toString(36).slice(2, 10);
+                    localStorage.setItem(ACCOUNT_DEVICE_KEY, key);
+                }
+                return key;
+            } catch (error) {
+                console.error('تعذر قراءة مفتاح الجهاز:', error);
+                return 'dev-fallback';
+            }
+        }
+
+        function deviceLabel() {
+            const ua = String(navigator.userAgent || '');
+            if (/iPhone|iPad|iPod/.test(ua)) return 'جهاز iOS';
+            if (/Android/.test(ua)) return 'جهاز أندرويد';
+            if (/Windows/.test(ua)) return 'كمبيوتر ويندوز';
+            if (/Macintosh/.test(ua)) return 'كمبيوتر ماك';
+            return 'جهاز غير معروف';
+        }
+
+        function screenAllowed(profile, key) {
+            if (!profile || !profile.permissions || typeof profile.permissions !== 'object') return true;
+            const screens = profile.permissions.screens;
+            if (!screens || typeof screens !== 'object') return true;
+            return screens[key] !== false;
+        }
+
+        function applyScreenPermissions(profile) {
+            Object.keys(SCREEN_TABS).forEach(function (key) {
+                const allowed = screenAllowed(profile, key);
+                const btn = document.querySelector('.tab-btn[data-tab="' + key + '"]');
+                if (btn) btn.classList.toggle('hidden', !allowed);
+                const section = document.getElementById('tab-' + key);
+                if (section && !allowed) section.classList.add('hidden');
+            });
+        }
+
+        // تسجيل الجهاز الحالي ومنع تجاوز الحد المسموح (الحد مفروض في قاعدة البيانات كمان)
+        async function registerDevice(profile, user) {
+            const client = (window.MizanDB && typeof window.MizanDB.getClient === 'function') ? window.MizanDB.getClient() : null;
+            if (!client || !profile) return { ok: true };
+            const profileId = profile.id || (user && user.id);
+            if (!profileId) return { ok: true };
+            const row = {
+                profile_id: profileId,
+                store_id: profile.store_id || null,
+                device_key: deviceKey(),
+                label: deviceLabel(),
+                user_agent: String(navigator.userAgent || '').slice(0, 240),
+                last_seen_at: new Date().toISOString()
+            };
+            try {
+                const res = await client.from('mg_devices').upsert(row, { onConflict: 'profile_id,device_key' });
+                if (res && res.error) throw res.error;
+                return { ok: true };
+            } catch (error) {
+                const message = String(error && error.message ? error.message : error);
+                if (message.indexOf('MG_DEVICE_LIMIT') >= 0 || message.indexOf('mg_devices_limit') >= 0) {
+                    return { ok: false, error: 'الحساب ده مسجّل على أقصى عدد أجهزة مسموح. مالك البرنامج لازم يشيل جهاز من اللوحة أو يزوّد الحد.' };
+                }
+                console.error('تعذر تسجيل الجهاز في السحابة:', error);
+                return { ok: true, warning: message };
+            }
+        }
+
+        // علامة التصفير: المالك يطلب تصفير حساب، والجهاز بيمسح بياناته المحلية أول ما يفتح
+        async function applyRemoteReset(profile) {
+            const stamp = profile.reset_requested_at ? String(profile.reset_requested_at) : 'flag';
+            const doneKey = 'mizan_reset_done_' + String(profile.id || 'me');
+            try {
+                if (localStorage.getItem(doneKey) === stamp) return;
+            } catch (error) { console.error('تعذر قراءة علامة التصفير المحلية:', error); }
+            [STORE_KEY, LEGACY_STORE_KEY, PENDING_INVOICE_ITEMS_KEY, GOLD_PRICE_PENDING_KEY, PENDING_SYNC_KEY, LAST_UPLOAD_KEY, LAST_STORE_KEY].forEach(function (key) {
+                try { localStorage.removeItem(key); } catch (error) { console.error('تعذر مسح ' + key + ':', error); }
+            });
+            store = normalizeStore({ accounts: [], inventory: [], transactions: [], name: 'المحل الرئيسي' }, 'remote-reset');
+            try {
+                localStorage.setItem(STORE_KEY, JSON.stringify(store));
+                localStorage.setItem(doneKey, stamp);
+            } catch (error) { console.error('تعذر حفظ الحالة بعد التصفير:', error); }
+            try { renderAll(); } catch (error) { console.error('تعذر إعادة رسم الشاشات بعد التصفير:', error); }
+            alert('اتصفّرت بيانات البرنامج على الجهاز ده بطلب من مالك البرنامج.\nالمحل وحسابات الدخول وشجرة الحسابات والإعدادات زي ما هي.');
+        }
+
+        async function enforceAccountAccess() {
+            try {
+                if (!window.MizanDB || typeof window.MizanDB.getMyAccountInfo !== 'function') return { ok: true };
+                const info = await window.MizanDB.getMyAccountInfo();
+                if (!info || !info.user) return { ok: true };
+                const profile = info.profile || null;
+                if (!profile) {
+                    console.error('الحساب داخل بدون سجل صلاحيات في mg_profiles:', info.user);
+                    return { ok: true };
+                }
+                ownerProfile = profile;
+                const expires = profile.expires_at ? new Date(profile.expires_at) : null;
+                if (expires && !isNaN(expires.getTime()) && expires.getTime() < Date.now()) {
+                    try { await window.MizanDB.signOut(); } catch (error) { console.error('تعذر تسجيل الخروج بعد انتهاء الحساب:', error); }
+                    await updateAuthUi({ user: null });
+                    alert('انتهت مدة الحساب بتاريخ ' + latinDate(expires) + ' — تواصل مع مالك البرنامج لتجديد المدة.');
+                    return { ok: false, reason: 'expired' };
+                }
+                const reg = await registerDevice(profile, info.user);
+                if (!reg.ok) {
+                    try { await window.MizanDB.signOut(); } catch (error) { console.error('تعذر تسجيل الخروج بعد رفض الجهاز:', error); }
+                    await updateAuthUi({ user: null });
+                    alert(reg.error);
+                    return { ok: false, reason: 'device' };
+                }
+                applyScreenPermissions(profile);
+                if (profile.reset_requested) await applyRemoteReset(profile);
+                return { ok: true, profile: profile };
+            } catch (error) {
+                console.error('تعذر تنفيذ قواعد الحساب (المدة/الأجهزة/الصلاحيات):', error);
+                return { ok: true, error: String(error && error.message ? error.message : error) };
+            }
+        }
+
+        // ===== بحث العيارات وأوامر أسعار الذهب =====
+        function onGoldKaratSearchInput(value) {
+            const query = String(value === undefined || value === null ? '' : value).trim();
+            const rows = document.querySelectorAll('#gold-price-rows tr[data-karat]');
+            let shown = 0;
+            rows.forEach(function (tr) {
+                const text = tr.getAttribute('data-search') || '';
+                const hit = query === '' || text.indexOf(query) >= 0;
+                tr.classList.toggle('hidden', !hit);
+                if (hit) shown += 1;
+            });
+            const empty = document.getElementById('gold-karat-empty');
+            if (empty) empty.classList.toggle('hidden', shown !== 0);
+        }
+
+        function goldSearchText(karatValue, row) {
+            return [String(karatValue), 'عيار ' + karatValue, row && row.buy ? String(row.buy) : '', row && row.sell ? String(row.sell) : '', row && row.source ? String(row.source) : ''].join(' ');
+        }
+
+        function placeFloatingMenu(menu, anchor) {
+            if (!menu || !anchor) return;
+            const box = anchor.getBoundingClientRect();
+            const width = 240;
+            let left = box.right - width;
+            if (left < 8) left = 8;
+            menu.style.left = left + 'px';
+            menu.style.top = (box.bottom + 6) + 'px';
+        }
+
+        function toggleGoldActionsMenu(force) {
+            const menu = document.getElementById('gold-actions-menu');
+            const btn = document.getElementById('gold-actions-btn');
+            if (!menu || !btn) return;
+            const show = force === undefined ? menu.classList.contains('hidden') : Boolean(force);
+            if (show) placeFloatingMenu(menu, btn);
+            menu.classList.toggle('hidden', !show);
+            btn.setAttribute('aria-expanded', show ? 'true' : 'false');
+        }
+
+        function closeGoldActionsMenuAndFocus() {
+            toggleGoldActionsMenu(false);
+            focusGoldPriceInput(21);
+        }
+
+        function toggleGoldRowMenu(karatValue, force) {
+            const menu = document.getElementById('gold-row-menu');
+            const btn = document.getElementById('gold-row-menu-btn-' + karatValue);
+            if (!menu || !btn) return;
+            const show = force === undefined ? menu.classList.contains('hidden') || menu.getAttribute('data-karat') !== String(karatValue) : Boolean(force);
+            menu.innerHTML = '<button type="button" onclick="focusGoldPriceInput(' + karatValue + ');toggleGoldRowMenu(' + karatValue + ', false)" class="w-full text-right px-3 py-2 rounded-lg text-xs font-bold bg-white text-[#0B1B33]">✏️ تعديل يدوي</button>' +
+                (karatValue === 21 ? '' : '<button type="button" onclick="recalcGoldPriceFrom21(' + karatValue + ');toggleGoldRowMenu(' + karatValue + ', false)" class="w-full text-right px-3 py-2 rounded-lg text-xs font-bold bg-white text-[#0B1B33]">🔄 إعادة حسابه من 21</button>');
+            menu.setAttribute('data-karat', String(karatValue));
+            if (show) placeFloatingMenu(menu, btn);
+            menu.classList.toggle('hidden', !show);
+        }
+
+        document.addEventListener('click', function (event) {
+            const menu = document.getElementById('gold-actions-menu');
+            if (menu && !menu.classList.contains('hidden') && !menu.contains(event.target) && !event.target.closest('#gold-actions-btn')) {
+                toggleGoldActionsMenu(false);
+            }
+            const rowMenu = document.getElementById('gold-row-menu');
+            if (rowMenu && !rowMenu.classList.contains('hidden') && !rowMenu.contains(event.target) && !(event.target.closest && event.target.closest('[id^="gold-row-menu-btn-"]'))) {
+                rowMenu.classList.add('hidden');
+            }
+        });
+
         // ===== لوحة المالك: تظهر للمالك بس، والتصفير منها بباسورد المالك =====
         let ownerProfile = null;
 
-        // شاشة «معادلات البرنامج» بتنقل جوه لوحة المالك — مش متاحة من أي مكان تاني.
-        let programScreenMoved = false;
-        function moveProgramScreenIntoOwnerPanel() {
-            if (programScreenMoved) return;
-            const panel = document.getElementById('owner-program-panel');
-            const screen = document.getElementById('tab-program');
-            if (!panel || !screen) return;
-            screen.classList.remove('tab-content');
-            screen.classList.add('hidden');
-            panel.appendChild(screen);
-            programScreenMoved = true;
-            console.info('شاشة معادلات البرنامج اتنقلت جوه لوحة المالك');
-        }
-
         function switchOwnerTab(name) {
-            moveProgramScreenIntoOwnerPanel();
             const accountsPanel = document.getElementById('owner-accounts-panel');
-            const programPanel = document.getElementById('owner-program-panel');
-            const screen = document.getElementById('tab-program');
+            const newPanel = document.getElementById('owner-new-panel');
+            const layoutWrap = document.getElementById('owner-layout-wrap');
+            const layoutPanel = document.getElementById('owner-layout-panel');
             if (accountsPanel) accountsPanel.classList.toggle('hidden', name !== 'accounts');
-            if (programPanel) programPanel.classList.toggle('hidden', name !== 'program');
-            if (screen) screen.classList.toggle('hidden', name !== 'program');
+            if (newPanel) newPanel.classList.toggle('hidden', name !== 'new');
+            if (layoutWrap) layoutWrap.classList.toggle('hidden', name !== 'layout');
+            if (layoutPanel) layoutPanel.classList.toggle('hidden', name !== 'layout');
             document.querySelectorAll('.owner-subtab').forEach(function (btn) {
                 btn.classList.toggle('tab-active', btn.dataset.ownerTab === name);
             });
-            if (name === 'program') { try { onProgramFormulaLibraryChange(); renderProgramScreen(); } catch (error) { console.error('تعذّر رسم معادلات البرنامج:', error); } }
+            if (name === 'layout') { try { renderScreenLayoutTab(); } catch (error) { console.error('تعذّر رسم تخطيط الشاشات:', error); } }
             if (name === 'accounts') { try { renderOwnerPanel(); } catch (error) { console.error('تعذّر رسم حسابات المالك:', error); } }
         }
 
@@ -2446,12 +2586,46 @@
             }
         }
 
-        function ownerStatusText(profile) {
+        function ownerStatusText(profile, deviceCount) {
             if (!profile) return { text: 'غير معروف', cls: 'text-slate-500' };
             const expires = profile.expires_at ? new Date(profile.expires_at) : null;
-            if (profile.status === 'suspended' || profile.suspended) return { text: 'موقوف', cls: 'text-red-600' };
+            if (profile.reset_requested) return { text: 'تصفير مطلوب', cls: 'text-red-600' };
             if (expires && !isNaN(expires.getTime()) && expires.getTime() < Date.now()) return { text: 'منتهي', cls: 'text-red-600' };
+            const max = profile.max_devices === null || profile.max_devices === undefined ? null : Number(profile.max_devices);
+            if (max !== null && Number(deviceCount || 0) >= max) return { text: 'الحد كامل', cls: 'text-sky-300' };
             return { text: 'نشط', cls: 'text-emerald-700' };
+        }
+
+        const OWNER_ROLE_LABEL = { program_owner: 'مالك البرنامج', shop_owner: 'صاحب محل', employee: 'موظف' };
+
+        function permissionsSummary(profile) {
+            if (!profile || !profile.permissions || typeof profile.permissions !== 'object' || !profile.permissions.screens) return 'كل الشاشات';
+            const screens = profile.permissions.screens;
+            const denied = Object.keys(screens).filter(function (key) { return screens[key] === false && SCREEN_TABS[key]; });
+            if (!denied.length) return 'كل الشاشات';
+            return 'ممنوع: ' + denied.map(function (key) { return SCREEN_TABS[key]; }).join('، ');
+        }
+
+        function permissionsBoxesHtml(prefix, profile) {
+            return Object.keys(SCREEN_TABS).map(function (key) {
+                const allowed = screenAllowed(profile, key);
+                return '<label class="flex items-center gap-1.5 text-[11px] font-bold text-white/85"><input type="checkbox" id="' + prefix + '-perm-' + key + '" ' + (allowed ? 'checked' : '') + ' class="w-4 h-4"><span>' + SCREEN_TABS[key] + '</span></label>';
+            }).join('');
+        }
+
+        function readPermissionsFromBoxes(prefix) {
+            const screens = {};
+            Object.keys(SCREEN_TABS).forEach(function (key) {
+                const box = document.getElementById(prefix + '-perm-' + key);
+                if (box && !box.checked) screens[key] = false;
+            });
+            return { screens: screens };
+        }
+
+        function toggleOwnerNewStoreRow() {
+            const role = document.getElementById('owner-new-role');
+            const row = document.getElementById('owner-new-store-row');
+            if (role && row) row.classList.toggle('hidden', role.value !== 'shop_owner');
         }
 
         async function renderOwnerPanel() {
@@ -2460,42 +2634,180 @@
             if (!body) return;
             const owner = await refreshOwnerRole();
             if (!owner) {
-                body.innerHTML = '<tr><td colspan="7" class="p-4 text-center text-red-600 font-bold">اللوحة للمالك فقط</td></tr>';
+                body.innerHTML = '<tr><td colspan="8" class="p-4 text-center text-red-600 font-bold">اللوحة للمالك فقط</td></tr>';
                 if (summary) summary.textContent = 'اللوحة دي للمالك فقط — حسابك الحالي مش مالك برنامج.';
                 return;
             }
             const client = (window.MizanDB && typeof window.MizanDB.getClient === 'function') ? window.MizanDB.getClient() : null;
             if (!client) {
-                body.innerHTML = '<tr><td colspan="7" class="p-4 text-center text-slate-400 font-bold">مفيش اتصال بالسحابة</td></tr>';
+                body.innerHTML = '<tr><td colspan="8" class="p-4 text-center text-slate-400 font-bold">مفيش اتصال بالسحابة</td></tr>';
                 return;
             }
+            const newBoxes = document.getElementById('owner-new-perm-boxes');
+            if (newBoxes && !newBoxes.dataset.ready) { newBoxes.innerHTML = permissionsBoxesHtml('owner-new', null); newBoxes.dataset.ready = '1'; }
             try {
-                const res = await client.from('mg_profiles').select('*');
-                if (res && res.error) throw res.error;
-                const rows = (res && res.data) || [];
-                if (!rows.length) {
-                    body.innerHTML = '<tr><td colspan="7" class="p-4 text-center text-slate-400 font-bold">مفيش حسابات مقروءة</td></tr>';
+                const profilesRes = await client.from('mg_profiles').select('*');
+                if (profilesRes && profilesRes.error) throw profilesRes.error;
+                const profiles = (profilesRes && profilesRes.data) || [];
+                let devices = [];
+                const devicesRes = await client.from('mg_devices').select('*');
+                if (devicesRes && !devicesRes.error) devices = devicesRes.data || [];
+                else console.error('تعذر قراءة الأجهزة:', devicesRes && devicesRes.error);
+                const counts = {};
+                devices.forEach(function (d) { if (!d.revoked) counts[d.profile_id] = (counts[d.profile_id] || 0) + 1; });
+                ownerRowsCache = profiles.slice();
+                if (!profiles.length) {
+                    body.innerHTML = '<tr><td colspan="8" class="p-4 text-center text-slate-400 font-bold">مفيش حسابات مقروءة</td></tr>';
                     return;
                 }
-                const roleLabel = { program_owner: 'مالك البرنامج', shop_owner: 'صاحب محل', employee: 'موظف' };
-                body.innerHTML = rows.map(function (profile) {
-                    const st = ownerStatusText(profile);
-                    const expires = profile.expires_at ? String(profile.expires_at).slice(0, 10) : '—';
-                    const devices = profile.max_devices !== undefined && profile.max_devices !== null ? String(profile.device_count || 0) + ' / ' + String(profile.max_devices) : '—';
+                body.innerHTML = profiles.map(function (profile) {
+                    const devicesUsed = counts[profile.id] || 0;
+                    const st = ownerStatusText(profile, devicesUsed);
+                    const expires = profile.expires_at ? latinDate(profile.expires_at) : '—';
+                    const maxDevices = profile.max_devices === null || profile.max_devices === undefined ? '—' : String(profile.max_devices);
+                    const id = escapeHtmlText(String(profile.id));
+                    const storeId = escapeHtmlText(String(profile.store_id || ''));
+                    const email = escapeHtmlText(String(profile.email || profile.id));
                     return '<tr class="border-b border-slate-100">' +
-                        '<td class="p-2 font-black text-slate-800">' + escapeHtmlText(profile.email || profile.id) + '</td>' +
-                        '<td class="p-2 text-slate-700">' + escapeHtmlText(roleLabel[profile.role] || profile.role || '') + '</td>' +
+                        '<td class="p-2 font-black text-white" dir="ltr">' + email + '</td>' +
+                        '<td class="p-2 text-slate-700">' + escapeHtmlText(OWNER_ROLE_LABEL[profile.role] || profile.role || '') + '</td>' +
                         '<td class="p-2 text-slate-600" dir="ltr">' + escapeHtmlText(String(profile.store_id || '—').slice(0, 8)) + '</td>' +
-                        '<td class="p-2 text-slate-600">' + escapeHtmlText(expires) + '</td>' +
-                        '<td class="p-2 text-slate-600">' + escapeHtmlText(devices) + '</td>' +
+                        '<td class="p-2 text-slate-600" dir="ltr">' + escapeHtmlText(expires) + '</td>' +
+                        '<td class="p-2 text-slate-600 font-black" dir="ltr">' + devicesUsed + ' / ' + escapeHtmlText(maxDevices) + '</td>' +
+                        '<td class="p-2 text-[11px] text-slate-600">' + escapeHtmlText(permissionsSummary(profile)) + '</td>' +
                         '<td class="p-2 font-black ' + st.cls + '">' + escapeHtmlText(st.text) + '</td>' +
-                        '<td class="p-2"><button type="button" onclick="startAccountReset(\'' + escapeHtmlText(String(profile.id)) + '\', \'' + escapeHtmlText(String(profile.store_id || '')) + '\', \'' + escapeHtmlText(String(profile.email || '')) + '\')" class="px-2 py-1 rounded-lg text-[11px] font-black bg-red-600 text-white">تصفير بياناته</button></td>' +
+                        '<td class="p-2 whitespace-nowrap"><button type="button" onclick="openOwnerEdit(\'' + id + '\')" class="px-2 py-1 rounded-lg text-[11px] font-black bg-[#12284B] text-white border border-white/30">تعديل</button>' +
+                        '<button type="button" onclick="startAccountReset(\'' + id + '\', \'' + storeId + '\', \'' + email + '\')" class="px-2 py-1 rounded-lg text-[11px] font-black bg-red-600 text-white ms-1">تصفير</button>' +
+                        (profile.reset_requested ? '<button type="button" onclick="clearResetFlag(\'' + id + '\')" class="px-2 py-1 rounded-lg text-[11px] font-black bg-white text-[#0B1B33] ms-1">تم التصفير</button>' : '') +
+                        '<button type="button" onclick="revokeOwnerDevices(\'' + id + '\')" class="px-2 py-1 rounded-lg text-[11px] font-black bg-white text-[#0B1B33] ms-1">مسح الأجهزة</button></td>' +
                         '</tr>';
                 }).join('');
-                if (summary) summary.textContent = 'عدد الحسابات: ' + rows.length + ' — التصفير بباسورد المالك فقط.';
+                if (summary) summary.textContent = 'عدد الحسابات: ' + profiles.length + ' — الأجهزة المسجلة: ' + devices.filter(function (d) { return !d.revoked; }).length + ' — التصفير بباسورد المالك فقط.';
             } catch (error) {
-                console.error('تعذّر تحميل حسابات لوحة المالك:', error);
-                body.innerHTML = '<tr><td colspan="7" class="p-4 text-center text-red-600 font-bold">تعذّر تحميل الحسابات: ' + escapeHtmlText(String(error && error.message ? error.message : error)) + '</td></tr>';
+                console.error('تعذر تحميل حسابات لوحة المالك:', error);
+                body.innerHTML = '<tr><td colspan="8" class="p-4 text-center text-red-600 font-bold">تعذر تحميل الحسابات: ' + escapeHtmlText(String(error && error.message ? error.message : error)) + '</td></tr>';
+            }
+        }
+
+        function openOwnerEdit(profileId) {
+            const profile = ownerRowsCache.filter(function (row) { return String(row.id) === String(profileId); })[0];
+            if (!profile) { alert('الحساب غير موجود في القائمة — اضغط تحديث القائمة'); return; }
+            ownerEditId = profile.id;
+            const modal = document.getElementById('owner-edit-modal');
+            const emailEl = document.getElementById('owner-edit-email');
+            const roleEl = document.getElementById('owner-edit-role');
+            const expEl = document.getElementById('owner-edit-expires');
+            const devEl = document.getElementById('owner-edit-devices');
+            const stateEl = document.getElementById('owner-edit-state');
+            const boxes = document.getElementById('owner-edit-perm-boxes');
+            const statusEl = document.getElementById('owner-edit-status');
+            if (emailEl) emailEl.textContent = profile.email || profile.id;
+            if (roleEl) roleEl.value = profile.role || 'employee';
+            if (expEl) expEl.value = profile.expires_at ? latinDate(profile.expires_at) : '';
+            if (devEl) devEl.value = profile.max_devices === null || profile.max_devices === undefined ? 2 : profile.max_devices;
+            if (stateEl) { const st = ownerStatusText(profile, 0); stateEl.textContent = st.text; stateEl.className = 'text-sm font-black mt-2 ' + st.cls; }
+            if (boxes) boxes.innerHTML = permissionsBoxesHtml('owner-edit', profile);
+            if (statusEl) statusEl.textContent = '';
+            if (modal) modal.classList.remove('hidden');
+        }
+
+        function closeOwnerEdit() {
+            const modal = document.getElementById('owner-edit-modal');
+            if (modal) modal.classList.add('hidden');
+            ownerEditId = null;
+        }
+
+        async function saveOwnerAccountEdit() {
+            const statusEl = document.getElementById('owner-edit-status');
+            const client = (window.MizanDB && typeof window.MizanDB.getClient === 'function') ? window.MizanDB.getClient() : null;
+            if (!client || !ownerEditId) { if (statusEl) statusEl.textContent = 'مفيش اتصال بالسحابة أو مفيش حساب محدد.'; return; }
+            const role = document.getElementById('owner-edit-role').value;
+            const expiresValue = document.getElementById('owner-edit-expires').value;
+            const devicesValue = Number(document.getElementById('owner-edit-devices').value);
+            const patch = {
+                role: role,
+                expires_at: expiresValue ? new Date(expiresValue + 'T23:59:59').toISOString() : null,
+                max_devices: isNaN(devicesValue) ? 2 : Math.max(1, Math.min(50, devicesValue)),
+                permissions: readPermissionsFromBoxes('owner-edit')
+            };
+            try {
+                if (statusEl) statusEl.textContent = 'جارٍ الحفظ…';
+                const res = await client.from('mg_profiles').update(patch).eq('id', ownerEditId);
+                if (res && res.error) throw res.error;
+                if (statusEl) statusEl.textContent = 'تم الحفظ';
+                await renderOwnerPanel();
+                closeOwnerEdit();
+                alert('تم حفظ تعديل الحساب');
+            } catch (error) {
+                console.error('تعذر حفظ تعديل الحساب:', error);
+                if (statusEl) statusEl.textContent = 'تعذر الحفظ: ' + String(error && error.message ? error.message : error);
+            }
+        }
+
+        async function revokeOwnerDevices(profileId) {
+            const client = (window.MizanDB && typeof window.MizanDB.getClient === 'function') ? window.MizanDB.getClient() : null;
+            if (!client) return alert('مفيش اتصال بالسحابة');
+            if (!confirm('هيتم إلغاء كل أجهزة الحساب المسجلة، وأول ما يفتح البرنامج على أي جهاز هيتسجّل من جديد.')) return;
+            try {
+                const res = await client.from('mg_devices').update({ revoked: true }).eq('profile_id', profileId);
+                if (res && res.error) throw res.error;
+                await renderOwnerPanel();
+                alert('تم إلغاء أجهزة الحساب');
+            } catch (error) {
+                console.error('تعذر إلغاء أجهزة الحساب:', error);
+                alert('تعذر إلغاء الأجهزة: ' + String(error && error.message ? error.message : error));
+            }
+        }
+
+        async function clearResetFlag(profileId) {
+            const client = (window.MizanDB && typeof window.MizanDB.getClient === 'function') ? window.MizanDB.getClient() : null;
+            if (!client) return alert('مفيش اتصال بالسحابة');
+            try {
+                const res = await client.from('mg_profiles').update({ reset_requested: false }).eq('id', profileId);
+                if (res && res.error) throw res.error;
+                await renderOwnerPanel();
+                alert('تم مسح علامة التصفير');
+            } catch (error) {
+                console.error('تعذر مسح علامة التصفير:', error);
+                alert('تعذر مسح العلامة: ' + String(error && error.message ? error.message : error));
+            }
+        }
+
+        async function createOwnerAccount(e) {
+            e.preventDefault();
+            const statusEl = document.getElementById('owner-new-status');
+            try {
+                if (!window.MizanDB) throw new Error('طبقة السحابة غير محمّلة');
+                const client = window.MizanDB.getClient();
+                const username = document.getElementById('owner-new-username').value;
+                const password = document.getElementById('owner-new-password').value;
+                const role = document.getElementById('owner-new-role').value;
+                const payload = { email: resolveLoginEmail(username), password: password, role: role };
+                if (role === 'shop_owner') {
+                    payload.store_name = document.getElementById('owner-new-store').value.trim() || 'محل جديد';
+                    payload.max_users = 5;
+                }
+                if (statusEl) statusEl.textContent = 'جارٍ إنشاء الحساب…';
+                const result = await window.MizanDB.createAccount(payload);
+                const createdEmail = (result && result.user && result.user.email) ? result.user.email : payload.email;
+                const expiresValue = document.getElementById('owner-new-expires').value;
+                const devicesValue = Number(document.getElementById('owner-new-devices').value);
+                const patch = {
+                    expires_at: expiresValue ? new Date(expiresValue + 'T23:59:59').toISOString() : null,
+                    max_devices: isNaN(devicesValue) ? 2 : Math.max(1, Math.min(50, devicesValue)),
+                    permissions: readPermissionsFromBoxes('owner-new')
+                };
+                const upd = await client.from('mg_profiles').update(patch).eq('email', createdEmail);
+                if (upd && upd.error) throw upd.error;
+                if (statusEl) statusEl.textContent = 'تم إنشاء الحساب: ' + usernameFromEmail(createdEmail) + ' — بالمدة والصلاحيات المحددة.';
+                document.getElementById('owner-new-username').value = '';
+                document.getElementById('owner-new-password').value = '';
+                await renderOwnerPanel();
+                switchOwnerTab('accounts');
+                alert('تم إنشاء الحساب: ' + usernameFromEmail(createdEmail));
+            } catch (error) {
+                console.error('تعذر إنشاء الحساب من لوحة المالك:', error);
+                if (statusEl) statusEl.textContent = 'تعذر إنشاء الحساب: ' + String(error && error.message ? error.message : error);
             }
         }
 
@@ -2684,9 +2996,9 @@
             }
             try {
                 report.program = {
-                    formulas: programData().formulas.length,
                     hiddenAccounts: (store.accounts || []).filter(function (a) { return a.hidden; }).length,
-                    summary: programSummaryText()
+                    hiddenFieldsScreens: Object.keys(programData().hiddenFields || {}).length,
+                    summary: 'حسابات/فروع: ' + (store.accounts || []).length + ' · شاشات مخصّصة الحقول: ' + Object.keys(programData().hiddenFields || {}).length
                 };
             } catch (error) {
                 report.programError = String(error && error.message ? error.message : error);
@@ -3333,13 +3645,6 @@
         }
 
         function switchTab(tabId) {
-            // شاشة معادلات البرنامج مش متاحة إلا من لوحة المالك
-            if (tabId === 'program') {
-                if (!isProgramOwner()) { alert('الشاشة دي متاحة للمالك فقط من داخل لوحة المالك.'); return; }
-                switchTab('owner');
-                switchOwnerTab('program');
-                return;
-            }
             const panel = document.getElementById('tab-' + tabId);
             if (!panel) {
                 console.error('لوحة غير موجودة للتنقل إليها:', tabId);
@@ -3374,7 +3679,7 @@
             const el = document.getElementById('header-date');
             if (!el) return;
             try {
-                el.textContent = new Date().toLocaleDateString('ar-EG', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+                el.textContent = new Date().toLocaleDateString('ar-EG-u-nu-latn', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
             } catch (error) {
                 console.error('تعذر عرض تاريخ اليوم في الهيدر:', error);
             }
@@ -5995,7 +6300,7 @@
                 '<style>body{font-family:system-ui,Arial,sans-serif;padding:16px;color:#111}h2{font-size:18px;margin:0 0 8px}' +
                 'table{width:100%;border-collapse:collapse;font-size:12px}th,td{border:1px solid #bbb;padding:6px;text-align:right}' +
                 'th{background:#eee}p{font-size:12px;color:#444;margin:0 0 10px}</style></head><body>' +
-                '<h2>' + title + '</h2><p>' + escapeHtmlText(store.name || '') + ' — تاريخ الطباعة: ' + new Date().toLocaleString('ar-EG') + '</p>' +
+                '<h2>' + title + '</h2><p>' + escapeHtmlText(store.name || '') + ' — تاريخ الطباعة: ' + new Date().toLocaleString('ar-EG-u-nu-latn') + '</p>' +
                 tableHtml + '<' + '/body><' + '/html>');
             win.document.close();
             win.focus();
@@ -6521,6 +6826,8 @@
                 const loginEmail = resolveLoginEmail(document.getElementById('auth-username').value);
                 const data = await window.MizanDB.signIn(loginEmail, document.getElementById('auth-password').value);
                 await updateAuthUi({ user: data && data.user ? data.user.email : null });
+                const access = await enforceAccountAccess();
+                if (access && access.ok === false) return;
                 closeModal('login-modal');
                 // بعد الدخول: المحل يُقرأ من بروفايل المستخدم، وبياناته تُحمَّل قبل إعلان النجاح.
                 await initCloudData();
@@ -8531,7 +8838,7 @@
         function formatGoldApprovalTime(isoText) {
             const at = new Date(isoText);
             if (isNaN(at.getTime())) return 'وقت غير معروف';
-            return at.toLocaleString('ar-EG');
+            return at.toLocaleString('ar-EG-u-nu-latn');
         }
 
         function ensureGoldPriceDraft() {
@@ -8643,19 +8950,15 @@
             const inputClass = 'w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-slate-50 text-slate-800 focus:outline-none focus:border-blue-900';
             rowsEl.innerHTML = GOLD_KARATS.map(function (karatValue) {
                 const row = draft[String(karatValue)] || { buy: '', sell: '', source: 'تلقائي' };
-                const recalcCell = karatValue === 21
-                    ? '<span class="text-[11px] text-slate-400">الأساس اليدوي</span>'
-                    : '<button type="button" onclick="recalcGoldPriceFrom21(' + karatValue + ')" class="btn-3d-secondary border border-[#12284B] bg-[#12284B] text-[#D4AF37] px-2 py-1 rounded-lg text-xs font-bold" title="إعادة حساب هذا العيار من عيار 21">🔄 من 21</button>';
-                return '<tr class="border-b border-slate-200">' +
-                    '<td class="p-3"><span class="bg-[#D4AF37] text-black text-xs px-2.5 py-1 rounded-full font-bold">' + karatValue + '</span></td>' +
-                    '<td class="p-3"><input type="number" step="0.01" min="0" id="gp-buy-' + karatValue + '" value="' + row.buy + '" onchange="markGoldPriceManual(' + karatValue + ')" class="' + inputClass + '" dir="ltr"></td>' +
-                    '<td class="p-3"><input type="number" step="0.01" min="0" id="gp-sell-' + karatValue + '" value="' + row.sell + '" onchange="markGoldPriceManual(' + karatValue + ')" class="' + inputClass + '" dir="ltr"></td>' +
-                    '<td class="p-3 font-bold text-blue-900" id="gp-source-' + karatValue + '">' + row.source + '</td>' +
-                    '<td class="p-3"><div class="flex gap-1 items-center flex-wrap">' +
-                    '<button type="button" onclick="focusGoldPriceInput(' + karatValue + ')" class="btn-3d-secondary border border-[#12284B] bg-[#12284B] text-[#D4AF37] px-2 py-1 rounded-lg text-xs font-bold" title="تعديل يدوي لأسعار هذا العيار">✏️ تعديل</button>' +
-                    recalcCell +
-                    '</div></td></tr>';
+                return '<tr class="border-b border-slate-200" data-karat="' + karatValue + '" data-search="' + escapeHtmlText(goldSearchText(karatValue, row)) + '">' +
+                    '<td class="p-2"><span class="bg-[#D4AF37] text-black text-sm px-2.5 py-1 rounded-full font-black">' + karatValue + '</span></td>' +
+                    '<td class="p-2"><input type="number" step="0.01" min="0" id="gp-buy-' + karatValue + '" value="' + row.buy + '" onchange="markGoldPriceManual(' + karatValue + ')" class="' + inputClass + '" dir="ltr"></td>' +
+                    '<td class="p-2"><input type="number" step="0.01" min="0" id="gp-sell-' + karatValue + '" value="' + row.sell + '" onchange="markGoldPriceManual(' + karatValue + ')" class="' + inputClass + '" dir="ltr"></td>' +
+                    '<td class="p-2 font-bold text-blue-900" id="gp-source-' + karatValue + '">' + row.source + '</td>' +
+                    '<td class="p-2"><button type="button" id="gold-row-menu-btn-' + karatValue + '" onclick="toggleGoldRowMenu(' + karatValue + ')" aria-haspopup="true" class="btn-3d-secondary px-2 py-1 rounded-lg text-xs font-bold" title="أوامر العيار">⋮</button></td></tr>';
             }).join('');
+            const goldSearchBox = document.getElementById('gold-karat-search');
+            if (goldSearchBox && goldSearchBox.value) onGoldKaratSearchInput(goldSearchBox.value);
 
             const approved = store.goldPrices.approved;
             const approved21 = approved && approved.prices ? approved.prices['21'] : null;
@@ -8943,7 +9246,7 @@
             buyEl.textContent = buyText + (buyingPiastres !== null ? ' ج.م' : '');
             sellEl.textContent = sellingText + ' ج.م';
             arrowEl.textContent = direction === 1 ? '▲' : direction === -1 ? '▼' : direction === 0 ? '—' : '';
-            const timeText = at ? at.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' }) : 'غير معروف';
+            const timeText = at ? at.toLocaleTimeString('ar-EG-u-nu-latn', { hour: '2-digit', minute: '2-digit' }) : 'غير معروف';
             pill.title = 'سعر استرشادي — ذهب عيار 21 (مصر) من iSagha\nشراء: ' + buyText + ' ج.م/جرام\nبيع: ' + sellingText + ' ج.م/جرام\nآخر تحديث: ' + timeText + (stale ? '\n(السعر المعروض قديم — تعذّر التحديث الآن)' : '') + (note ? '\n' + note : '') + '\nاضغط لفتح صفحة أسعار iSagha';
             pill.setAttribute('aria-label', 'سعر استرشادي لذهب عيار 21 من iSagha: شراء ' + buyText + ' جنيه، بيع ' + sellingText + ' جنيه للجرام');
         }
@@ -9220,32 +9523,6 @@
         // ===== معادلات البرنامج: حسابات/فروع ومعادلات مربوطة بحسابات =====
         // كل الإعدادات بتتخزن كبيانات مع البرنامج (store.program) فبتتحفظ على الجهاز وبتدخل في النسخة
         // الاحتياطية وبتظهر في شاشة التشخيص. مفيش أي تعديل على قاعدة البيانات أو RLS.
-        const FORMULA_LIBRARY = [
-            { key: 'accounts_cash_total', name: 'مجموع النقدية في كل الحسابات', params: [], hint: 'يجمع رصيد النقدية لكل الحسابات الظاهرة' },
-            { key: 'accounts_gold_total', name: 'إجمالي الذهب بالجرام', params: [], hint: 'سبائك + جنيهات + مشغولات + كسر لكل الحسابات' },
-            { key: 'tx_sum', name: 'مجموع مبالغ حركات بنوع', params: [{ key: 'type', label: 'نوع الحركة', type: 'txType' }], hint: 'مثال: صرف نقدى' },
-            { key: 'tx_count', name: 'عدد حركات بنوع', params: [{ key: 'type', label: 'نوع الحركة', type: 'txType' }], hint: 'عدد الحركات المسجلة بالنوع ده' },
-            { key: 'tx_sum_if', name: 'مجموع إذا (نوع + حساب)', params: [{ key: 'type', label: 'نوع الحركة', type: 'txType' }, { key: 'account', label: 'الحساب', type: 'account' }], hint: 'يجمع مبالغ الحركات المطابقة للنوع والحساب' },
-            { key: 'count_if', name: 'عدد إذا (حساب)', params: [{ key: 'account', label: 'الحساب', type: 'account' }], hint: 'عدد الحركات على حساب معين' },
-            { key: 'if_else', name: 'لو (شرط)', params: [{ key: 'value', label: 'القيمة', type: 'number' }, { key: 'limit', label: 'حد المقارنة', type: 'number' }, { key: 'thenValue', label: 'لو أكبر من الحد', type: 'number' }, { key: 'elseValue', label: 'لو أقل أو يساوي', type: 'number' }], hint: 'لو القيمة أكبر من الحد ترجع الأولى وإلا الثانية' },
-            { key: 'lookup_balance', name: 'بحث عن رصيد حساب', params: [{ key: 'account', label: 'الحساب', type: 'account' }, { key: 'field', label: 'الرصيد', type: 'balanceField' }], hint: 'يرجع رصيد الحساب المختار في القناة المختارة' },
-            { key: 'round', name: 'تقريب', params: [{ key: 'value', label: 'القيمة', type: 'number' }, { key: 'decimals', label: 'عدد الخانات', type: 'number' }], hint: 'تقريب لأقرب عدد من الخانات العشرية' },
-            { key: 'tax', name: 'ضريبة', params: [{ key: 'base', label: 'المبلغ', type: 'number' }, { key: 'rate', label: 'النسبة %', type: 'number' }], hint: 'المبلغ × النسبة ÷ 100' },
-            { key: 'discount', name: 'خصم', params: [{ key: 'base', label: 'المبلغ', type: 'number' }, { key: 'rate', label: 'النسبة %', type: 'number' }], hint: 'المبلغ × النسبة ÷ 100 (يُخصم من المبلغ)' },
-            { key: 'gold_value', name: 'قيمة الذهب', params: [{ key: 'weight', label: 'الوزن (جرام)', type: 'number' }, { key: 'karat', label: 'العيار', type: 'number' }, { key: 'price21', label: 'سعر 21', type: 'number' }], hint: 'الوزن × (العيار ÷ 21) × سعر 21' },
-            { key: 'karat_factor', name: 'معامل العيار', params: [{ key: 'karat', label: 'العيار', type: 'number' }], hint: 'العيار ÷ 21' },
-            { key: 'profit_margin', name: 'هامش ربح', params: [{ key: 'cost', label: 'التكلفة', type: 'number' }, { key: 'sell', label: 'البيع', type: 'number' }], hint: 'البيع − التكلفة' }
-        ];
-        const PROGRAM_ACCOUNT_TYPES = ['حساب عام', 'فرع', 'خزينة', 'عميل', 'تاجر', 'ورشة', 'أبونيه'];
-        const PROGRAM_BALANCE_FIELDS = [
-            { key: 'cash', label: 'نقدي' },
-            { key: 'wallet', label: 'محفظة إلكترونية' },
-            { key: 'bank', label: 'بنكي' },
-            { key: 'bullion', label: 'سبائك (جرام)' },
-            { key: 'coin', label: 'جنيهات (جرام)' },
-            { key: 'jewelry', label: 'مشغولات (جرام)' },
-            { key: 'scrap', label: 'كسر (جرام)' }
-        ];
 
         function programData() {
             if (!store.program || typeof store.program !== 'object') store.program = { formulas: [] };
@@ -9253,34 +9530,9 @@
             return store.program;
         }
 
-        function formulaLibraryEntry(key) {
-            return FORMULA_LIBRARY.find(function (entry) { return entry.key === key; }) || null;
-        }
 
         // عدد الارتباطات قبل أي حذف: حركات، قطع تاجر، تسويات، وحسابات فرعية.
-        function accountLinkCounts(account) {
-            const id = account && account.id;
-            const name = account && account.name;
-            const txs = (store.transactions || []).filter(function (tx) {
-                return tx && ((tx.accountId && String(tx.accountId) === String(id)) || (!tx.accountId && name && String(tx.account || '') === String(name)));
-            });
-            const pieces = (store.traderPieces || []).filter(function (piece) { return piece && String(piece.traderId) === String(id); });
-            const settlements = (store.traderSettlements || []).filter(function (settlement) { return settlement && String(settlement.traderId) === String(id); });
-            const children = (store.accounts || []).filter(function (child) { return child && child.parentId && String(child.parentId) === String(id); });
-            const formulas = programData().formulas.filter(function (formula) { return formula && String(formula.targetAccountId) === String(id); });
-            return { transactions: txs.length, pieces: pieces.length, settlements: settlements.length, children: children.length, formulas: formulas.length, total: txs.length + pieces.length + settlements.length + children.length + formulas.length };
-        }
 
-        function accountLinksText(account) {
-            const counts = accountLinkCounts(account);
-            const parts = [];
-            if (counts.transactions) parts.push('حركات: ' + counts.transactions);
-            if (counts.pieces) parts.push('قطع: ' + counts.pieces);
-            if (counts.settlements) parts.push('تسويات: ' + counts.settlements);
-            if (counts.children) parts.push('حسابات فرعية: ' + counts.children);
-            if (counts.formulas) parts.push('معادلات: ' + counts.formulas);
-            return parts.length ? parts.join(' · ') : 'بدون ارتباطات';
-        }
 
         function programAccountOptionsHtml(selectedId) {
             return '<option value="">— بدون —</option>' + (store.accounts || []).map(function (account) {
@@ -9289,19 +9541,6 @@
             }).join('');
         }
 
-        function switchProgramTab(tab) {
-            const accountsPanel = document.getElementById('program-accounts-panel');
-            const formulasPanel = document.getElementById('program-formulas-panel');
-            if (!accountsPanel || !formulasPanel) return;
-            const layoutPanel = document.getElementById('program-layout-panel');
-            accountsPanel.classList.toggle('hidden', tab !== 'accounts');
-            formulasPanel.classList.toggle('hidden', tab !== 'formulas');
-            if (layoutPanel) layoutPanel.classList.toggle('hidden', tab !== 'layout');
-            document.querySelectorAll('.program-subtab').forEach(function (btn) {
-                btn.classList.toggle('tab-active', btn.dataset.programTab === tab);
-            });
-            renderProgramScreen();
-        }
 
         // ===== شجرة الحسابات القياسية =====
         // المصدر الوحيد للشجرة هو ملف على السيرفر (chart-of-accounts.json) — مش قائمة مكتوبة في الكود.
@@ -9532,81 +9771,9 @@
             if (reportEl) reportEl.textContent = chartReportText(lastChartReport) + ' — إجمالي الشجرة الآن: ' + chartRows().length + ' حساب.';
         }
 
-        function fillProgramSelects() {
-            const keySelect = document.getElementById('program-formula-key');
-            if (keySelect && !keySelect.options.length) {
-                keySelect.innerHTML = FORMULA_LIBRARY.map(function (entry) {
-                    return '<option value="' + entry.key + '">' + escapeHtmlText(entry.name) + '</option>';
-                }).join('');
-                onProgramFormulaLibraryChange();
-            }
-            const accountSelect = document.getElementById('program-formula-account');
-            if (accountSelect) accountSelect.innerHTML = programAccountOptionsHtml(accountSelect.value);
-            const parentSelect = document.getElementById('program-account-parent');
-            if (parentSelect) parentSelect.innerHTML = programAccountOptionsHtml(parentSelect.value);
-        }
 
-        function renderProgramScreen() {
-            fillProgramSelects();
-            renderScreenLayoutTab();
-            renderProgramAccounts();
-            renderChartSection();
-            renderProgramFormulas();
-            const summary = document.getElementById('program-summary');
-            if (summary) summary.textContent = programSummaryText() + ' — كل الإعدادات تُحفظ كبيانات مع البرنامج';
-        }
 
-        function renderProgramAccounts() {
-            const body = document.getElementById('program-accounts-body');
-            if (!body) return;
-            const accounts = (store.accounts || []).slice().sort(function (a, b) { return String(a.name || '').localeCompare(String(b.name || ''), 'ar'); });
-            if (!accounts.length) {
-                body.innerHTML = '<tr><td colspan="5" class="p-4 text-center text-slate-400 font-bold">لا توجد حسابات بعد</td></tr>';
-                return;
-            }
-            body.innerHTML = accounts.map(function (account) {
-                const counts = accountLinkCounts(account);
-                return '<tr class="border-b border-slate-100">' +
-                    '<td class="p-2 font-black text-slate-800">' + escapeHtmlText(account.name || '') +
-                    (account.hidden ? ' <span class="text-[10px] bg-slate-200 text-slate-700 px-1.5 py-0.5 rounded-full font-black">مخفي</span>' : '') +
-                    (account.parentId ? ' <span class="text-[10px] text-slate-500 font-bold">تابع لـ ' + escapeHtmlText((store.accounts.find(function (p) { return String(p.id) === String(account.parentId); }) || {}).name || '') + '</span>' : '') +
-                    '</td>' +
-                    '<td class="p-2 text-slate-600 font-bold">' + escapeHtmlText(account.type || '') + '</td>' +
-                    '<td class="p-2 text-slate-600 font-bold">' + escapeHtmlText(moneyText(traderCashNumber(account.cash))) + ' ج.م</td>' +
-                    '<td class="p-2 text-[11px] font-bold ' + (counts.total ? 'text-red-700' : 'text-slate-500') + '">' + escapeHtmlText(accountLinksText(account)) + '</td>' +
-                    '<td class="p-2 whitespace-nowrap">' +
-                    '<button type="button" onclick="toggleProgramAccountHidden(\'' + escapeHtmlText(account.id) + '\')" class="btn-3d-secondary bg-slate-200 hover:bg-slate-300 text-slate-800 px-2 py-1 rounded-lg text-[11px] font-bold ml-1">' + (account.hidden ? 'إظهار' : 'إخفاء') + '</button>' +
-                    '<button type="button" onclick="deleteProgramAccount(\'' + escapeHtmlText(account.id) + '\')" class="btn-3d-secondary bg-red-600 hover:bg-red-700 text-white px-2 py-1 rounded-lg text-[11px] font-bold">حذف</button>' +
-                    '</td>' +
-                    '</tr>';
-            }).join('');
-        }
 
-        function renderProgramFormulas() {
-            const body = document.getElementById('program-formulas-body');
-            if (!body) return;
-            const formulas = programData().formulas;
-            if (!formulas.length) {
-                body.innerHTML = '<tr><td colspan="5" class="p-4 text-center text-slate-400 font-bold">لا توجد معادلات بعد — أضف معادلة من المكتبة</td></tr>';
-                return;
-            }
-            body.innerHTML = formulas.map(function (formula) {
-                const entry = formulaLibraryEntry(formula.key);
-                const preview = evaluateProgramFormula(formula);
-                const account = (store.accounts || []).find(function (a) { return String(a.id) === String(formula.targetAccountId); });
-                return '<tr class="border-b border-slate-100">' +
-                    '<td class="p-2 font-black text-slate-800">' + escapeHtmlText(formula.name || '') + (formula.hidden ? ' <span class="text-[10px] bg-slate-200 text-slate-700 px-1.5 py-0.5 rounded-full font-black">مخفية</span>' : '') + '</td>' +
-                    '<td class="p-2 text-slate-600 font-bold">' + escapeHtmlText(entry ? entry.name : formula.key) + '</td>' +
-                    '<td class="p-2 text-[11px] text-slate-500 font-bold">' + escapeHtmlText(formulaParamsText(formula)) + '</td>' +
-                    '<td class="p-2 font-black ' + (preview === null ? 'text-slate-400' : 'text-emerald-700') + '">' + (preview === null ? '—' : escapeHtmlText(moneyText(preview))) + '</td>' +
-                    '<td class="p-2 text-[11px] font-bold text-slate-600">' + escapeHtmlText(account ? account.name : 'غير مربوطة') + '</td>' +
-                    '<td class="p-2 whitespace-nowrap">' +
-                    '<button type="button" onclick="toggleProgramFormulaHidden(\'' + escapeHtmlText(formula.id) + '\')" class="btn-3d-secondary bg-slate-200 hover:bg-slate-300 text-slate-800 px-2 py-1 rounded-lg text-[11px] font-bold ml-1">' + (formula.hidden ? 'إظهار' : 'إخفاء') + '</button>' +
-                    '<button type="button" onclick="deleteProgramFormula(\'' + escapeHtmlText(formula.id) + '\')" class="btn-3d-secondary bg-red-600 hover:bg-red-700 text-white px-2 py-1 rounded-lg text-[11px] font-bold">حذف</button>' +
-                    '</td>' +
-                    '</tr>';
-            }).join('');
-        }
 
         function formulaParamsText(formula) {
             const entry = formulaLibraryEntry(formula.key);
@@ -9684,82 +9851,8 @@
             return PROGRAM_ACCOUNT_TYPES.indexOf(type) !== -1 ? type : 'حساب عام';
         }
 
-        function addProgramAccount(e) {
-            if (e && e.preventDefault) e.preventDefault();
-            try {
-                const nameEl = document.getElementById('program-new-account-label');
-                const typeEl = document.getElementById('program-account-type');
-                const parentEl = document.getElementById('program-account-parent');
-                const name = nameEl ? String(nameEl.value || '').trim() : '';
-                if (!name) {
-                    alert('اكتب اسم الحساب أو الفرع أولًا.');
-                    return;
-                }
-                if ((store.accounts || []).some(function (a) { return String(a.name || '').trim() === name; })) {
-                    alert('يوجد حساب بنفس الاسم بالفعل: ' + name);
-                    return;
-                }
-                const account = {
-                    id: newUuid(),
-                    name: name,
-                    type: programAccountTypeLabel(typeEl ? typeEl.value : ''),
-                    phone: '',
-                    parentId: parentEl && parentEl.value ? parentEl.value : null,
-                    hidden: false,
-                    cash: 0, wallet: 0, bank: 0, bullion: 0, coin: 0, jewelry: 0, scrap: 0
-                };
-                store.accounts.push(account);
-                persist();
-                if (nameEl) nameEl.value = '';
-                if (parentEl) parentEl.value = '';
-                renderProgramScreen();
-                alert('تم إنشاء ' + (account.type === 'فرع' ? 'الفرع' : 'الحساب') + ' «' + account.name + '» وحُفظ مع بيانات البرنامج.');
-            } catch (error) {
-                console.error('تعذر إنشاء حساب/فرع من شاشة معادلات البرنامج:', error);
-                alert('تعذر إنشاء الحساب: ' + error.message);
-            }
-        }
 
-        function toggleProgramAccountHidden(id) {
-            const account = (store.accounts || []).find(function (a) { return String(a.id) === String(id); });
-            if (!account) {
-                alert('الحساب غير موجود.');
-                return;
-            }
-            account.hidden = !account.hidden;
-            persist();
-            renderProgramScreen();
-            console.info((account.hidden ? 'إخفاء' : 'إظهار') + ' حساب:', account.name);
-        }
 
-        function deleteProgramAccount(id) {
-            const account = (store.accounts || []).find(function (a) { return String(a.id) === String(id); });
-            if (!account) {
-                alert('الحساب غير موجود.');
-                return;
-            }
-            const counts = accountLinkCounts(account);
-            if (counts.total === 0) {
-                if (!confirm('حذف «' + account.name + '» نهائيًا؟ لا يوجد أي ارتباطات على الحساب.')) return;
-                removeProgramAccount(account);
-                return;
-            }
-            // تحذير الارتباطات: بنعرض الأعداد بالتفصيل، وبنسمح بالإخفاء بدل الحذف أو فك ارتباط الحركات.
-            const details = 'الحساب «' + account.name + '» مرتبط بـ:\n' + accountLinksText(account) + '\n\n' +
-                'اختر «موافق» لفك ارتباط الحركات والحسابات الفرعية ثم الحذف (الحركات هتفضل موجودة باسم الحساب في البيان بدون ربط)،\n' +
-                'أو «إلغاء» للإبقاء عليه — وننصح بـ«إخفاء» بدل الحذف.\n' +
-                (counts.pieces || counts.settlements ? '\nتنبيه: فيه قطع أو تسويات تجار مرتبطة — لازم تتسوى الأول، مش هتتفك تلقائيًا.' : '');
-            if (!confirm(details)) {
-                console.info('أُلغي حذف حساب مرتبط:', account.name);
-                return;
-            }
-            if (counts.pieces || counts.settlements) {
-                alert('مش هينفع نحذف «' + account.name + '» قبل تسوية قطع/تسويات التجار المرتبطة به. استخدم «إخفاء» لحد ما تتسوى.');
-                return;
-            }
-            unlinkAccountRecords(account);
-            removeProgramAccount(account);
-        }
 
         function unlinkAccountRecords(account) {
             let unlinkedTx = 0;
@@ -9781,118 +9874,14 @@
                     reparented++;
                 }
             });
-            programData().formulas.forEach(function (formula) {
-                if (formula && String(formula.targetAccountId) === String(account.id)) formula.targetAccountId = null;
-            });
             console.info('فك ارتباط الحساب:', account.name, '— حركات:', unlinkedTx, '— حسابات فرعية:', reparented);
         }
 
-        function removeProgramAccount(account) {
-            store.accounts = (store.accounts || []).filter(function (a) { return String(a.id) !== String(account.id); });
-            persist();
-            renderProgramScreen();
-            alert('تم حذف «' + account.name + '».');
-        }
 
-        function onProgramFormulaLibraryChange() {
-            const select = document.getElementById('program-formula-key');
-            const paramsBox = document.getElementById('program-formula-params');
-            if (!select || !paramsBox) return;
-            const entry = formulaLibraryEntry(select.value);
-            if (!entry) {
-                paramsBox.innerHTML = '';
-                return;
-            }
-            paramsBox.innerHTML = entry.params.map(function (param) {
-                const id = 'program-formula-param-' + param.key;
-                if (param.type === 'account') {
-                    return '<label class="block text-xs font-bold text-slate-600 mb-1">' + escapeHtmlText(param.label) +
-                        '<select id="' + id + '" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm mt-1">' + programAccountOptionsHtml('') + '</select></label>';
-                }
-                if (param.type === 'balanceField') {
-                    return '<label class="block text-xs font-bold text-slate-600 mb-1">' + escapeHtmlText(param.label) +
-                        '<select id="' + id + '" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm mt-1">' +
-                        PROGRAM_BALANCE_FIELDS.map(function (field) { return '<option value="' + field.key + '">' + escapeHtmlText(field.label) + '</option>'; }).join('') +
-                        '</select></label>';
-                }
-                if (param.type === 'txType') {
-                    const types = ['بيع', 'شراء', 'قبض نقدى', 'صرف نقدى', 'فاتورة مبيعات', 'تسليم أبونيه', 'استلام أبونيه', 'تسليم ورشة', 'استلام ورشة'];
-                    return '<label class="block text-xs font-bold text-slate-600 mb-1">' + escapeHtmlText(param.label) +
-                        '<select id="' + id + '" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm mt-1">' +
-                        types.map(function (type) { return '<option value="' + escapeHtmlText(type) + '">' + escapeHtmlText(type) + '</option>'; }).join('') +
-                        '</select></label>';
-                }
-                return '<label class="block text-xs font-bold text-slate-600 mb-1">' + escapeHtmlText(param.label) +
-                    '<input id="' + id + '" type="number" step="any" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm mt-1"></label>';
-            }).join('') + '<p class="text-[11px] text-slate-500 font-bold col-span-full">' + escapeHtmlText(entry.hint || '') + '</p>';
-        }
 
-        function addProgramFormula(e) {
-            if (e && e.preventDefault) e.preventDefault();
-            try {
-                const nameEl = document.getElementById('program-formula-name');
-                const keyEl = document.getElementById('program-formula-key');
-                const accountEl = document.getElementById('program-formula-account');
-                const name = nameEl ? String(nameEl.value || '').trim() : '';
-                const entry = formulaLibraryEntry(keyEl ? keyEl.value : '');
-                if (!name) {
-                    alert('اكتب اسم المعادلة أولًا.');
-                    return;
-                }
-                if (!entry) {
-                    alert('اختر دالة من مكتبة المعادلات.');
-                    return;
-                }
-                const params = {};
-                entry.params.forEach(function (param) {
-                    const el = document.getElementById('program-formula-param-' + param.key);
-                    params[param.key] = el ? String(el.value || '').trim() : '';
-                });
-                const formula = {
-                    id: newUuid(),
-                    name: name,
-                    key: entry.key,
-                    params: params,
-                    targetAccountId: accountEl && accountEl.value ? accountEl.value : null,
-                    hidden: false,
-                    createdAt: new Date().toISOString()
-                };
-                programData().formulas.push(formula);
-                persist();
-                if (nameEl) nameEl.value = '';
-                if (accountEl) accountEl.value = '';
-                renderProgramScreen();
-                const preview = evaluateProgramFormula(formula);
-                alert('تمت إضافة المعادلة «' + formula.name + '» من دالة «' + entry.name + '».' +
-                    (preview === null ? '' : '\nالقيمة الحالية: ' + moneyText(preview)));
-            } catch (error) {
-                console.error('تعذر إضافة معادلة من شاشة معادلات البرنامج:', error);
-                alert('تعذر إضافة المعادلة: ' + error.message);
-            }
-        }
 
-        function toggleProgramFormulaHidden(id) {
-            const formula = programData().formulas.find(function (f) { return String(f.id) === String(id); });
-            if (!formula) return;
-            formula.hidden = !formula.hidden;
-            persist();
-            renderProgramScreen();
-        }
 
-        function deleteProgramFormula(id) {
-            const formula = programData().formulas.find(function (f) { return String(f.id) === String(id); });
-            if (!formula) return;
-            if (!confirm('حذف المعادلة «' + formula.name + '»؟')) return;
-            store.program.formulas = programData().formulas.filter(function (f) { return String(f.id) !== String(id); });
-            persist();
-            renderProgramScreen();
-        }
 
-        function programSummaryText() {
-            const data = programData();
-            const hiddenAccounts = (store.accounts || []).filter(function (a) { return a.hidden; }).length;
-            return 'حسابات/فروع: ' + (store.accounts || []).length + ' (مخفي: ' + hiddenAccounts + ') · معادلات: ' + data.formulas.length;
-        }
 
         migrateLegacyInvoiceCashPosting();
         // العلامة تظهر من الواقع فورًا عند الفتح، قبل انتظار السحابة.
@@ -9906,5 +9895,41 @@
             alert('حدث خطأ أثناء تحميل الصفحة: ' + error.message + ' — راجع وحدة تحكم المتصفح (F12) ولم تُفقد أي بيانات محفوظة.');
         }
     </script>
+    <!-- نافذة تعديل حساب من لوحة المالك -->
+    <div id="owner-edit-modal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4 z-50 hidden">
+        <div class="bg-[#0F2440] border border-white/20 rounded-2xl w-full max-w-lg p-4 space-y-3 text-white">
+            <h3 class="text-lg font-black text-white">تعديل حساب</h3>
+            <p id="owner-edit-email" class="text-xs font-bold text-white/70" dir="ltr"></p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <label class="block text-xs font-bold text-white/80">الدور
+                    <select id="owner-edit-role" class="w-full border border-white/25 rounded-xl px-3 py-2 text-sm bg-[#12284B] text-white mt-1">
+                        <option value="program_owner">مالك البرنامج</option>
+                        <option value="shop_owner">صاحب محل</option>
+                        <option value="employee">موظف</option>
+                    </select>
+                </label>
+                <label class="block text-xs font-bold text-white/80">المدة تنتهي في (فاضي = بدون انتهاء)
+                    <input id="owner-edit-expires" type="date" dir="ltr" class="w-full border border-white/25 rounded-xl px-3 py-2 text-sm bg-[#12284B] text-white mt-1">
+                </label>
+                <label class="block text-xs font-bold text-white/80">أقصى عدد أجهزة
+                    <input id="owner-edit-devices" type="number" min="1" max="50" step="1" dir="ltr" class="w-full border border-white/25 rounded-xl px-3 py-2 text-sm bg-[#12284B] text-white mt-1">
+                </label>
+                <div class="block text-xs font-bold text-white/80">الحالة
+                    <p id="owner-edit-state" class="text-sm font-black mt-2">—</p>
+                </div>
+            </div>
+            <div>
+                <p class="text-xs font-bold text-white/80 mb-1">صلاحيات الشاشات (المفكوك = مسموح)</p>
+                <div id="owner-edit-perm-boxes" class="grid grid-cols-2 gap-1"></div>
+            </div>
+            <div class="flex justify-end gap-2 pt-1">
+                <button type="button" onclick="saveOwnerAccountEdit()" class="btn-3d px-4 py-2 rounded-xl text-sm font-bold">حفظ التعديل</button>
+                <button type="button" onclick="closeOwnerEdit()" class="btn-3d-secondary px-4 py-2 rounded-xl text-sm font-bold">إلغاء</button>
+            </div>
+            <p id="owner-edit-status" class="text-[11px] font-bold text-white/80"></p>
+        </div>
+    </div>
+    <div id="gold-row-menu" class="hidden fixed z-[60] w-44 bg-[#12284B] border border-white/25 rounded-xl shadow-2xl p-1 space-y-1"></div>
+
 </body>
 </html>
