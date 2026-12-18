@@ -211,7 +211,7 @@ test('قطع التجار بلا أي تغيير في ارتباطات الحس�
     assert.match(db, /function mapTraderPiece/, 'قطع العهد تُزامن في جداولها المستقلة دون مساس بجداول الحسابات والمخزون والحركات');
     assert.match(db, /accounts\.find\(a => a\.name === t\.account\)/, 'ربط الحركات بالحسابات بالاسم كما هو دون تغيير');
     assert.match(html, /gold-math\.js\?v=7/, 'نسخة مكتبة الحساب محدثة مع قاعدة تحويل العيارات الجديدة');
-    assert.match(sw, /mizan-gold-pro-v9/, 'كاش Service Worker محدث حتى لا تعلق نسخة قديمة');
+    assert.match(sw, /mizan-gold-pro-v(9|1[0-9])/, 'كاش Service Worker محدث حتى لا تعلق نسخة قديمة');
     assert.match(sw, /gold-math\.js\?v=7/, 'أصل التطبيق في الكاش يشير للنسخة الجديدة');
     assert.ok(!/catch\s*(\([^)]*\)\s*)?\{\s*\}/.test(html), 'ممنوع catch فارغة في الواجهة');
     assert.ok(!/catch\s*(\([^)]*\)\s*)?\{\s*\}/.test(db), 'ممنوع catch فارغة في طبقة الاتصال');

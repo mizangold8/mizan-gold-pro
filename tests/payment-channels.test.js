@@ -45,7 +45,7 @@ test('فاتورة المبيعات تختار قناة الدفع وتُرحّ�
     assert.match(html, /function currentInvoicePaymentMethod\(/, 'يجب قراءة قناة دفع الفاتورة المختارة');
     const save = fnBody('saveInvoice');
     assert.match(save, /payment: invoicePayment,/, 'يجب حفظ قناة الدفع المختارة على حركة الفاتورة');
-    assert.match(save, /postInvoiceCashToAccount\(cashTarget, invoiceGrandScaled,/, 'يجب ترحيل إجمالي الفاتورة لقناة الدفع المختارة');
+    assert.match(save, /postPiastresToAccountField\(target, channel \? channel\.field : 'cash', part\.piastres\)/, 'يجب ترحيل إجمالي الفاتورة لقناة الدفع المختارة');
     const post = fnBody('postPiastresToAccountField');
     assert.match(post, /GoldMath\.parseScaledDecimal\(rawCurrent/, 'يجب قراءة رصيد القناة الحالي بقروش صحيحة');
     assert.match(post, /currentPiastres \+ deltaPiastres/, 'يجب جمع/خصم المبلغ_Piastres بدقة BigInt على رصيد القناة');

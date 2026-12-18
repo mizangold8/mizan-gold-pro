@@ -12,7 +12,7 @@ test('حفظ الفاتورة يرحّل نقدية البيع للرصيد ال
     assert.match(html, /function postInvoiceCashToAccount\(/, 'يجب وجود دالة ترحيل نقدية الفاتورة للرصيد');
     assert.match(html, /GoldMath\.divRoundHalfUp\(grandScaled, GoldMath\.MONEY_SCALE\)/, 'يجب تحويل إجمالي الفاتورة المقاس لقروش صحيحة بدقة BigInt');
     assert.match(html, /GoldMath\.parseScaledDecimal\(rawCurrent[^)]*,\s*2/, 'يجب قراءة الرصيد الحالي بقروش صحيحة (خانتان عشريتان)');
-    assert.match(html, /postInvoiceCashToAccount\(cashTarget, invoiceGrandScaled,/, 'يجب استدعاء الترحيل عند حفظ الفاتورة لقناة الدفع');
+    assert.match(html, /postPiastresToAccountField\(target, channel \? channel\.field : 'cash', part\.piastres\)/, 'يجب استدعاء الترحيل عند حفظ الفاتورة لقناة الدفع');
     assert.match(html, /invoiceTx\.cashPosted = true/, 'يجب تعليم الفاتورة بأن نقديتها رُحّلت لمنع التكرار');
     assert.ok(!html.includes('parseFloat(invoiceGrandScaled'), 'ممنوع تحويل إجمالي الفاتورة المقاس بـ parseFloat');
 });
