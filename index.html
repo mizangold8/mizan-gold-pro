@@ -1364,7 +1364,7 @@
             parsed.goldPrices = sanitizeGoldPrices(parsed.goldPrices);
             parsed.silverPrices = sanitizeSilverPrices(parsed.silverPrices);
             parsed.accounts.forEach(function (acc) {
-                ['cash', 'wallet', 'bank', 'bullion', 'coin', 'jewelry', 'scrap'].forEach(function (field) {
+                ['cash', 'wallet', 'bank', 'debt', 'bullion', 'coin', 'jewelry', 'scrap'].forEach(function (field) {
                     if (acc[field] === undefined || acc[field] === null) acc[field] = 0;
                     if (typeof acc[field] !== 'number' || !Number.isFinite(acc[field])) {
                         throw new Error('قيمة غير رقمية في الحساب (' + (acc.id || acc.name || '?') + ') بحقل: ' + field);
@@ -3193,11 +3193,18 @@
             });
             try {
                 if (remote.accounts && remote.accounts.length) {
+                    // المديونية (الآجل) حقل مستقل عن النقدية. لحد ما عمود balance_debt يتضاف في السحابة،
+                    // بتتحفظ على الجهاز وبتترجع بالمعرّف عند التحميل — عشان الآجل ما يضيعش مع كل فتح.
+                    const localDebtById = new Map();
+                    (store.accounts || []).forEach(function (local) {
+                        if (local && local.id) localDebtById.set(String(local.id), Number(local.debt) || 0);
+                    });
                     store.accounts = remote.accounts.map(a => ({
                         ...a,
                         cash: Number(a.balance_cash || 0),
                         wallet: Number(a.balance_wallet || 0),
                         bank: Number(a.balance_bank || 0),
+                        debt: a.balance_debt !== undefined && a.balance_debt !== null ? Number(a.balance_debt) : (localDebtById.get(String(a.id)) || 0),
                         bullion: Number(a.gold_bullion || 0),
                         coin: Number(a.gold_coin || 0),
                         jewelry: Number(a.gold_jewelry || 0),
@@ -6340,7 +6347,9 @@
                 const totalDebit = rows.reduce(function (sum, row) { return sum + row.debit; }, 0);
                 const totalCredit = rows.reduce(function (sum, row) { return sum + row.credit; }, 0);
                 const balance = rows.length ? rows[rows.length - 1].balance : 0;
+                const debtValue = Number(account.debt) || 0;
                 summary.textContent = 'كشف «' + account.name + '» — عدد القيود: ' + rows.length +
+                    ' · نقدية: ' + moneyText(account.cash) + ' · مديونية: ' + moneyText(debtValue) + ' · الصافي: ' + moneyText((Number(account.cash) || 0) + debtValue) +
                     ' · مدين: ' + moneyText(totalDebit) + ' · دائن: ' + moneyText(totalCredit) + ' · الرصيد: ' + moneyText(balance) + ' ج.م' +
                     (range.from || range.to ? ' · الفترة: ' + (range.from || 'البداية') + ' → ' + (range.to || 'الآن') : ' · كل الفترات');
             }
@@ -7816,6 +7825,17 @@
                     // النقدية تروح خزينة القناة دايمًا — حساب الطرف للعرض وكشف الحساب بس (قرار صاحب البرنامج).
                     const target = treasuryAccountForChannel(payment);
                     postPiastresToAccountField(target, channel.field, amountPiastres);
+                    // تحصيل آجل: لو الطرف عليه مديونية، التحصيل بيقللها الأول قبل ما يتحسب نقدية زيادة.
+                    const debtor = partyAccountByName(tx.account);
+                    if (debtor && Number(debtor.debt) > 0 && amountPiastres > 0n) {
+                        const debtPiastres = GoldMath.parseScaledDecimal(String(debtor.debt), 2, 'مديونية الطرف');
+                        const settled = debtPiastres < amountPiastres ? debtPiastres : amountPiastres;
+                        if (settled > 0n) {
+                            postPiastresToAccountField(debtor, 'debt', -settled);
+                            tx.debtSettled = GoldMath.plainPiastres(settled);
+                            console.info('تحصيل آجل: اتحصّل ' + tx.debtSettled + ' من مديونية ' + debtor.name);
+                        }
+                    }
                     tx.cashPosted = true;
                     console.info('تم ترحيل حركة ' + txType + ' إضافةً إلى خزينة قناة ' + channel.label + ':', target.name);
                 } else if (payment !== 'ذهب' && debitTypes.includes(txType)) {
@@ -7831,8 +7851,9 @@
                         alert('الدفع الآجل يحتاج طرف موجود في شجرة الحسابات (عميل/تاجر/أبونيه/ورشة) — أضِفه أولًا أو اختر نقدى.');
                         return;
                     }
-                    const signed = creditTypes.includes(txType) ? -amountPiastres : amountPiastres;
-                    postPiastresToAccountField(party, 'cash', signed);
+                    // الآجل مستقل تمامًا عن النقدية: بيع آجل = مديونية على الطرف (+)، شراء آجل = مديونية له (−).
+                    const signed = creditTypes.includes(txType) ? amountPiastres : -amountPiastres;
+                    postPiastresToAccountField(party, 'debt', signed);
                     tx.cashPosted = false;
                     tx.deferred = true;
                     tx.notes = 'دفع آجل — ' + tx.notes;
@@ -8781,7 +8802,7 @@
                     if (part.method === 'آجل') {
                         // آجل: الفلوس ما دخلتش الخزينة — بتتسجل على حساب العميل كمديونية (نقص في رصيده).
                         const party = partyAccountByName(customerName);
-                        if (party) postPiastresToAccountField(party, 'cash', -part.piastres);
+                        if (party) postPiastresToAccountField(party, 'debt', part.piastres);
                         postedParts.push({ method: 'آجل', amount: GoldMath.plainPiastres(part.piastres) });
                         console.info('جزء آجل على حساب العميل:', customerName, GoldMath.plainPiastres(part.piastres));
                         return;
