@@ -36,9 +36,16 @@
         .gold-gradient { background: linear-gradient(135deg, #1D2739 0%, #141D2B 100%); }
         .price-hero { background: linear-gradient(135deg, #31435F 0%, #24344D 100%); }
         @media print {
-            body * { visibility: hidden; }
-            #barcode-print-label, #barcode-print-label * { visibility: visible; }
-            #barcode-print-label { position: fixed; top: 0; left: 0; margin: 0; }
+            /* الطباعة تعزل الملصق تمامًا: صفحة واحدة فقط، بدون بقية الشاشة */
+            @page { margin: 4mm; }
+            html, body { background: #fff !important; margin: 0 !important; padding: 0 !important; height: auto !important; overflow: visible !important; }
+            body * { display: none !important; }
+            #barcode-modal, #barcode-modal > div, #barcode-print-label, #barcode-print-label * { display: block !important; }
+            #barcode-modal.hidden { display: none !important; }
+            #barcode-modal { position: static !important; inset: auto !important; background: #fff !important; padding: 0 !important; backdrop-filter: none !important; }
+            #barcode-modal > div { border: 0 !important; border-radius: 0 !important; box-shadow: none !important; background: #fff !important; padding: 0 !important; max-width: none !important; }
+            #barcode-print-label { margin: 0 !important; page-break-inside: avoid; break-inside: avoid; }
+            #barcode-qr, #barcode-qr svg { display: block !important; width: 30mm !important; height: 30mm !important; }
         }
         .btn-3d { background: linear-gradient(180deg, #F1DC9A 0%, #D4AF37 55%, #B8912A 100%); color: #000; border: 2px solid #D4AF37; box-shadow: 0 5px 0 #7A5C14, 0 9px 16px rgba(0,0,0,.45); transform: translateY(0); transition: transform .08s ease, box-shadow .08s ease, background .15s ease; }
         .btn-3d:hover { background: linear-gradient(180deg, #F7E8B8 0%, #E9CF7A 55%, #D4AF37 100%); }
@@ -972,8 +979,7 @@
                 <div id="barcode-label-shop" class="font-black" style="font-size:4mm;">—</div>
                 <div id="barcode-label-name" style="font-size:3.2mm;font-weight:700;">—</div>
                 <div id="barcode-label-meta" style="font-size:3mm;">—</div>
-                <svg id="barcode-svg" style="width:100%;height:12mm;display:block;"></svg>
-                <div id="barcode-fallback-bars" style="display:none;height:12mm;align-items:stretch;justify-content:center;gap:1px;"></div>
+                <div id="barcode-qr" style="width:30mm;height:30mm;margin:1.5mm auto 1mm;"></div>
                 <div id="barcode-label-value" dir="ltr" style="font-size:3mm;font-weight:700;letter-spacing:1px;">—</div>
             </div>
             <p id="barcode-print-warning" class="hidden text-xs font-bold text-[#F1DC9A] leading-relaxed"></p>
@@ -988,7 +994,7 @@
     <script src="supabase-config.js?v=4"></script>
     <script src="supabase-db.js?v=6"></script>
     <script src="gold-math.js?v=8"></script>
-    <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
+    <script src="qr-code.js?v=1"></script>
     <script>
         const STORE_KEY = 'mizan_pro_final_v3';
         const LEGACY_STORE_KEY = 'mizan_pro_final_v2';
@@ -3186,6 +3192,23 @@
                 if (item.barcode) lines.push('الباركود: ' + item.barcode);
                 lines.push('الحالة: ' + (item.status || '—'));
                 showPieceDetail(item.name, lines);
+                // الباركود المربع في بيان القطعة (شاشة الأصناف): نفس المولّد، والرقم مطبوع تحته.
+                const detailBody = document.getElementById('piece-detail-body');
+                if (detailBody && item.barcode) {
+                    // كود مربع 2D مع الرقم مطبوعًا تحته داخل صندوق أبيض واضح على الخلفية الكحلية
+                    const holder = document.createElement('div');
+                    holder.style.cssText = 'width:38mm;margin:2mm auto 0;background:#fff;padding:1.5mm;border-radius:2mm;text-align:center;';
+                    const codeBox = document.createElement('div');
+                    codeBox.style.cssText = 'width:34mm;height:34mm;margin:0 auto;';
+                    holder.appendChild(codeBox);
+                    renderSquareCode(codeBox, item.barcode, 200);
+                    const codeText = document.createElement('p');
+                    codeText.dir = 'ltr';
+                    codeText.style.cssText = 'text-align:center;font-size:3mm;font-weight:800;color:#111;letter-spacing:1px;margin:.5mm 0 0;';
+                    codeText.textContent = item.barcode;
+                    holder.appendChild(codeText);
+                    detailBody.appendChild(holder);
+                }
                 console.info('عُرض البيان التفصيلي لصنف مصوغات بالضغط المزدوج:', item.name);
             } catch (error) {
                 console.error('تعذر إظهار بيان صنف المصوغات:', itemId, error);
@@ -3414,7 +3437,7 @@
                 video.srcObject = traderBarcodeStream;
                 video.classList.remove('hidden');
                 await video.play();
-                const detector = new window.BarcodeDetector(['code_128', 'code_39', 'ean_13', 'ean_8', 'upc_a', 'upc_e', 'qr_code']);
+                const detector = new window.BarcodeDetector(['qr_code', 'data_matrix', 'code_128', 'code_39', 'ean_13', 'ean_8', 'upc_a', 'upc_e']);
                 traderBarcodeScanTimer = setInterval(async function () {
                     try {
                         const codes = await detector.detect(video);
@@ -4512,34 +4535,42 @@
             }
         }
 
-        function drawFallbackBarcodeBars(value) {
-            const svg = document.getElementById('barcode-svg');
-            const wrap = document.getElementById('barcode-fallback-bars');
-            if (svg) { svg.style.display = 'none'; svg.innerHTML = ''; }
-            if (!wrap) {
-                console.error('حاوية نمط الباركود الاحتياطي (barcode-fallback-bars) غير موجودة');
-                return;
-            }
-            wrap.innerHTML = '';
-            wrap.style.display = 'flex';
-            const text = String(value);
-            const widths = [];
-            for (let i = 0; i < text.length; i++) {
-                const code = text.charCodeAt(i);
-                for (let bit = 7; bit >= 0; bit--) {
-                    widths.push(((code >> bit) & 1) ? 3 : 1);
+        // ===== الباركود المربع 2D (QR) — مولّد محلي داخل المشروع =====
+        // دالة واحدة ترسم كودًا مربعًا قابلًا للمسح بالكاميرا، والرقم يُطبع تحته في الملصق.
+        function squareCodeSvg(text, pixelSize) {
+            const value = String(text == null ? '' : text).trim();
+            if (!value) throw new Error('لا يوجد نص لرسم الباركود');
+            if (typeof window.qrcode !== 'function') throw new Error('مولّد الباركود المربع غير محمّل');
+            const qr = window.qrcode(0, 'M');
+            qr.addData(value);
+            qr.make();
+            const count = qr.getModuleCount();
+            const size = Number(pixelSize) > 0 ? Number(pixelSize) : 300;
+            let path = '';
+            for (let r = 0; r < count; r++) {
+                for (let c = 0; c < count; c++) {
+                    if (qr.isDark(r, c)) path += 'M' + c + ' ' + r + 'h1v1h-1z';
                 }
-                widths.push(1);
             }
-            widths.forEach(function (w) {
-                const bar = document.createElement('span');
-                bar.style.cssText = 'background:#111;width:' + w + 'px;display:block;';
-                wrap.appendChild(bar);
-            });
-            const warning = document.getElementById('barcode-print-warning');
-            if (warning) {
-                warning.classList.remove('hidden');
-                warning.textContent = 'تنبيه: مكتبة الباركود غير متاحة حاليًا فظهر نمط احتياطي توضيحي فقط — أعد فتح المعاينة عند توفر الاتصال لطباعة باركود قابل للمسح الضوئي.';
+            return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + count + ' ' + count + '" width="' + size + '" height="' + size + '" ' +
+                'shape-rendering="crispEdges" role="img" aria-label="باركود مربع: ' + value.replace(/"/g, '&quot;') + '" ' +
+                'style="width:100%;height:100%;display:block">' +
+                '<rect width="' + count + '" height="' + count + '" fill="#fff"/>' +
+                '<path d="' + path + '" fill="#111"/></svg>';
+        }
+
+        function renderSquareCode(container, text, pixelSize) {
+            if (!container) {
+                console.error('حاوية الباركود المربع غير موجودة');
+                return false;
+            }
+            try {
+                container.innerHTML = squareCodeSvg(text, pixelSize);
+                return true;
+            } catch (error) {
+                console.error('تعذر رسم الباركود المربع:', error);
+                container.innerHTML = '';
+                return false;
             }
         }
 
@@ -4554,10 +4585,9 @@
             const nameEl = document.getElementById('barcode-label-name');
             const metaEl = document.getElementById('barcode-label-meta');
             const valueEl = document.getElementById('barcode-label-value');
-            const svg = document.getElementById('barcode-svg');
-            const fallback = document.getElementById('barcode-fallback-bars');
+            const qrEl = document.getElementById('barcode-qr');
             const warning = document.getElementById('barcode-print-warning');
-            if (!shopEl || !nameEl || !metaEl || !valueEl || !svg || !fallback || !warning) {
+            if (!shopEl || !nameEl || !metaEl || !valueEl || !qrEl || !warning) {
                 console.error('عناصر معاينة طباعة الباركود غير مكتملة في الصفحة');
                 return;
             }
@@ -4566,28 +4596,17 @@
             nameEl.textContent = item.name;
             metaEl.textContent = (group === 'silver' ? 'فضة' : 'عيار ' + item.karat) + ' · الوزن: ' + item.weight + ' جرام';
             warning.classList.add('hidden');
-            fallback.style.display = 'none';
-            fallback.innerHTML = '';
-            svg.style.display = 'block';
-            svg.innerHTML = '';
+            qrEl.innerHTML = '';
             if (!item.barcode) {
                 valueEl.textContent = 'بدون باركود';
-                svg.style.display = 'none';
                 warning.classList.remove('hidden');
                 warning.textContent = 'هذا الصنف بلا باركود مسجل — عدّله أولًا بإضافة باركود أو توليد باركود فريد من نموذج الإضافة ثم أعد الطباعة.';
                 console.error('طباعة باركود لصنف بلا باركود مسجل:', item.name);
             } else {
                 valueEl.textContent = item.barcode;
-                if (window.JsBarcode) {
-                    try {
-                        window.JsBarcode(svg, item.barcode, { format: 'CODE128', width: 2, height: 60, displayValue: false, margin: 0 });
-                    } catch (error) {
-                        console.error('تعذر رسم باركود الصنف بمكتبة CODE128 وسيظهر النمط الاحتياطي:', error);
-                        drawFallbackBarcodeBars(item.barcode);
-                    }
-                } else {
-                    console.error('مكتبة JsBarcode غير محمّلة — سيظهر نمط احتياطي توضيحي بدل الباركود القابل للمسح');
-                    drawFallbackBarcodeBars(item.barcode);
+                if (!renderSquareCode(qrEl, item.barcode, 240)) {
+                    warning.classList.remove('hidden');
+                    warning.textContent = 'تعذّر رسم الباركود المربع — أعد تحميل الصفحة ثم حاول مرة أخرى.';
                 }
             }
             document.getElementById('barcode-modal').classList.remove('hidden');
