@@ -5,6 +5,11 @@
     'use strict';
 
     let client = null;
+    // معرّف المحل الفعلي: يُقرأ من بروفايل المستخدم الداخل (mg_profiles.store_id)، والرجوع للمحل الافتراضي عند غيابه.
+    let activeStoreId = null;
+    // التحميل بالصفحات: لا يوجد أي حد أقصى صامت لعدد الحركات، وأي قراءة جزئية لا تُبنى عليها أي عملية حذف سحابي.
+    const PAGE_SIZE = 500;
+    const MAX_PAGE_ROWS = 100000;
 
     const ACCOUNT_TYPES = ['عميل', 'تاجر', 'أبونيه', 'ورشة', 'خزينة'];
     const GOLD_CATEGORIES = ['السبائك', 'الجنيهات', 'المشغولات الذهبية', 'الذهب الكسر', 'سبائك فضة', 'كسر فضة'];
@@ -14,7 +19,7 @@
     const PAYMENT_METHODS = ['نقدى', 'محفظة إلكترونية', 'بنكى', 'ذهب'];
 
     function cfg() { return window.MIZAN_SUPABASE; }
-    function storeId() { return cfg().defaultStoreId; }
+    function storeId() { return activeStoreId || cfg().defaultStoreId; }
     function isUuid(value) {
         return typeof value === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value);
     }
@@ -55,16 +60,59 @@
         return client;
     }
 
+    // محل المستخدم الداخل من بروفايله في mg_profiles — لا محل ثابت مشترك بين كل المحلات.
+    async function resolveStoreId(c) {
+        activeStoreId = null;
+        let userId = null;
+        try {
+            const sessionRes = await c.auth.getSession();
+            const session = sessionRes && sessionRes.data ? sessionRes.data.session : null;
+            userId = session && session.user ? session.user.id : null;
+        } catch (sessionError) {
+            console.error('تعذّر قراءة جلسة تسجيل الدخول لتحديد محل المستخدم:', sessionError);
+            return null;
+        }
+        if (!userId) return null;
+        const { data: profile, error } = await c
+            .from(cfg().tables.profiles)
+            .select('store_id')
+            .eq('id', userId)
+            .maybeSingle();
+        if (error) {
+            console.error('تعذّر قراءة بروفايل المستخدم لتحديد المحل — سيُستخدم المحل الافتراضي:', error);
+            return null;
+        }
+        if (!profile || !isUuid(profile.store_id)) {
+            console.warn('لا يوجد store_id صالح في بروفايل المستخدم — سيُستخدم المحل الافتراضي:', cfg().defaultStoreId);
+            return null;
+        }
+        activeStoreId = profile.store_id;
+        return activeStoreId;
+    }
+
+    // قراءة سطر المحل: محل المستخدم إن وُجد فعلًا في mg_stores، وإلا المحل الافتراضي.
+    async function loadStoreRow(c) {
+        const findStore = async function (id) {
+            const { data, error } = await c.from(cfg().tables.stores).select('id,name').eq('id', id).maybeSingle();
+            if (error) throw error;
+            return data || null;
+        };
+        if (activeStoreId) {
+            const own = await findStore(activeStoreId);
+            if (own) return own;
+            console.error('محل المستخدم غير موجود في جدول mg_stores وسيُستخدم المحل الافتراضي:', activeStoreId);
+            activeStoreId = null;
+        }
+        const fallback = await findStore(cfg().defaultStoreId);
+        if (!fallback) throw new Error('المحل الافتراضي غير موجود في جدول mg_stores بالمعرف: ' + cfg().defaultStoreId);
+        return fallback;
+    }
+
     async function init() {
         try {
             const c = createClientOnce();
-            const { data, error } = await c
-                .from(cfg().tables.stores)
-                .select('id,name')
-                .eq('id', storeId())
-                .maybeSingle();
-            if (error) throw error;
-            if (!data) throw new Error('المحل الافتراضي غير موجود في جدول mg_stores بالمعرف: ' + storeId());
+            await resolveStoreId(c);
+            const storeRow = await loadStoreRow(c);
             let userEmail = null;
             try {
                 const sessionRes = await c.auth.getSession();
@@ -72,14 +120,15 @@
             } catch (sessionError) {
                 console.error('تعذّر قراءة جلسة تسجيل الدخول:', sessionError);
             }
-            window.MIZAN_SUPABASE_STATUS = { ok: true, store: data, user: userEmail, checkedAt: new Date().toISOString() };
-            console.info('تم الاتصال بـ Supabase بنجاح — المحل الافتراضي:', data.name);
+            window.MIZAN_SUPABASE_STATUS = { ok: true, store: storeRow, storeId: storeId(), user: userEmail, checkedAt: new Date().toISOString() };
+            console.info('تم الاتصال بـ Supabase بنجاح — المحل:', storeRow.name, '| store_id:', storeId());
             return window.MIZAN_SUPABASE_STATUS;
         } catch (error) {
             console.error('فشل الاتصال بـ Supabase:', error);
             window.MIZAN_SUPABASE_STATUS = {
                 ok: false,
                 user: null,
+                storeId: storeId(),
                 error: String(error && error.message ? error.message : error),
                 checkedAt: new Date().toISOString()
             };
@@ -102,21 +151,22 @@
         }
     }
 
-    async function pruneMissing(table, validIds, label, errors) {
+    // حذف سحابي مباشر لسجلات محددة بمعرفاتها فقط (لا مقارنة قوائم، ولا حذف مبني على قراءة جزئية).
+    async function deleteRows(table, ids) {
         try {
-            const { data, error } = await client.from(table).select('id').eq('store_id', storeId());
+            await ensureReady();
+            const clean = (Array.isArray(ids) ? ids : [ids]).filter(isUuid);
+            if (!clean.length) return { ok: true, deleted: 0 };
+            const { error } = await client.from(table).delete().in('id', clean).eq('store_id', storeId());
             if (error) throw error;
-            const stale = (data || []).map(r => r.id).filter(id => !validIds.has(id));
-            if (stale.length) {
-                const del = await client.from(table).delete().in('id', stale);
-                if (del.error) throw del.error;
-                console.info('تم حذف سجلات سحابية لم تعد موجودة محليًا من', label, ':', stale.length);
-            }
+            console.info('تم حذف سجلات من السحابة:', table, clean.length);
+            return { ok: true, deleted: clean.length };
         } catch (error) {
-            console.error('فشل تنظيف السجلات المحذوفة محليًا من جدول', label, ':', error);
-            errors.push(label + ' (تنظيف): ' + (error.message || error));
+            console.error('فشل حذف سجلات من السحابة في جدول ' + table + ':', error);
+            return { ok: false, error: String(error && error.message ? error.message : error) };
         }
     }
+
 
     function mapAccount(a) {
         if (!isUuid(a.id)) throw new Error('معرف الحساب ليس UUID صالحًا: ' + a.id);
@@ -352,12 +402,10 @@
             try { accRows.push(mapAccount(a)); }
             catch (e) { console.error('تعذر تجهيز حساب للمزامنة:', a && a.name, e); errors.push('حساب ' + (a && a.name) + ': ' + e.message); }
         });
-        let accOk = errors.length === 0;
         try {
             if (accRows.length) await upsertInChunks(cfg().tables.accounts, accRows);
             counts.accounts = accRows.length;
-        } catch (e) { accOk = false; console.error('فشل رفع الحسابات إلى Supabase:', e); errors.push('mg_accounts: ' + (e.message || e)); }
-        if (accOk) await pruneMissing(cfg().tables.accounts, new Set(accRows.map(r => r.id)), 'mg_accounts', errors);
+        } catch (e) { console.error('فشل رفع الحسابات إلى Supabase:', e); errors.push('mg_accounts: ' + (e.message || e)); }
 
         const invRows = [];
         const invErrorsBefore = errors.length;
@@ -365,12 +413,11 @@
             try { invRows.push(mapInventoryItem(item)); }
             catch (e) { console.error('تعذر تجهيز صنف للمزامنة:', item && item.name, e); errors.push('صنف ' + (item && item.name) + ': ' + e.message); }
         });
-        let invOk = errors.length === invErrorsBefore;
         try {
             if (invRows.length) await upsertInChunks(cfg().tables.inventory, invRows);
             counts.inventory = invRows.length;
-        } catch (e) { invOk = false; console.error('فشل رفع المخزون إلى Supabase:', e); errors.push('mg_inventory: ' + (e.message || e)); }
-        if (invOk) await pruneMissing(cfg().tables.inventory, new Set(invRows.map(r => r.id)), 'mg_inventory', errors);
+        } catch (e) { console.error('فشل رفع المخزون إلى Supabase:', e); errors.push('mg_inventory: ' + (e.message || e)); }
+        if (errors.length > invErrorsBefore) console.error('بعض الأصناف لم تُرفع ولم تُحذف أي سجلات سحابية بسبب ذلك');
 
         const txRows = [];
         const txErrorsBefore = errors.length;
@@ -378,12 +425,11 @@
             try { txRows.push(mapTransaction(t, accounts)); }
             catch (e) { console.error('تعذر تجهيز حركة للمزامنة:', t && t.type, e); errors.push('حركة ' + (t && t.type) + ': ' + e.message); }
         });
-        let txOk = errors.length === txErrorsBefore;
         try {
             if (txRows.length) await upsertInChunks(cfg().tables.transactions, txRows);
             counts.transactions = txRows.length;
-        } catch (e) { txOk = false; console.error('فشل رفع الحركات إلى Supabase:', e); errors.push('mg_transactions: ' + (e.message || e)); }
-        if (txOk) await pruneMissing(cfg().tables.transactions, new Set(txRows.map(r => r.id)), 'mg_transactions', errors);
+        } catch (e) { console.error('فشل رفع الحركات إلى Supabase:', e); errors.push('mg_transactions: ' + (e.message || e)); }
+        if (errors.length > txErrorsBefore) console.error('بعض الحركات لم تُرفع — ولن يُحذف أي سجل سحابي بسبب قراءة ناقصة');
 
         const settlementRecords = (data && data.traderSettlements) || [];
         const traderPieces = (data && data.traderPieces) || [];
@@ -396,11 +442,10 @@
             try { mapTraderSettlementLines(record).forEach(row => setLineRows.push(row)); }
             catch (e) { console.error('تعذر تجهيز بنود تسوية تاجر للمزامنة:', record && record.id, e); errors.push('بنود تسوية تاجر ' + (record && record.id) + ': ' + e.message); }
         });
-        let setOk = errors.length === setErrorsBefore;
         try {
             if (setRows.length) await upsertInChunks(cfg().tables.traderSettlements, setRows);
             counts.traderSettlements = setRows.length;
-        } catch (e) { setOk = false; console.error('فشل رفع تسويات التجار إلى Supabase:', e); errors.push('mg_trader_settlements: ' + (e.message || e)); }
+        } catch (e) { console.error('فشل رفع تسويات التجار إلى Supabase:', e); errors.push('mg_trader_settlements: ' + (e.message || e)); }
 
         const pieceErrorsBefore = errors.length;
         const pieceRows = [];
@@ -408,48 +453,85 @@
             try { pieceRows.push(mapTraderPiece(piece)); }
             catch (e) { console.error('تعذر تجهيز قطعة عهدة تاجر للمزامنة:', piece && piece.name, e); errors.push('قطعة تاجر ' + (piece && piece.name) + ': ' + e.message); }
         });
-        let pieceOk = errors.length === pieceErrorsBefore;
         try {
             if (pieceRows.length) await upsertInChunks(cfg().tables.traderPieces, pieceRows);
             counts.traderPieces = pieceRows.length;
-        } catch (e) { pieceOk = false; console.error('فشل رفع قطع عهد التجار إلى Supabase:', e); errors.push('mg_trader_pieces: ' + (e.message || e)); }
+        } catch (e) { console.error('فشل رفع قطع عهد التجار إلى Supabase:', e); errors.push('mg_trader_pieces: ' + (e.message || e)); }
 
-        let lineOk = setOk && pieceOk;
         try {
             if (setLineRows.length) await upsertInChunks(cfg().tables.traderSettlementLines, setLineRows);
             counts.traderSettlementLines = setLineRows.length;
-        } catch (e) { lineOk = false; console.error('فشل رفع بنود تسويات التجار إلى Supabase:', e); errors.push('mg_trader_settlement_lines: ' + (e.message || e)); }
-
-        if (lineOk) await pruneMissing(cfg().tables.traderSettlementLines, new Set(setLineRows.map(r => r.id)), 'mg_trader_settlement_lines', errors);
-        if (pieceOk) await pruneMissing(cfg().tables.traderPieces, new Set(pieceRows.map(r => r.id)), 'mg_trader_pieces', errors);
-        if (setOk) await pruneMissing(cfg().tables.traderSettlements, new Set(setRows.map(r => r.id)), 'mg_trader_settlements', errors);
+        } catch (e) { console.error('فشل رفع بنود تسويات التجار إلى Supabase:', e); errors.push('mg_trader_settlement_lines: ' + (e.message || e)); }
 
         return { ok: errors.length === 0, errors, counts };
     }
 
+    // قراءة كل سجلات جدول للمحل الحالي بالصفحات — بلا حد أقصى صامت (limit) وبلا قراءة جزئية.
+    async function fetchAllRows(table, label, applyOrder) {
+        const rows = [];
+        for (let from = 0; ; from += PAGE_SIZE) {
+            let query = client.from(table).select('*').eq('store_id', storeId());
+            if (typeof applyOrder === 'function') query = applyOrder(query);
+            const { data, error } = await query.range(from, from + PAGE_SIZE - 1);
+            if (error) throw error;
+            const batch = data || [];
+            for (const row of batch) rows.push(row);
+            if (batch.length < PAGE_SIZE) return rows;
+            if (rows.length >= MAX_PAGE_ROWS) {
+                throw new Error('عدد سجلات ' + label + ' تجاوز الحد الآمن (' + MAX_PAGE_ROWS + ') — لم يكتمل التحميل ولن يُبنى عليه أي حذف');
+            }
+        }
+    }
+
     async function loadAll() {
         await ensureReady();
-        const [accRes, invRes, txRes, setRes, pieceRes] = await Promise.all([
-            client.from(cfg().tables.accounts).select('*').eq('store_id', storeId()).order('created_at', { ascending: true }),
-            client.from(cfg().tables.inventory).select('*').eq('store_id', storeId()).order('created_at', { ascending: true }),
-            client.from(cfg().tables.transactions).select('*').eq('store_id', storeId()).order('tx_date', { ascending: false }).order('created_at', { ascending: false }).limit(500),
-            client.from(cfg().tables.traderSettlements).select('*').eq('store_id', storeId()).order('settlement_date', { ascending: false }).order('created_at', { ascending: false }),
-            client.from(cfg().tables.traderPieces).select('*').eq('store_id', storeId()).order('created_at', { ascending: true })
+        const byCreatedAsc = function (q) { return q.order('created_at', { ascending: true }).order('id', { ascending: true }); };
+        const load = async function (table, label, order) {
+            try {
+                return await fetchAllRows(table, label, order);
+            } catch (error) {
+                console.error('فشل تحميل ' + label + ' من Supabase:', error);
+                throw error;
+            }
+        };
+        const results = await Promise.all([
+            load(cfg().tables.accounts, 'الحسابات', byCreatedAsc),
+            load(cfg().tables.inventory, 'المخزون', byCreatedAsc),
+            load(cfg().tables.transactions, 'الحركات', function (q) {
+                return q.order('tx_date', { ascending: false }).order('created_at', { ascending: false }).order('id', { ascending: true });
+            }),
+            load(cfg().tables.traderSettlements, 'تسويات التجار', function (q) {
+                return q.order('settlement_date', { ascending: false }).order('created_at', { ascending: false }).order('id', { ascending: true });
+            }),
+            load(cfg().tables.traderPieces, 'قطع عهد التجار', byCreatedAsc),
+            load(cfg().tables.invoiceItems, 'بنود الفواتير', function (q) {
+                return q.order('transaction_id', { ascending: true }).order('created_at', { ascending: true }).order('id', { ascending: true });
+            })
         ]);
-        if (accRes.error) { console.error('فشل تحميل الحسابات من Supabase:', accRes.error); throw accRes.error; }
-        if (invRes.error) { console.error('فشل تحميل المخزون من Supabase:', invRes.error); throw invRes.error; }
-        if (txRes.error) { console.error('فشل تحميل الحركات من Supabase:', txRes.error); throw txRes.error; }
-        if (setRes.error) { console.error('فشل تحميل تسويات التجار من Supabase:', setRes.error); throw setRes.error; }
-        if (pieceRes.error) { console.error('فشل تحميل قطع عهد التجار من Supabase:', pieceRes.error); throw pieceRes.error; }
-        // بنود التسويات ليس لها store_id مباشرة: تُجلب بمعرفات التسويات المحملة.
+        const accounts = results[0];
+        const inventory = results[1];
+        const transactions = results[2];
+        const traderSettlements = results[3];
+        const traderPieces = results[4];
+        const invoiceItems = results[5];
+        // بنود التسويات ليس لها store_id مباشرة: تُجلب بمعرفات التسويات المحملة، بدفعات معرفات.
         let settlementLines = [];
-        const settlementIds = (setRes.data || []).map(r => r.id);
-        if (settlementIds.length) {
-            const linesRes = await client.from(cfg().tables.traderSettlementLines).select('*').in('settlement_id', settlementIds).order('created_at', { ascending: true });
+        const settlementIds = traderSettlements.map(r => r.id).filter(isUuid);
+        for (let i = 0; i < settlementIds.length; i += 100) {
+            const chunk = settlementIds.slice(i, i + 100);
+            const linesRes = await client.from(cfg().tables.traderSettlementLines).select('*').in('settlement_id', chunk).order('created_at', { ascending: true }).order('id', { ascending: true });
             if (linesRes.error) { console.error('فشل تحميل بنود تسويات التجار من Supabase:', linesRes.error); throw linesRes.error; }
-            settlementLines = linesRes.data || [];
+            settlementLines = settlementLines.concat(linesRes.data || []);
         }
-        return { accounts: accRes.data || [], inventory: invRes.data || [], transactions: txRes.data || [], traderSettlements: setRes.data || [], traderPieces: pieceRes.data || [], traderSettlementLines: settlementLines };
+        return {
+            accounts: accounts,
+            inventory: inventory,
+            transactions: transactions,
+            traderSettlements: traderSettlements,
+            traderPieces: traderPieces,
+            traderSettlementLines: settlementLines,
+            invoiceItems: invoiceItems
+        };
     }
 
     async function insertInvoiceItems(txId, items) {
@@ -491,7 +573,14 @@
         await ensureReady();
         const { data, error } = await client.auth.signInWithPassword({ email: String(email || '').trim(), password: password });
         if (error) throw error;
-        if (window.MIZAN_SUPABASE_STATUS) window.MIZAN_SUPABASE_STATUS.user = data && data.user ? data.user.email : null;
+        // بعد الدخول يُعاد تحديد محل المستخدم من بروفايله قبل أي قراءة أو كتابة.
+        const previousStore = storeId();
+        await resolveStoreId(client);
+        if (window.MIZAN_SUPABASE_STATUS) {
+            window.MIZAN_SUPABASE_STATUS.user = data && data.user ? data.user.email : null;
+            window.MIZAN_SUPABASE_STATUS.storeId = storeId();
+        }
+        if (previousStore !== storeId()) console.info('تغيّر محل المستخدم بعد تسجيل الدخول:', previousStore, '→', storeId());
         return data;
     }
 
@@ -499,7 +588,11 @@
         if (!client) return;
         const { error } = await client.auth.signOut();
         if (error) throw error;
-        if (window.MIZAN_SUPABASE_STATUS) window.MIZAN_SUPABASE_STATUS.user = null;
+        activeStoreId = null;
+        if (window.MIZAN_SUPABASE_STATUS) {
+            window.MIZAN_SUPABASE_STATUS.user = null;
+            window.MIZAN_SUPABASE_STATUS.storeId = storeId();
+        }
     }
 
     // معلومات حساب الدخول الحالي وصلاحيته في هرمية الحسابات:
@@ -671,6 +764,8 @@
         getClient: function () { return client; },
         syncAll: syncAll,
         loadAll: loadAll,
+        getStoreId: function () { return storeId(); },
+        deleteRows: deleteRows,
         insertInvoiceItems: insertInvoiceItems,
         signIn: signIn,
         signOut: signOut,
