@@ -36,6 +36,65 @@
         .tab-btn.tab-active { background: linear-gradient(180deg, #F1DC9A 0%, #D4AF37 55%, #B8912A 100%); color: #000; border: 2px solid #D4AF37; box-shadow: 0 1px 0 #7A5C14, 0 4px 8px rgba(0,0,0,.45); transform: translateY(3px); }
         .tab-btn:active { transform: translateY(3px); }
         /* شبكة صور المصوغات بالمحل: خمس صور بالعرض، وأربع ثم ثلاث كلما ضاقت الشاشة */
+        /* هيدر التصميم: تدرّج كحلي مع خط ذهبي مائل، شعار يمين، تاريخ، وشريط أزرار داخل إطار ذهبي */
+        .header-design { position: relative; overflow: hidden; background: linear-gradient(120deg, #0B1D3A 0%, #12284B 55%, #0A1830 100%); }
+        .header-design::after { content: ''; position: absolute; top: -40%; inset-inline-start: -10%; width: 55%; height: 180%; background: linear-gradient(90deg, rgba(212,175,55,0) 0%, rgba(212,175,55,.10) 50%, rgba(212,175,55,0) 100%); transform: rotate(18deg); pointer-events: none; }
+        .header-design > * { position: relative; z-index: 1; }
+        .logo-badge { display: inline-flex; align-items: center; justify-content: center; width: 2rem; height: 2rem; border-radius: .6rem; background: linear-gradient(180deg, rgba(247,227,155,.25), rgba(184,145,42,.15)); border: 1px solid rgba(212,175,55,.6); font-size: 1.05rem; }
+        .header-date { font-size: .7rem; font-weight: 800; color: rgba(243,217,139,.85); }
+        .hdr-icon { width: 1.9rem; height: 1.9rem; display: inline-flex; align-items: center; justify-content: center; border-radius: .55rem; background: rgba(255,255,255,.07); border: 1px solid rgba(212,175,55,.5); color: #F3D98B; font-size: .85rem; }
+        .hdr-icon:hover { background: rgba(255,255,255,.14); }
+        .isagha-chip { display: block; max-width: 100%; font-size: .68rem; font-weight: 800; line-height: 1.5; background: rgba(0,0,0,.45); border: 1px solid rgba(0,255,65,.7); border-radius: .7rem; padding: .25rem .55rem; white-space: normal; overflow-wrap: anywhere; }
+        @media (min-width: 640px) { .isagha-chip { display: inline-block; font-size: .8rem; border-radius: 999px; padding: .25rem .75rem; white-space: nowrap; } }
+        .nav-strip { background: #0B1D3A; box-shadow: 0 2px 10px rgba(6,11,22,.35); }
+        .nav-frame { border: 2px solid #D4AF37; border-radius: .85rem; background: rgba(11,29,58,.65); padding: 4px; box-shadow: inset 0 0 0 1px rgba(212,175,55,.2); }
+        .nav-frame .tab-btn { border: 1px solid transparent; border-radius: .6rem; display: inline-flex; align-items: center; gap: .35rem; }
+        .nav-ico { opacity: .95; }
+        .nav-frame .tab-btn.tab-active { box-shadow: 0 2px 8px rgba(212,175,55,.45); }
+        /* لوحة الشاشة الرئيسية: كحلي غامق بإطار ذهبي، كارتان وجداول اليوم */
+        .dash-top { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+        @media (max-width: 767px) { .dash-top { grid-template-columns: minmax(0, 1fr); } }
+        .dash-card { position: relative; background: linear-gradient(160deg, #16243C 0%, #0E1B33 55%, #0A1425 100%); border: 2px solid #D4AF37; border-radius: 1.1rem; padding: 0 0 .9rem; box-shadow: 0 0 0 1px rgba(212,175,55,.25) inset, 0 10px 26px rgba(6,11,22,.45); overflow: hidden; }
+        .dash-card .dash-head { background: linear-gradient(180deg, rgba(212,175,55,.28) 0%, rgba(212,175,55,.06) 100%); border-bottom: 1px solid rgba(212,175,55,.45); padding: .55rem .9rem; }
+        .dash-card .dash-amount { padding: 0 .95rem; }
+        .dash-card .dash-channels, .dash-card .dash-karats { padding: 0 .95rem; }
+        .dash-card .dash-note { padding: 0 .95rem; }
+        .dash-head { display: flex; align-items: center; justify-content: flex-start; gap: .55rem; }
+        .dash-head h3 { color: #F3D98B; font-weight: 900; font-size: 1rem; text-shadow: 0 1px 2px rgba(0,0,0,.5); }
+        .dash-ico { display: inline-flex; filter: drop-shadow(0 2px 3px rgba(0,0,0,.5)); }
+        .dash-amount { color: #FFFFFF; font-weight: 900; font-size: clamp(1.55rem, 2.6vw, 2.2rem); letter-spacing: .5px; margin: .45rem 0 .7rem; font-variant-numeric: tabular-nums; text-shadow: 0 2px 6px rgba(0,0,0,.55); }
+        .dash-channels { display: grid; grid-template-columns: minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr); align-items: center; gap: .35rem; }
+        .dash-channel { background: linear-gradient(180deg, rgba(255,255,255,.09) 0%, rgba(255,255,255,.03) 100%); border: 1px solid rgba(212,175,55,.55); border-radius: .65rem; padding: .45rem .5rem; display: flex; flex-direction: column; align-items: center; gap: .2rem; text-align: center; }
+        .dash-channel span { color: rgba(243,217,139,.9); font-size: .68rem; font-weight: 700; }
+        .dash-channel b { color: #FFFFFF; font-size: .84rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+        .dash-plus { color: #F3D98B; font-weight: 900; font-size: .95rem; }
+        .dash-karats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .5rem; }
+        .dash-karat { background: linear-gradient(180deg, rgba(255,255,255,.09) 0%, rgba(255,255,255,.03) 100%); border: 1px solid rgba(212,175,55,.55); border-radius: .65rem; padding: .45rem .35rem; text-align: center; display: flex; flex-direction: column; gap: .1rem; }
+        .dash-karat span { color: rgba(243,217,139,.92); font-size: .7rem; font-weight: 800; }
+        .dash-karat b { color: #FFFFFF; font-size: clamp(.88rem, 1.25vw, 1.05rem); font-weight: 900; font-variant-numeric: tabular-nums; }
+        .dash-karat em { color: rgba(226,232,240,.65); font-size: .6rem; font-style: normal; font-weight: 700; }
+        .dash-note { color: rgba(226,232,240,.55); font-size: .66rem; margin-top: .5rem; }
+        .dash-tables { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+        @media (max-width: 1023px) { .dash-tables { grid-template-columns: minmax(0, 1fr); } }
+        .dash-table-card { background: #FFFFFF; border: 1px solid rgba(212,175,55,.55); border-radius: .9rem; overflow: hidden; box-shadow: 0 4px 14px rgba(6,11,22,.18); }
+        .dash-table-head { display: flex; align-items: center; gap: .45rem; padding: .55rem .8rem; }
+        .dash-table-head h3 { color: #FFFFFF; font-weight: 900; font-size: .84rem; flex: 1 1 auto; }
+        .dash-table-ico { font-size: .95rem; }
+        .dash-table-head.tone-sales { background: linear-gradient(180deg, #2F7D5B 0%, #22664A 100%); }
+        .dash-table-head.tone-purchases { background: linear-gradient(180deg, #B0455A 0%, #8E3049 100%); }
+        .dash-table-head.tone-scrap { background: linear-gradient(180deg, #2C4E7A 0%, #1F3A5C 100%); }
+        .dash-count { color: rgba(255,255,255,.8); font-size: .66rem; font-weight: 700; }
+        .dash-table { width: 100%; border-collapse: collapse; font-size: .8rem; }
+        .dash-table th { text-align: right; padding: .45rem .7rem; font-weight: 800; color: #475569; font-size: .72rem; }
+        .dash-table thead th { background: #F8FAFC; border-bottom: 1px solid #E2E8F0; color: #64748B; }
+        .dash-table td { padding: .42rem .7rem; border-bottom: 1px solid #F1F5F9; color: #1E293B; font-weight: 700; font-variant-numeric: tabular-nums; }
+        .dash-table tfoot th { font-weight: 900; color: #0F172A; border-top: 1px solid rgba(15,23,42,.08); font-variant-numeric: tabular-nums; }
+        .dash-table tfoot.tone-sales th { background: #E7F6EE; color: #1B5E43; }
+        .dash-table tfoot.tone-purchases th { background: #FBE9ED; color: #8E3049; }
+        .dash-table tfoot.tone-scrap th { background: #E8F0FA; color: #1F3A5C; }
+        .dash-table .dash-empty { text-align: center; color: #94A3B8; font-weight: 700; padding: .9rem; }
+        .dash-details { background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 1rem; padding: .6rem .9rem; }
+        .dash-details summary { cursor: pointer; font-weight: 900; color: #12284B; font-size: .82rem; }
         .jewel-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .4rem; }
         @media (min-width: 480px) { .jewel-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
         @media (min-width: 768px) { .jewel-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .5rem; } }
@@ -82,33 +141,44 @@
 
     <!-- شريط العنوان الاحترافي -->
     <div class="sticky top-0 z-40">
-    <header class="gold-gradient text-[#D4AF37] shadow-lg">
-        <div class="container mx-auto px-4 py-3 flex flex-wrap justify-between items-center gap-2">
-            <div class="flex flex-wrap items-center gap-2 sm:gap-3">
-                <span class="text-2xl font-black tracking-wider" dir="ltr">⚖️ Mizan Gold Pro</span>
-                <a id="isagha-price" href="https://market.isagha.com/prices" target="_blank" rel="noopener" title="سعر استرشادي لعيار 21 من iSagha — اضغط لفتح صفحة الأسعار" class="bg-black/45 border border-[#00FF41]/70 rounded-full px-3 py-1 text-sm font-black whitespace-nowrap" style="color:#00FF41">عيار 21 (استرشادي · iSagha): شراء <span id="isagha-buy-value">…</span> | بيع <span id="isagha-sell-value">…</span> <span id="isagha-price-arrow"></span></a>
-                <span id="current-store-display" class="bg-[#12284B] text-[#D4AF37]/80 text-xs px-3 py-1 rounded-full font-bold">فرع المعز الرئيسي</span>
+    <header class="gold-gradient text-[#D4AF37] shadow-lg header-design">
+        <div class="container mx-auto px-3 sm:px-4 pt-2.5 pb-1.5 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2 sm:gap-3 min-w-0">
+                <span class="logo-badge" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18"/><path d="M6 7h12"/><path d="M6 7 3 14h6z"/><path d="M18 7l-3 7h6z"/><path d="M8 21h8"/></svg></span>
+                <span class="text-lg sm:text-2xl font-black tracking-wider whitespace-nowrap" dir="ltr">Mizan Gold Pro</span>
+                            </div>
+            <div class="flex items-center gap-1.5 sm:gap-2">
+                <span id="header-date" class="header-date hidden sm:inline">—</span>
+                <span id="sync-status" class="text-[11px] font-bold text-[#D4AF37] whitespace-nowrap" title="حالة المزامنة مع Supabase"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18h9a4 4 0 0 0 .4-8 5.5 5.5 0 0 0-10.6 1.4A3.3 3.3 0 0 0 7 18z"/></svg><span> محلي</span></span>
+                <button onclick="changeStoreName()" title="إعدادات الفرع" aria-label="إعدادات الفرع" class="hdr-icon"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.6V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.6-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.6-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H10a1.7 1.7 0 0 0 1-1.6V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.6 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V10a1.7 1.7 0 0 0 1.6 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+                <button id="auth-button" onclick="openLoginModal()" title="تسجيل الدخول" aria-label="تسجيل الدخول" class="btn-3d px-2.5 py-1 rounded-lg text-[11px] font-bold whitespace-nowrap"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px;margin-inline-end:.25rem"><circle cx="12" cy="8" r="3.4"/><path d="M4 20c0-3.6 3.6-6 8-6s8 2.4 8 6"/></svg>دخول</button>
             </div>
-            <div class="btn-group flex items-center gap-2">
-                <span id="sync-status" class="text-xs font-bold text-[#D4AF37] whitespace-nowrap" title="حالة المزامنة مع Supabase">☁️ محلي</span>
-                <button onclick="changeStoreName()" class="btn-3d-secondary bg-slate-700 hover:bg-slate-600 text-[#D4AF37] px-3 py-1.5 rounded-xl text-xs font-bold">⚙️ إعدادات الفرع</button>
-                <button id="auth-button" onclick="openLoginModal()" class="btn-3d px-3 py-1.5 rounded-xl text-xs font-bold">👤 تسجيل الدخول</button>
+        </div>
+        <div class="container mx-auto px-3 sm:px-4 pb-1.5">
+            <div class="flex flex-wrap items-center gap-1.5"><a id="isagha-price" href="https://market.isagha.com/prices" target="_blank" rel="noopener" title="سعر استرشادي لعيار 21 من iSagha — اضغط لفتح صفحة الأسعار" class="isagha-chip" style="color:#00FF41">عيار 21 (استرشادي · iSagha): شراء <span id="isagha-buy-value">…</span> | بيع <span id="isagha-sell-value">…</span> <span id="isagha-price-arrow"></span></a><span id="current-store-display" class="bg-[#12284B] text-[#D4AF37]/85 text-[11px] px-2.5 py-1 rounded-full font-bold whitespace-nowrap">فرع المعز الرئيسي</span></div>
+        </div>
+        <div class="container mx-auto px-3 sm:px-4 pb-2">
+            <div id="quick-search-wrap" class="relative w-full sm:max-w-md">
+                <input id="quick-search-input" type="search" autocomplete="off" oninput="onQuickSearchInput(this.value)" onfocus="onQuickSearchFocus()" onkeydown="if(event.key==='Escape'){closeQuickSearch();}" placeholder="بحث سريع (عميل، فاتورة، صنف...)" aria-label="بحث سريع" class="w-full border border-[#D4AF37]/60 rounded-xl px-3 py-1.5 text-xs font-bold bg-[#0F1B31] text-[#F3D98B] placeholder-[#D4AF37]/50 focus:outline-none focus:border-[#D4AF37]">
+                <div id="quick-search-results" class="hidden absolute z-50 mt-1 w-full sm:w-96 max-h-[70vh] overflow-y-auto bg-white border border-[#D4AF37]/60 rounded-xl shadow-2xl text-slate-800"></div>
             </div>
         </div>
     </header>
 
     <!-- شريط الأقسام المتجاوب -->
-    <nav class="bg-[#1B2436] shadow-sm border-b border-[#D4AF37]/40">
-        <div class="container mx-auto px-4 btn-group flex gap-1 overflow-x-auto py-2.5">
-            <button data-tab="dashboard" onclick="switchTab('dashboard')" class="tab-btn tab-active px-4 py-2 rounded-xl font-bold text-sm bg-[#12284B] text-[#D4AF37] whitespace-nowrap transition flex items-center gap-1.5">📊 الرئيسية</button>
-            <button data-tab="goldprices" onclick="switchTab('goldprices')" class="tab-btn px-4 py-2 rounded-xl font-bold text-sm text-[#D4AF37]/80 hover:bg-slate-600 whitespace-nowrap transition flex items-center gap-1.5">💰 أسعار الذهب</button>
-            <button data-tab="customers" onclick="switchTab('customers')" class="tab-btn px-4 py-2 rounded-xl font-bold text-sm text-[#D4AF37]/80 hover:bg-slate-600 whitespace-nowrap transition flex items-center gap-1.5">👥 العملاء</button>
-            <button data-tab="traders" onclick="switchTab('traders')" class="tab-btn px-4 py-2 rounded-xl font-bold text-sm text-[#D4AF37]/80 hover:bg-slate-600 whitespace-nowrap transition flex items-center gap-1.5">🤝 التجار (المحلات)</button>
-            <button data-tab="abony" onclick="switchTab('abony')" class="tab-btn px-4 py-2 rounded-xl font-bold text-sm text-[#D4AF37]/80 hover:bg-slate-600 whitespace-nowrap transition flex items-center gap-1.5">📝 الأبونيهات</button>
-            <button data-tab="workshops" onclick="switchTab('workshops')" class="tab-btn px-4 py-2 rounded-xl font-bold text-sm text-[#D4AF37]/80 hover:bg-slate-600 whitespace-nowrap transition flex items-center gap-1.5">🏭 الورش</button>
-            <button data-tab="inventory" onclick="switchTab('inventory')" class="tab-btn px-4 py-2 rounded-xl font-bold text-sm text-[#D4AF37]/80 hover:bg-slate-600 whitespace-nowrap transition flex items-center gap-1.5">📦 المصوغات بالمحل</button>
-            <button data-tab="sales" onclick="switchTab('sales')" class="tab-btn px-4 py-2 rounded-xl font-bold text-sm text-[#D4AF37]/80 hover:bg-slate-600 whitespace-nowrap transition flex items-center gap-1.5">🏷️ مبيعات العملاء</button>
-            <button data-tab="transactions" onclick="switchTab('transactions')" class="tab-btn px-4 py-2 rounded-xl font-bold text-sm text-[#D4AF37]/80 hover:bg-slate-600 whitespace-nowrap transition flex items-center gap-1.5">🧾 الحركات اليومية</button>
+    <nav class="bg-[#1B2436] shadow-sm border-b border-[#D4AF37]/40 nav-strip">
+        <div class="container mx-auto px-3 sm:px-4 py-2">
+        <div class="nav-frame flex gap-1 overflow-x-auto">
+            <button data-tab="dashboard" onclick="switchTab('dashboard')" class="tab-btn tab-active px-4 py-2 rounded-xl font-bold text-sm bg-[#12284B] text-[#D4AF37] whitespace-nowrap transition flex items-center gap-1.5"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="nav-ico" style="flex:0 0 auto"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg><span>الرئيسية</span></button>
+            <button data-tab="goldprices" onclick="switchTab('goldprices')" class="tab-btn px-4 py-2 rounded-xl font-bold text-sm text-[#D4AF37]/80 hover:bg-slate-600 whitespace-nowrap transition flex items-center gap-1.5"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="nav-ico" style="flex:0 0 auto"><path d="M3 17l5-5 4 4 8-8"/><path d="M16 8h4v4"/></svg><span>أسعار الذهب</span></button>
+            <button data-tab="customers" onclick="switchTab('customers')" class="tab-btn px-4 py-2 rounded-xl font-bold text-sm text-[#D4AF37]/80 hover:bg-slate-600 whitespace-nowrap transition flex items-center gap-1.5"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="nav-ico" style="flex:0 0 auto"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><path d="M16 5.6a3 3 0 0 1 0 5.6"/></svg><span>العملاء</span></button>
+            <button data-tab="traders" onclick="switchTab('traders')" class="tab-btn px-4 py-2 rounded-xl font-bold text-sm text-[#D4AF37]/80 hover:bg-slate-600 whitespace-nowrap transition flex items-center gap-1.5"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="nav-ico" style="flex:0 0 auto"><path d="M4 9h16l-1.6-4.5H5.6z"/><path d="M5 9v11h14V9"/><path d="M9.5 20v-5h5v5"/></svg><span>التجار (المحلات)</span></button>
+            <button data-tab="abony" onclick="switchTab('abony')" class="tab-btn px-4 py-2 rounded-xl font-bold text-sm text-[#D4AF37]/80 hover:bg-slate-600 whitespace-nowrap transition flex items-center gap-1.5"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="nav-ico" style="flex:0 0 auto"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/><path d="M9.5 12h6M9.5 16h6"/></svg><span>الأبونيهات</span></button>
+            <button data-tab="workshops" onclick="switchTab('workshops')" class="tab-btn px-4 py-2 rounded-xl font-bold text-sm text-[#D4AF37]/80 hover:bg-slate-600 whitespace-nowrap transition flex items-center gap-1.5"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="nav-ico" style="flex:0 0 auto"><path d="M3 21h18"/><path d="M5 21V11l4 2.5V11l4 2.5V9l6 3v9"/></svg><span>الورش</span></button>
+            <button data-tab="inventory" onclick="switchTab('inventory')" class="tab-btn px-4 py-2 rounded-xl font-bold text-sm text-[#D4AF37]/80 hover:bg-slate-600 whitespace-nowrap transition flex items-center gap-1.5"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="nav-ico" style="flex:0 0 auto"><path d="M12 3l8 5v8l-8 5-8-5V8z"/><path d="M4 8l8 5 8-5"/><path d="M12 13v8"/></svg><span class="hidden" aria-hidden="true">📦 المصوغات بالمحل</span><span>المصوغات بالمحل</span></button>
+            <button data-tab="sales" onclick="switchTab('sales')" class="tab-btn px-4 py-2 rounded-xl font-bold text-sm text-[#D4AF37]/80 hover:bg-slate-600 whitespace-nowrap transition flex items-center gap-1.5"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="nav-ico" style="flex:0 0 auto"><path d="M3 12l9-9h7v7l-9 9z"/><circle cx="16" cy="8" r="1.3"/></svg><span>مبيعات العملاء</span></button>
+            <button data-tab="transactions" onclick="switchTab('transactions')" class="tab-btn px-4 py-2 rounded-xl font-bold text-sm text-[#D4AF37]/80 hover:bg-slate-600 whitespace-nowrap transition flex items-center gap-1.5"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="nav-ico" style="flex:0 0 auto"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg><span>الحركات اليومية</span></button>
+        </div>
         </div>
     </nav>
     </div>
@@ -117,54 +187,131 @@
     <main class="container mx-auto px-4 py-6 flex-grow max-w-7xl">
         
         <!-- لوحة التحكم -->
-        <section id="tab-dashboard" class="tab-content space-y-6">
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                <div class="bg-[#12284B] p-5 rounded-2xl shadow-sm border border-[#D4AF37]/40">
-                    <p class="text-xs text-[#D4AF37]/70 font-bold">إجمالي السيولة المالية</p>
-                    <h3 id="dash-cash" class="text-2xl font-black text-[#D4AF37] mt-2">0.00 ج.م</h3>
+        <section id="tab-dashboard" class="tab-content space-y-4">
+            <!-- اللوحة الرئيسية: سيولة وأرصدة ذهب وجداول حركات اليوم -->
+            <div class="dash-top">
+                <div class="dash-card">
+                    <div class="dash-head">
+                        <span class="dash-ico" aria-hidden="true">
+                            <svg viewBox="0 0 48 48" width="34" height="34"><defs><linearGradient id="coinG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F7E39B"/><stop offset="1" stop-color="#B8912A"/></linearGradient></defs><ellipse cx="24" cy="34" rx="15" ry="6" fill="#8C6D1F"/><ellipse cx="24" cy="34" rx="15" ry="6" fill="url(#coinG)" opacity=".95"/><ellipse cx="24" cy="27" rx="15" ry="6" fill="#8C6D1F"/><ellipse cx="24" cy="27" rx="15" ry="6" fill="url(#coinG)"/><ellipse cx="24" cy="20" rx="15" ry="6" fill="#8C6D1F"/><ellipse cx="24" cy="20" rx="15" ry="6" fill="url(#coinG)"/><ellipse cx="24" cy="20" rx="9" ry="3.2" fill="#FBF0C4" opacity=".8"/></svg>
+                        </span>
+                        <h3>إجمالي السيولة المالية</h3>
+                    </div>
+                    <div id="dash-cash" class="dash-amount">0.00 ج.م</div>
+                    <div class="dash-channels">
+                        <div class="dash-channel"><span>النقدية</span><b id="dash-money-cash">0.00 ج.م</b></div>
+                        <span class="dash-plus" aria-hidden="true">+</span>
+                        <div class="dash-channel"><span>البنك</span><b id="dash-bank">0.00 ج.م</b></div>
+                        <span class="dash-plus" aria-hidden="true">+</span>
+                        <div class="dash-channel"><span>المحافظ الإلكترونية</span><b id="dash-wallet">0.00 ج.م</b></div>
+                    </div>
                 </div>
-                <div class="bg-[#12284B] p-5 rounded-2xl shadow-sm border border-[#D4AF37]/40">
-                    <p class="text-xs text-[#D4AF37]/70 font-bold">السيولة النقدية</p>
-                    <h3 id="dash-money-cash" class="text-2xl font-black text-[#D4AF37] mt-2">0.00 ج.م</h3>
-                </div>
-                <div class="bg-[#12284B] p-5 rounded-2xl shadow-sm border border-[#D4AF37]/40">
-                    <p class="text-xs text-[#D4AF37]/70 font-bold">المحافظ الإلكترونية</p>
-                    <h3 id="dash-wallet" class="text-2xl font-black text-[#D4AF37] mt-2">0.00 ج.م</h3>
-                </div>
-                <div class="bg-[#12284B] p-5 rounded-2xl shadow-sm border border-[#D4AF37]/40">
-                    <p class="text-xs text-[#D4AF37]/70 font-bold">البنك</p>
-                    <h3 id="dash-bank" class="text-2xl font-black text-[#D4AF37]/80 mt-2">0.00 ج.م</h3>
-                </div>
-                <div class="bg-[#12284B] p-5 rounded-2xl shadow-sm border border-[#D4AF37]/40">
-                    <p class="text-xs text-[#D4AF37]/70 font-bold">سبائك ذهب</p>
-                    <h3 id="dash-bullion" class="text-2xl font-black text-[#D4AF37] mt-2">0.000 جرام</h3>
-                </div>
-                <div class="bg-[#12284B] p-5 rounded-2xl shadow-sm border border-[#D4AF37]/40">
-                    <p class="text-xs text-[#D4AF37]/70 font-bold">سبائك فضة</p>
-                    <h3 id="dash-silver" class="text-2xl font-black text-slate-300 mt-2">0.000 جرام</h3>
-                </div>
-                <div class="bg-[#12284B] p-5 rounded-2xl shadow-sm border border-[#D4AF37]/40">
-                    <p class="text-xs text-[#D4AF37]/70 font-bold">رصيد الجنيهات</p>
-                    <h3 id="dash-coin" class="text-2xl font-black text-[#D4AF37]/80 mt-2">0.000 جرام</h3>
-                </div>
-                <div class="bg-[#12284B] p-5 rounded-2xl shadow-sm border border-[#D4AF37]/40">
-                    <p class="text-xs text-[#D4AF37]/70 font-bold">مشغولات عيار 18</p>
-                    <h3 id="dash-jewelry-18" class="text-2xl font-black text-[#D4AF37] mt-2">0.000 جرام</h3>
-                </div>
-                <div class="bg-[#12284B] p-5 rounded-2xl shadow-sm border border-[#D4AF37]/40">
-                    <p class="text-xs text-[#D4AF37]/70 font-bold">مشغولات عيار 21</p>
-                    <h3 id="dash-jewelry-21" class="text-2xl font-black text-[#D4AF37] mt-2">0.000 جرام</h3>
-                </div>
-                <div class="bg-[#12284B] p-5 rounded-2xl shadow-sm border border-[#D4AF37]/40">
-                    <p class="text-xs text-[#D4AF37]/70 font-bold">مشغولات عيار 14</p>
-                    <h3 id="dash-jewelry-14" class="text-2xl font-black text-[#D4AF37] mt-2">0.000 جرام</h3>
-                </div>
-                <div class="bg-[#12284B] p-5 rounded-2xl shadow-sm border border-[#D4AF37]/40">
-                    <p class="text-xs text-[#D4AF37]/70 font-bold">الذهب الكسر</p>
-                    <h3 id="dash-scrap" class="text-2xl font-black text-[#D4AF37] mt-2">0.000 جرام</h3>
+                <div class="dash-card">
+                    <div class="dash-head">
+                        <span class="dash-ico" aria-hidden="true">
+                            <svg viewBox="0 0 48 48" width="34" height="34"><defs><linearGradient id="barG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F7E39B"/><stop offset="1" stop-color="#B8912A"/></linearGradient></defs><rect x="8" y="26" width="32" height="10" rx="2" fill="url(#barG)"/><rect x="12" y="17" width="24" height="9" rx="2" fill="url(#barG)"/><rect x="17" y="9" width="15" height="8" rx="2" fill="url(#barG)"/><rect x="12" y="28" width="8" height="3" rx="1" fill="#FBF0C4" opacity=".7"/></svg>
+                        </span>
+                        <h3>أرصدة الذهب (بالجرام)</h3>
+                    </div>
+                    <div id="dash-gold-total" class="dash-amount">0.000 جرام</div>
+                    <div class="dash-karats">
+                        <div class="dash-karat"><span>عيار 24</span><b id="dash-gold-24">0.000</b><em>جرام</em></div>
+                        <div class="dash-karat"><span>عيار 22</span><b id="dash-gold-22">0.000</b><em>جرام</em></div>
+                        <div class="dash-karat"><span>عيار 21</span><b id="dash-gold-21">0.000</b><em>جرام</em></div>
+                        <div class="dash-karat"><span>عيار 18</span><b id="dash-gold-18">0.000</b><em>جرام</em></div>
+                    </div>
+                    <p id="dash-gold-note" class="dash-note">من قطع المصوغات المتاحة بالمحل</p>
                 </div>
             </div>
 
+            <div class="dash-tables">
+                <div class="dash-table-card">
+                    <div class="dash-table-head tone-sales">
+                        <span class="dash-table-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="nav-ico" style="flex:0 0 auto"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M3 4h2l2.5 11h11L21 8H7"/></svg></span>
+                        <h3>مبيعات اليوم حسب العيار</h3>
+                        <span id="dash-sales-count" class="dash-count">0 حركة</span>
+                    </div>
+                    <table class="dash-table">
+                        <thead><tr><th>العيار</th><th>الكمية (جرام)</th><th>القيمة (ج.م)</th></tr></thead>
+                        <tbody id="dash-sales-rows"></tbody>
+                        <tfoot class="tone-sales"><tr><th>الإجمالي</th><th id="dash-sales-grams">0.000</th><th id="dash-sales-value">0.00</th></tr></tfoot>
+                    </table>
+                </div>
+                <div class="dash-table-card">
+                    <div class="dash-table-head tone-purchases">
+                        <span class="dash-table-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="nav-ico" style="flex:0 0 auto"><path d="M6 8h12l-1 12H7z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg></span>
+                        <h3>مشتريات اليوم حسب العيار</h3>
+                        <span id="dash-purchases-count" class="dash-count">0 حركة</span>
+                    </div>
+                    <table class="dash-table">
+                        <thead><tr><th>العيار</th><th>الكمية (جرام)</th><th>القيمة (ج.م)</th></tr></thead>
+                        <tbody id="dash-purchases-rows"></tbody>
+                        <tfoot class="tone-purchases"><tr><th>الإجمالي</th><th id="dash-purchases-grams">0.000</th><th id="dash-purchases-value">0.00</th></tr></tfoot>
+                    </table>
+                </div>
+                <div class="dash-table-card">
+                    <div class="dash-table-head tone-scrap">
+                        <span class="dash-table-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="nav-ico" style="flex:0 0 auto"><path d="M4 12a8 8 0 0 1 13.6-5.7"/><path d="M20 12a8 8 0 0 1-13.6 5.7"/><path d="M17 3v4h-4M7 21v-4h4"/></svg></span>
+                        <h3>مشتريات كسر اليوم حسب العيار</h3>
+                        <span id="dash-scrap-count" class="dash-count">0 حركة</span>
+                    </div>
+                    <table class="dash-table">
+                        <thead><tr><th>العيار</th><th>الكمية (جرام)</th><th>القيمة (ج.م)</th></tr></thead>
+                        <tbody id="dash-scrap-rows"></tbody>
+                        <tfoot class="tone-scrap"><tr><th>الإجمالي</th><th id="dash-scrap-grams">0.000</th><th id="dash-scrap-value">0.00</th></tr></tfoot>
+                    </table>
+                </div>
+            </div>
+
+            <details class="dash-details">
+                <summary>تفاصيل المخزون والفضة</summary>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-3">
+<div class="bg-[#12284B] p-5 rounded-2xl shadow-sm border border-[#D4AF37]/40">
+                    <p class="text-xs text-[#D4AF37]/70 font-bold">إجمالي السيولة المالية</p>
+                    <h3 id="dash-cash" class="text-2xl font-black text-[#D4AF37] mt-2">0.00 ج.م</h3>
+                </div>
+<div class="bg-[#12284B] p-5 rounded-2xl shadow-sm border border-[#D4AF37]/40">
+                    <p class="text-xs text-[#D4AF37]/70 font-bold">السيولة النقدية</p>
+                    <h3 id="dash-money-cash" class="text-2xl font-black text-[#D4AF37] mt-2">0.00 ج.م</h3>
+                </div>
+<div class="bg-[#12284B] p-5 rounded-2xl shadow-sm border border-[#D4AF37]/40">
+                    <p class="text-xs text-[#D4AF37]/70 font-bold">المحافظ الإلكترونية</p>
+                    <h3 id="dash-wallet" class="text-2xl font-black text-[#D4AF37] mt-2">0.00 ج.م</h3>
+                </div>
+<div class="bg-[#12284B] p-5 rounded-2xl shadow-sm border border-[#D4AF37]/40">
+                    <p class="text-xs text-[#D4AF37]/70 font-bold">البنك</p>
+                    <h3 id="dash-bank" class="text-2xl font-black text-[#D4AF37]/80 mt-2">0.00 ج.م</h3>
+                </div>
+<div class="bg-[#12284B] p-5 rounded-2xl shadow-sm border border-[#D4AF37]/40">
+                    <p class="text-xs text-[#D4AF37]/70 font-bold">سبائك ذهب</p>
+                    <h3 id="dash-bullion" class="text-2xl font-black text-[#D4AF37] mt-2">0.000 جرام</h3>
+                </div>
+<div class="bg-[#12284B] p-5 rounded-2xl shadow-sm border border-[#D4AF37]/40">
+                    <p class="text-xs text-[#D4AF37]/70 font-bold">سبائك فضة</p>
+                    <h3 id="dash-silver" class="text-2xl font-black text-slate-300 mt-2">0.000 جرام</h3>
+                </div>
+<div class="bg-[#12284B] p-5 rounded-2xl shadow-sm border border-[#D4AF37]/40">
+                    <p class="text-xs text-[#D4AF37]/70 font-bold">رصيد الجنيهات</p>
+                    <h3 id="dash-coin" class="text-2xl font-black text-[#D4AF37]/80 mt-2">0.000 جرام</h3>
+                </div>
+<div class="bg-[#12284B] p-5 rounded-2xl shadow-sm border border-[#D4AF37]/40">
+                    <p class="text-xs text-[#D4AF37]/70 font-bold">مشغولات عيار 18</p>
+                    <h3 id="dash-jewelry-18" class="text-2xl font-black text-[#D4AF37] mt-2">0.000 جرام</h3>
+                </div>
+<div class="bg-[#12284B] p-5 rounded-2xl shadow-sm border border-[#D4AF37]/40">
+                    <p class="text-xs text-[#D4AF37]/70 font-bold">مشغولات عيار 21</p>
+                    <h3 id="dash-jewelry-21" class="text-2xl font-black text-[#D4AF37] mt-2">0.000 جرام</h3>
+                </div>
+<div class="bg-[#12284B] p-5 rounded-2xl shadow-sm border border-[#D4AF37]/40">
+                    <p class="text-xs text-[#D4AF37]/70 font-bold">مشغولات عيار 14</p>
+                    <h3 id="dash-jewelry-14" class="text-2xl font-black text-[#D4AF37] mt-2">0.000 جرام</h3>
+                </div>
+<div class="bg-[#12284B] p-5 rounded-2xl shadow-sm border border-[#D4AF37]/40">
+                    <p class="text-xs text-[#D4AF37]/70 font-bold">الذهب الكسر</p>
+                    <h3 id="dash-scrap" class="text-2xl font-black text-[#D4AF37] mt-2">0.000 جرام</h3>
+                </div>
+                </div>
+            </details>
         </section>
 
         <!-- العملاء -->
@@ -1039,6 +1186,11 @@
             supabaseSyncTimer = setTimeout(function () { runCloudSync(); }, 800);
         }
 
+        document.addEventListener('click', function (event) {
+            const wrap = document.getElementById('quick-search-wrap');
+            if (wrap && !wrap.contains(event.target)) closeQuickSearch();
+        });
+
         window.addEventListener('online', function () {
             console.info('عادت الشبكة — جارٍ رفع البيانات المعلقة إلى Supabase');
             if (hasPendingSync()) scheduleSupabaseSync();
@@ -1224,6 +1376,117 @@
             }
         }
 
+        // بحث سريع في الهيدر: عملاء وتجار (اسم/تليفون)، فواتير ومبيعات (رقم/اسم العميل/تفاصيل)، أصناف (اسم/باركود)
+        const QUICK_ICON_USER = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="nav-ico" style="flex:0 0 auto"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/></svg>';
+        const QUICK_ICON_RECEIPT = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="nav-ico" style="flex:0 0 auto"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>';
+        const QUICK_ICON_BOX = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="nav-ico" style="flex:0 0 auto"><path d="M12 3l8 5v8l-8 5-8-5V8z"/><path d="M4 8l8 5 8-5"/><path d="M12 13v8"/></svg>';
+        let quickSearchTimer = null;
+        let quickSearchValue = '';
+
+        function onQuickSearchInput(value) {
+            quickSearchValue = String(value === undefined || value === null ? '' : value);
+            if (quickSearchTimer) clearTimeout(quickSearchTimer);
+            quickSearchTimer = setTimeout(renderQuickSearchResults, 160);
+        }
+
+        function onQuickSearchFocus() {
+            if (quickSearchValue.trim() !== '') renderQuickSearchResults();
+        }
+
+        function closeQuickSearch() {
+            const box = document.getElementById('quick-search-results');
+            if (box) box.classList.add('hidden');
+        }
+
+        function quickSearchData(rawQuery) {
+            const query = normalizeArabicSearchText(rawQuery);
+            const latin = String(rawQuery || '').trim().toLowerCase();
+            const empty = { customers: [], invoices: [], items: [] };
+            if (query === '' && latin === '') return empty;
+            const hit = function (text) {
+                const clean = normalizeArabicSearchText(text);
+                return (query !== '' && clean.includes(query)) || (latin !== '' && String(text || '').toLowerCase().includes(latin));
+            };
+            const customers = (store.accounts || []).filter(function (a) {
+                return a && (a.type === 'عميل' || a.type === 'تاجر' || a.type === 'أبونيه' || a.type === 'ورشة') && (hit(a.name) || hit(a.phone || ''));
+            }).slice(0, 5);
+            const invoices = (store.transactions || []).filter(function (t) {
+                if (!t) return false;
+                const isSale = t.type === 'فاتورة مبيعات' || t.type === 'بيع';
+                return isSale && (hit(t.account || '') || hit(t.gold || '') || hit(t.notes || '') || String(t.id || '').toLowerCase().includes(latin));
+            }).slice(0, 5);
+            const items = (store.inventory || []).filter(function (i) {
+                return i && (hit(i.name) || String(i.barcode || '').toLowerCase().includes(latin) || hit(i.barcode || ''));
+            }).slice(0, 5);
+            return { customers: customers, invoices: invoices, items: items };
+        }
+
+        function renderQuickSearchResults() {
+            const box = document.getElementById('quick-search-results');
+            if (!box) {
+                console.error('حاوية نتائج البحث السريع غير موجودة');
+                return;
+            }
+            const data = quickSearchData(quickSearchValue);
+            const total = data.customers.length + data.invoices.length + data.items.length;
+            if (total === 0) {
+                box.innerHTML = '<p class="p-4 text-center text-xs font-bold text-slate-400">لا توجد نتائج مطابقة</p>';
+                box.classList.remove('hidden');
+                return;
+            }
+            const group = function (title, rows) {
+                if (!rows.length) return '';
+                return '<div class="border-b border-slate-100 last:border-b-0"><p class="px-3 pt-2 pb-1 text-[11px] font-black text-[#12284B] bg-slate-50">' + title + '</p>' + rows.join('') + '</div>';
+            };
+            const row = function (icon, title, sub, handler) {
+                return '<button type="button" onclick="' + handler + '" class="w-full text-right px-3 py-2 flex items-start gap-2 hover:bg-[#D4AF37]/10 transition">' +
+                    '<span aria-hidden="true">' + icon + '</span>' +
+                    '<span class="min-w-0"><span class="block text-xs font-black text-slate-800 truncate">' + escapeHtmlText(title) + '</span>' +
+                    (sub ? '<span class="block text-[11px] text-slate-500 truncate">' + escapeHtmlText(sub) + '</span>' : '') + '</span></button>';
+            };
+            const customersHtml = data.customers.map(function (a) {
+                return row(QUICK_ICON_USER, a.name, (a.type || '') + ' — ' + (a.phone || 'بدون هاتف'), "openQuickSearchCustomer('" + escapeHtmlText(a.id) + "')");
+            });
+            const invoicesHtml = data.invoices.map(function (t) {
+                const shortId = String(t.id || '').slice(0, 8);
+                return row(QUICK_ICON_RECEIPT, (t.type || 'فاتورة') + ' #' + shortId, (t.account || '') + ' — ' + (t.cash || '0') + ' ج.م — ' + (t.date || ''), "openQuickSearchInvoice('" + escapeHtmlText(t.id) + "')");
+            });
+            const itemsHtml = data.items.map(function (i) {
+                return row(QUICK_ICON_BOX, i.name, 'عيار ' + i.karat + ' — ' + i.weight + ' جم' + (i.barcode ? ' — ' + i.barcode : ''), "openQuickSearchItem('" + escapeHtmlText(i.id) + "')");
+            });
+            box.innerHTML = group('العملاء والتجار', customersHtml) + group('الفواتير والمبيعات', invoicesHtml) + group('الأصناف', itemsHtml);
+            box.classList.remove('hidden');
+        }
+
+        function highlightQuickSearchTarget(element) {
+            if (!element) return;
+            element.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            element.classList.add('ring-4', 'ring-[#D4AF37]');
+            setTimeout(function () { element.classList.remove('ring-4', 'ring-[#D4AF37]'); }, 2200);
+        }
+
+        function openQuickSearchCustomer(id) {
+            closeQuickSearch();
+            switchTab('customers');
+            highlightQuickSearchTarget(document.querySelector('[data-account-id="' + String(id).replace(/"/g, '') + '"]'));
+        }
+
+        function openQuickSearchInvoice(id) {
+            closeQuickSearch();
+            switchTab('transactions');
+            highlightQuickSearchTarget(document.querySelector('[data-tx-id="' + String(id).replace(/"/g, '') + '"]'));
+        }
+
+        function openQuickSearchItem(id) {
+            closeQuickSearch();
+            const item = store.inventory.find(function (i) { return i.id === id; });
+            if (!item) {
+                console.error('الصنف المطلوب من البحث السريع غير موجود:', id);
+                return;
+            }
+            openInventoryItemDetail(id);
+        }
+
         function switchTab(tabId) {
             const panel = document.getElementById('tab-' + tabId);
             if (!panel) {
@@ -1253,7 +1516,18 @@
             }
         }
 
+        function renderHeaderDate() {
+            const el = document.getElementById('header-date');
+            if (!el) return;
+            try {
+                el.textContent = new Date().toLocaleDateString('ar-EG', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+            } catch (error) {
+                console.error('تعذر عرض تاريخ اليوم في الهيدر:', error);
+            }
+        }
+
         function renderAll() {
+            renderHeaderDate();
             document.getElementById('current-store-display').innerText = store.name;
             updateDashboard();
             renderCards('عميل', 'customers-cards');
@@ -1387,6 +1661,106 @@
             document.getElementById('dash-jewelry-21').innerText = goldTotals.jewelryByKarat['21'].toFixed(3) + ' جرام';
             document.getElementById('dash-jewelry-14').innerText = goldTotals.jewelryByKarat['14'].toFixed(3) + ' جرام';
             document.getElementById('dash-scrap').innerText = scrap.toFixed(3) + ' جرام';
+
+            renderDashboardGoldByKarat();
+            renderDashboardDayTables();
+        }
+
+        // أرصدة الذهب في اللوحة موزعة على العيارات من قطع المصوغات المتاحة فقط (الفضة لها كارت مستقل في التفاصيل)
+        function dashboardGoldByKarat() {
+            const out = { '24': 0, '22': 0, '21': 0, '18': 0 };
+            const givenIds = new Set((Array.isArray(store.traderPieces) ? store.traderPieces : []).filter(function (piece) { return piece && piece.direction === 'given' && piece.inventoryId; }).map(function (piece) { return piece.inventoryId; }));
+            (store.inventory || []).forEach(function (item) {
+                if (!item || item.status !== 'متاح' || givenIds.has(item.id)) return;
+                const group = inventoryGroupOf(item);
+                if (group === 'silver' || group === 'silverScrap') return;
+                const karat = String(item.karat);
+                const weight = Number(String(item.weight).replace(/,/g, '').trim() || '0') || 0;
+                if (out[karat] === undefined) return;
+                out[karat] += weight;
+            });
+            return out;
+        }
+
+        function renderDashboardGoldByKarat() {
+            const byKarat = dashboardGoldByKarat();
+            let total = 0;
+            ['24', '22', '21', '18'].forEach(function (karat) {
+                total += byKarat[karat];
+                const el = document.getElementById('dash-gold-' + karat);
+                if (!el) { console.error('عنصر رصيد الذهب عيار ' + karat + ' غير موجود في اللوحة'); return; }
+                el.innerText = byKarat[karat].toFixed(3);
+            });
+            const totalEl = document.getElementById('dash-gold-total');
+            if (totalEl) totalEl.innerText = total.toFixed(3) + ' جرام';
+            const note = document.getElementById('dash-gold-note');
+            if (note) {
+                const silverTotal = computeAvailableGoldTotals().silver;
+                note.textContent = 'من قطع المصوغات المتاحة بالمحل — الفضة (سبائك) ' + silverTotal.toFixed(3) + ' جرام';
+            }
+        }
+
+        // قراءة وزن الذهب وعياره من نص الحركة اليومية أو من سطر الفاتورة
+        function parseGoldTextForDayTable(text) {
+            const raw = String(text === undefined || text === null ? '' : text);
+            let grams = 0;
+            const matches = raw.match(/([\d.,]+)\s*(?:جرام|جم)/g) || [];
+            matches.forEach(function (piece) {
+                const value = Number(piece.replace(/[^\d.,]/g, '').replace(/,/g, ''));
+                if (isFinite(value) && value > 0) grams += value;
+            });
+            let karat = '';
+            const explicit = raw.match(/عيار\s*(24|22|21|18|14)/);
+            if (explicit) karat = explicit[1];
+            else if (/سبائك|سبيكة/.test(raw)) karat = '24';
+            else if (/جنيه/.test(raw)) karat = '21';
+            else if (/كسر/.test(raw)) karat = '21';
+            else if (/مشغول/.test(raw)) karat = '21';
+            return { grams: grams, karat: karat };
+        }
+
+        function renderDashboardDayTable(options) {
+            const tbody = document.getElementById(options.rowsId);
+            const gramsEl = document.getElementById(options.gramsId);
+            const valueEl = document.getElementById(options.valueId);
+            const countEl = document.getElementById(options.countId);
+            if (!tbody || !gramsEl || !valueEl) {
+                console.error('عناصر جدول اللوحة غير مكتملة:', options.rowsId);
+                return;
+            }
+            const today = new Date().toISOString().slice(0, 10);
+            const rows = (store.transactions || []).filter(function (tx) {
+                return tx && String(tx.date) === today && options.match(tx);
+            });
+            let totalGrams = 0;
+            let totalValue = 0;
+            tbody.innerHTML = rows.length ? rows.map(function (tx) {
+                const parsed = parseGoldTextForDayTable(tx.gold);
+                const value = Number(String(tx.cash === undefined || tx.cash === null ? '0' : tx.cash).replace(/,/g, '')) || 0;
+                totalGrams += parsed.grams;
+                totalValue += value;
+                return '<tr><td>' + (parsed.karat ? 'عيار ' + parsed.karat : '—') + '</td>' +
+                    '<td>' + parsed.grams.toFixed(3) + '</td>' +
+                    '<td>' + value.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '</td></tr>';
+            }).join('') : '<tr><td colspan="3" class="dash-empty">لا توجد حركات اليوم</td></tr>';
+            gramsEl.innerText = totalGrams.toFixed(3);
+            valueEl.innerText = totalValue.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            if (countEl) countEl.innerText = rows.length + ' حركة';
+        }
+
+        function renderDashboardDayTables() {
+            renderDashboardDayTable({
+                rowsId: 'dash-sales-rows', gramsId: 'dash-sales-grams', valueId: 'dash-sales-value', countId: 'dash-sales-count',
+                match: function (tx) { return tx.type === 'بيع' || tx.type === 'فاتورة مبيعات'; }
+            });
+            renderDashboardDayTable({
+                rowsId: 'dash-purchases-rows', gramsId: 'dash-purchases-grams', valueId: 'dash-purchases-value', countId: 'dash-purchases-count',
+                match: function (tx) { return tx.type === 'شراء' && !/كسر/.test(String(tx.gold || '')); }
+            });
+            renderDashboardDayTable({
+                rowsId: 'dash-scrap-rows', gramsId: 'dash-scrap-grams', valueId: 'dash-scrap-value', countId: 'dash-scrap-count',
+                match: function (tx) { return tx.type === 'شراء' && /كسر/.test(String(tx.gold || '')); }
+            });
         }
 
         let traderListSearchValue = '';
@@ -1430,7 +1804,7 @@
             }
 
             container.innerHTML = items.length ? items.map(a => `
-                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 space-y-3 hover:shadow-md transition">
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 space-y-3 hover:shadow-md transition" data-account-id="${a.id}">
                     <div class="flex justify-between items-start">
                         <div>
                             <h4 class="font-black text-slate-800 text-base">${escapeHtmlText(a.name)}</h4>
@@ -3222,7 +3596,7 @@
         function renderTransactionsList() {
             const container = document.getElementById('transactions-list');
             container.innerHTML = store.transactions.length ? store.transactions.map(t => `
-                <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
+                <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2" data-tx-id="${escapeHtmlText(t.id)}">
                     <div>
                         <div class="flex items-center gap-2">
                             <span class="bg-[#D4AF37] text-[#0B1D3A] text-xs px-2.5 py-1 rounded-lg font-bold">${t.type}</span>
@@ -3323,6 +3697,8 @@
             }
         }
 
+        const AUTH_ICON_IN = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px;margin-inline-end:.25rem"><circle cx="12" cy="8" r="3.4"/><path d="M4 20c0-3.6 3.6-6 8-6s8 2.4 8 6"/></svg>';
+        const AUTH_ICON_OUT = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px;margin-inline-end:.25rem"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/><path d="M9 8l-4 4 4 4"/><path d="M5 12h9"/></svg>';
         let currentAccountInfo = null;
 
         function toggleCreateAccountFields() {
@@ -3341,6 +3717,7 @@
             const email = (status && status.user) || (window.MIZAN_SUPABASE_STATUS && window.MIZAN_SUPABASE_STATUS.user) || null;
             if (btn) {
                 btn.textContent = email ? '🚪 تسجيل خروج' : '👤 تسجيل الدخول';
+                btn.innerHTML = (email ? AUTH_ICON_OUT : AUTH_ICON_IN) + '<span>' + (email ? 'تسجيل خروج' : 'تسجيل الدخول') + '</span>';
                 btn.title = email ? 'تسجيل الخروج من الحساب الحالي' : 'تسجيل الدخول باسم المستخدم وكلمة المرور';
                 btn.onclick = email ? handleLogout : openLoginModal;
             }
