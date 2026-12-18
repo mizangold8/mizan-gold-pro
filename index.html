@@ -145,7 +145,7 @@
             </div>
             <div id="trader-list-view" class="space-y-4">
                 <div class="bg-white p-3 rounded-2xl shadow-sm border border-slate-200 flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-                    <input type="text" id="trader-list-search" autocomplete="off" placeholder="ابحث باسم التاجر أو المحل… (اضغط مرتين على أيقونة التاجر لفتح حسابه)" oninput="onTraderListSearch(this.value)" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-[#D4AF37] bg-slate-50 font-bold">
+                    <input type="text" id="trader-list-search" autocomplete="off" placeholder="ابحث باسم التاجر أو المحل…" oninput="onTraderListSearch(this.value)" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-[#D4AF37] bg-slate-50 font-bold">
                 </div>
                 <div id="traders-cards" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3"></div>
             </div>
@@ -154,8 +154,8 @@
                 <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 bg-[#0B1D3A] p-4 rounded-2xl shadow-sm border-2 border-[#D4AF37]">
                     <div>
                         <h3 id="trader-account-title" class="text-lg font-black text-[#D4AF37]">حساب التاجر</h3>
+                        <p id="trader-account-net" class="text-base sm:text-lg font-black text-[#F1DC9A] leading-relaxed"></p>
                         <p id="trader-account-phone" class="text-xs text-white/70 font-bold"></p>
-                        <p class="text-[11px] text-white/60 leading-relaxed">القطع بين المحلات عُهد مسجلة باسم التاجر في صفحته ولا تدخل مخزوننا إطلاقًا. وزر «ارجاع» يعيد أي قطعة لمكانها دون أي حساب فرق أو أجر، والتسوية تتم بذهب كسر عيار 18 أو 21 أو نقدًا في أي وقت يتفق عليه الطرفان.</p>
                     </div>
                     <div class="btn-group flex flex-wrap gap-2">
                         <button type="button" onclick="openTraderGivePicker()" class="btn-3d px-4 py-2 rounded-xl font-bold text-sm shadow transition">أديت له</button>
@@ -166,17 +166,16 @@
                 </div>
                 <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
                     <div class="bg-white p-4 rounded-2xl shadow-sm border-2 border-[#D4AF37]/60 space-y-3">
-                        <h4 class="text-sm font-black text-[#0B1D3A]">أديت له <span class="text-[11px] text-slate-400 font-bold">(عهدة من مصوغاتي عند هذا التاجر باسمه)</span></h4>
+                        <h4 class="text-sm font-black text-[#0B1D3A]">أديت له</h4>
                         <div id="trader-given-list" class="space-y-2"></div>
                     </div>
                     <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 space-y-3">
-                        <h4 class="text-sm font-black text-[#0B1D3A]">أخذت منه <span class="text-[11px] text-slate-400 font-bold">(عهدة باسم هذا التاجر عندنا، مسجلة يدويًا)</span></h4>
+                        <h4 class="text-sm font-black text-[#0B1D3A]">أخذت منه</h4>
                         <div id="trader-taken-list" class="space-y-2"></div>
                     </div>
                 </div>
                 <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 space-y-3">
-                    <h4 class="text-sm font-black text-[#0B1D3A]">سجل التسويات مع هذا التاجر</h4>
-                    <p class="text-[11px] text-slate-500 leading-relaxed">التسوية بذهب كسر عيار 18 أو 21 أو نقدًا بأي خليط بين الثلاثة، في أي وقت يتفق عليه الطرفان، ولا علاقة لها بثمن بيع القطعة عند الطرف الآخر ولا بفاتورته: القطعة تُسوّى بجراماتها المحولة وبمبلغ الأجر المتفق عليه وقت التسوية، وأي جزء ذهبي يُسوّى نقدًا يكون بسعر يوم أخذ القطعة.</p>
+                    <h4 class="text-sm font-black text-[#0B1D3A]">سجل التسويات</h4>
                     <div id="trader-settlements-list" class="space-y-2"></div>
                 </div>
             </div>
@@ -392,8 +391,7 @@
             </div>
 
             <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-3">
-                <h3 class="text-base font-black text-slate-800">أسعار الفضة — إدخال يدوي للنقاوات المنتشرة</h3>
-                <p class="text-[11px] text-slate-500 leading-relaxed">النقاوة بالألف: 999 فضة خالصة (وهي عيار سبائك الفضة التجارية)، 958 فضة بريطانيا، 925 فضة إسترليني (المشغولات)، 900 فضة عملات. أدخل سعر الشراء والبيع لكل نقاوة تستخدمها — تسويات الفضة بين المحلات تستخدم **سعر شراء نقاوة 999** يوم أخذ القطعة ويوم التسوية، والبرنامج يحوّل الجرامات بين النقاوات. ما يُحفظ هنا محفوظ بتاريخه في سجل البرنامج على هذا الجهاز حتى تُرفق بالهجرة السحابية القادمة.</p>
+                <h3 class="text-base font-black text-slate-800">أسعار الفضة</h3>
                 <div class="overflow-x-auto">
                     <table class="w-full text-right border-collapse">
                         <thead class="text-slate-800 text-xs font-bold border-b border-slate-200">
@@ -405,7 +403,7 @@
                 <div class="btn-group flex flex-wrap justify-end gap-2 pt-1">
                     <button type="button" onclick="saveSilverPrices()" class="btn-3d px-5 py-2 rounded-xl text-sm font-bold">💾 حفظ أسعار الفضة</button>
                 </div>
-                <p id="silver-price-note" class="text-xs font-bold text-slate-600 leading-relaxed">لم تُدخل أسعار فضة بعد — تسوية قطع الفضة تحتاج سعر شراء نقاوة 999 مدخلًا هنا أولًا.</p>
+                <p id="silver-price-note" class="text-xs font-bold text-slate-600 leading-relaxed">شراء 999: غير مدخل</p>
             </div>
         </section>
 
@@ -572,8 +570,7 @@
     <!-- نافذة «أديت له»: اختيار قطعة من المصوغات بالمحل بالبحث الحر أو مسح الباركود أو التصنيفات -->
     <div id="trader-give-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden flex items-center justify-center p-4 z-50">
         <div class="gold-gradient border-2 border-[#D4AF37] rounded-3xl max-w-2xl w-full p-6 shadow-2xl space-y-4 text-[#D4AF37] max-h-[92vh] overflow-y-auto">
-            <h3 class="text-xl font-black text-[#D4AF37]">أديت له — اختر القطعة من المصوغات بالمحل</h3>
-            <p class="text-[11px] text-[#D4AF37]/80 leading-relaxed">البحث فوري مع كل حرف: بالباركود أو باسم الصنف أو بالوزن، ولا يتأثر بالهمزات ولا بنقطتي الياء (اكتب «اسورة» أو «حلى» وستظهر القطع المطابقة). امسح الباركود بجهاز المسح أو بالكاميرا، أو افتح التصنيفات واختر منها.</p>
+            <h3 class="text-xl font-black text-[#D4AF37]">أديت له</h3>
             <div class="flex gap-2">
                 <input type="text" id="trader-item-search" autocomplete="off" dir="rtl" placeholder="امسح الباركود أو ابحث بالباركود / اسم الصنف / الوزن…" oninput="renderTraderItemPicker()" onkeydown="onTraderItemSearchKeydown(event)" class="w-full border border-[#D4AF37]/40 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-[#D4AF37] bg-slate-800/60">
                 <button type="button" onclick="scanTraderItemBarcode()" class="btn-3d-secondary bg-slate-700 text-[#D4AF37] px-3 py-2 rounded-xl text-xs font-bold whitespace-nowrap">📷 مسح باركود</button>
@@ -581,7 +578,7 @@
             <video id="trader-barcode-video" autoplay playsinline muted class="hidden w-full max-h-56 object-cover rounded-xl border border-[#D4AF37]/50 bg-black"></video>
             <div id="trader-item-groups" class="flex flex-wrap gap-1 items-center" role="tablist" aria-label="تصنيفات المصوغات بالمحل لاختيار القطع منها"></div>
             <div id="trader-item-results" class="space-y-3"></div>
-            <p id="trader-item-selected-summary" class="text-xs font-bold text-[#F1DC9A] leading-relaxed">لم تُختر قطعة بعد — اضغط على أي صنف في القائمة ثم اضغط «إعطاء القطعة للتاجر».</p>
+            <p id="trader-item-selected-summary" class="text-sm font-black text-[#F1DC9A] leading-relaxed">لم تُختر قطعة بعد</p>
             <div class="btn-group flex justify-end gap-2 pt-2">
                 <button type="button" onclick="closeTraderGivePicker()" class="btn-3d-secondary bg-slate-700 hover:bg-slate-600 text-[#D4AF37]/80 px-4 py-2 rounded-xl text-sm font-bold transition">إلغاء</button>
                 <button type="button" id="trader-give-confirm-btn" onclick="confirmGivePieceToTrader()" class="btn-3d px-5 py-2 rounded-xl text-sm font-bold">إعطاء القطعة للتاجر</button>
@@ -593,13 +590,12 @@
     <div id="trader-settlement-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden flex items-center justify-center p-4 z-50">
         <div class="gold-gradient border-2 border-[#D4AF37] rounded-3xl max-w-2xl w-full p-6 shadow-2xl space-y-4 text-[#D4AF37] max-h-[92vh] overflow-y-auto">
             <h3 class="text-xl font-black text-[#D4AF37]">تسوية مع التاجر: <span id="trader-settlement-trader-name">—</span></h3>
-            <p class="text-[11px] text-[#D4AF37]/80 leading-relaxed">التسوية بمقاصة بين الاتجاهين في جلسة واحدة وبصافي واحد لكل معدن، وتجوز جزئية لأي قطعة (حدد جرامات وأجرًا للتسوية الآن والمتبقي يبقى مفتوحًا). بيان القطعة الأصلي ثابت — التحويل لمعادل عيار 21 (ذهب) أو 999 (فضة) في الصافي فقط. السداد: الذهب كسر عيار 18 أو 21 ونقدي — والفضة كسر فضة ونقدي — بأي خليط. ما ندفعه من كسر ينزل من رصيد كسر المحل، وما يُستلم يدخل مخزون الكسر تلقائيًا. القطعة تُحسب بجراماتها وأجرها فقط — لا بثمن بيعها عند الطرف الآخر ولا بفاتورته.</p>
             <div>
                 <label class="block text-xs font-bold text-[#D4AF37]/80 mb-1">تاريخ التسوية</label>
                 <input type="date" id="trader-settlement-date" onchange="updateTraderSettlementSummary()" class="border border-[#D4AF37]/40 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-[#D4AF37] bg-slate-800/60" dir="ltr">
             </div>
             <div id="trader-settlement-pieces" class="space-y-3"></div>
-            <p class="text-xs font-black text-[#D4AF37]">مدفوعات تسوية الذهب</p>
+            <p class="text-xs font-black text-[#D4AF37]">مدفوعات الذهب</p>
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
                 <div>
                     <label class="block text-[11px] font-bold text-[#D4AF37]/80 mb-1">ذهب كسر عيار 21 مسدّد (جم) — <span id="trader-settle-scrap21-avail" class="text-white/60"></span></label>
@@ -614,7 +610,8 @@
                     <input type="number" step="0.01" min="0" id="trader-settle-cash-gold" oninput="updateTraderSettlementSummary()" placeholder="0.00" class="w-full border border-[#D4AF37]/40 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-[#D4AF37] bg-slate-800/60" dir="ltr">
                 </div>
             </div>
-            <p class="text-xs font-black text-[#D4AF37]">مدفوعات تسوية الفضة</p>
+            <div id="trader-settle-silver-section" class="hidden space-y-2">
+            <p class="text-xs font-black text-[#D4AF37]">مدفوعات الفضة</p>
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
                 <div>
                     <label class="block text-[11px] font-bold text-[#D4AF37]/80 mb-1">نقاوة كسر الفضة المسدّد</label>
@@ -634,7 +631,8 @@
                     <input type="number" step="0.01" min="0" id="trader-settle-cash-silver" oninput="updateTraderSettlementSummary()" placeholder="0.00" class="w-full border border-[#D4AF37]/40 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-[#D4AF37] bg-slate-800/60" dir="ltr">
                 </div>
             </div>
-            <p id="trader-settlement-summary" class="text-xs font-bold text-[#F1DC9A] leading-relaxed border border-[#D4AF37]/40 rounded-xl px-3 py-2 bg-slate-900/40">اختر قطع التسوية لتظهر الخلاصة هنا.</p>
+            </div>
+            <p id="trader-settlement-summary" class="text-sm font-black text-[#F1DC9A] leading-relaxed border border-[#D4AF37]/40 rounded-xl px-3 py-2 bg-slate-900/40">اختر القطع</p>
             <div class="btn-group flex justify-end gap-2 pt-2">
                 <button type="button" onclick="closeModal('trader-settlement-modal')" class="btn-3d-secondary bg-slate-700 hover:bg-slate-600 text-[#D4AF37]/80 px-4 py-2 rounded-xl text-sm font-bold transition">إلغاء</button>
                 <button type="button" onclick="saveTraderSettlement()" class="btn-3d px-5 py-2 rounded-xl text-sm font-bold">حفظ التسوية</button>
@@ -642,7 +640,19 @@
         </div>
     </div>
 
-    <!-- نافذة «أخذت منه»: تسجيل/تعديل قطعة مأخوذة من محل آخر (الأجر مبلغ ثابت وليس نسبة، ويجوز تركه فارغًا) -->
+    <!-- بيان قطعة بالضغط المزدوج عليها في الجدول -->
+    <div id="piece-detail-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden flex items-center justify-center p-4" style="z-index:60">
+        <div class="gold-gradient border-2 border-[#D4AF37] rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-3 text-[#D4AF37]">
+            <h3 id="piece-detail-title" class="text-xl font-black text-[#D4AF37]">بيان القطعة</h3>
+            <div id="piece-detail-body" class="space-y-2"></div>
+            <div class="btn-group flex justify-end pt-2">
+                <button type="button" onclick="closeModal('piece-detail-modal')" class="btn-3d-secondary bg-slate-700 hover:bg-slate-600 text-[#D4AF37]/80 px-4 py-2 rounded-xl text-sm font-bold transition">إغلاق</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة «أخذت منه» -->
+
     <div id="trader-taken-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden flex items-center justify-center p-4 z-50">
         <div class="gold-gradient border-2 border-[#D4AF37] rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4 text-[#D4AF37] max-h-[92vh] overflow-y-auto">
             <h3 id="trader-taken-title" class="text-xl font-black text-[#D4AF37]">أخذت منه — تسجيل قطعة من التاجر</h3>
@@ -682,7 +692,6 @@
                         <input type="number" step="0.01" min="0" id="trader-taken-wage" placeholder="غير محدد بعد" class="w-full border border-[#D4AF37]/40 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-[#D4AF37] bg-slate-800/60" dir="ltr">
                     </div>
                 </div>
-                <p class="text-[11px] text-[#D4AF37]/70 leading-relaxed">الأجر مبلغ ثابت بالجنيه عن كل قطعة وليس نسبة مئوية، ويمكن حفظ القطعة بتركه فارغًا ثم تعديله لاحقًا في أي وقت من زر «تعديل» أمام القطعة.</p>
                 <div class="btn-group flex justify-end gap-2 pt-2">
                     <button type="button" onclick="closeModal('trader-taken-modal')" class="btn-3d-secondary bg-slate-700 hover:bg-slate-600 text-[#D4AF37]/80 px-4 py-2 rounded-xl text-sm font-bold transition">إلغاء</button>
                     <button type="submit" class="btn-3d px-5 py-2 rounded-xl text-sm font-bold">حفظ القطعة</button>
@@ -1366,7 +1375,7 @@
                         <div class="flex-1 min-w-0">
                             <h5 class="font-black text-slate-800 text-sm truncate">${escapeHtmlText(a.name)}</h5>
                             <p class="text-[11px] text-slate-400 truncate">${escapeHtmlText(a.phone || 'بدون هاتف')}</p>
-                            <p class="text-[10px] font-bold text-[#0B1D3A] truncate" title="صافي جرامات القطع بعيار موحد 21 وصافي الأجور من قيود صفحه حساب التاجر">${escapeHtmlText(traderNetPositionText(a.id))}</p>
+                            <p class="text-[11px] font-black text-[#0B1D3A] truncate">${escapeHtmlText(traderNetPositionText(a.id))}</p>
                         </div>
                         <span class="text-[10px] text-slate-400 font-bold whitespace-nowrap">فتح ⤢</span>
                     </div>
@@ -1499,7 +1508,7 @@
                 return 'الأجر: غير محدد بعد';
             }
             try {
-                return 'الأجر: ' + GoldMath.formatPounds(GoldMath.toPiastres(String(piece.wageAmount)) * GoldMath.MONEY_SCALE) + ' ج.م (مبلغ ثابت)';
+                return 'الأجر: ' + GoldMath.formatPounds(GoldMath.toPiastres(String(piece.wageAmount)) * GoldMath.MONEY_SCALE) + ' ج.م';
             } catch (error) {
                 console.error('مبلغ أجر قطعة تاجر محفوظ غير صالح للعرض:', piece.name, error);
                 return 'الأجر: قيمة محفوظة غير صالحة — عدّل القطعة لتصحيحها';
@@ -1513,8 +1522,8 @@
             const pos = {
                 givenMg: 0n, takenMg: 0n, netMg: 0n,
                 givenSilverMg: 0n, takenSilverMg: 0n, netSilverMg: 0n,
-                givenWagePiastres: 0n, takenWagePiastres: 0n,
-                givenSilverWagePiastres: 0n, takenSilverWagePiastres: 0n,
+                givenWagePiastres: 0n, takenWagePiastres: 0n, netWagePiastres: 0n,
+                givenSilverWagePiastres: 0n, takenSilverWagePiastres: 0n, netSilverWagePiastres: 0n,
                 undefinedWageCount: 0
             };
             traderPiecesList().filter(function (piece) { return piece && piece.traderId === traderId && !piece.settlementId; }).forEach(function (piece) {
@@ -1548,25 +1557,45 @@
             });
             pos.netMg = pos.givenMg - pos.takenMg;
             pos.netSilverMg = pos.givenSilverMg - pos.takenSilverMg;
+            pos.netWagePiastres = pos.givenWagePiastres - pos.takenWagePiastres;
+            pos.netSilverWagePiastres = pos.givenSilverWagePiastres - pos.takenSilverWagePiastres;
             return pos;
         }
 
+        function traderHasSilverExchange(traderId) {
+            return traderPiecesList().some(function (piece) { return piece && piece.traderId === traderId && isSilverPiece(piece); });
+        }
+
+        function traderHasOpenSilverExchange(traderId) {
+            return traderPiecesList().some(function (piece) { return piece && piece.traderId === traderId && !piece.settlementId && isSilverPiece(piece); });
+        }
+
+        function netAmountText(netMg, netWagePiastres) {
+            const gramsWord = netMg > 0n
+                ? 'لينا ' + GoldMath.formatGrams(netMg) + ' جم'
+                : netMg < 0n
+                    ? 'علينا ' + GoldMath.formatGrams(-netMg) + ' جم'
+                    : 'متعادل';
+            const wageWord = netWagePiastres > 0n
+                ? 'لينا ' + GoldMath.formatPounds(netWagePiastres * GoldMath.MONEY_SCALE) + ' ج.م'
+                : netWagePiastres < 0n
+                    ? 'علينا ' + GoldMath.formatPounds(-netWagePiastres * GoldMath.MONEY_SCALE) + ' ج.م'
+                    : 'متعادل';
+            return { gramsWord: gramsWord, wageWord: wageWord };
+        }
+
+        // سطر الصافي جنب اسم التاجر: رصيد ذهب عيار 21 ومبلغ أجر صافي واحد (لينا/علينا).
+        // الفضة لا تظهر في هذا السطر إلا لتاجر يوجد بيننا وبينه تبادل فضة فعلًا.
         function traderNetPositionText(traderId) {
             const pos = traderNetPosition(traderId);
-            let text = pos.netMg > 0n
-                ? 'لينا عند التاجر: ' + GoldMath.formatGrams(pos.netMg) + ' جم (21)'
-                : pos.netMg < 0n
-                    ? 'علينا للتاجر: ' + GoldMath.formatGrams(-pos.netMg) + ' جم (21)'
-                    : 'متعادل جرامات (21)';
-            const parts = [];
-            if (pos.givenWagePiastres > 0n) parts.push('أجر قطع معطاة: ' + GoldMath.formatPounds(pos.givenWagePiastres * GoldMath.MONEY_SCALE) + ' ج.م');
-            if (pos.takenWagePiastres > 0n) parts.push('أجر قطع مأخوذة: ' + GoldMath.formatPounds(pos.takenWagePiastres * GoldMath.MONEY_SCALE) + ' ج.م');
-            if (pos.undefinedWageCount > 0) parts.push('أجر غير محدد: ' + pos.undefinedWageCount + ' قطعة');
-            if (pos.netSilverMg > 0n) parts.push('فضة لينا: ' + GoldMath.formatGrams(pos.netSilverMg) + ' جم (999)');
-            else if (pos.netSilverMg < 0n) parts.push('فضة علينا: ' + GoldMath.formatGrams(-pos.netSilverMg) + ' جم (999)');
-            if (pos.givenSilverWagePiastres > 0n) parts.push('أجر فضة معطاة: ' + GoldMath.formatPounds(pos.givenSilverWagePiastres * GoldMath.MONEY_SCALE) + ' ج.م');
-            if (pos.takenSilverWagePiastres > 0n) parts.push('أجر فضة مأخوذة: ' + GoldMath.formatPounds(pos.takenSilverWagePiastres * GoldMath.MONEY_SCALE) + ' ج.م');
-            return text + (parts.length ? ' · ' + parts.join(' · ') : '');
+            const gold = netAmountText(pos.netMg, pos.netWagePiastres);
+            let text = 'ذهب 21: ' + gold.gramsWord + ' · أجر: ' + gold.wageWord;
+            if (pos.undefinedWageCount > 0) text += ' · أجر غير محدد: ' + pos.undefinedWageCount + ' قطعة';
+            if (traderHasSilverExchange(traderId)) {
+                const silver = netAmountText(pos.netSilverMg, pos.netSilverWagePiastres);
+                text += ' · فضة 999: ' + silver.gramsWord + ' · أجر فضة: ' + silver.wageWord;
+            }
+            return text;
         }
 
         // ===== تسوية التجار: جرامات ومعايير + مبلغ أجر متفق عليه وقت التسوية، بلا أي علاقة بثمن البيع عند الآخر =====
@@ -2016,30 +2045,43 @@
                 } catch (error) { console.error('تعذر قراءة سعر يوم أخذ قطعة التسوية للعرض:', piece.name, error); }
                 const settledWage = pieceSettledWagePiastres(piece);
                 const recordedWage = piece.wageAmount === null || piece.wageAmount === undefined || String(piece.wageAmount).trim() === '' ? '' : escapeHtmlText(piece.wageAmount);
+                let wageNowValue = recordedWage;
+                try {
+                    if (recordedWage !== '') {
+                        const remainingWagePiastres = GoldMath.parseScaledDecimal(recordedWage, 2, 'أجر قطعة التسوية') - settledWage;
+                        wageNowValue = remainingWagePiastres > 0n ? GoldMath.plainPiastres(remainingWagePiastres) : '0.00';
+                    }
+                } catch (error) { console.error('تعذر حساب الأجر المتبقي لقطعة التسوية وسيُعرض الأجر المسجل كما هو:', piece.name, error); }
                 const directionLabel = piece.direction === 'given' ? 'أخذها التاجر منا' : 'أخذناها منه';
                 const karatLabel = isSilver ? 'نقاوة ' + silverPurityOf(piece) : 'عيار ' + piece.karat;
                 const prefix = isSilver ? 'silver' : 'gold';
-                return '<div class="border border-[#D4AF37]/40 rounded-xl bg-slate-900/30 p-3 space-y-2">' +
+                return '<div class="border border-[#D4AF37]/40 rounded-xl bg-slate-900/30 p-3 space-y-2 cursor-pointer" ondblclick="openTraderPieceDetail(\'' + escapeHtmlText(piece.id) + '\')">' +
                     '<label class="flex items-start gap-2 cursor-pointer">' +
                     '<input type="checkbox" class="trader-settle-' + prefix + '-check mt-1 w-4 h-4" data-piece-id="' + escapeHtmlText(piece.id) + '" onchange="updateTraderSettlementSummary()">' +
-                    '<span class="min-w-0"><span class="block font-black text-sm text-white truncate">' + escapeHtmlText(piece.name) + '</span>' +
-                    '<span class="block text-[11px] text-white/60 font-bold">' + escapeHtmlText(directionLabel) + ' · ' + escapeHtmlText(karatLabel) + ' · الوزن الأصلي الثابت: ' + escapeHtmlText(traderPieceWeightText(piece)) + ' جم · المتبقي: ' + escapeHtmlText(remainingText) + ' · ' + (isSilver ? 'شراء فضة 999 يوم الأخذ' : 'شراء 21 يوم الأخذ') + ': ' + escapeHtmlText(priceText) + ' ج.م/جم' + (settledWage > 0n ? ' · أجر مسدد سابقًا: ' + GoldMath.plainPiastres(settledWage) + ' ج.م' : '') + '</span></span></label>' +
-                    '<div class="grid grid-cols-1 sm:grid-cols-3 gap-2">' +
-                    '<div><label class="text-[11px] font-bold text-[#D4AF37]/80">جرامات للتسوية الآن (بعيار القطعة، فارغ = كل المتبقي ' + escapeHtmlText(remainingActualText) + ')</label>' +
+                    '<span class="min-w-0"><span class="block font-black text-base sm:text-lg text-white">' + escapeHtmlText(piece.name) + '</span>' +
+                    '<span class="block text-sm sm:text-base text-white font-black leading-relaxed">' + escapeHtmlText(directionLabel) + ' · ' + escapeHtmlText(karatLabel) + ' · الوزن: ' + escapeHtmlText(traderPieceWeightText(piece)) + ' جم · المتبقي: ' + escapeHtmlText(remainingText) + ' · ' + (isSilver ? 'شراء فضة 999 يوم الأخذ' : 'شراء 21 يوم الأخذ') + ': ' + escapeHtmlText(priceText) + ' ج.م/جم' + (settledWage > 0n ? ' · أجر مسدد سابقًا: ' + GoldMath.plainPiastres(settledWage) + ' ج.م' : '') + '</span></span></label>' +
+                    '<div class="grid grid-cols-1 sm:grid-cols-3 gap-2" ondblclick="event.stopPropagation()">' +
+                    '<div><label class="text-xs font-bold text-[#D4AF37]/80">الجرامات الآن (جم)</label>' +
                     '<input type="number" step="0.001" min="0" dir="ltr" placeholder="' + escapeHtmlText(remainingActualText) + '" class="trader-settle-' + prefix + '-grams w-full border border-[#D4AF37]/40 rounded-lg px-2 py-1 text-sm bg-slate-800/60 text-white font-bold" data-piece-id="' + escapeHtmlText(piece.id) + '" oninput="updateTraderSettlementSummary()"></div>' +
-                    '<div><label class="text-[11px] font-bold text-[#D4AF37]/80">الأجر الكلي المتفق (ج.م)</label>' +
-                    '<input type="number" step="0.01" min="0" dir="ltr" value="' + recordedWage + '" placeholder="يُتفق وقت التسوية" class="trader-settle-' + prefix + '-wage-total w-full border border-[#D4AF37]/40 rounded-lg px-2 py-1 text-sm bg-slate-800/60 text-white font-bold" data-piece-id="' + escapeHtmlText(piece.id) + '" oninput="updateTraderSettlementSummary()"></div>' +
-                    '<div><label class="text-[11px] font-bold text-[#D4AF37]/80">الأجر المسدد الآن (ج.م، فارغ = كل المتبقي)</label>' +
-                    '<input type="number" step="0.01" min="0" dir="ltr" value="' + recordedWage + '" class="trader-settle-' + prefix + '-wage-now w-full border border-[#D4AF37]/40 rounded-lg px-2 py-1 text-sm bg-slate-800/60 text-white font-bold" data-piece-id="' + escapeHtmlText(piece.id) + '" oninput="updateTraderSettlementSummary()"></div>' +
+                    '<div><label class="text-xs font-bold text-[#D4AF37]/80">الأجر الكلي (ج.م)</label>' +
+                    '<input type="number" step="0.01" min="0" dir="ltr" value="' + recordedWage + '" class="trader-settle-' + prefix + '-wage-total w-full border border-[#D4AF37]/40 rounded-lg px-2 py-1 text-sm bg-slate-800/60 text-white font-bold" data-piece-id="' + escapeHtmlText(piece.id) + '" oninput="updateTraderSettlementSummary()"></div>' +
+                    '<div><label class="text-xs font-bold text-[#D4AF37]/80">الأجر الآن (ج.م)</label>' +
+                    '<input type="number" step="0.01" min="0" dir="ltr" value="' + wageNowValue + '" class="trader-settle-' + prefix + '-wage-now w-full border border-[#D4AF37]/40 rounded-lg px-2 py-1 text-sm bg-slate-800/60 text-white font-bold" data-piece-id="' + escapeHtmlText(piece.id) + '" oninput="updateTraderSettlementSummary()"></div>' +
                     '</div></div>';
             };
             const openPieces = traderPiecesList().filter(function (piece) { return piece && piece.traderId === trader.id && !piece.settlementId; });
             const goldPieces = openPieces.filter(function (piece) { return !isSilverPiece(piece); });
             const silverPieces = openPieces.filter(function (piece) { return isSilverPiece(piece); });
-            let htmlText = '<div><h5 class="text-xs font-black text-[#D4AF37] pb-1">قطع الذهب المفتوحة (مقاصة بين الاتجاهين في التسوية الواحدة جائزة)</h5><div class="space-y-2">' +
-                (goldPieces.length ? goldPieces.map(function (piece) { return pieceRow(piece, false); }).join('') : '<p class="text-[11px] font-bold text-white/60">لا توجد قطع ذهب مفتوحة مع هذا التاجر.</p>') + '</div></div>';
-            htmlText += '<div><h5 class="text-xs font-black text-[#D4AF37] pb-1">قطع الفضة المفتوحة — تُسوّى بكسر فضة وأجر منفصلين عن الذهب</h5><div class="space-y-2">' +
-                (silverPieces.length ? silverPieces.map(function (piece) { return pieceRow(piece, true); }).join('') : '<p class="text-[11px] font-bold text-white/60">لا توجد قطع فضة مفتوحة مع هذا التاجر.</p>') + '</div></div>';
+            const hasSilver = silverPieces.length > 0;
+            const silverSectionEl = document.getElementById('trader-settle-silver-section');
+            if (silverSectionEl) silverSectionEl.classList.toggle('hidden', !hasSilver);
+            else console.error('حاوية مدفوعات فضة التسوية (trader-settle-silver-section) غير موجودة');
+            let htmlText = '<div><h5 class="text-sm font-black text-[#D4AF37] pb-1">قطع الذهب</h5><div class="space-y-2">' +
+                (goldPieces.length ? goldPieces.map(function (piece) { return pieceRow(piece, false); }).join('') : '<p class="text-sm font-black text-white/70">لا توجد قطع ذهب مفتوحة</p>') + '</div></div>';
+            if (hasSilver) {
+                htmlText += '<div><h5 class="text-sm font-black text-[#D4AF37] pb-1">قطع الفضة</h5><div class="space-y-2">' +
+                    silverPieces.map(function (piece) { return pieceRow(piece, true); }).join('') + '</div></div>';
+            }
             wrap.innerHTML = htmlText;
             updateTraderSettlementAvailability();
         }
@@ -2114,21 +2156,22 @@
                 return text === '' ? 0n : GoldMath.parseScaledDecimal(text, 2, label);
             };
             const purityEl = document.getElementById('trader-settle-silver-purity');
+            const hasOpenSilver = traderHasOpenSilverExchange(trader.id);
             return {
                 trader: trader,
                 settlementDateISO: settlementDateISO,
                 goldLines: readLines('trader-settle-gold-check', 'trader-settle-gold-grams', 'trader-settle-gold-wage-total', 'trader-settle-gold-wage-now', false),
-                silverLines: readLines('trader-settle-silver-check', 'trader-settle-silver-grams', 'trader-settle-silver-wage-total', 'trader-settle-silver-wage-now', true),
+                silverLines: hasOpenSilver ? readLines('trader-settle-silver-check', 'trader-settle-silver-grams', 'trader-settle-silver-wage-total', 'trader-settle-silver-wage-now', true) : [],
                 goldPayments: {
                     scrap21Mg: gramsInputMg('trader-settle-scrap21', 'جرامات كسر عيار 21 المسددة'),
                     scrap18Mg: gramsInputMg('trader-settle-scrap18', 'جرامات كسر عيار 18 المسددة'),
                     cashPiastres: cashInputPiastres('trader-settle-cash-gold', 'النقدي المسدد في تسوية الذهب')
                 },
-                silverPayments: {
+                silverPayments: hasOpenSilver ? {
                     scrapSilverMg: gramsInputMg('trader-settle-scrap-silver', 'جرامات كسر الفضة المسددة'),
                     deliveredPurity: purityEl ? Number(purityEl.value) : 925,
                     cashPiastres: cashInputPiastres('trader-settle-cash-silver', 'النقدي المسدد في تسوية الفضة')
-                }
+                } : { scrapSilverMg: 0n, deliveredPurity: 925, cashPiastres: 0n }
             };
         }
 
@@ -2154,12 +2197,13 @@
                 const input = readTraderSettlementInputs();
                 const result = computeTraderSettlement(input.trader.id, input.goldLines, input.goldPayments, input.silverLines, input.silverPayments, input.settlementDateISO);
                 if (!input.goldLines.length && !input.silverLines.length) {
-                    summaryEl.textContent = 'اختر قطع التسوية من الذهب و/أو الفضة (بالمقاصة بين الاتجاهين)، أو حدد مقدارًا جزئيًا من قطعة، وحدد الأجر الكلي والأجر المسدد الآن لكل قطعة مختارة.';
+                    summaryEl.textContent = 'اختر القطع';
                     return;
                 }
                 const cashEffect = settlementCashEffect(result, input.goldPayments, input.silverPayments);
                 const cashWord = cashEffect.deltaPiastres > 0n ? 'يزيد الرصيد ' + GoldMath.formatPounds(cashEffect.deltaPiastres * GoldMath.MONEY_SCALE) + ' ج.م' : cashEffect.deltaPiastres < 0n ? 'يُنقص الرصيد ' + GoldMath.formatPounds(-cashEffect.deltaPiastres * GoldMath.MONEY_SCALE) + ' ج.م' : 'بلا أثر نقدي';
-                summaryEl.textContent = traderMetalSummaryText('الذهب', result.gold, '21') + ' | ' + traderMetalSummaryText('الفضة', result.silver, '999') + ' | رصيد النقدية بالمحل: ' + GoldMath.formatPounds(cashEffect.currentPiastres * GoldMath.MONEY_SCALE) + ' ج.م — أثر التسوية: ' + cashWord + ' — المشروع: ' + GoldMath.formatPounds(cashEffect.projectedPiastres * GoldMath.MONEY_SCALE) + ' ج.م' + (cashEffect.projectedPiastres < 0n ? ' ⛔ سيصبح الرصيد سالبًا ولن تُحفظ التسوية' : '') + (result.covered ? ' — جاهزة للحفظ بشرط كفاية رصيد الكسر بالمحل لأي كسر ندفعه نحن.' : '');
+                const hasSilver = traderHasOpenSilverExchange(input.trader.id);
+                summaryEl.textContent = traderMetalSummaryText('الذهب', result.gold, '21') + (hasSilver ? ' | ' + traderMetalSummaryText('الفضة', result.silver, '999') : '') + ' | رصيد النقدية بالمحل: ' + GoldMath.formatPounds(cashEffect.currentPiastres * GoldMath.MONEY_SCALE) + ' ج.م — أثر التسوية: ' + cashWord + ' — المشروع: ' + GoldMath.formatPounds(cashEffect.projectedPiastres * GoldMath.MONEY_SCALE) + ' ج.م' + (cashEffect.projectedPiastres < 0n ? ' ⛔ سيصبح الرصيد سالبًا ولن تُحفظ التسوية' : '') + (result.covered ? ' — جاهزة للحفظ' : '');
             } catch (error) {
                 console.error('تعذر حساب خلاصة التسوية الحالية:', error);
                 summaryEl.textContent = 'تعذر الحساب: ' + error.message;
@@ -2199,7 +2243,7 @@
                 const result = computeTraderSettlement(input.trader.id, input.goldLines, input.goldPayments, input.silverLines, input.silverPayments, input.settlementDateISO);
                 if (!result.covered) {
                     console.error('رُفض حفظ التسوية لعدم التطابق:', result.gold.differencePiastres.toString(), result.silver.differencePiastres.toString());
-                    alert('لا تُحفظ التسوية قبل تطابق المدفوعات مع صافي المديونية تمامًا للذهب والفضة معًا — راجع فروق الخلاصة (زيادة/نقصان) وعدّل الخليط.');
+                    alert('لا تُحفظ التسوية قبل تطابق المدفوعات مع صافي المديونية تمامًا — راجع فروق الخلاصة وعدّل الخليط.');
                     return;
                 }
                 if (result.gold.payer === 'me') {
@@ -2304,7 +2348,7 @@
                 closeModal('trader-settlement-modal');
                 persist();
                 console.info('تم حفظ تسوية تاجر مع الأثر المخزوني للكسر:', input.trader.name);
-                alert('تم حفظ التسوية بنجاح مع أثرها على رصيد الكسر بالمحل وما استُلم منه — القطع المسواة جزئيًا تبقى مفتوحة بالمتبقي، والمكتملة تخرج من العُهد المفتوحة إلى سجل التسويات.');
+                alert('تم حفظ التسوية');
             } catch (error) {
                 console.error('فشل حفظ تسوية التاجر:', error);
                 alert('تعذر حفظ التسوية: ' + error.message);
@@ -2339,10 +2383,98 @@
                 const settledWage = pieceSettledWagePiastres(piece);
                 const recordedWage = piece.wageAmount !== null && piece.wageAmount !== undefined && String(piece.wageAmount).trim() !== '' ? GoldMath.parseScaledDecimal(String(piece.wageAmount), 2, 'أجر قطعة تاجر') : settledWage;
                 const remainingWage = recordedWage - settledWage;
-                return '<p class="text-[11px] text-[#88742A] font-bold">سُدد جزئيًا — المتبقي: ' + GoldMath.formatGrams(remainingMg) + ' جم (' + (isSilver ? '999' : '21') + ')' + (remainingWage > 0n ? ' وأجر ' + GoldMath.formatPounds(remainingWage * GoldMath.MONEY_SCALE) + ' ج.م' : '') + '</p>';
+                return '<p class="text-sm sm:text-base text-[#88742A] font-black">سُدد جزئيًا — المتبقي: ' + GoldMath.formatGrams(remainingMg) + ' جم (' + (isSilver ? '999' : '21') + ')' + (remainingWage > 0n ? ' وأجر ' + GoldMath.formatPounds(remainingWage * GoldMath.MONEY_SCALE) + ' ج.م' : '') + '</p>';
             } catch (error) {
                 console.error('تعذر عرض متبقي قطعة تاجر مسددة جزئيًا:', piece && piece.name, error);
                 return '<p class="text-[11px] text-red-500 font-bold">متبقي القطعة غير صالح للعرض — راجع قيد القطعة</p>';
+            }
+        }
+
+        function traderPieceDetailLines(piece) {
+            const isSilver = isSilverPiece(piece);
+            const basis = isSilver ? '999' : '21';
+            const settledEquivMg = pieceSettledEquivMg(piece, isSilver);
+            const remainingEquivMg = pieceRemainingEquivMg(piece, isSilver);
+            const settledWagePiastres = pieceSettledWagePiastres(piece);
+            const lines = [];
+            lines.push('الجهة: ' + (piece.direction === 'given' ? 'أديت له' : 'أخذت منه'));
+            lines.push('التصنيف: ' + (piece.category || '—'));
+            lines.push(traderPieceMetaText(piece));
+            lines.push('الوزن الأصلي: ' + traderPieceWeightText(piece) + ' جرام');
+            if (piece.barcode) lines.push('الباركود: ' + piece.barcode);
+            lines.push(traderPieceWageText(piece));
+            try {
+                if (!isSilver && piece.price21Buy !== undefined && piece.price21Buy !== null && String(piece.price21Buy).trim() !== '') lines.push('شراء 21 يوم الأخذ: ' + GoldMath.plainPiastres(GoldMath.toPiastres(String(piece.price21Buy))) + ' ج.م/جم');
+            } catch (error) { console.error('سعر شراء 21 المحفوظ لقطعة تاجر غير صالح للعرض في البيان التفصيلي:', piece.name, error); }
+            try {
+                if (isSilver && piece.silverPrice999Buy !== undefined && piece.silverPrice999Buy !== null && String(piece.silverPrice999Buy).trim() !== '') lines.push('شراء فضة 999 يوم الأخذ: ' + GoldMath.plainPiastres(GoldMath.toPiastres(String(piece.silverPrice999Buy))) + ' ج.م/جم');
+            } catch (error) { console.error('سعر شراء فضة 999 المحفوظ لقطعة تاجر غير صالح للعرض في البيان التفصيلي:', piece.name, error); }
+            lines.push('المسدد من الجرامات: ' + GoldMath.formatGrams(settledEquivMg) + ' جم (' + basis + ')');
+            lines.push('المتبقي من الجرامات: ' + GoldMath.formatGrams(remainingEquivMg) + ' جم (' + basis + ')');
+            lines.push('الأجر المسدد: ' + GoldMath.plainPiastres(settledWagePiastres) + ' ج.م');
+            if (piece.wageAmount === undefined || piece.wageAmount === null || String(piece.wageAmount).trim() === '') {
+                lines.push('المتبقي من الأجر: غير محدد بعد');
+            } else {
+                try {
+                    const totalWagePiastres = GoldMath.parseScaledDecimal(String(piece.wageAmount), 2, 'أجر قطعة تاجر');
+                    const remainingWagePiastres = totalWagePiastres - settledWagePiastres;
+                    if (remainingWagePiastres < 0n) console.error('الأجر المسدد سابقًا أكبر من الكلي المسجل لقطعة تاجر في البيان التفصيلي، سيُعرض المتبقي صفرًا:', piece.name);
+                    lines.push('المتبقي من الأجر: ' + GoldMath.plainPiastres(remainingWagePiastres > 0n ? remainingWagePiastres : 0n) + ' ج.م');
+                } catch (error) { console.error('أجر قطعة تاجر محفوظ غير صالح للعرض في البيان التفصيلي:', piece.name, error); }
+            }
+            lines.push('الحالة: ' + (piece.settlementId ? 'مكتملة التسوية' : (settledEquivMg > 0n || settledWagePiastres > 0n ? 'مسددة جزئيًا' : 'مفتوحة')));
+            if (piece.createdAt) lines.push('التاريخ: ' + String(piece.createdAt).slice(0, 10));
+            return lines;
+        }
+
+        function showPieceDetail(title, lines) {
+            const titleEl = document.getElementById('piece-detail-title');
+            const bodyEl = document.getElementById('piece-detail-body');
+            if (!titleEl || !bodyEl) {
+                console.error('عناصر نافذة بيان القطعة (piece-detail-title/body) غير مكتملة');
+                return;
+            }
+            titleEl.textContent = title;
+            bodyEl.innerHTML = lines.length
+                ? lines.map(function (line) { return '<p class="text-base sm:text-lg font-black text-[#F1DC9A] leading-relaxed">' + escapeHtmlText(line) + '</p>'; }).join('')
+                : '<p class="text-base font-black text-[#F1DC9A]">—</p>';
+            document.getElementById('piece-detail-modal').classList.remove('hidden');
+        }
+
+        function openTraderPieceDetail(pieceId) {
+            try {
+                const piece = traderPiecesList().find(function (p) { return p && p.id === pieceId; });
+                if (!piece) throw new Error('قطعة التاجر المطلوب بيانها غير موجودة: ' + pieceId);
+                showPieceDetail(piece.name, traderPieceDetailLines(piece));
+                console.info('عُرض البيان التفصيلي لقطعة تاجر بالضغط المزدوج:', piece.name);
+            } catch (error) {
+                console.error('تعذر إظهار بيان قطعة التاجر:', pieceId, error);
+                alert('تعذر إظهار بيان القطعة: ' + error.message);
+            }
+        }
+
+        function openInventoryItemDetail(itemId) {
+            try {
+                const item = (store.inventory || []).find(function (i) { return i && i.id === itemId; });
+                if (!item) throw new Error('صنف المصوغات المطلوب بيانه غير موجود: ' + itemId);
+                const group = inventoryGroupOf(item);
+                const isSilverItem = group === 'silver' || group === 'silverScrap';
+                const lines = [];
+                lines.push('المجموعة: ' + inventoryGroupLabel(group));
+                lines.push(isSilverItem ? 'نقاوة الفضة: ' + item.karat : 'العيار: ' + item.karat);
+                lines.push('الوزن: ' + traderItemWeightText(item) + ' جرام');
+                if (item.laborPercent !== undefined && item.laborPercent !== null && item.laborPercent !== '') {
+                    lines.push('المصنعية: ' + item.laborPercent + '%' + (item.laborMinPercent ? ' (حد أدنى ' + item.laborMinPercent + '%)' : ''));
+                } else if (item.labor !== undefined && item.labor !== null && item.labor !== '') {
+                    lines.push('المصنعية: ' + item.labor + ' ج.م/جرام');
+                }
+                if (item.barcode) lines.push('الباركود: ' + item.barcode);
+                lines.push('الحالة: ' + (item.status || '—'));
+                showPieceDetail(item.name, lines);
+                console.info('عُرض البيان التفصيلي لصنف مصوغات بالضغط المزدوج:', item.name);
+            } catch (error) {
+                console.error('تعذر إظهار بيان صنف المصوغات:', itemId, error);
+                alert('تعذر إظهار بيان القطعة: ' + error.message);
             }
         }
 
@@ -2350,11 +2482,12 @@
             const listView = document.getElementById('trader-list-view');
             const page = document.getElementById('trader-account-page');
             const titleEl = document.getElementById('trader-account-title');
+            const netEl = document.getElementById('trader-account-net');
             const phoneEl = document.getElementById('trader-account-phone');
             const givenList = document.getElementById('trader-given-list');
             const takenList = document.getElementById('trader-taken-list');
             const settlementsList = document.getElementById('trader-settlements-list');
-            if (!listView || !page || !titleEl || !phoneEl || !givenList || !takenList || !settlementsList) {
+            if (!listView || !page || !titleEl || !netEl || !phoneEl || !givenList || !takenList || !settlementsList) {
                 console.error('عناصر صفحة حساب التاجر غير مكتملة في تبويب التجار');
                 return;
             }
@@ -2369,36 +2502,39 @@
             listView.classList.add('hidden');
             page.classList.remove('hidden');
             titleEl.textContent = 'حساب التاجر: ' + trader.name;
-            phoneEl.textContent = (trader.phone ? 'الهاتف: ' + trader.phone : 'بدون هاتف مسجل') + ' · صافي الفرق: ' + traderNetPositionText(trader.id);
+            netEl.textContent = traderNetPositionText(trader.id);
+            phoneEl.textContent = trader.phone ? 'الهاتف: ' + trader.phone : 'بدون هاتف مسجل';
 
             const pieces = traderPiecesList().filter(function (piece) { return piece && piece.traderId === trader.id && !piece.settlementId; });
             const given = pieces.filter(function (piece) { return piece.direction === 'given'; });
             const taken = pieces.filter(function (piece) { return piece.direction === 'taken'; });
 
             givenList.innerHTML = given.length ? given.map(function (piece) {
-                return '<div class="border border-slate-200 rounded-xl p-3 flex items-start justify-between gap-2 bg-slate-50">' +
+                return '<div class="border border-slate-200 rounded-xl p-3 flex items-start justify-between gap-2 bg-slate-50 cursor-pointer" ondblclick="openTraderPieceDetail(\'' + piece.id + '\')">' +
                     '<div class="min-w-0">' +
-                    '<p class="font-black text-slate-800 text-sm truncate">' + escapeHtmlText(piece.name) + '</p>' +
-                    '<p class="text-[11px] text-slate-500 font-bold">' + escapeHtmlText(traderPieceMetaText(piece)) + ' · الوزن: ' + escapeHtmlText(traderPieceWeightText(piece)) + ' جرام</p>' +
-                    (piece.barcode ? '<p class="text-[11px] text-slate-400">الباركود: <span dir="ltr" class="font-bold">' + escapeHtmlText(piece.barcode) + '</span></p>' : '') +
-                    '<p class="text-[11px] text-slate-400">خرجت من المصوغات بالمحل وهي عند التاجر الآن</p>' + pieceRemainingText(piece) +
+                    '<p class="font-black text-slate-900 text-base sm:text-lg">' + escapeHtmlText(piece.name) + '</p>' +
+                    '<p class="text-sm sm:text-base text-slate-800 font-black">' + escapeHtmlText(traderPieceMetaText(piece)) + ' · الوزن: ' + escapeHtmlText(traderPieceWeightText(piece)) + ' جرام</p>' +
+                    '<p class="text-sm sm:text-base text-slate-800 font-black">' + escapeHtmlText(traderPieceWageText(piece)) + '</p>' +
+                    (piece.barcode ? '<p class="text-sm text-slate-700 font-bold">الباركود: <span dir="ltr" class="font-black">' + escapeHtmlText(piece.barcode) + '</span></p>' : '') +
+                    pieceRemainingText(piece) +
                     '</div>' +
-                    '<button type="button" onclick="returnTraderPiece(\'' + piece.id + '\')" class="btn-3d px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap">ارجاع</button>' +
+                    '<button type="button" onclick="returnTraderPiece(\'' + piece.id + '\')" ondblclick="event.stopPropagation()" class="btn-3d px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap">ارجاع</button>' +
                     '</div>';
-            }).join('') : '<p class="py-6 text-center text-slate-400 text-sm font-bold border border-dashed border-slate-200 rounded-xl">لا توجد قطع معطاة لهذا التاجر بعد — اضغط «أديت له» لاختيار قطعة من المصوغات بالمحل</p>';
+            }).join('') : '<p class="py-6 text-center text-slate-400 text-sm font-bold border border-dashed border-slate-200 rounded-xl">لا توجد قطع</p>';
 
             takenList.innerHTML = taken.length ? taken.map(function (piece) {
-                return '<div class="border border-slate-200 rounded-xl p-3 flex items-start justify-between gap-2 bg-slate-50">' +
+                return '<div class="border border-slate-200 rounded-xl p-3 flex items-start justify-between gap-2 bg-slate-50 cursor-pointer" ondblclick="openTraderPieceDetail(\'' + piece.id + '\')">' +
                     '<div class="min-w-0">' +
-                    '<p class="font-black text-slate-800 text-sm truncate">' + escapeHtmlText(piece.name) + '</p>' +
-                    '<p class="text-[11px] text-slate-500 font-bold">' + escapeHtmlText(traderPieceMetaText(piece)) + ' · الوزن: ' + escapeHtmlText(traderPieceWeightText(piece)) + ' جرام</p>' +
-                    '<p class="text-[11px] text-slate-500 font-bold">' + escapeHtmlText(traderPieceWageText(piece)) + '</p>' + pieceRemainingText(piece) +
+                    '<p class="font-black text-slate-900 text-base sm:text-lg">' + escapeHtmlText(piece.name) + '</p>' +
+                    '<p class="text-sm sm:text-base text-slate-800 font-black">' + escapeHtmlText(traderPieceMetaText(piece)) + ' · الوزن: ' + escapeHtmlText(traderPieceWeightText(piece)) + ' جرام</p>' +
+                    '<p class="text-sm sm:text-base text-slate-800 font-black">' + escapeHtmlText(traderPieceWageText(piece)) + '</p>' +
+                    pieceRemainingText(piece) +
                     '</div>' +
                     '<div class="flex gap-1 whitespace-nowrap">' +
-                    '<button type="button" onclick="openTraderTakenModal(\'' + piece.id + '\')" class="btn-3d-secondary bg-slate-700 text-[#D4AF37] px-3 py-1.5 rounded-lg text-xs font-bold">تعديل</button>' +
-                    '<button type="button" onclick="returnTraderPiece(\'' + piece.id + '\')" class="btn-3d px-3 py-1.5 rounded-lg text-xs font-bold">ارجاع</button>' +
+                    '<button type="button" onclick="openTraderTakenModal(\'' + piece.id + '\')" ondblclick="event.stopPropagation()" class="btn-3d-secondary bg-slate-700 text-[#D4AF37] px-3 py-1.5 rounded-lg text-xs font-bold">تعديل</button>' +
+                    '<button type="button" onclick="returnTraderPiece(\'' + piece.id + '\')" ondblclick="event.stopPropagation()" class="btn-3d px-3 py-1.5 rounded-lg text-xs font-bold">ارجاع</button>' +
                     '</div></div>';
-            }).join('') : '<p class="py-6 text-center text-slate-400 text-sm font-bold border border-dashed border-slate-200 rounded-xl">لا توجد قطع مأخوذة من هذا التاجر بعد — اضغط «أخذت منه» لتسجيل قطعة يدويًا</p>';
+            }).join('') : '<p class="py-6 text-center text-slate-400 text-sm font-bold border border-dashed border-slate-200 rounded-xl">لا توجد قطع</p>';
 
             const settlements = (Array.isArray(store.traderSettlements) ? store.traderSettlements : []).filter(function (record) { return record && record.traderId === trader.id; });
             settlementsList.innerHTML = settlements.length ? settlements.map(function (record) {
@@ -2410,10 +2546,10 @@
                         ? 'تسوية بمقاصة — دفعنا للتاجر الصافي'
                         : 'تسوية بمقاصة كاملة';
                 return '<div class="border border-slate-200 rounded-xl p-3 bg-slate-50 space-y-1">' +
-                    '<div class="flex items-start justify-between gap-2"><p class="font-black text-slate-800 text-sm">' + escapeHtmlText(titleText) + '</p>' +
-                    '<span class="text-[11px] text-slate-400 font-bold whitespace-nowrap">' + escapeHtmlText(record.settlementDate || '') + '</span></div>' +
-                    '<p class="text-[11px] text-slate-500 font-bold">القطع: ' + escapeHtmlText(pieceNames || '—') + '</p>' +
-                    '<p class="text-[11px] text-slate-500 font-bold">سُدد بخليط: ' + escapeHtmlText(traderSettlementPaymentText(record)) + '</p>' +
+                    '<div class="flex items-start justify-between gap-2"><p class="font-black text-slate-900 text-base">' + escapeHtmlText(titleText) + '</p>' +
+                    '<span class="text-xs text-slate-500 font-black whitespace-nowrap">' + escapeHtmlText(record.settlementDate || '') + '</span></div>' +
+                    '<p class="text-sm sm:text-base text-slate-800 font-black">القطع: ' + escapeHtmlText(pieceNames || '—') + '</p>' +
+                    '<p class="text-sm sm:text-base text-slate-800 font-black">سُدد: ' + escapeHtmlText(traderSettlementPaymentText(record)) + '</p>' +
                     '</div>';
             }).join('') : '<p class="py-6 text-center text-slate-400 text-sm font-bold border border-dashed border-slate-200 rounded-xl">لا توجد تسويات محفوظة مع هذا التاجر بعد</p>';
         }
@@ -2487,11 +2623,12 @@
                     if (!groupItems.length) return '';
                     const rows = groupItems.map(function (item) {
                         const selected = traderPickerSelectedId === item.id;
-                        const meta = inventoryGroupOf(item) === 'silver' ? 'فضة' : 'عيار ' + item.karat;
-                        return '<button type="button" onclick="selectTraderPickerItem(\'' + item.id + '\')" class="w-full text-right border rounded-xl p-3 flex items-start justify-between gap-2 transition ' + (selected ? 'border-2 border-[#D4AF37] bg-[#D4AF37]/20 text-white' : 'border-slate-300/40 bg-slate-900/30 text-[#D4AF37] hover:border-[#D4AF37]') + '">' +
-                            '<span class="min-w-0"><span class="block font-black text-sm truncate">' + escapeHtmlText(item.name) + '</span>' +
-                            '<span class="block text-[11px] opacity-80 font-bold">' + escapeHtmlText(meta) + ' · الوزن: ' + escapeHtmlText(traderItemWeightText(item)) + ' جرام' + (item.barcode ? ' · الباركود: <span dir="ltr">' + escapeHtmlText(item.barcode) + '</span>' : '') + '</span></span>' +
-                            '<span class="text-[11px] font-black whitespace-nowrap">' + (selected ? '✓ مختارة' : 'اختيار') + '</span></button>';
+                        const itemGroup = inventoryGroupOf(item);
+                        const meta = (itemGroup === 'silver' || itemGroup === 'silverScrap') ? inventoryGroupLabel(itemGroup) + ' نقاوة ' + item.karat : 'عيار ' + item.karat;
+                        return '<button type="button" onclick="selectTraderPickerItem(\'' + item.id + '\')" ondblclick="openInventoryItemDetail(\'' + item.id + '\')" class="w-full text-right border rounded-xl p-3 flex items-start justify-between gap-2 transition ' + (selected ? 'border-2 border-[#D4AF37] bg-[#D4AF37]/20 text-white' : 'border-slate-300/40 bg-slate-900/30 text-[#D4AF37] hover:border-[#D4AF37]') + '">' +
+                            '<span class="min-w-0"><span class="block font-black text-base sm:text-lg text-white">' + escapeHtmlText(item.name) + '</span>' +
+                            '<span class="block text-sm sm:text-base opacity-95 font-black">' + escapeHtmlText(meta) + ' · الوزن: ' + escapeHtmlText(traderItemWeightText(item)) + ' جرام' + (item.barcode ? ' · الباركود: <span dir="ltr">' + escapeHtmlText(item.barcode) + '</span>' : '') + '</span></span>' +
+                            '<span class="text-xs font-black whitespace-nowrap">' + (selected ? '✓ مختارة' : 'اختيار') + '</span></button>';
                     }).join('');
                     return '<details open class="border border-[#D4AF37]/40 rounded-xl bg-slate-900/30"><summary class="px-3 py-2 font-black text-sm text-[#D4AF37] cursor-pointer">' + escapeHtmlText(group.label) + ' (' + groupItems.length + ')</summary><div class="p-2 space-y-2">' + rows + '</div></details>';
                 }).join('');
@@ -2504,8 +2641,8 @@
             }
             confirmBtn.disabled = !selectedItem;
             summaryEl.textContent = selectedItem
-                ? 'القطعة المختارة: ' + selectedItem.name + ' — ' + (inventoryGroupOf(selectedItem) === 'silver' ? 'فضة' : 'عيار ' + selectedItem.karat) + ' · الوزن: ' + traderItemWeightText(selectedItem) + ' جرام. اضغط «إعطاء القطعة للتاجر» لنقلها إلى الجانب الأيمن من صفحة التاجر.'
-                : 'لم تُختر قطعة بعد — اضغط على أي صنف في القائمة ثم اضغط «إعطاء القطعة للتاجر».';
+                ? 'القطعة المختارة: ' + selectedItem.name + ' — ' + ((inventoryGroupOf(selectedItem) === 'silver' || inventoryGroupOf(selectedItem) === 'silverScrap') ? inventoryGroupLabel(inventoryGroupOf(selectedItem)) + ' نقاوة ' + selectedItem.karat : 'عيار ' + selectedItem.karat) + ' · الوزن: ' + traderItemWeightText(selectedItem) + ' جرام'
+                : 'لم تُختر قطعة بعد';
         }
 
         function onTraderItemSearchKeydown(event) {
@@ -2880,9 +3017,9 @@
                     ? escapeHtmlText(item.laborPercent) + '%' + (item.laborMinPercent ? ' (حد أدنى ' + escapeHtmlText(item.laborMinPercent) + '%)' : '')
                     : escapeHtmlText(item.labor) + ' ج.م/جرام';
                 const sellButton = item.status === 'متاح' && !isSilver
-                    ? '<button onclick="sellInventoryItem(\'' + item.id + '\')" class="btn-3d px-3 py-1.5 rounded-lg text-xs font-bold">بيع</button>'
+                    ? '<button onclick="sellInventoryItem(\'' + item.id + '\')" ondblclick="event.stopPropagation()" class="btn-3d px-3 py-1.5 rounded-lg text-xs font-bold">بيع</button>'
                     : '';
-                return '<div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">' +
+                return '<div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden cursor-pointer" ondblclick="openInventoryItemDetail(\'' + item.id + '\')">' +
                     photoHtml +
                     '<div class="p-4 space-y-2">' +
                     '<div class="flex justify-between items-start gap-2">' +
@@ -2897,8 +3034,8 @@
                     '<p>الحالة: <span class="font-bold text-slate-700">' + escapeHtmlText(item.status) + '</span></p>' +
                     '</div>' +
                     '<div class="flex gap-2 pt-1">' + sellButton +
-                    '<button onclick="openBarcodePrint(\'' + item.id + '\')" class="btn-3d-secondary bg-slate-700 text-[#D4AF37] px-3 py-1.5 rounded-lg text-xs font-bold">🖨️ طباعة الباركود</button>' +
-                    '<button onclick="deleteInventoryItem(\'' + item.id + '\')" class="btn-3d-secondary bg-slate-700 text-[#D4AF37] px-3 py-1.5 rounded-lg text-xs font-bold">حذف</button>' +
+                    '<button onclick="openBarcodePrint(\'' + item.id + '\')" ondblclick="event.stopPropagation()" class="btn-3d-secondary bg-slate-700 text-[#D4AF37] px-3 py-1.5 rounded-lg text-xs font-bold">🖨️ طباعة الباركود</button>' +
+                    '<button onclick="deleteInventoryItem(\'' + item.id + '\')" ondblclick="event.stopPropagation()" class="btn-3d-secondary bg-slate-700 text-[#D4AF37] px-3 py-1.5 rounded-lg text-xs font-bold">حذف</button>' +
                     '</div></div></div>';
             }).join('') : '<div class="col-span-full py-10 text-center text-slate-400 bg-white rounded-2xl border border-slate-200">لا توجد أصناف في هذه المجموعة بعد — أضف صنفًا من زرار الإضافة بالأعلى</div>';
         }
@@ -4541,8 +4678,8 @@
             }).join('');
             const has999 = current['999'] && current['999'].buy;
             noteEl.textContent = has999
-                ? 'سعر شراء فضة 999 الحالي: ' + current['999'].buy + ' ج.م/جرام — هو أساس تقييم أي جزء نقدي في تسويات الفضة (يوم الأخذ أو يوم التسوية حسب الموضع)، والبرنامج يحوّل جرامات كل نقاوة لمعادل 999.'
-                : 'لم يُدخل سعر شراء فضة 999 بعد — تسوية قطع الفضة تحتاج سعر شراء نقاوة 999 مدخلًا هنا أولًا.';
+                ? 'شراء 999: ' + current['999'].buy + ' ج.م/جم'
+                : 'شراء 999: غير مدخل';
         }
 
         function saveSilverPrices() {
