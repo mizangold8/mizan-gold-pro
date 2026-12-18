@@ -109,13 +109,34 @@
         return (neg ? '-' : '') + groupThousands(pounds.toString()) + '.' + rem.toString().padStart(2, '0');
     }
 
+    // الدالة الوحيدة لعرض أي مبلغ مالي: قرشين عشريين بتقريب نصف لأعلى (بعيدًا عن الصفر)،
+    // وتقبل أرقامًا أو نصوصًا (بما فيها القديمة بثلاث خانات) وتقرّبها لقرشين.
+    function formatMoney(value) {
+        var raw = (value === null || value === undefined) ? '' : String(value).replace(/,/g, '').trim();
+        if (raw === '') raw = '0';
+        var m = /^(-?)(\d+)(?:\.(\d+))?$/.exec(raw);
+        if (!m) {
+            throw new Error('قيمة مالية غير صالحة للتنسيق: ' + raw);
+        }
+        var digits = 6;
+        var frac = (m[3] || '').slice(0, digits);
+        var scaled = BigInt(m[2]) * (10n ** BigInt(digits)) + BigInt((frac + '0'.repeat(digits)).slice(0, digits));
+        if (m[1] === '-') scaled = -scaled;
+        var piastres = divRoundHalfUp(scaled, 10n ** BigInt(digits - 2));
+        var neg = piastres < 0n;
+        var abs = neg ? -piastres : piastres;
+        return (neg ? '-' : '') + groupThousands((abs / 100n).toString()) + '.' + (abs % 100n).toString().padStart(2, '0');
+    }
+
+    // الوزن كمان بخانتين عشريتين بنفس تقريب المبالغ (نصف لأعلى)، والجزء الصحيح مفتوح بلا حد.
     function formatGrams(weightMg) {
         if (typeof weightMg !== 'bigint') {
             throw new Error('تنسيق الجرامات يتطلب عدد مليجرامات صحيحًا (BigInt)');
         }
-        var neg = weightMg < 0n;
-        var abs = neg ? -weightMg : weightMg;
-        return (neg ? '-' : '') + (abs / 1000n).toString() + '.' + (abs % 1000n).toString().padStart(3, '0');
+        var centigrams = divRoundHalfUp(weightMg, 10n);
+        var neg = centigrams < 0n;
+        var abs = neg ? -centigrams : centigrams;
+        return (neg ? '-' : '') + groupThousands((abs / 100n).toString()) + '.' + (abs % 100n).toString().padStart(2, '0');
     }
 
     // نسبة المصنعية للعرض فقط: المصنعية ÷ قيمة الذهب × 100، بخانتين عشريتين.
@@ -378,6 +399,7 @@
         invoiceRow: invoiceRow,
         divRoundHalfUp: divRoundHalfUp,
         formatPounds: formatPounds,
+        formatMoney: formatMoney,
         formatGrams: formatGrams,
         formatPercent: formatPercent,
         piastresFromExternalPrice: piastresFromExternalPrice,

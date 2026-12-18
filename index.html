@@ -987,7 +987,7 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
     <script src="supabase-config.js?v=4"></script>
     <script src="supabase-db.js?v=6"></script>
-    <script src="gold-math.js?v=7"></script>
+    <script src="gold-math.js?v=8"></script>
     <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
     <script>
         const STORE_KEY = 'mizan_pro_final_v3';
@@ -1663,7 +1663,7 @@
             });
             const invoicesHtml = data.invoices.map(function (t) {
                 const shortId = String(t.id || '').slice(0, 8);
-                return row(QUICK_ICON_RECEIPT, (t.type || 'فاتورة') + ' #' + shortId, (t.account || '') + ' — ' + (t.cash || '0') + ' ج.م — ' + (t.date || ''), "openQuickSearchInvoice('" + escapeHtmlText(t.id) + "')");
+                return row(QUICK_ICON_RECEIPT, (t.type || 'فاتورة') + ' #' + shortId, (t.account || '') + ' — ' + moneyText(t.cash || '0') + ' ج.م — ' + (t.date || ''), "openQuickSearchInvoice('" + escapeHtmlText(t.id) + "')");
             });
             const itemsHtml = data.items.map(function (i) {
                 return row(QUICK_ICON_BOX, i.name, 'عيار ' + i.karat + ' — ' + i.weight + ' جم' + (i.barcode ? ' — ' + i.barcode : ''), "openQuickSearchItem('" + escapeHtmlText(i.id) + "')");
@@ -1864,17 +1864,17 @@
             coin = goldTotals.coin;
             scrap = goldTotals.scrap;
 
-            document.getElementById('dash-cash').innerText = cash.toLocaleString() + ' ج.م';
-            document.getElementById('dash-money-cash').innerText = moneyCash.toLocaleString() + ' ج.م';
-            document.getElementById('dash-wallet').innerText = walletTotal.toLocaleString() + ' ج.م';
-            document.getElementById('dash-bank').innerText = bankTotal.toLocaleString() + ' ج.م';
-            document.getElementById('dash-bullion').innerText = bullion.toFixed(3) + ' جرام';
-            document.getElementById('dash-silver').innerText = goldTotals.silver.toFixed(3) + ' جرام';
-            document.getElementById('dash-coin').innerText = coin.toFixed(3) + ' جرام';
-            document.getElementById('dash-jewelry-18').innerText = goldTotals.jewelryByKarat['18'].toFixed(3) + ' جرام';
-            document.getElementById('dash-jewelry-21').innerText = goldTotals.jewelryByKarat['21'].toFixed(3) + ' جرام';
-            document.getElementById('dash-jewelry-14').innerText = goldTotals.jewelryByKarat['14'].toFixed(3) + ' جرام';
-            document.getElementById('dash-scrap').innerText = scrap.toFixed(3) + ' جرام';
+            document.getElementById('dash-cash').innerText = moneyText(cash) + ' ج.م';
+            document.getElementById('dash-money-cash').innerText = moneyText(moneyCash) + ' ج.م';
+            document.getElementById('dash-wallet').innerText = moneyText(walletTotal) + ' ج.م';
+            document.getElementById('dash-bank').innerText = moneyText(bankTotal) + ' ج.م';
+            document.getElementById('dash-bullion').innerText = gramsText(bullion) + ' جرام';
+            document.getElementById('dash-silver').innerText = gramsText(goldTotals.silver) + ' جرام';
+            document.getElementById('dash-coin').innerText = gramsText(coin) + ' جرام';
+            document.getElementById('dash-jewelry-18').innerText = gramsText(goldTotals.jewelryByKarat['18']) + ' جرام';
+            document.getElementById('dash-jewelry-21').innerText = gramsText(goldTotals.jewelryByKarat['21']) + ' جرام';
+            document.getElementById('dash-jewelry-14').innerText = gramsText(goldTotals.jewelryByKarat['14']) + ' جرام';
+            document.getElementById('dash-scrap').innerText = gramsText(scrap) + ' جرام';
 
             renderDashboardGoldByKarat();
             renderDashboardDayTables();
@@ -1903,14 +1903,14 @@
                 total += byKarat[karat];
                 const el = document.getElementById('dash-gold-' + karat);
                 if (!el) { console.error('عنصر رصيد الذهب عيار ' + karat + ' غير موجود في اللوحة'); return; }
-                el.innerText = byKarat[karat].toFixed(3);
+                el.innerText = gramsText(byKarat[karat]);
             });
             const totalEl = document.getElementById('dash-gold-total');
-            if (totalEl) totalEl.innerText = total.toFixed(3) + ' جرام';
+            if (totalEl) totalEl.innerText = gramsText(total) + ' جرام';
             const note = document.getElementById('dash-gold-note');
             if (note) {
                 const silverTotal = computeAvailableGoldTotals().silver;
-                note.textContent = 'من قطع المصوغات المتاحة بالمحل — الفضة (سبائك) ' + silverTotal.toFixed(3) + ' جرام';
+                note.textContent = 'من قطع المصوغات المتاحة بالمحل — الفضة (سبائك) ' + gramsText(silverTotal) + ' جرام';
             }
         }
 
@@ -1954,10 +1954,10 @@
                 totalGrams += parsed.grams;
                 totalValue += value;
                 return '<tr><td>' + (parsed.karat ? 'عيار ' + parsed.karat : '—') + '</td>' +
-                    '<td>' + parsed.grams.toFixed(3) + '</td>' +
+                    '<td>' + gramsText(parsed.grams) + '</td>' +
                     '<td>' + value.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '</td></tr>';
             }).join('') : '<tr><td colspan="3" class="dash-empty">لا توجد حركات اليوم</td></tr>';
-            gramsEl.innerText = totalGrams.toFixed(3);
+            gramsEl.innerText = gramsText(totalGrams);
             valueEl.innerText = totalValue.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
             if (countEl) countEl.innerText = rows.length + ' حركة';
         }
@@ -2072,6 +2072,21 @@
         let traderBarcodeScanTimer = null;
 
         // تطبيع البحث الحر: الهمزات وأشكال الياء والألف المقصورة والتاء المربوطة والتشكيل والتطويل والأرقام العربية لا تؤثر في المطابقة.
+        // عرض الأوزان: نفس دالة التقريب (خانتان عشريتان نصف لأعلى).
+        function gramsText(value) {
+            return moneyText(value);
+        }
+
+        // عرض المبالغ المالية: دالة واحدة للبرنامج كله — قرشين عشريين بتقريب نصف لأعلى.
+        function moneyText(value) {
+            try {
+                return GoldMath.formatMoney(value);
+            } catch (error) {
+                console.error('تعذر تنسيق قيمة مالية للعرض:', value, error);
+                return '—';
+            }
+        }
+
         function normalizeArabicSearchText(value) {
             let text = String(value === undefined || value === null ? '' : value);
             text = text.replace(/[\u064B-\u065F\u0670]/g, '');
@@ -4879,7 +4894,7 @@
                 store.transactions.unshift(tx);
                 persist();
                 closeTransactionModal();
-                alert('تم تسجيل حركة «' + txType + '» على حساب «' + accountName + '» بمبلغ ' + tx.cash + ' ج.م.');
+                alert('تم تسجيل حركة «' + txType + '» على حساب «' + accountName + '» بمبلغ ' + moneyText(tx.cash) + ' ج.م.');
             } catch (error) {
                 console.error('فشل تسجيل الحركة اليومية:', error);
                 alert('تعذّر تسجيل الحركة: ' + error.message);
