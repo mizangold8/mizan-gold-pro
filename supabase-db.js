@@ -5,7 +5,8 @@
     'use strict';
 
     let client = null;
-    // معرّف المحل الفعلي: يُقرأ من بروفايل المستخدم الداخل (mg_profiles.store_id)، والرجوع للمحل الافتراضي عند غيابه.
+    // معرّف المحل الفعلي: من بروفايل المستخدم الداخل (mg_profiles.store_id)، وإن غاب (مالك البرنامج مثلًا) من جدول المحلات،
+    // والرجوع للمحل الافتراضي في آخر الحالات.
     let activeStoreId = null;
     // التحميل بالصفحات: لا يوجد أي حد أقصى صامت لعدد الحركات، وأي قراءة جزئية لا تُبنى عليها أي عملية حذف سحابي.
     const PAGE_SIZE = 500;
@@ -76,18 +77,64 @@
         return plainFromPiastres(window.GoldMath.divRoundHalfUp(scaled, window.GoldMath.MONEY_SCALE));
     }
 
+    // مهلة شبكة حقيقية: أي طلب لـSupabase يتقطع بعد 25 ثانية بدل ما يعلّق الشاشة في «جارٍ التحقق».
+    const NETWORK_TIMEOUT_MS = 25000;
+    function fetchWithTimeout(input, init) {
+        try {
+            const controller = new AbortController();
+            const timer = setTimeout(function () { controller.abort(); }, NETWORK_TIMEOUT_MS);
+            const options = Object.assign({}, init || {}, { signal: controller.signal });
+            return window.fetch(input, options).then(function (response) {
+                clearTimeout(timer);
+                return response;
+            }, function (error) {
+                clearTimeout(timer);
+                throw error;
+            });
+        } catch (error) {
+            return Promise.reject(error);
+        }
+    }
+
     function createClientOnce() {
         if (!cfg()) throw new Error('إعدادات Supabase غير موجودة (ملف supabase-config.js غير محمّل)');
         if (!window.supabase || typeof window.supabase.createClient !== 'function') {
             throw new Error('مكتبة Supabase JS غير محمّلة من CDN');
         }
-        if (!client) client = window.supabase.createClient(cfg().url, cfg().anonKey);
+        if (!client) client = window.supabase.createClient(cfg().url, cfg().anonKey, { global: { fetch: fetchWithTimeout } });
         return client;
     }
 
+    // مصدر محل المستخدم: profile (من بروفايله) أو stores (من جدول المحلات) أو default (المحل الافتراضي).
+    let storeSource = 'default';
+
     // محل المستخدم الداخل من بروفايله في mg_profiles — لا محل ثابت مشترك بين كل المحلات.
+    // مالك البرنامج (program_owner) قيد mg_profiles_check بيمنع إن يكون له store_id، فمحله بيتحدد من جدول المحلات:
+    // المحل الافتراضي إن كان موجودًا، وإلا أقدم محل مسجَّل — من غير الاعتماد على profiles.store_id.
+    async function resolveStoreFromStores(c) {
+        const { data, error } = await c
+            .from(cfg().tables.stores)
+            .select('id,name,created_at')
+            .order('created_at', { ascending: true })
+            .limit(5);
+        if (error) {
+            console.error('تعذّر قراءة جدول المحلات لتحديد محل الحساب — سيُستخدم المحل الافتراضي:', error);
+            return null;
+        }
+        const list = (Array.isArray(data) ? data : (data ? [data] : [])).filter(function (row) { return row && isUuid(row.id); });
+        if (!list.length) {
+            console.warn('جدول المحلات فاضي — سيُستخدم المحل الافتراضي:', cfg().defaultStoreId);
+            return null;
+        }
+        const preferred = list.filter(function (row) { return row.id === cfg().defaultStoreId; })[0];
+        const chosen = preferred || list[0];
+        console.info('البروفايل بدون store_id — تم تحديد المحل من جدول المحلات:', chosen.name, '| store_id:', chosen.id);
+        return chosen.id;
+    }
+
     async function resolveStoreId(c) {
         activeStoreId = null;
+        storeSource = 'default';
         let userId = null;
         try {
             const sessionRes = await c.auth.getSession();
@@ -100,18 +147,27 @@
         if (!userId) return null;
         const { data: profile, error } = await c
             .from(cfg().tables.profiles)
-            .select('store_id')
+            .select('store_id,role')
             .eq('id', userId)
             .maybeSingle();
         if (error) {
-            console.error('تعذّر قراءة بروفايل المستخدم لتحديد المحل — سيُستخدم المحل الافتراضي:', error);
-            return null;
+            console.error('تعذّر قراءة بروفايل المستخدم لتحديد المحل — سيُجرَّب جدول المحلات:', error);
+            const fromStores = await resolveStoreFromStores(c);
+            if (fromStores) { activeStoreId = fromStores; storeSource = 'stores'; }
+            return activeStoreId;
         }
-        if (!profile || !isUuid(profile.store_id)) {
-            console.warn('لا يوجد store_id صالح في بروفايل المستخدم — سيُستخدم المحل الافتراضي:', cfg().defaultStoreId);
-            return null;
+        if (profile && isUuid(profile.store_id)) {
+            activeStoreId = profile.store_id;
+            storeSource = 'profile';
+            return activeStoreId;
         }
-        activeStoreId = profile.store_id;
+        if (!profile) {
+            console.warn('لا يوجد بروفايل للمستخدم الداخل — سيُجرَّب جدول المحلات:', userId);
+        } else {
+            console.warn('البروفايل (' + String(profile.role || 'بدون دور') + ') بدون store_id صالح — سيُجرَّب جدول المحلات');
+        }
+        const fromStores = await resolveStoreFromStores(c);
+        if (fromStores) { activeStoreId = fromStores; storeSource = 'stores'; }
         return activeStoreId;
     }
 
@@ -145,7 +201,7 @@
             } catch (sessionError) {
                 console.error('تعذّر قراءة جلسة تسجيل الدخول:', sessionError);
             }
-            window.MIZAN_SUPABASE_STATUS = { ok: true, store: storeRow, storeId: storeId(), user: userEmail, checkedAt: new Date().toISOString() };
+            window.MIZAN_SUPABASE_STATUS = { ok: true, store: storeRow, storeId: storeId(), storeSource: storeSource, user: userEmail, checkedAt: new Date().toISOString() };
             console.info('تم الاتصال بـ Supabase بنجاح — المحل:', storeRow.name, '| store_id:', storeId());
             return window.MIZAN_SUPABASE_STATUS;
         } catch (error) {
@@ -176,9 +232,18 @@
         }
     }
 
+    // جداول ممنوع الحذف منها نهائيًا من البرنامج: حسابات الدخول والمحلات والأجهزة.
+    // الحماية في القاعدة نفسها (revoke delete + مفيش سياسة DELETE على mg_profiles)، وده حاجز تاني في الكود.
+    const PROTECTED_TABLES = ['mg_profiles', 'mg_stores', 'mg_devices'];
+
     // حذف سحابي مباشر لسجلات محددة بمعرفاتها فقط (لا مقارنة قوائم، ولا حذف مبني على قراءة جزئية).
     async function deleteRows(table, ids) {
         try {
+            if (PROTECTED_TABLES.indexOf(String(table)) !== -1) {
+                const blocked = 'ممنوع الحذف من جدول محمي: ' + table + ' — حسابات الدخول والمحلات والأجهزة مش بتتمسح من البرنامج.';
+                console.error(blocked);
+                return { ok: false, error: blocked, blocked: true };
+            }
             await ensureReady();
             const clean = (Array.isArray(ids) ? ids : [ids]).filter(isUuid);
             if (!clean.length) return { ok: true, deleted: 0 };
@@ -633,6 +698,7 @@
         if (window.MIZAN_SUPABASE_STATUS) {
             window.MIZAN_SUPABASE_STATUS.user = data && data.user ? data.user.email : null;
             window.MIZAN_SUPABASE_STATUS.storeId = storeId();
+            window.MIZAN_SUPABASE_STATUS.storeSource = storeSource;
         }
         if (previousStore !== storeId()) console.info('تغيّر محل المستخدم بعد تسجيل الدخول:', previousStore, '→', storeId());
         return data;
@@ -820,6 +886,7 @@
         diagnose: diagnose,
         loadAll: loadAll,
         getStoreId: function () { return storeId(); },
+        getStoreSource: function () { return storeSource; },
         deleteRows: deleteRows,
         insertInvoiceItems: insertInvoiceItems,
         signIn: signIn,
