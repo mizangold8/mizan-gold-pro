@@ -92,8 +92,9 @@
         return (2n * num + den) / (2n * den);
     }
 
-    function groupThousands(intPart) {
-        return intPart.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    // بلا فاصلة ألفية: الأرقام تُعرض متصلة (51001.00 مش 51,001.00) — طلب أدل.
+    function plainInteger(intPart) {
+        return intPart;
     }
 
     // التدوير النهائي الوحيد: لأقرب قرش بنصف لأعلى، ثم التنسيق للعرض فقط.
@@ -106,7 +107,7 @@
         var abs = neg ? -piastres : piastres;
         var pounds = abs / 100n;
         var rem = abs % 100n;
-        return (neg ? '-' : '') + groupThousands(pounds.toString()) + '.' + rem.toString().padStart(2, '0');
+        return (neg ? '-' : '') + plainInteger(pounds.toString()) + '.' + rem.toString().padStart(2, '0');
     }
 
     // الدالة الوحيدة لعرض أي مبلغ مالي: قرشين عشريين بتقريب نصف لأعلى (بعيدًا عن الصفر)،
@@ -125,7 +126,7 @@
         var piastres = divRoundHalfUp(scaled, 10n ** BigInt(digits - 2));
         var neg = piastres < 0n;
         var abs = neg ? -piastres : piastres;
-        return (neg ? '-' : '') + groupThousands((abs / 100n).toString()) + '.' + (abs % 100n).toString().padStart(2, '0');
+        return (neg ? '-' : '') + plainInteger((abs / 100n).toString()) + '.' + (abs % 100n).toString().padStart(2, '0');
     }
 
     // الوزن كمان بخانتين عشريتين بنفس تقريب المبالغ (نصف لأعلى)، والجزء الصحيح مفتوح بلا حد.
@@ -136,7 +137,7 @@
         var centigrams = divRoundHalfUp(weightMg, 10n);
         var neg = centigrams < 0n;
         var abs = neg ? -centigrams : centigrams;
-        return (neg ? '-' : '') + groupThousands((abs / 100n).toString()) + '.' + (abs % 100n).toString().padStart(2, '0');
+        return (neg ? '-' : '') + plainInteger((abs / 100n).toString()) + '.' + (abs % 100n).toString().padStart(2, '0');
     }
 
     // نسبة المصنعية للعرض فقط: المصنعية ÷ قيمة الذهب × 100، بخانتين عشريتين.
