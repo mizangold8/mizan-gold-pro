@@ -4197,7 +4197,7 @@ var qrcode = function() {
       return '<div style="flex:1 1 190px;border:1px solid #e6e9ec;border-radius:12px;padding:10px;background:#fff">'
         + '<div style="font-size:13px;font-weight:800;color:#1b262c;margin-bottom:6px">' + p.label + '</div>'
         + '<input type="number" min="0" step="0.01" dir="ltr" data-price="' + k + '" value="' + Number(prices[k] !== undefined ? prices[k] : p.amount) + '" style="width:100%;box-sizing:border-box;padding:9px;border:1px solid #d8dde2;border-radius:9px;font-size:15px;text-align:left" />'
-        + '<div style="font-size:11px;color:#6b7780;margin-top:4px">' + eq + '</div></div>';
+        + '<div id="eq_' + k + '" data-eq="' + k + '" style="font-size:11px;color:#6b7780;margin-top:4px">' + eq + '</div></div>';
     }).join('');
     var rows = ADM.shops.map(function (s) {
       var d = admDays(s);
@@ -4221,6 +4221,15 @@ var qrcode = function() {
       + '<div style="border:1px solid #e6e9ec;border-radius:10px;overflow-x:auto;background:#fff;color:#1b262c"><table style="width:100%;min-width:760px;border-collapse:collapse;font-size:12px;color:#1b262c">'
       + '<thead><tr>' + ['المحل', 'الخطة', 'من تاريخ', 'إلى تاريخ', 'المبلغ', '', 'الحالة'].map(function (h) { return '<th style="background:#f4f2ec;color:#5a666d;padding:7px;font-size:11px">' + h + '</th>'; }).join('') + '</tr></thead><tbody>' + rows + '</tbody></table></div>';
     document.getElementById('admBack').onclick = function () { ADM.view = 'list'; admRender(); };
+    Array.prototype.forEach.call(box.querySelectorAll('[data-price]'), function (inp) {
+      inp.oninput = function () {
+        var k = inp.getAttribute('data-price');
+        var div = box.querySelector('[data-eq="' + k + '"]');
+        if (!div) return;
+        var per = k === 'monthly' ? 1 : (k === 'half_yearly' ? 6 : 12);
+        div.textContent = 'يعني ' + money(Number(inp.value || 0) / per) + ' ج.م/شهر';
+      };
+    });
     document.getElementById('admSavePrices').onclick = async function () {
       var ins = [];
       Array.prototype.forEach.call(box.querySelectorAll('[data-price]'), function (i) {
