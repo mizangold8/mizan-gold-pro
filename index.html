@@ -4039,7 +4039,7 @@ var qrcode = function() {
       b.textContent=APP.shop.name;
     }
     try {
-      var gp = await sb.from('gold_prices').select('karat,sell_price,buy_price,created_at').eq('approved', true).order('created_at', { ascending: false }).limit(40);
+      var gp = await sb.from('gold_prices').select('karat,sell_price,buy_price,created_at,metal').eq('approved', true).eq('metal', 'gold').order('created_at', { ascending: false }).limit(60);
       if (gp.data && gp.data.length) {
         var latest = {}, prices = {};
         gp.data.forEach(function (r) { if (!latest[r.karat]) latest[r.karat] = r; });
@@ -4047,6 +4047,7 @@ var qrcode = function() {
         localStorage.setItem('goldshop_prices_v1', JSON.stringify({ at: 'DB', prices: prices }));
       }
     } catch (e) {}
+    if (window.refreshPriceStrip) window.refreshPriceStrip();
     if(APP.profile&&APP.profile.role==='system_admin'){ addAdminEntry(); }
     addAcctEntry();
     applyLook();
@@ -8605,8 +8606,39 @@ var qrcode = function() {
     var cache = null;
     try { cache = JSON.parse(localStorage.getItem('goldshop_prices_v1') || 'null'); } catch (e) {}
     var p = cache && cache.prices ? cache.prices['21'] : null;
-    b.textContent = p && Number(p.buy) > 0 ? money(p.buy) : '—';
-    sl.textContent = p && Number(p.sell) > 0 ? money(p.sell) : '—';
+    if (!p || !(Number(p.buy) > 0 || Number(p.sell) > 0)) {
+      var shopId = (window.APP && APP.shopId) ? APP.shopId : null;
+      if (shopId && window.SB) {
+        SB.from('gold_prices').select('karat,sell_price,buy_price').eq('metal', 'gold').eq('karat', 21).eq('approved', true)
+          .order('created_at', { ascending: false }).limit(1).then(function (r) {
+            if (r && r.data && r.data[0]) {
+              var q = { buy: Number(r.data[0].buy_price), sell: Number(r.data[0].sell_price) };
+              try {
+                var raw = JSON.parse(localStorage.getItem('goldshop_prices_v1') || '{"at":"DB","prices":{}}');
+                raw.prices = raw.prices || {}; raw.prices['21'] = q;
+                localStorage.setItem('goldshop_prices_v1', JSON.stringify(raw));
+              } catch (e) {}
+              paintStrip(q);
+            } else { paintStrip(null); }
+          }).catch(function () { paintStrip(null); });
+        return;
+      }
+    }
+    paintStrip(p);
+  }
+  function paintStrip(p) {
+    var b = document.getElementById('stripBuy21'), sl = document.getElementById('stripSell21');
+    var st = document.getElementById('stripState');
+    if (!b || !sl) return;
+    var hasBuy = p && Number(p.buy) > 0, hasSell = p && Number(p.sell) > 0;
+    b.textContent = hasBuy ? money(p.buy) : '—';
+    sl.textContent = hasSell ? money(p.sell) : '—';
+    if (st) {
+      var empty = !hasBuy && !hasSell;
+      st.style.display = empty ? 'inline-flex' : 'none';
+      var wrap = document.getElementById('priceStrip');
+      if (wrap) wrap.title = empty ? 'لا يوجد سعر معتمد — سجّله من شاشة «أسعار الذهب»' : 'سعر عيار 21 المعتمد';
+    }
   }
   window.refreshPriceStrip = refreshPriceStrip;
 
@@ -8632,6 +8664,7 @@ var qrcode = function() {
       + '<div style="display:flex;flex-direction:column;justify-content:center;gap:1px;padding:5px 12px">'
       + '<span style="font-size:10px;font-weight:700;color:#7a6531;letter-spacing:.2px">بيع 21</span>'
       + '<b id="stripSell21" dir="ltr" style="font-size:15px;font-weight:800;line-height:1.1;color:#2f2708">—</b></div>'
+      + '<span id="stripState" style="display:none;align-items:center;padding:0 10px;font-size:11px;font-weight:800;color:#7a6531">لا يوجد سعر معتمد</span>'
       + '<button id="priceAdoptBtn" type="button" style="border:0;border-inline-start:1px solid #d8c48a;background:#3a2f10;color:#f3e6c2;font-size:11.5px;font-weight:800;padding:0 12px;cursor:pointer">اعتماد السعر</button>';
     var logout = document.getElementById('logoutTop');
     if (logout && logout.parentNode === bar) bar.insertBefore(wrap, logout); else bar.appendChild(wrap);
