@@ -4905,11 +4905,11 @@ var qrcode = function() {
       + '<button id="exClose" type="button" style="border:0;background:#f0f2f4;border-radius:8px;padding:8px 12px;font-weight:700;cursor:pointer">إغلاق</button></div>'
       + '<label style="font-size:13px;color:#4a575f;font-weight:700">البيانات</label>'
       + '<select id="exWhat" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px;margin:4px 0 10px">' + opts + '</select>'
-      + '<label style="font-size:13px;color:#4a575f;font-weight:700">باسورد مالك البرنامج</label>'
+      + '<label style="font-size:13px;color:#4a575f;font-weight:700">باسورد مالك البرنامج (حساب الأدمن)</label>'
       + '<input id="exPass" type="password" dir="ltr" autocomplete="current-password" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px;margin:4px 0 10px" />'
       + '<div id="exMsg" style="display:none;border-radius:9px;padding:9px 11px;font-size:13px;margin-bottom:10px"></div>'
       + '<button id="exGo" type="button" style="width:100%;padding:12px;border:0;border-radius:10px;background:#229655;color:#fff;font-weight:800;cursor:pointer">تصدير الملف</button>'
-      + '<div style="margin-top:8px;font-size:12px;color:#6b7780">التصدير محمي بباسورد المالك. الملف بيتنزل CSV بترميز UTF-8 يفتح في Excel بالعربي من غير مشاكل.</div>'
+      + '<div style="margin-top:8px;font-size:12px;color:#6b7780">التصدير مقفول بباسورد مالك البرنامج نفسه (حساب الأدمن) — باسورد صاحب المحل مش بيفتحه. الملف بيتنزل CSV بترميز UTF-8 يفتح في Excel بالعربي.</div>'
       + '</div>';
     document.body.appendChild(m);
     document.getElementById('exClose').onclick = function () { m.style.display = 'none'; };
@@ -4949,13 +4949,13 @@ var qrcode = function() {
     var what = document.getElementById('exWhat').value;
     var pw = (document.getElementById('exPass').value || '').trim();
     var cfg = EXPORTS[what];
-    if (!pw) { exMsg('اكتب باسورد المالك الأول.', false); return; }
+    if (!pw) { exMsg('اكتب باسورد مالك البرنامج الأول.', false); return; }
     var btn = document.getElementById('exGo');
     btn.disabled = true; btn.textContent = 'جارٍ التحقق…';
     try {
-      var v = await SB.rpc('verify_my_password', { p_password: pw });
+      var v = await SB.rpc('verify_program_owner_password', { p_password: pw });
       if (v.error || v.data !== true) {
-        exMsg('الباسورد غلط — التصدير متوقف.', false);
+        exMsg('الباسورد مش باسورد مالك البرنامج — التصدير متوقف.', false);
         btn.disabled = false; btn.textContent = 'تصدير الملف';
         return;
       }
