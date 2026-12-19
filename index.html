@@ -3918,6 +3918,7 @@ var qrcode = function() {
     var sg = Array.prototype.slice.call(document.querySelectorAll('.nav-item')).filter(function(a){return a.textContent.trim()==='الإعدادات'})[0];
     if (sg && !sg.dataset.setHooked) { sg.dataset.setHooked = '1'; sg.addEventListener('click', function(e){ e.preventDefault(); openPage(settingsModal()); }); }
     addTradersEntry();
+    addGoldPricesEntry();
     addSilverEntry();
     addFsEntries();
     addOpeningEntry();
@@ -3996,7 +3997,7 @@ var qrcode = function() {
 
   /* ---------- الشريط العلوي بالمجموعات ---------- */
   var NAV_GROUPS = [
-    { key: 'stock', label: 'المخزن', items: ['إدخال صنف', 'الأصناف والمخزن', 'الجرد الافتتاحي', 'مخزون الكسر'] },
+    { key: 'stock', label: 'المخزن', items: ['إدخال صنف', 'أسعار الذهب', 'الأصناف والمخزن', 'الجرد الافتتاحي', 'مخزون الكسر'] },
     { key: 'sell', label: 'البيع', items: ['الفواتير', 'المبيعات', 'المشتريات', 'الحجوزات', 'المرمات'] },
     { key: 'parties', label: 'الأطراف', items: ['العملاء', 'التجار', 'الفضة', 'كشف حساب عميل'] },
     { key: 'acc', label: 'المحاسبة', items: ['دفتر اليومية', 'المطابقة', 'الخزينة', 'التقارير', 'تصدير Excel'] },
@@ -8137,6 +8138,129 @@ var qrcode = function() {
     b.className = 'nav-item';
     b.textContent = 'الفضة';
     b.onclick = silverOpen;
+    nav.insertBefore(b, nav.firstChild);
+  }
+
+  /* ---------- أسعار الذهب (إدخال يدوي) ---------- */
+  var GOLD_KARATS = ['24', '22', '21', '18'];
+  function gpFmt(ts) {
+    if (!ts) return '—';
+    try {
+      var d = new Date(ts);
+      var p = function (n) { return (n < 10 ? '0' : '') + n; };
+      return p(d.getDate()) + '/' + p(d.getMonth() + 1) + '/' + d.getFullYear() + ' — ' + p(d.getHours()) + ':' + p(d.getMinutes());
+    } catch (e) { return String(ts); }
+  }
+  async function refreshGoldCache() {
+    try {
+      var r = await SB.from('gold_prices').select('karat,sell_price,buy_price,created_at').eq('metal', 'gold').eq('approved', true).order('created_at', { ascending: false }).limit(60);
+      var latest = {}, prices = {};
+      (r.data || []).forEach(function (x) { if (!latest[x.karat]) latest[x.karat] = x; });
+      Object.keys(latest).forEach(function (k) { prices[k] = { sell: Number(latest[k].sell_price) || 0, buy: Number(latest[k].buy_price) || 0 }; });
+      localStorage.setItem('goldshop_prices_v1', JSON.stringify({ at: 'DB', prices: prices }));
+    } catch (e) {}
+  }
+  window.refreshGoldCache = refreshGoldCache;
+
+  function gpModal() {
+    var m = document.getElementById('gpModal');
+    if (m) return m;
+    m = document.createElement('div');
+    m.id = 'gpModal';
+    m.dir = 'rtl';
+    m.style.cssText = 'position:fixed;inset:0;z-index:99996;background:rgba(20,28,33,.55);display:none;align-items:flex-start;justify-content:center;padding:12px;overflow:auto;box-sizing:border-box';
+    m.innerHTML = '<div style="background:#fff;border-radius:14px;width:100%;max-width:620px;padding:16px;box-sizing:border-box;box-shadow:0 18px 50px rgba(0,0,0,.35">'
+      + '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">'
+      + '<div style="font-size:18px;font-weight:800;color:#1b262c">أسعار الذهب</div>'
+      + '<button id="gpClose" type="button" style="border:0;background:#f0f2f4;border-radius:8px;padding:8px 12px;font-weight:700;cursor:pointer">إغلاق</button></div>'
+      + '<div id="gpMsg" style="display:none;border-radius:9px;padding:9px 11px;font-size:13px;margin-bottom:10px"></div>'
+      + '<div id="gpBox" style="border:1px solid #e6e9ec;border-radius:10px;padding:10px;font-size:13px;color:#5a666d">جارٍ التحميل…</div>'
+      + '<button id="gpSave" type="button" style="margin-top:12px;width:100%;padding:12px;border:0;border-radius:10px;background:#b8860b;color:#fff;font-weight:800;cursor:pointer">حفظ الأسعار</button>'
+      + '<div style="margin-top:8px;font-size:12px;color:#6b7780">الأسعار بتتحفظ في القاعدة كسعر معتمد للذهب، وكل بند فاتورة بياخد لقطة منها وقت البيع. آخر حفظ هو اللي بيسري.</div>'
+      + '</div>';
+    document.body.appendChild(m);
+    document.getElementById('gpClose').onclick = function () { m.style.display = 'none'; };
+    document.getElementById('gpSave').onclick = gpSave;
+    return m;
+  }
+
+  async function gpOpen() {
+    openPage(gpModal());
+    await gpLoad();
+  }
+  window.gpOpen = gpOpen;
+
+  async function gpLoad() {
+    var box = document.getElementById('gpBox');
+    var ks = GOLD_KARATS;
+    if (!metalOn('gold')) {
+      box.innerHTML = '<div style="padding:10px;color:#8a6408;font-weight:800">المحل على نشاط «فضة» — أسعار الذهب مخفية. غيّر النشاط من الإعدادات لو حبيت ترجّعها.</div>';
+      return;
+    }
+    var r = await SB.from('gold_prices').select('karat,sell_price,buy_price,created_at').eq('metal', 'gold').eq('approved', true).order('created_at', { ascending: false }).limit(200);
+    var latest = {};
+    (r.data || []).forEach(function (x) { if (!latest[x.karat]) latest[x.karat] = x; });
+    var IN = 'width:100%;box-sizing:border-box;padding:9px 4px;border:1px solid #d8dde2;border-radius:8px;font-size:14.5px;text-align:center;color:#1b262c;background:#fff';
+    var rows = ks.map(function (k) {
+      var x = latest[parseInt(k, 10)];
+      return '<tr style="border-top:1px solid #eef0f2">'
+        + '<td style="padding:6px 4px;text-align:center;font-weight:800;color:#1b262c;font-size:14px;white-space:nowrap">عيار ' + k + '</td>'
+        + '<td style="padding:6px 4px;text-align:center"><input id="gpBuy' + k + '" type="number" inputmode="decimal" step="0.01" min="0" dir="ltr" placeholder="سعر الشراء" value="' + (x ? x.buy_price : '') + '" style="' + IN + '" /></td>'
+        + '<td style="padding:6px 4px;text-align:center"><input id="gpSell' + k + '" type="number" inputmode="decimal" step="0.01" min="0" dir="ltr" placeholder="سعر البيع" value="' + (x ? x.sell_price : '') + '" style="' + IN + '" /></td>'
+        + '<td style="padding:6px 4px;text-align:center;font-size:11.5px;color:#6b7780;white-space:nowrap" dir="ltr">' + (x ? gpFmt(x.created_at) : '—') + '</td></tr>';
+    }).join('');
+    box.innerHTML = '<table style="width:100%;border-collapse:collapse;font-size:13px;table-layout:fixed">'
+      + '<thead><tr>'
+      + '<th style="background:#f6f2e6;color:#5a4a1c;padding:8px 4px;font-size:11.5px;text-align:center;width:22%;border-bottom:1px solid #e3dcc6">العيار</th>'
+      + '<th style="background:#f6f2e6;color:#5a4a1c;padding:8px 4px;font-size:11.5px;text-align:center;width:28%;border-bottom:1px solid #e3dcc6">سعر الشراء/جرام</th>'
+      + '<th style="background:#f6f2e6;color:#5a4a1c;padding:8px 4px;font-size:11.5px;text-align:center;width:28%;border-bottom:1px solid #e3dcc6">سعر البيع/جرام</th>'
+      + '<th style="background:#f6f2e6;color:#5a4a1c;padding:8px 4px;font-size:11.5px;text-align:center;width:22%;border-bottom:1px solid #e3dcc6">آخر تحديث</th>'
+      + '</tr></thead><tbody>' + rows + '</tbody></table>'
+      + '<div style="margin-top:8px;font-size:12px;color:#6b7780">سعر الشراء = اللي بتشتري بيه من الناس. سعر البيع = اللي بتبيع بيه للزبون.</div>';
+  }
+
+  async function gpSave() {
+    var msg = document.getElementById('gpMsg');
+    function say(t, ok) {
+      msg.textContent = t; msg.style.display = 'block';
+      msg.style.background = ok ? '#e9f7ef' : '#fdecef';
+      msg.style.color = ok ? '#1e7d4a' : '#c82346';
+      msg.style.border = '1px solid ' + (ok ? '#bfe6ce' : '#f5c2cd');
+      if (window.toast) window.toast(t);
+    }
+    if (!metalOn('gold')) { say('المحل على نشاط «فضة» — مفيش أسعار ذهب تتحفظ.', false); return; }
+    var rows = [];
+    for (var i = 0; i < GOLD_KARATS.length; i++) {
+      var k = GOLD_KARATS[i];
+      var buyEl = document.getElementById('gpBuy' + k), sellEl = document.getElementById('gpSell' + k);
+      var buy = Number((buyEl && buyEl.value) || 0), sell = Number((sellEl && sellEl.value) || 0);
+      if (buy > 0 || sell > 0) rows.push({ shop_id: APP.shopId, karat: parseInt(k, 10), buy_price: buy, sell_price: sell, source: 'manual', approved: true, metal: 'gold' });
+    }
+    if (!rows.length) { say('اكتب سعر واحد على الأقل (شراء أو بيع).', false); return; }
+    var btn = document.getElementById('gpSave');
+    btn.disabled = true; btn.textContent = 'جارٍ الحفظ...';
+    try {
+      var r = await SB.from('gold_prices').insert(rows);
+      if (r.error) { say('فشل حفظ أسعار الذهب: ' + r.error.message, false); return; }
+      await refreshGoldCache();
+      await gpLoad();
+      say('اتحفظت أسعار الذهب (' + rows.length + ' عيار) — ' + gpFmt(new Date().toISOString()), true);
+    } finally {
+      btn.disabled = false; btn.textContent = 'حفظ الأسعار';
+    }
+  }
+
+  function addGoldPricesEntry() {
+    if (document.getElementById('gpNavBtn')) return;
+    var nav = document.querySelector('.sidebar nav') || document.querySelector('nav');
+    if (!nav) return;
+    var b = document.createElement('button');
+    b.id = 'gpNavBtn';
+    b.dataset.hooked = '1';
+    b.type = 'button';
+    b.className = 'nav-item';
+    b.textContent = 'أسعار الذهب';
+    b.onclick = gpOpen;
     nav.insertBefore(b, nav.firstChild);
   }
 
