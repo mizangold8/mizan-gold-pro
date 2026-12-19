@@ -3881,6 +3881,10 @@ var qrcode = function() {
   #itemForm .fields{grid-template-columns:repeat(2,minmax(0,1fr))!important}
   @media(min-width:1250px){#itemForm .fields{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
   #itemForm .field.wide{grid-column:1/-1!important}
+  #itemForm .field[data-field="karat"],#itemForm .field[data-field="metal"]{grid-column:1/-1!important}
+  .karats{display:flex!important;flex-wrap:wrap!important;gap:8px!important;width:100%}
+  .karats label{flex:0 1 auto;min-width:0;max-width:100%;white-space:nowrap}
+  @media(max-width:520px){.karats label{flex:1 1 44%;min-width:0}}
   #pageHost button[style*="background:#f0f2f4"],#pageHost button[style*="background:#fff"]{
     background:linear-gradient(180deg,#20344a,#16283e)!important;color:#e6eef6!important;border:1px solid rgba(212,175,55,.25)!important}
   /* ===== وضوح النصوص والحقول — الوضع الداكن ===== */
@@ -4151,7 +4155,9 @@ var qrcode = function() {
         localStorage.setItem('goldshop_prices_v1', JSON.stringify({ at: 'DB', prices: prices }));
       }
     } catch (e) {}
+    if (window.fetchIsaghaPrice) window.fetchIsaghaPrice(false);
     if (window.refreshPriceStrip) window.refreshPriceStrip();
+    if (!window.__isaghaTimer) { window.__isaghaTimer = setInterval(function () { if (window.fetchIsaghaPrice) window.fetchIsaghaPrice(true); }, 60000); }
     if(APP.profile&&APP.profile.role==='system_admin'){ addAdminEntry(); }
     addAcctEntry();
     applyLook();
@@ -8837,6 +8843,43 @@ var qrcode = function() {
   }
 
   /* ---------- شريط السعر في الشريط العلوي ---------- */
+  /* ---------- سعر الذهب الحيّ من آي صاغة ---------- */
+  function livePriceCache() {
+    try { var o = JSON.parse(localStorage.getItem('goldshop_live_price_v1') || 'null'); return (o && o.buy > 0 && o.sell > 0) ? o : null; } catch (e) { return null; }
+  }
+  async function fetchIsaghaPrice(force) {
+    var cached = livePriceCache();
+    var now = Date.now();
+    if (!force && cached && (now - Number(cached.at || 0) < 60000)) { paintStrip(null); return cached; }
+    try {
+      var r = await fetch('https://market.isagha.com/prices?_=' + now, { cache: 'no-store' });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      var t = await r.text();
+      var i = t.indexOf('عيار 21');
+      var seg = i > -1 ? t.slice(i, i + 1800) : '';
+      var nums = [];
+      var re = /price-figure[^>]*>\s*([\d,]+(?:\.\d+)?)\s*</g, m;
+      while ((m = re.exec(seg)) !== null) nums.push(Number(String(m[1]).replace(/,/g, '')));
+      var upd = t.match(/آخر تحديث[^0-9]{0,40}([0-9]{1,2}:[0-9]{2})/);
+      if (nums.length >= 2) {
+        var o = { sell: nums[0], buy: nums[1], at: now, src: 'iSagha', siteAt: upd ? upd[1] : '' };
+        try { localStorage.setItem('goldshop_live_price_v1', JSON.stringify(o)); } catch (e) {}
+        paintStrip(null);
+        return o;
+      }
+    } catch (e) {}
+    paintStrip(null);
+    return cached;
+  }
+  window.fetchIsaghaPrice = fetchIsaghaPrice;
+
+  function stripSource() {
+    var live = livePriceCache();
+    var shop = null;
+    try { var c = JSON.parse(localStorage.getItem('goldshop_prices_v1') || 'null'); shop = c && c.prices ? c.prices['21'] : null; } catch (e) {}
+    return { live: live, shop: shop };
+  }
+
   function refreshPriceStrip() {
     var b = document.getElementById('stripBuy21'), sl = document.getElementById('stripSell21');
     if (!b || !sl) return;
@@ -8868,6 +8911,8 @@ var qrcode = function() {
     var b = document.getElementById('stripBuy21'), sl = document.getElementById('stripSell21');
     var st = document.getElementById('stripState');
     if (!b || !sl) return;
+    var live = livePriceCache();
+    if (live && (!p || !(Number(p.buy) > 0 || Number(p.sell) > 0))) p = { buy: live.buy, sell: live.sell };
     var hasBuy = p && Number(p.buy) > 0, hasSell = p && Number(p.sell) > 0;
     b.textContent = hasBuy ? money(p.buy) : '—';
     sl.textContent = hasSell ? money(p.sell) : '—';
@@ -8875,7 +8920,13 @@ var qrcode = function() {
       var empty = !hasBuy && !hasSell;
       st.style.display = empty ? 'inline-flex' : 'none';
       var wrap = document.getElementById('priceStrip');
-      if (wrap) wrap.title = empty ? 'لا يوجد سعر معتمد — سجّله من شاشة «أسعار الذهب»' : 'سعر عيار 21 المعتمد';
+      var lv = livePriceCache();
+      var age = lv && lv.at ? Math.max(0, Math.round((Date.now() - Number(lv.at)) / 60000)) : null;
+      if (wrap) wrap.title = empty
+        ? 'لا يوجد سعر — افتح شاشة «أسعار الذهب»'
+        : ((lv ? 'سعر آي صاغة الحيّ' : 'سعر المحل المعتمد') + (age !== null ? ' — آخر تحديث قبل ' + age + ' دقيقة' : ''));
+      var meta = document.getElementById('stripMeta');
+      if (meta) meta.textContent = empty ? '' : (lv ? 'آي صاغة' : 'سعر المحل');
     }
   }
   window.refreshPriceStrip = refreshPriceStrip;
@@ -8902,6 +8953,7 @@ var qrcode = function() {
       + '<div style="display:flex;flex-direction:column;justify-content:center;gap:1px;padding:5px 12px">'
       + '<span style="font-size:10px;font-weight:700;color:#7a6531;letter-spacing:.2px">بيع 21</span>'
       + '<b id="stripSell21" dir="ltr" style="font-size:15px;font-weight:800;line-height:1.1;color:#2f2708">—</b></div>'
+      + '<span id="stripMeta" style="display:none;align-items:center;padding:0 8px;font-size:10px;font-weight:800;color:#7a6531"></span>'
       + '<span id="stripState" style="display:none;align-items:center;padding:0 10px;font-size:11px;font-weight:800;color:#7a6531">لا يوجد سعر معتمد</span>'
       + '<button id="priceAdoptBtn" type="button" style="border:0;border-inline-start:1px solid #d8c48a;background:#3a2f10;color:#f3e6c2;font-size:11.5px;font-weight:800;padding:0 12px;cursor:pointer">اعتماد السعر</button>';
     var logout = document.getElementById('logoutTop');
