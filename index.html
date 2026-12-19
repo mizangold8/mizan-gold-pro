@@ -4089,42 +4089,6 @@ var qrcode = function() {
   var SB_KEY='sb_publishable_PjxGWnNSlqqfXbF9Flh_Jw_4JlBaFbS';
   var sb=supabase.createClient(SB_URL,SB_KEY);
   window.SB=sb; window.APP=window.APP||{}; APP.shopId=null; APP.profile=null;
-  /* أي رفض من قواعد الأمان يتحوّل لرسالة مفهومة بدل نص قاعدة البيانات */
-  (function(){
-    function friendly(m){
-      m = String(m || '');
-      if (/row-level security/i.test(m)) return 'الجلسة انتهت أو الحساب مش مربوط بمحل — اعمل خروج وادخل تاني.';
-      if (/null value in column/i.test(m) && /code/.test(m)) return 'ناقص كود — الكود مطلوب (حرفين للمصنّع).';
-      return m;
-    }
-    window.errMsgFriendly = friendly;
-    try {
-      var origFrom = sb.from.bind(sb);
-      sb.from = function(){
-        var b = origFrom.apply(null, arguments);
-        var th = b.then.bind(b);
-        b.then = function(ok, bad){
-          return th(function(res){
-            if (res && res.error && res.error.message) res.error.message = friendly(res.error.message);
-            return ok ? ok(res) : res;
-          }, bad);
-        };
-        return b;
-      };
-      var origRpc = sb.rpc.bind(sb);
-      sb.rpc = function(){
-        var b = origRpc.apply(null, arguments);
-        var th = b.then.bind(b);
-        b.then = function(ok, bad){
-          return th(function(res){
-            if (res && res.error && res.error.message) res.error.message = friendly(res.error.message);
-            return ok ? ok(res) : res;
-          }, bad);
-        };
-        return b;
-      };
-    } catch (e) {}
-  })();
 
   document.querySelectorAll('table').forEach(function(t){
     if(t.closest('.tbl-scroll')) return;
