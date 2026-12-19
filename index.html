@@ -3894,24 +3894,64 @@ var qrcode = function() {
     return Math.ceil((new Date(sh.subscription_end + 'T23:59:59').getTime() - Date.now()) / 86400000);
   }
 
+  /* ---------- صفحات كاملة بدل النوافذ الطايرة ---------- */
+  function pageHost() {
+    var h = document.getElementById('pageHost');
+    if (h) return h;
+    var main = document.querySelector('.main') || document.body;
+    h = document.createElement('div');
+    h.id = 'pageHost';
+    h.dir = 'rtl';
+    h.style.cssText = 'display:none;width:100%;padding:0 0 20px';
+    main.appendChild(h);
+    return h;
+  }
+
+  function openPage(m) {
+    var h = pageHost();
+    m.style.cssText = 'position:static;inset:auto;background:transparent;padding:0;overflow:visible;display:block;z-index:auto';
+    var card = m.firstElementChild;
+    if (card) card.style.cssText = card.style.cssText.replace(/max-width:[^;]+;?/g, '') + ';max-width:100%;box-shadow:none;border-radius:12px';
+    var close = m.querySelector('[id$="Close"]');
+    if (close) close.style.display = 'none';
+    if (m.parentNode !== h) h.appendChild(m);
+    var content = document.querySelector('.main > .content') || document.querySelector('.content');
+    if (content) content.style.display = 'none';
+    h.style.display = 'block';
+    var back = document.getElementById('pageBack');
+    if (!back) {
+      back = document.createElement('button');
+      back.id = 'pageBack'; back.type = 'button';
+      back.style.cssText = 'margin:10px 0;padding:9px 14px;border:1px solid #d8dde2;background:#fff;border-radius:9px;font-weight:800;cursor:pointer';
+      back.textContent = 'رجوع';
+      back.onclick = closePage;
+      h.insertBefore(back, h.firstChild);
+    }
+  }
+
+  function closePage() {
+    var h = document.getElementById('pageHost');
+    if (h) h.style.display = 'none';
+    var content = document.querySelector('.main > .content') || document.querySelector('.content');
+    if (content) content.style.display = '';
+  }
+
   function adminModal() {
     var m = document.getElementById('adminModal');
     if (m) return m;
     m = document.createElement('div');
     m.id = 'adminModal'; m.dir = 'rtl';
-    m.style.cssText = 'position:fixed;inset:0;z-index:99998;background:rgba(20,28,33,.6);display:none;align-items:flex-start;justify-content:center;padding:10px;overflow:auto;box-sizing:border-box';
-    m.innerHTML = '<div style="background:#fbfbfa;border-radius:14px;width:100%;max-width:1120px;padding:14px;box-sizing:border-box;box-shadow:0 18px 50px rgba(0,0,0,.35)">'
+    m.style.cssText = 'display:none;width:100%;box-sizing:border-box';
+    m.innerHTML = '<div style="background:#fbfbfa;border-radius:12px;width:100%;padding:14px;box-sizing:border-box">'
       + '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">'
-      + '<div style="font-size:18px;font-weight:800;color:#1b262c">لوحة المالك — إدارة المحلات</div>'
-      + '<button id="admClose" type="button" style="border:0;background:#f0f2f4;border-radius:8px;padding:8px 12px;font-weight:700;cursor:pointer">إغلاق</button></div>'
+      + '<div style="font-size:18px;font-weight:800;color:#1b262c">لوحة المالك — إدارة المحلات</div></div>'
       + '<div id="admMsg" style="display:none;border-radius:9px;padding:9px 11px;font-size:13px;margin-bottom:10px"></div>'
       + '<div id="admInner"></div></div>';
     document.body.appendChild(m);
-    document.getElementById('admClose').onclick = function () { m.style.display = 'none'; };
     return m;
   }
 
-  async function admOpen() { adminModal().style.display = 'flex'; await admLoad(); }
+  async function admOpen() { openPage(adminModal()); await admLoad(); }
 
   function admMsg(text, ok) {
     var el = document.getElementById('admMsg');
