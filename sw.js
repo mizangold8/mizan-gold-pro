@@ -1,4 +1,4 @@
-const CACHE = 'goldshop-shell-v15';
+const CACHE = 'goldshop-shell-v16';
 const SHELL = ['./', './index.html', './gold-math.js', './version.json', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-192-maskable.png', './icon-512-maskable.png'];
 
 self.addEventListener('install', function (e) {

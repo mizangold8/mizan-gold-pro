@@ -3807,7 +3807,7 @@ var qrcode = function() {
     <div id="lgErr" style="display:none;background:#fdecef;color:#c82346;border:1px solid #f5c2cd;border-radius:10px;padding:9px 11px;font-size:13px;margin-bottom:12px;line-height:1.5"></div>
     <button id="lgBtn" type="button" style="width:100%;padding:14px;border:1px solid #d4a63a;border-radius:11px;background:linear-gradient(#e0b64a,#b8860b);color:#12181c;font-size:17px;font-weight:900;cursor:pointer;box-shadow:0 3px 0 #7a5a08, inset 0 1px 0 rgba(255,255,255,.5);transition:transform .06s ease, box-shadow .06s ease">دخول</button>
     <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px">
-      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-19 22:49</span>
+      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-19 23:45</span>
       <button id="lgHardRefresh" type="button" style="border:1px solid #3a4a55;background:#22303a;color:#c9d3d8;border-radius:9px;padding:7px 10px;font-size:12px;font-weight:800;cursor:pointer">تحديث النسخة</button>
     </div>
   </div>
@@ -4185,6 +4185,21 @@ var qrcode = function() {
   .sale-inv-table td.inv-name{text-align:right;font-weight:700;font-size:15px}
   .sale-inv-table input.making-input{width:118px;padding:8px 6px;border:1.5px solid #b8860b;border-radius:8px;font-size:16px;font-weight:800;text-align:center;background:#fffdf4;color:#1b262c}
   .sale-inv-table input.lineprice-input{width:110px;padding:8px 6px;border:1.5px solid #e0a800;border-radius:8px;font-size:15px;font-weight:700;text-align:center;background:#fffdf4;color:#1b262c}
+  /* توسيط الأرقام في منتصف خاناتها: خلايا الجدول وكل مدخلات الأرقام في شاشة البيع */
+  #saleModal .sale-inv-table td,#saleModal .sale-inv-table th{text-align:center !important}
+  #saleModal input[type="number"],#saleModal input[data-pm="amount"]{text-align:center !important}
+  #saleTotals{text-align:center}
+  .sale-inv-table thead th{background:#2c3f4e;color:#fff;font-size:14.5px}
+  /* منطقة اختيار الصنف في فاتورة البيع: بطاقة هادئة الألوان، الصنف يمين الشاشة ثم العيار والوزن والباركود */
+  #salePickCard{background:linear-gradient(135deg,#fdf9ec 0%,#f7f9fb 100%);border:1px solid #ddd2ae;border-radius:12px;padding:12px;margin-bottom:12px}
+  .sale-pick-lbl{display:block;font-size:12.5px;font-weight:800;color:#7a6531;margin-bottom:5px;text-align:right}
+  #salePickKarat,#salePickWeight{text-align:center;background:#fffdf4;font-weight:800;color:#1b262c}
+  #saleItemResults{position:absolute;right:0;left:0;top:calc(100% + 4px);background:#fff;border:1px solid #c9d2da;border-radius:10px;box-shadow:0 10px 30px rgba(27,38,44,.18);max-height:240px;overflow:auto;z-index:50}
+  .sale-hit{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 11px;cursor:pointer;border-bottom:1px solid #eef1f3;font-size:14px}
+  .sale-hit:last-child{border-bottom:0}
+  .sale-hit:hover,.sale-hit.hit-on{background:#fdf3d7}
+  .sale-hit .hit-name{font-weight:700;color:#1b262c;text-align:right}
+  .sale-hit .hit-meta{color:#6b7780;font-size:12.5px;white-space:nowrap}
   /* إجمالي الفاتورة: خلفية بمبي فاتح، إطار ذهبي من برّه وأسود من جوّه، خط أكبر من كل الأرقام */
   .inv-grand{display:inline-flex;align-items:baseline;gap:10px;background:#fde7f1;border:3px solid #c9a227;box-shadow:inset 0 0 0 2px #111;border-radius:12px;padding:12px 22px;font-size:23px;font-weight:900;color:#1b262c}
   .inv-grand .inv-grand-num{font-size:28px;letter-spacing:.3px}
@@ -4215,7 +4230,7 @@ var qrcode = function() {
   });
 
   (function(){
-    var BUILD = '2026-12-19 22:49';
+    var BUILD = '2026-12-19 23:45';
     async function hardRefresh(){
       try { var rs = await navigator.serviceWorker.getRegistrations(); for (var i=0;i<rs.length;i++) await rs[i].unregister(); } catch(e){}
       try { var ks = await caches.keys(); for (var j=0;j<ks.length;j++) await caches.delete(ks[j]); } catch(e){}
@@ -5341,18 +5356,23 @@ var qrcode = function() {
       + '<input id="saleCName" placeholder="اسم العميل (إلزامي)" style="padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px" />'
       + '<input id="saleCPhone" type="tel" inputmode="tel" dir="ltr" placeholder="رقم التليفون (إلزامي)" style="padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px;text-align:left" />'
       + '</div>'
-      + '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">'
-      + '<input id="saleBarcode" dir="ltr" placeholder="امسح الباركود أو اكتبه" style="flex:1 1 180px;padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px;text-align:left" />'
+      + '<div id="salePickCard">'
+      + '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end">'
+      + '<div style="flex:2 1 240px;min-width:200px"><label class="sale-pick-lbl" for="saleItemSearch">الصنف</label>'
+      + '<div style="position:relative"><input id="saleItemSearch" autocomplete="off" placeholder="اكتب اسم الصنف أو جزء منه — البحث من المخزن…" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #c9b458;border-radius:9px;font-size:15px;background:#fff" />'
+      + '<div id="saleItemResults" style="display:none"></div></div></div>'
+      + '<div style="flex:0 1 110px"><label class="sale-pick-lbl">العيار</label><input id="salePickKarat" readonly placeholder="—" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px" /></div>'
+      + '<div style="flex:0 1 130px"><label class="sale-pick-lbl">الوزن</label><input id="salePickWeight" readonly placeholder="—" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px" /></div>'
+      + '<div style="flex:1 1 180px;min-width:160px"><label class="sale-pick-lbl" for="saleBarcode">الباركود</label><input id="saleBarcode" dir="ltr" placeholder="امسح الباركود أو اكتبه" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px;text-align:center" /></div>'
       + '<button id="saleScanBtn" type="button" style="padding:10px 14px;border:0;border-radius:9px;background:#2c3f4e;color:#fff;font-weight:700;cursor:pointer">إضافة بالباركود</button>'
-      + '<select id="saleStockSel" style="flex:1 1 220px;padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px"></select>'
-      + '<button id="saleAddBtn" type="button" style="padding:10px 14px;border:0;border-radius:9px;background:#229655;color:#fff;font-weight:700;cursor:pointer">إضافة</button>'
-      + '</div>'
+      + '<button id="saleAddBtn" type="button" style="padding:10px 16px;border:0;border-radius:9px;background:#229655;color:#fff;font-weight:800;cursor:pointer">إضافة</button>'
+      + '</div></div>'
       + '<div class="tbl-scroll" style="border:1px solid #e6e9ec;border-radius:10px"><table class="sale-inv-table" id="saleInvTable">'
       + '<thead><tr id="saleHeadRow"></tr></thead>'
       + '<tbody id="saleBody"></tbody></table></div>'
       + '<div id="saleTotals" style="margin-top:12px"></div>'
       + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px" id="salePayGrid">'
-      + '<input id="salePaid" type="number" step="0.01" min="0" dir="ltr" placeholder="المدفوع (اختياري)" style="padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px;text-align:left" />'
+      + '<input id="salePaid" type="number" step="0.01" min="0" dir="ltr" placeholder="المدفوع (اختياري)" style="padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px;text-align:center" />'
       + '<select id="saleTreasury" style="padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px"></select>'
       + '</div>'
       + '<div id="saleExtraPays" style="margin-top:8px"></div>'
@@ -5361,7 +5381,28 @@ var qrcode = function() {
       + '</div>';
     document.body.appendChild(m);
     document.getElementById('saleClose').onclick = function () { m.style.display = 'none'; };
-    document.getElementById('saleAddBtn').onclick = function () { saleAddById(document.getElementById('saleStockSel').value); };
+    document.getElementById('saleAddBtn').onclick = function () {
+      if (!salePickedId) { saleMsg('اختار الصنف الأول من نتائج البحث — مينفعش تضيف صنف مش موجود بالمخزن.', false); return; }
+      saleAddById(salePickedId);
+      salePickClear(true);
+    };
+    var saleSearchEl = document.getElementById('saleItemSearch');
+    saleSearchEl.oninput = function () { salePickedId = null; salePickMeta(null); saleSearchRender(); };
+    saleSearchEl.onfocus = function () { saleSearchRender(); };
+    saleSearchEl.onkeydown = function (ev) {
+      var hits = saleSearchMatches(saleSearchEl.value);
+      if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') {
+        ev.preventDefault();
+        saleSearchIdx = ev.key === 'ArrowDown' ? Math.min(saleSearchIdx + 1, hits.length - 1) : Math.max(saleSearchIdx - 1, 0);
+        saleSearchPaint(hits);
+      } else if (ev.key === 'Enter') {
+        ev.preventDefault();
+        var h = hits[saleSearchIdx] || hits[0];
+        if (h) salePickItem(h.id);
+      } else if (ev.key === 'Escape') { saleSearchHide(); }
+    };
+    document.getElementById('saleBarcode').addEventListener('keydown', function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); document.getElementById('saleScanBtn').click(); } });
+    m.addEventListener('mousedown', function (ev) { if (ev.target && ev.target.closest && !ev.target.closest('#salePickCard')) saleSearchHide(); });
     document.getElementById('saleAddPay').onclick = function () {
       var box = document.getElementById('saleExtraPays');
       box.insertAdjacentHTML('beforeend', salePayRowHtml());
@@ -5377,9 +5418,80 @@ var qrcode = function() {
       if (!hit) { saleMsg('مفيش قطعة متاحة بالباركود ده في محلك.', false); return; }
       document.getElementById('saleBarcode').value = '';
       saleAddById(hit.id);
+      salePickedId = hit.id;
+      var si = document.getElementById('saleItemSearch');
+      if (si) si.value = (hit.name || 'بدون اسم');
+      salePickMeta(hit);
     };
     document.getElementById('saleSave').onclick = saleSave;
     return m;
+  }
+
+  /* ── بحث الصنف في فاتورة البيع: بحث حر حيّ من المخزن المتاح فقط — الإضافة من غير اختيار ممنوعة ── */
+  var salePickedId = null;
+  var saleSearchIdx = 0;
+
+  function saleSearchMatches(q) {
+    var stock = sale.stock || [];
+    q = String(q || '').trim().toLowerCase();
+    if (!q) return stock.slice(0, 10);
+    var words = q.split(/\s+/);
+    return stock.filter(function (x) {
+      var hay = ((x.name || '') + ' ' + (x.barcode || '') + ' ' + (x.karat || '') + ' ' + fmt2(x.weight_g) + ' ' + (x.metal === 'silver' ? 'فضة' : 'ذهب')).toLowerCase();
+      return words.every(function (w) { return hay.indexOf(w) > -1; });
+    }).slice(0, 12);
+  }
+
+  function saleSearchHide() { var b = document.getElementById('saleItemResults'); if (b) b.style.display = 'none'; }
+
+  function saleSearchPaint(hits) {
+    var box = document.getElementById('saleItemResults');
+    if (!box) return;
+    if (!hits.length) {
+      box.innerHTML = '<div style="padding:10px 12px;color:#c82346;font-size:13.5px;text-align:center">مفيش صنف موجود بالمخزن بالاسم ده</div>';
+      box.style.display = 'block';
+      return;
+    }
+    box.innerHTML = hits.map(function (x, i) {
+      return '<div class="sale-hit' + (i === saleSearchIdx ? ' hit-on' : '') + '" data-hit="' + x.id + '">'
+        + '<span class="hit-name">' + (x.name || 'بدون اسم') + '</span>'
+        + '<span class="hit-meta">' + (x.metal === 'silver' ? 'فضة ' : 'ذهب ') + (x.karat || '?') + ' — ' + fmt2(x.weight_g) + ' جم' + (x.barcode ? ' — ' + x.barcode : '') + '</span></div>';
+    }).join('');
+    box.style.display = 'block';
+    Array.prototype.forEach.call(box.querySelectorAll('[data-hit]'), function (el) {
+      el.onmousedown = function (ev) { ev.preventDefault(); salePickItem(el.getAttribute('data-hit')); };
+    });
+  }
+
+  function saleSearchRender() {
+    saleSearchIdx = 0;
+    var inp = document.getElementById('saleItemSearch');
+    saleSearchPaint(saleSearchMatches(inp ? inp.value : ''));
+  }
+
+  function salePickMeta(it) {
+    var k = document.getElementById('salePickKarat');
+    var w = document.getElementById('salePickWeight');
+    if (k) k.value = it ? ((it.metal === 'silver' ? 'فضة ' : '') + (it.karat || '?')) : '';
+    if (w) w.value = it ? (fmt2(it.weight_g) + ' جم') : '';
+  }
+
+  function salePickItem(id) {
+    var it = (sale.stock || []).filter(function (x) { return x.id === id; })[0];
+    if (!it) { saleMsg('الصنف ده مش موجود بالمخزن.', false); return; }
+    salePickedId = id;
+    var inp = document.getElementById('saleItemSearch');
+    if (inp) inp.value = (it.name || 'بدون اسم');
+    salePickMeta(it);
+    saleSearchHide();
+  }
+
+  function salePickClear(focusIt) {
+    salePickedId = null;
+    var inp = document.getElementById('saleItemSearch');
+    if (inp) { inp.value = ''; if (focusIt) inp.focus(); }
+    salePickMeta(null);
+    saleSearchHide();
   }
 
   async function saleOpen() {
@@ -5391,10 +5503,7 @@ var qrcode = function() {
       .eq('status', 'available').order('created_at', { ascending: false }).limit(200);
     if (r.error) { saleMsg('تعذر تحميل المخزن: ' + r.error.message, false); return; }
     sale.stock = r.data || [];
-    var sel = document.getElementById('saleStockSel');
-    sel.innerHTML = sale.stock.map(function (x) {
-      return '<option value="' + x.id + '">' + (x.name || 'بدون اسم') + ' — ' + (x.metal === 'silver' ? 'فضة ' : '') + (x.karat || '?') + ' — ' + fmt2(x.weight_g) + ' جم' + (x.barcode ? ' — ' + x.barcode : '') + '</option>';
-    }).join('') || '<option value="">مفيش أصناف متاحة</option>';
+    salePickClear(false);
     if (!salePrices()) saleMsg('مفيش سعر معتمد للعيار — تقدر تضيف الأصناف، وهيتحفظ السطر بسعر السطر نفسه. الفاتورة مش هتتحفظ لو أي سطر من غير سعر.', false);
     var tr = await SB.from('treasuries').select('id,name,balance').eq('use_in_sales', true).order('created_at');
     window.__saleTres = tr.data || [];
@@ -5411,7 +5520,7 @@ var qrcode = function() {
     return '<div data-payrow="1" style="display:grid;grid-template-columns:1fr 1fr 1fr 34px;gap:6px;margin-bottom:6px">'
       + '<select data-pm="method" style="padding:9px;border:1px solid #d8dde2;border-radius:8px;font-size:13.5px"><option value="cash">نقدي</option><option value="visa">فيزا / كارت</option><option value="wallet">محفظة إلكترونية</option><option value="transfer">تحويل بنكي</option></select>'
       + '<select data-pm="treasury" style="padding:9px;border:1px solid #d8dde2;border-radius:8px;font-size:13.5px">' + trs + '</select>'
-      + '<input data-pm="amount" type="number" step="0.01" min="0" dir="ltr" placeholder="المبلغ" style="padding:9px;border:1px solid #d8dde2;border-radius:8px;font-size:13.5px;text-align:left" />'
+      + '<input data-pm="amount" type="number" step="0.01" min="0" dir="ltr" placeholder="المبلغ" style="padding:9px;border:1px solid #d8dde2;border-radius:8px;font-size:13.5px;text-align:center" />'
       + '<button type="button" data-paydel="1" style="border:0;background:#fdecef;color:#c82346;border-radius:8px;font-weight:800;cursor:pointer">×</button>'
       + '</div>';
   }
