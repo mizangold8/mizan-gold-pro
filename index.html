@@ -3749,7 +3749,7 @@ var qrcode = function() {
     <div id="lgErr" style="display:none;background:#fdecef;color:#c82346;border:1px solid #f5c2cd;border-radius:10px;padding:9px 11px;font-size:13px;margin-bottom:12px;line-height:1.5"></div>
     <button id="lgBtn" type="button" style="width:100%;padding:14px;border:1px solid #d4a63a;border-radius:11px;background:linear-gradient(#e0b64a,#b8860b);color:#12181c;font-size:17px;font-weight:900;cursor:pointer;box-shadow:0 3px 0 #7a5a08, inset 0 1px 0 rgba(255,255,255,.5);transition:transform .06s ease, box-shadow .06s ease">دخول</button>
     <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px">
-      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-19 17:51</span>
+      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-19 18:05</span>
       <button id="lgHardRefresh" type="button" style="border:1px solid #3a4a55;background:#22303a;color:#c9d3d8;border-radius:9px;padding:7px 10px;font-size:12px;font-weight:800;cursor:pointer">تحديث النسخة</button>
     </div>
   </div>
@@ -4144,7 +4144,7 @@ var qrcode = function() {
   });
 
   (function(){
-    var BUILD = '2026-12-19 17:51';
+    var BUILD = '2026-12-19 18:05';
     async function hardRefresh(){
       try { var rs = await navigator.serviceWorker.getRegistrations(); for (var i=0;i<rs.length;i++) await rs[i].unregister(); } catch(e){}
       try { var ks = await caches.keys(); for (var j=0;j<ks.length;j++) await caches.delete(ks[j]); } catch(e){}
@@ -4222,13 +4222,17 @@ var qrcode = function() {
 
   async function afterLogin(){
     hideErr();
-    var u=(await sb.auth.getUser()).data.user;
-    if(!u){showErr('انتهت الجلسة، ادخل تاني.');return false;}
-    var r=await sb.from('profiles').select('id,shop_id,full_name,role,is_active,is_program_owner').eq('id',u.id).maybeSingle();
-    if(r.error){showErr('مشكلة في قراءة الحساب: '+r.error.message);return false;}
-    if(!r.data){showErr('الحساب ده مش مربوط بأي محل. كلّم صاحب النظام.');return false;}
-    if(r.data.is_active===false){showErr('الحساب موقوف. كلّم صاحب النظام.');return false;}
-    if(r.data.role!=='system_admin' && !r.data.shop_id){showErr('الحساب ده مش مربوط بأي محل — كلّم مالك البرنامج يربطه بمحلك.');return false;}
+    var gu;
+    try { gu = await sb.auth.getUser(); } catch (eGU) { return 'transient'; }
+    var u = (gu && gu.data) ? gu.data.user : null;
+    if(!u){showErr('انتهت الجلسة، ادخل تاني.');return 'nosession';}
+    var r;
+    try { r = await sb.from('profiles').select('id,shop_id,full_name,role,is_active,is_program_owner').eq('id',u.id).maybeSingle(); }
+    catch (ePR) { return 'transient'; }
+    if(r.error){showErr('مشكلة في قراءة الحساب: '+r.error.message);return 'transient';}
+    if(!r.data){showErr('الحساب ده مش مربوط بأي محل. كلّم صاحب النظام.');return 'fatal';}
+    if(r.data.is_active===false){showErr('الحساب موقوف. كلّم صاحب النظام.');return 'fatal';}
+    if(r.data.role!=='system_admin' && !r.data.shop_id){showErr('الحساب ده مش مربوط بأي محل — كلّم مالك البرنامج يربطه بمحلك.');return 'fatal';}
     APP.profile=r.data; APP.shopId=r.data.shop_id;
     try {
       var pc = JSON.parse(localStorage.getItem('goldshop_prices_v1') || 'null');
@@ -4240,7 +4244,7 @@ var qrcode = function() {
     APP.shop=s.data||null;
     if(s.data && s.data.subscription_end && r.data.role !== 'system_admin'){
       var endTs = new Date(s.data.subscription_end + 'T23:59:59').getTime();
-      if(Date.now() > endTs){ showExpired(s.data); return false; }
+      if(Date.now() > endTs){ showExpired(s.data); return 'expired'; }
       var leftDays = Math.ceil((endTs - Date.now())/86400000);
       if(leftDays <= 7){ setTimeout(function(){ showRenewSoon(s.data, leftDays); }, 1200); }
     }
@@ -4314,16 +4318,92 @@ var qrcode = function() {
     addRecEntry();
     hookAllNav();
     document.dispatchEvent(new CustomEvent('app:ready',{detail:{shop:APP.shop,profile:APP.profile}}));
-    return true;
+    return 'ok';
   }
+
+  /* ---------- تحميل الجلسة: فيه جلسة = مفيش شاشة دخول ----------
+     لو تحميل بيانات المحل فشل لسبب مؤقت (نت بطيء/قاطع، السيرفر ما ردّش) منسيبش الجلسة
+     ومنرجّعش المستخدم لشاشة الدخول: نعرض رسالة واضحة ونعيد المحاولة تلقائيًا. */
+  var __loadTimer=null, __loadTry=0, __loadRunning=false;
+
+  function showLoadCurtain(msg){
+    var c=document.getElementById('loadCurtain');
+    if(!c){
+      c=document.createElement('div'); c.id='loadCurtain'; c.dir='rtl';
+      c.style.cssText='position:fixed;inset:0;z-index:99998;background:rgba(27,38,44,.9);display:none;align-items:center;justify-content:center;padding:18px;box-sizing:border-box';
+      document.body.appendChild(c);
+    }
+    c.innerHTML='<div style="background:#fff;border-radius:14px;max-width:430px;width:100%;padding:20px;box-sizing:border-box;text-align:center">'
+      +'<div style="font-size:15px;font-weight:800;color:#1b262c;line-height:1.8">'+(msg||'فيه مشكلة في تحميل بيانات المحل — بيعاد المحاولة')+'</div>'
+      +'<div style="font-size:12.5px;color:#6b7780;margin-top:8px;line-height:1.7">بيتم إعادة المحاولة تلقائيًا. بياناتك محفوظة وهتظهر لوحدها أول ما الاتصال يرجع.</div>'
+      +'<button id="loadCurtainRetry" type="button" style="margin-top:14px;width:100%;padding:12px;border:0;border-radius:10px;background:#b8860b;color:#12181c;font-weight:900;cursor:pointer">إعادة المحاولة دلوقتي</button>'
+      +'<button id="loadCurtainOut" type="button" style="margin-top:8px;width:100%;padding:10px;border:1px solid #d5dbe0;border-radius:10px;background:#fff;color:#5b6b75;font-weight:800;cursor:pointer">تسجيل الخروج</button>'
+      +'</div>';
+    c.style.display='flex';
+    var rb=document.getElementById('loadCurtainRetry');
+    if(rb) rb.onclick=function(){ if(__loadTimer){ clearTimeout(__loadTimer); __loadTimer=null; } __loadTry=0; runSessionLoad(); };
+    var ob=document.getElementById('loadCurtainOut');
+    if(ob) ob.onclick=function(){ Promise.resolve(sb.auth.signOut()).then(function(){ location.replace(location.pathname+'?out='+Date.now()); }); };
+  }
+  function hideLoadCurtain(){ var c=document.getElementById('loadCurtain'); if(c) c.style.display='none'; }
+
+  function scheduleLoadRetry(){
+    if(__loadTimer) return;
+    var waits=[2000,4000,8000,15000,30000,60000];
+    var w=waits[Math.min(__loadTry,waits.length-1)];
+    __loadTry++;
+    __loadTimer=setTimeout(function(){ __loadTimer=null; runSessionLoad(); }, w);
+  }
+
+  async function runSessionLoad(fromLogin){
+    if(__loadRunning) return 'busy';
+    __loadRunning=true;
+    var res;
+    try { res=await afterLogin(); } catch(e){ res='transient'; }
+    __loadRunning=false;
+    if(res==='ok'){ __loadTry=0; hideLoadCurtain(); return res; }
+    if(res==='expired'){ hideLoadCurtain(); return res; }
+    if(res==='nosession'){ hideLoadCurtain(); if(ov) ov.style.display='flex'; return res; }
+    if(res==='fatal'){
+      if(fromLogin){ hideLoadCurtain(); if(ov) ov.style.display='flex'; }
+      else { showLoadCurtain((err&&err.textContent)?err.textContent:'تعذر تحميل بيانات المحل.'); }
+      return res;
+    }
+    showLoadCurtain('فيه مشكلة في تحميل بيانات المحل — بيعاد المحاولة');
+    scheduleLoadRetry();
+    return 'transient';
+  }
+
+  function hasStoredSession(){
+    try{
+      for(var i=0;i<localStorage.length;i++){
+        var k=localStorage.key(i)||'';
+        if(/^sb-.*-auth-token/.test(k)){ var v=localStorage.getItem(k); if(v && v!=='null' && v!=='{}') return true; }
+      }
+    }catch(e){}
+    return false;
+  }
+
+  window.addEventListener('online', function(){
+    if(__loadTimer){ clearTimeout(__loadTimer); __loadTimer=null; }
+    var c=document.getElementById('loadCurtain');
+    if(c && c.style.display!=='none') runSessionLoad();
+  });
 
   async function boot(){
     try { var tc = localStorage.getItem('goldshop_theme_v2'); if (tc) { window.THEME = tc; if (window.applyTheme) window.applyTheme(); } } catch (e0) {}
+    var sess=null;
     try{
       var s=await sb.auth.getSession();
-      if(s&&s.data&&s.data.session){ var ok=await afterLogin(); if(ok) return; }
-    }catch(e){}
-    if(ov) ov.style.display='flex';
+      sess=(s&&s.data)?s.data.session:null;
+    }catch(e){
+      /* مقدرناش نتأكد من الجلسة نفسها (شبكة) — لو فيه جلسة محفوظة مانعرضش شاشة الدخول */
+      if(hasStoredSession()){ showLoadCurtain('فيه مشكلة في تحميل بيانات المحل — بيعاد المحاولة'); scheduleLoadRetry(); return; }
+      if(ov) ov.style.display='flex';
+      return;
+    }
+    if(!sess){ if(ov) ov.style.display='flex'; return; }
+    await runSessionLoad();
   }
 
   async function doLogin(){
@@ -4360,7 +4440,8 @@ var qrcode = function() {
       }
       return;
     }
-    await afterLogin();
+    if(ov) ov.style.display='none';
+    await runSessionLoad(true);
   }
 
   /* ---------- لوحة المالك ---------- */
