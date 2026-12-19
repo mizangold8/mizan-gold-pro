@@ -3658,8 +3658,8 @@ var qrcode = function() {
     <div style="font-size:19px;font-weight:800;color:#1b262c;margin-bottom:4px">تسجيل الدخول</div>
     <div style="font-size:13px;color:#6b7780;margin-bottom:16px">ادخل بيانات حسابك للوصول إلى محلّك</div>
 
-    <label for="lgEmail" style="display:block;font-size:13px;color:#2c3f4e;margin-bottom:6px">اسم المستخدم</label>
-    <input id="lgEmail" type="text" inputmode="text" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" dir="ltr" placeholder="مثال: adel أو demo1"
+    <label for="lgEmail" style="display:block;font-size:13px;color:#2c3f4e;margin-bottom:6px">أدخل اسم المستخدم</label>
+    <input id="lgEmail" type="text" inputmode="text" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" dir="ltr" placeholder=""
       style="width:100%;box-sizing:border-box;padding:11px 12px;border:1px solid #d8dde2;border-radius:10px;font-size:16px;margin-bottom:14px;text-align:left" />
 
     <label for="lgPass" style="display:block;font-size:13px;color:#2c3f4e;margin-bottom:6px">كلمة المرور</label>
@@ -3864,21 +3864,25 @@ var qrcode = function() {
       + '<div style="font-size:18px;font-weight:800;color:#1b262c">لوحة المالك</div>'
       + '<button id="admClose" type="button" style="border:0;background:#f0f2f4;border-radius:8px;padding:8px 12px;font-weight:700;cursor:pointer">إغلاق</button></div>'
       + '<div id="admMsg" style="display:none;border-radius:9px;padding:9px 11px;font-size:13px;margin-bottom:10px"></div>'
+      + '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px;margin-bottom:16px">'
+      + '<div style="border:2px solid #229655;border-radius:12px;padding:12px;background:#f6fbf8">'
+      + '<div style="font-size:15px;font-weight:800;color:#1b262c;margin-bottom:2px">محل جديد</div>'
+      + '<div style="font-size:12px;color:#6b7780;margin-bottom:8px">أضف محل للمنظومة — خطوة واحدة.</div>'
+      + '<input id="admShopName" placeholder="اسم المحل" style="width:100%;box-sizing:border-box;padding:11px;border:1px solid #d8dde2;border-radius:9px;font-size:15px;margin-bottom:8px" />'
+      + '<button id="admShopBtn" type="button" style="width:100%;padding:12px;border:0;border-radius:10px;background:#229655;color:#fff;font-weight:800;cursor:pointer">إنشاء المحل</button>'
+      + '</div>'
+      + '<div style="border:2px solid #2c6fb0;border-radius:12px;padding:12px;background:#f5f8fc">'
+      + '<div style="font-size:15px;font-weight:800;color:#1b262c;margin-bottom:2px">حساب صاحب محل</div>'
+      + '<div style="font-size:12px;color:#6b7780;margin-bottom:8px">اسم مستخدم وكلمة مرور يدخل بيهم صاحب المحل.</div>'
+      + '<input id="admName" placeholder="اسم صاحب المحل" style="width:100%;box-sizing:border-box;padding:11px;border:1px solid #d8dde2;border-radius:9px;font-size:15px;margin-bottom:8px" />'
+      + '<select id="admShopSel" style="width:100%;box-sizing:border-box;padding:11px;border:1px solid #d8dde2;border-radius:9px;font-size:15px;margin-bottom:8px"></select>'
+      + '<input id="admEmail" type="text" inputmode="text" autocapitalize="none" autocorrect="off" dir="ltr" placeholder="اسم المستخدم (حروف إنجليزية وأرقام)" style="width:100%;box-sizing:border-box;padding:11px;border:1px solid #d8dde2;border-radius:9px;font-size:15px;text-align:left;margin-bottom:8px" />'
+      + '<input id="admPass" type="text" dir="ltr" placeholder="كلمة مرور (8 حروف على الأقل)" style="width:100%;box-sizing:border-box;padding:11px;border:1px solid #d8dde2;border-radius:9px;font-size:15px;text-align:left;margin-bottom:8px" />'
+      + '<button id="admOwnerBtn" type="button" style="width:100%;padding:12px;border:0;border-radius:10px;background:#2c6fb0;color:#fff;font-weight:800;cursor:pointer">إنشاء حساب صاحب المحل</button>'
+      + '</div>'
+      + '</div>'
       + '<div style="font-weight:800;color:#2c3f4e;margin:10px 0 6px">المحلات والحسابات</div>'
       + '<div id="admList" style="font-size:13px;color:#2c3f4e">جارٍ التحميل…</div>'
-      + '<div style="border-top:1px solid #e6e9ec;margin:16px 0"></div>'
-      + '<div style="font-weight:800;color:#2c3f4e;margin-bottom:6px">محل جديد</div>'
-      + '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">'
-      + '<input id="admShopName" placeholder="اسم المحل" style="flex:1 1 200px;padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px" />'
-      + '<button id="admShopBtn" type="button" style="padding:10px 16px;border:0;border-radius:9px;background:#229655;color:#fff;font-weight:700;cursor:pointer">إنشاء المحل</button></div>'
-      + '<div style="font-weight:800;color:#2c3f4e;margin-bottom:6px">حساب صاحب محل</div>'
-      + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">'
-      + '<input id="admName" placeholder="اسم صاحب المحل" style="padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px" />'
-      + '<select id="admShopSel" style="padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px"></select>'
-      + '<input id="admEmail" type="text" inputmode="text" autocapitalize="none" autocorrect="off" dir="ltr" placeholder="اسم المستخدم (حروف إنجليزية وأرقام)" style="padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px;text-align:left" />'
-      + '<input id="admPass" type="text" dir="ltr" placeholder="كلمة مرور (8 حروف على الأقل)" style="padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px;text-align:left" />'
-      + '</div>'
-      + '<button id="admOwnerBtn" type="button" style="margin-top:10px;width:100%;padding:12px;border:0;border-radius:10px;background:#229655;color:#fff;font-weight:800;cursor:pointer">إنشاء حساب صاحب المحل</button>'
       + '</div>';
     document.body.appendChild(m);
     document.getElementById('admClose').onclick = function () { m.style.display = 'none'; };
@@ -4707,7 +4711,18 @@ var qrcode = function() {
       if (!label || a.dataset.hooked) return;
       if (a.dataset.saleHooked || a.dataset.invHooked || a.dataset.purchHooked || a.dataset.repHooked || a.dataset.setHooked || a.dataset.trdHooked) return;
       if (a.id === 'adminNavBtn' || a.id === 'custNavBtn' || a.id === 'treNavBtn') return;
-      if (label === 'تسجيل الخروج') return;
+      if (label === 'تسجيل الخروج') {
+        a.dataset.hooked = '1';
+        a.addEventListener('click', function (e) {
+          e.preventDefault();
+          a.style.opacity = '.6';
+          Promise.resolve(SB.auth.signOut()).then(function () {
+            try { Object.keys(localStorage).forEach(function (k) { if (k.indexOf('sb-') === 0) localStorage.removeItem(k); }); } catch (err) {}
+            location.replace(location.pathname + '?out=' + Date.now());
+          });
+        });
+        return;
+      }
       a.dataset.hooked = '1';
       if (label === 'لوحة التحكم') {
         a.addEventListener('click', function (e) { e.preventDefault(); dashOpen(); });
