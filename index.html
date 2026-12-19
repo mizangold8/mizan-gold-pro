@@ -3826,6 +3826,31 @@ var qrcode = function() {
   #groupSub #pageBack{margin-top:2px;text-align:center;padding:8px 12px;border-radius:9px;border:1px solid rgba(255,255,255,.14);
     background:rgba(255,255,255,.03);color:#c9d4db;font-size:12px;font-weight:800;cursor:pointer;width:100%}
   @keyframes mzDrop{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
+  .mzHeadTop{display:flex;align-items:center;justify-content:space-between;gap:10px;position:relative}
+  .mzHeadMeta{display:flex;align-items:center;gap:8px;position:relative}
+  .mzDate{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;color:#cfe0f0}
+  .mzBell{border:1px solid rgba(212,175,55,.45);background:rgba(212,175,55,.10);color:#f2dfa6;border-radius:9px;width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+  .mzCardHead{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:4px}
+  .mzCardIc{color:#f2d07a;opacity:.95}
+  .mzBigCard{position:relative;overflow:hidden}
+  .mzBigCard:before{content:"";position:absolute;inset:0;background:linear-gradient(135deg,rgba(212,175,55,.10),rgba(212,175,55,0) 45%);pointer-events:none}
+  .mzSubTop{display:flex;align-items:center;justify-content:center;gap:5px;margin-bottom:3px}
+  .mzSubIc{color:#f2d07a;display:inline-flex}
+  .mzSubL{font-size:10.5px;color:#cfe0f0;font-weight:700}
+  .mzSubV{font-size:14px;color:#ffffff;font-weight:800;font-variant-numeric:tabular-nums}
+  .mzSubV small{font-size:10px;color:#9db2c8;font-weight:700}
+  .mzK i{display:block;font-size:9.5px;color:#9db2c8;font-style:normal;font-weight:700;margin-top:1px}
+  .mzK span{display:block;font-size:10.5px;color:#f2d07a;font-weight:800;margin-bottom:2px}
+  .mzTblCard{padding:0;overflow:hidden}
+  .mzTblHead{display:flex;align-items:center;gap:6px;justify-content:flex-start;padding:8px 12px;
+    background:linear-gradient(180deg,rgba(212,175,55,.34),rgba(212,175,55,.18));
+    border-bottom:1px solid rgba(212,175,55,.45);color:#fdf2cd;font-size:12px;font-weight:900}
+  .mzTblIc{display:inline-flex;color:#fdf2cd}
+  .mzTbl th+th,.mzTbl td+td{border-inline-start:1px solid rgba(212,175,55,.20)}
+  .mzTbl td{height:34px}
+  .mzMini .mzEmpty{color:#9fb0ba;padding:8px;text-align:right}
+  .mzMini .mzMuted{color:#9fb0ba}
+
   .mzDash{display:flex;flex-direction:column;gap:12px;min-height:calc(100vh - 150px)}
   .mzRow2 .mzCard{min-height:158px;display:flex;flex-direction:column;justify-content:space-between}
   .mzRow3{flex:1 1 auto}
@@ -5487,24 +5512,47 @@ var qrcode = function() {
     m.id = 'dashModal';
     m.dir = 'rtl';
     m.style.cssText = 'position:fixed;inset:0;z-index:99996;background:rgba(20,28,33,.55);display:none;align-items:flex-start;justify-content:center;padding:12px;overflow:auto;box-sizing:border-box';
-    m.innerHTML = '<div style="background:#fff;border-radius:14px;width:100%;max-width:1200px;padding:14px;box-sizing:border-box;box-shadow:0 18px 50px rgba(0,0,0,.35">'
+    m.innerHTML = '<div style="background:#fff;border-radius:14px;width:100%;max-width:1240px;padding:14px;box-sizing:border-box;box-shadow:0 18px 50px rgba(0,0,0,.35">'
       + '<div id="dashBody"></div></div>';
     document.body.appendChild(m);
     return m;
   }
 
-  function dashPill(label) {
-    return '<button type="button" class="mzPill" data-dashnav="' + label + '">' + label + '</button>';
+  function mzIcon(kind) {
+    var g = 'stroke="currentColor" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"';
+    if (kind === 'cash') return '<svg viewBox="0 0 24 24" width="20" height="20" ' + g + '><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><circle cx="12" cy="12" r="2.6"/></svg>';
+    if (kind === 'bank') return '<svg viewBox="0 0 24 24" width="20" height="20" ' + g + '><path d="M3 9.5 12 4l9 5.5"/><path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8"/><path d="M3.5 20h17"/></svg>';
+    if (kind === 'wallet') return '<svg viewBox="0 0 24 24" width="20" height="20" ' + g + '><rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 9.5h13a2 2 0 0 1 0 4H3"/></svg>';
+    if (kind === 'coins') return '<svg viewBox="0 0 24 24" width="24" height="24" ' + g + '><ellipse cx="12" cy="7" rx="6.5" ry="2.6"/><path d="M5.5 7v4c0 1.4 2.9 2.6 6.5 2.6s6.5-1.2 6.5-2.6V7"/><path d="M5.5 12.5v3.5c0 1.4 2.9 2.6 6.5 2.6s6.5-1.2 6.5-2.6v-3.5"/></svg>';
+    if (kind === 'bars') return '<svg viewBox="0 0 24 24" width="24" height="24" ' + g + '><rect x="3.5" y="13" width="7.5" height="5" rx="1"/><rect x="13" y="13" width="7.5" height="5" rx="1"/><rect x="8" y="6.5" width="8" height="5" rx="1"/></svg>';
+    if (kind === 'cart') return '<svg viewBox="0 0 24 24" width="16" height="16" ' + g + '><circle cx="9.5" cy="19" r="1.4"/><circle cx="17.5" cy="19" r="1.4"/><path d="M3 4h2.2l2.4 10.4h11.2L21 7H6"/></svg>';
+    if (kind === 'recycle') return '<svg viewBox="0 0 24 24" width="16" height="16" ' + g + '><path d="M7 8.5 9.6 4l2.6 4.5"/><path d="M4.5 14.5 7 10l2.5 4.5"/><path d="M12.5 19H7.6l-2.6-4.5"/><path d="M17 9l2.5 4.5-2.5 4.5h-4.9"/></svg>';
+    if (kind === 'bell') return '<svg viewBox="0 0 24 24" width="16" height="16" ' + g + '><path d="M18 15.5V11a6 6 0 1 0-12 0v4.5L4.5 18h15z"/><path d="M10 21h4"/></svg>';
+    if (kind === 'cal') return '<svg viewBox="0 0 24 24" width="14" height="14" ' + g + '><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 9.5h17M8 3.5v3M16 3.5v3"/></svg>';
+    return '';
   }
 
-  function dashKaratTable(rows, title) {
+  function dashKaratTable(rows, title, icon) {
+    var map = {};
+    rows.forEach(function (r) { map[String(r.k)] = r; });
+    var ks = ['24', '22', '21', '18'];
     var totW = 0, totV = 0;
-    var body = rows.map(function (r) { totW += r.w; totV += r.v;
-      return '<tr><td>' + r.k + '</td><td dir="ltr">' + money(r.w) + '</td><td dir="ltr">' + money(r.v) + '</td></tr>';
-    }).join('') || '<tr><td colspan="3" style="padding:10px;color:#9fb0ba">مفيش حركة النهاردة</td></tr>';
-    return '<div class="mzCard"><div class="mzTblT">' + title + '</div>'
+    var body = ks.map(function (k) {
+      var r = map[k] || { w: 0, v: 0 };
+      totW += r.w; totV += r.v;
+      return '<tr><td>' + k + '</td><td dir="ltr">' + money(r.w) + '</td><td dir="ltr">' + money(r.v) + '</td></tr>';
+    }).join('');
+    return '<div class="mzCard mzTblCard">'
+      + '<div class="mzTblHead"><span class="mzTblIc">' + (icon || '') + '</span><span>' + title + '</span></div>'
       + '<table class="mzTbl"><thead><tr><th style="width:26%">عيار</th><th style="width:37%">الكمية (جرام)</th><th style="width:37%">القيمة (ج.م)</th></tr></thead>'
-      + '<tbody>' + body + '<tr class="mzTot"><td>الإجمالي</td><td dir="ltr">' + money(totW) + '</td><td dir="ltr">' + money(totV) + '</td></tr></tbody></table></div>';
+      + '<tbody>' + body
+      + '<tr class="mzTot"><td>الإجمالي</td><td dir="ltr">' + money(totW) + '</td><td dir="ltr">' + money(totV) + '</td></tr>'
+      + '</tbody></table></div>';
+  }
+
+  function dashSubCard(icon, label, value) {
+    return '<div class="mzSub"><div class="mzSubTop"><span class="mzSubIc">' + icon + '</span><span class="mzSubL">' + label + '</span></div>'
+      + '<div class="mzSubV" dir="ltr">' + money(value) + ' <small>ج.م</small></div></div>';
   }
 
   async function dashOpen() {
@@ -5513,7 +5561,8 @@ var qrcode = function() {
     body.innerHTML = '<div style="padding:18px;text-align:center;color:#9fb0ba">جارٍ التحميل…</div>';
     var today = new Date().toISOString().slice(0, 10);
     var d = new Date();
-    var dateTxt = d.getDate() + '/' + (d.getMonth() + 1) + '/' + d.getFullYear();
+    var dateTxt = '';
+    try { dateTxt = d.toLocaleDateString('ar-EG', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }); } catch (e) { dateTxt = d.getDate() + '/' + (d.getMonth() + 1) + '/' + d.getFullYear(); }
     try {
       var tre = await SB.from('treasuries').select('id,name,balance').limit(200);
       var items = await SB.from('inventory_items').select('weight_g,status,metal,karat,entry_date,buy_price_at_entry').limit(3000);
@@ -5545,7 +5594,7 @@ var qrcode = function() {
           m[k].w += Number(x[keyW] || 0);
           m[k].v += Number(x[keyV] || 0);
         });
-        return Object.keys(m).map(function (k) { return m[k]; }).sort(function (a, b) { return Number(b.k) - Number(a.k); });
+        return Object.keys(m).map(function (k) { return m[k]; });
       }
       var salesRows = agg(lines, 'weight_g', 'line_total');
       var purchRows = agg((items.data || []).filter(function (x) { return x.entry_date === today; }).map(function (x) {
@@ -5558,55 +5607,51 @@ var qrcode = function() {
       var scrapByK = {};
       (scrStock.data || []).forEach(function (x) { var k = String(x.karat || '—'); scrapByK[k] = (scrapByK[k] || 0) + Number(x.weight_g || 0); });
       var chips = ['24', '22', '21', '18'].map(function (k) {
-        return '<div class="mzK"><b dir="ltr">' + money(perKarat[k] || 0) + '</b><span>عيار ' + k + '</span></div>';
+        return '<div class="mzK"><span>عيار ' + k + '</span><b dir="ltr">' + money(perKarat[k] || 0) + '</b><i>جرام</i></div>';
       }).join('');
       body.innerHTML =
         '<div class="mzDash">'
         + '<div class="mzHead">'
-        + '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;position:relative">'
-        + '<div class="mzBrand"><div class="mzLogo">م</div><div class="mzName">ميزان جولد<small>Mizan Gold</small></div></div>'
-        + '<div style="display:flex;align-items:center;gap:10px">'
-        + '<span style="font-size:12px;color:#c9b783;font-weight:700" dir="ltr">' + dateTxt + '</span>'
-        + '<button type="button" id="dashBell" title="التنبيهات" style="border:1px solid var(--mz-line);background:rgba(212,175,55,.08);color:#f0dfa4;border-radius:10px;width:34px;height:34px;font-size:15px;cursor:pointer">🔔</button>'
-        + '</div></div>'
-        + '<div class="mzPills">' + dashPill('المبيعات') + dashPill('المشتريات') + dashPill('مشتريات الكسر') + dashPill('الأصناف والمخزن') + dashPill('المطابقة') + dashPill('التقارير') + dashPill('الإعدادات') + '</div>'
+        + '<div class="mzHeadTop">'
+        + '<div class="mzBrand"><div class="mzLogo">' + mzIcon('bars') + '</div><div class="mzName">ميزان جولد<small>Mizan Gold</small></div></div>'
+        + '<div class="mzHeadMeta"><span class="mzDate">' + mzIcon('cal') + ' ' + dateTxt + '</span>'
+        + '<button type="button" id="dashBell" class="mzBell" title="التنبيهات">' + mzIcon('bell') + '</button></div>'
+        + '</div>'
+        + '<div class="mzPills">' + ['المبيعات', 'المشتريات', 'مشتريات الكسر', 'الأصناف والمخزن', 'المطابقة', 'التقارير', 'الإعدادات'].map(function (l) {
+            return '<button type="button" class="mzPill" data-dashnav="' + l + '">' + l + '</button>';
+          }).join('') + '</div>'
         + '</div>'
         + '<div class="mzRow2">'
-        + '<div class="mzCard"><div class="mzCardT">إجمالي السيولة المالية</div>'
+        + '<div class="mzCard mzBigCard"><div class="mzCardHead"><div class="mzCardT">إجمالي السيولة المالية</div><div class="mzCardIc">' + mzIcon('coins') + '</div></div>'
         + '<div class="mzBig" dir="ltr">' + money(liquid) + ' <small>ج.م</small></div>'
-        + '<div class="mzSubs">'
-        + '<div class="mzSub"><b dir="ltr">' + money(cash) + '</b><span>النقدية</span></div>'
-        + '<div class="mzPlus">+</div>'
-        + '<div class="mzSub"><b dir="ltr">' + money(bank) + '</b><span>البنك</span></div>'
-        + '<div class="mzPlus">+</div>'
-        + '<div class="mzSub"><b dir="ltr">' + money(wallet) + '</b><span>المحفظة الإلكترونية</span></div>'
-        + '</div></div>'
-        + '<div class="mzCard"><div class="mzCardT">أرصدة الذهب (بالجرام)</div>'
-        + '<div class="mzBig" dir="ltr">' + money(totalGold) + ' <small>جم</small></div>'
+        + '<div class="mzSubs">' + dashSubCard(mzIcon('cash'), 'النقدية', cash) + '<div class="mzPlus">+</div>' + dashSubCard(mzIcon('bank'), 'البنك', bank) + '<div class="mzPlus">+</div>' + dashSubCard(mzIcon('wallet'), 'المحفظة الإلكترونية', wallet) + '</div>'
+        + '</div>'
+        + '<div class="mzCard mzBigCard"><div class="mzCardHead"><div class="mzCardT">أرصدة الذهب (بالجرام)</div><div class="mzCardIc">' + mzIcon('bars') + '</div></div>'
+        + '<div class="mzBig" dir="ltr">' + money(totalGold) + ' <small>جرام</small></div>'
         + '<div class="mzKarats">' + chips + '</div></div>'
         + '</div>'
         + '<div class="mzRow3">'
-        + dashKaratTable(salesRows, 'مبيعات اليوم حسب العيار')
-        + dashKaratTable(purchRows, 'مشتريات اليوم حسب العيار')
-        + dashKaratTable(scrapRows, 'مشتريات كسر اليوم حسب العيار')
+        + dashKaratTable(salesRows, 'مبيعات اليوم حسب العيار', mzIcon('cart'))
+        + dashKaratTable(purchRows, 'مشتريات اليوم حسب العيار', mzIcon('cart'))
+        + dashKaratTable(scrapRows, 'مشتريات كسر اليوم حسب العيار', mzIcon('recycle'))
         + '</div>'
         + '<div class="mzRow4">'
         + '<div class="mzCard"><div class="mzTblT">آخر الفواتير</div><table class="mzMini"><tbody>'
         + ((lastInv.data || []).map(function (x) {
             return '<tr><td dir="ltr" style="font-weight:800">' + (x.number || '') + '</td><td style="text-align:left" dir="ltr">' + money(x.total) + '</td></tr>';
-          }).join('') || '<tr><td style="color:#9fb0ba;padding:8px">مفيش فواتير</td></tr>')
+          }).join('') || '<tr><td class="mzEmpty">مفيش فواتير</td></tr>')
         + '</tbody></table></div>'
         + '<div class="mzCard"><div class="mzTblT">آخر حركات الخزينة</div><table class="mzMini"><tbody>'
         + ((pay.data || []).map(function (x) {
             var n = Number(x.amount || 0);
             var col = n > 0 ? '#3ddc84' : (n < 0 ? '#ff7a8a' : '#dfe8ee');
-            return '<tr><td style="color:#9fb0ba">' + (x.method || x.note || 'حركة') + '</td><td style="text-align:left" dir="ltr"><b style="color:' + col + '">' + money(n) + '</b></td></tr>';
-          }).join('') || '<tr><td style="color:#9fb0ba;padding:8px">مفيش حركات</td></tr>')
+            return '<tr><td class="mzMuted">' + (x.method || x.note || 'حركة') + '</td><td style="text-align:left" dir="ltr"><b style="color:' + col + '">' + money(n) + '</b></td></tr>';
+          }).join('') || '<tr><td class="mzEmpty">مفيش حركات</td></tr>')
         + '</tbody></table></div>'
         + '<div class="mzCard"><div class="mzTblT">الكسر بالمخزن حسب العيار</div><table class="mzMini"><tbody>'
         + (Object.keys(scrapByK).length ? Object.keys(scrapByK).sort(function (a, b) { return Number(b) - Number(a); }).map(function (k) {
-            return '<tr><td>عيار ' + k + '</td><td style="text-align:left" dir="ltr"><b>' + money(scrapByK[k]) + ' جم</b></td></tr>';
-          }).join('') : '<tr><td style="color:#9fb0ba;padding:8px">مفيش كسر في المخزن</td></tr>')
+            return '<tr><td>عيار ' + k + '</td><td style="text-align:left" dir="ltr"><b>' + money(scrapByK[k]) + ' جرام</b></td></tr>';
+          }).join('') : '<tr><td class="mzEmpty">مفيش كسر في المخزن</td></tr>')
         + '</tbody></table></div>'
         + '</div>'
         + '</div>';
