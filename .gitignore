@@ -4,3 +4,4 @@
 *.pw.txt
 secrets_temp/
 *.exe
+backups/
