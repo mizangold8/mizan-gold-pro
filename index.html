@@ -427,7 +427,6 @@
                 <option value="reserved">محجوز</option>
                 <option value="damaged">تالف</option>
               </select>
-              <span class="hint">المحجوز مش بيتاح للبيع</span>
               <span class="err" id="err-status"></span>
             </div>
           </div>
@@ -453,21 +452,18 @@
             <div class="field" data-field="wages">
               <label for="wages">الأجور المدفوعة <span class="opt">(ج.م)</span></label>
               <input type="number" id="wages" inputmode="decimal" step="0.01" min="0" placeholder="0.00">
-              <span class="hint">اللي اتدفع فعلاً للتاجر أو الورشة</span>
               <span class="err" id="err-wages"></span>
             </div>
 
             <div class="field" data-field="making">
               <label for="making">المصنعية المطلوبة <span class="opt">(ج.م / جرام)</span></label>
               <input type="number" id="making" inputmode="decimal" step="0.01" min="0" placeholder="0.00">
-              <span class="hint">اللي هتتحسب على العميل لكل جرام</span>
               <span class="err" id="err-making"></span>
             </div>
 
             <div class="field" data-field="minMaking">
               <label for="minMaking">الحد الأدنى للمصنعية المطلوبة <span class="opt">(ج.م / جرام)</span></label>
               <input type="number" id="minMaking" inputmode="decimal" step="0.01" min="0" placeholder="0.00" value="0">
-              <span class="hint">لو المصنعية أقل من كده، البيع هيترفض</span>
               <span class="err" id="err-minMaking"></span>
             </div>
           </div>
@@ -561,7 +557,6 @@
                     <button type="button" id="genBcBtn" style="padding:9px 14px;font-size:13px;font-weight:700;border:0;border-radius:8px;background:#229655;color:#fff;cursor:pointer">توليد باركود</button>
                     <button type="button" id="printBcBtn" style="padding:9px 14px;font-size:13px;font-weight:700;border:1px solid #dfe3e6;background:#fff;color:#2c3f4e;border-radius:8px;cursor:pointer">طباعة الباركود</button>
                   </div>
-                  <div class="hint" id="bcHint">اضغط «توليد باركود» بعد ما تختار المكان وتدخل الوزن.</div>
                 </div>
               </div>
               <span class="err" id="err-barcode"></span>
@@ -9322,6 +9317,12 @@ var qrcode = function() {
       Array.prototype.forEach.call(root.querySelectorAll('[placeholder]'), function(el){
         if (el.tagName !== 'INPUT' && el.tagName !== 'TEXTAREA') return;
         if (looksLikeExample(el.getAttribute('placeholder'))) el.removeAttribute('placeholder');
+      });
+      Array.prototype.forEach.call(root.querySelectorAll('.hint'), function(el){
+        if (el.querySelector('b,span[id],input')) return;
+        var t = (el.textContent || '').trim();
+        if (!t) return;
+        if (t.length > 18 || /لو |هيترفض|اللي |بيتاح|اضغط|بعد ما|مش |اكتب|اختار|مثال/.test(t)) el.style.display = 'none';
       });
     } catch(e){}
   }
