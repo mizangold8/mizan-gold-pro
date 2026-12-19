@@ -4983,12 +4983,14 @@ var qrcode = function() {
     if (!document.getElementById('fsNavBtn')) {
       var b = document.createElement('button');
       b.id = 'fsNavBtn'; b.type = 'button'; b.className = 'nav-item'; b.textContent = 'البحث الحر';
+      b.dataset.hooked = '1';
       b.onclick = fsOpen;
       nav.insertBefore(b, nav.firstChild);
     }
     if (!document.getElementById('exNavBtn')) {
       var e = document.createElement('button');
       e.id = 'exNavBtn'; e.type = 'button'; e.className = 'nav-item'; e.textContent = 'تصدير Excel';
+      e.dataset.hooked = '1';
       e.onclick = function () { exModal().style.display = 'flex'; };
       nav.insertBefore(e, nav.firstChild);
     }
@@ -5098,6 +5100,7 @@ var qrcode = function() {
     if (!nav) return;
     var b = document.createElement('button');
     b.id = 'svNavBtn';
+    b.dataset.hooked = '1';
     b.type = 'button';
     b.className = 'nav-item';
     b.textContent = 'الفضة';
