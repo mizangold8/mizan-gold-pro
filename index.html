@@ -9143,6 +9143,35 @@ var qrcode = function() {
   boot();
 })();
 </script>
+<script>
+(function(){
+  function looksLikeExample(t){
+    if(!t) return false;
+    var v = String(t).trim();
+    if (v.length > 22) return true;
+    return /مثال|مثلاً|اكتب|اختار|اختر|سجّل|سجل هنا|ادخل|مثل /.test(v);
+  }
+  function strip(root){
+    if(!root || !root.querySelectorAll) return;
+    try {
+      Array.prototype.forEach.call(root.querySelectorAll('[placeholder]'), function(el){
+        if (el.tagName !== 'INPUT' && el.tagName !== 'TEXTAREA') return;
+        if (looksLikeExample(el.getAttribute('placeholder'))) el.removeAttribute('placeholder');
+      });
+      Array.prototype.forEach.call(root.querySelectorAll('.hint'), function(el){ el.style.display = 'none'; });
+    } catch(e){}
+  }
+  window.stripHints = strip;
+  document.addEventListener('DOMContentLoaded', function(){ strip(document); });
+  try {
+    var mo = new MutationObserver(function(muts){
+      muts.forEach(function(m){ Array.prototype.forEach.call(m.addedNodes, function(n){ if (n.nodeType === 1) strip(n); }); });
+    });
+    mo.observe(document.documentElement, { childList: true, subtree: true });
+  } catch(e){}
+  setTimeout(function(){ strip(document); }, 900);
+})();
+</script>
 <script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}</script>
 </body>
 </html>
