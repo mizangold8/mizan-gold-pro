@@ -32,4 +32,30 @@ describe("شاشة الأصناف والمخزن مستقلة عن شاشة ال
   it("invBody (جسم الفواتير) معرّف مرة واحدة بس في شاشة الفواتير", () => {
     assert.equal(count(/id="invBody"/g), 1);
   });
+  it("زرار «إضافة صنف» جوه شاشة المخزن وبيفتح نموذج الإدخال", () => {
+    assert.ok(html.includes('id="stkAdd"'), "زرار stkAdd مش موجود في شاشة المخزن");
+    assert.ok(html.includes("window.openItemModal"), "فتح نموذج الإدخال مش مربوط");
+  });
+  it("صورة الصنف محلية على الجهاز (localStorage) من غير رفع سحابي", () => {
+    assert.ok(html.includes("goldshop_photo_"), "مفتاح الصورة المحلية مش موجود");
+    assert.ok(html.includes("savePhotoLocal"), "حفظ الصورة محليًا مش موجود");
+    assert.ok(!html.includes("kind: 'item_image'"), "الصورة لسه بتترفع للسحابة");
+    assert.ok(!html.includes("createSignedUrl"), "العرض لسه بروابط سحابية موقعة");
+  });
+  it("مستندات الشراء والحركات محلية في IndexedDB على الجهاز", () => {
+    assert.ok(html.includes("mizan-local-docs"), "مخزن المستندات المحلي مش موجود");
+    assert.ok(!html.includes("storage.from('docs')"), "الملفات لسه بتترفع لتخزين Supabase");
+  });
+});
+
+describe("بنود المالك المنفذة: عرض كامل + تحييد CSV", () => {
+  it("شاشات القوائم بعرض الشاشة (مفيش سقف px على حاويات النوافذ)", () => {
+    for (const px of ["820px", "980px", "900px", "1240px"]) {
+      assert.ok(!html.includes("width:100%;max-width:" + px), "لسه سقف " + px + " موجود");
+    }
+    assert.ok(html.includes("max-width:calc(100vw - 16px)"), "العرض الكامل مش مطبق");
+  });
+  it("تصدير CSV بيحيّد خلايا المعادلات (= + - @)", () => {
+    assert.ok(html.includes("تحييد حقن المعادلات"), "تحييد CSV مش موجود في csvCell");
+  });
 });
