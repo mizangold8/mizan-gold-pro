@@ -3873,7 +3873,8 @@ var qrcode = function() {
     border-bottom:0;border-inline-start:1px solid rgba(212,175,55,.35)}
   body.mz-side #groupBar>div{flex-direction:column!important;justify-content:flex-start!important;align-items:stretch!important;gap:6px!important}
   body.mz-side #groupBar>button,body.mz-side #groupBar>div>button{width:100%!important;justify-content:center}
-  body.mz-side #priceStrip{order:-1;width:100%;justify-content:space-between}
+  body.mz-side #priceStrip{position:fixed!important;top:8px;left:12px;z-index:1250;width:auto;justify-content:flex-start}
+  body.mz-side #connDot{position:fixed;top:12px;left:0;right:0;margin:0 auto;z-index:1250}
   body.mz-side #connDot{align-self:center;margin:6px 0}
   body.mz-side #groupSub{position:static!important;width:100%!important;flex-direction:column!important;
     padding:6px!important;border-radius:10px;border:1px solid rgba(212,175,55,.30)!important}
