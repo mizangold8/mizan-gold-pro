@@ -1,0 +1,72 @@
+"use strict";
+const { describe, it } = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("fs");
+const path = require("path");
+
+const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
+
+describe("خزنة افتراضية للمحل دايمًا (ensureSaleTreasury)", () => {
+  it("الدالة موجودة وبتنشئ «الخزينة الرئيسية» مفعّلة للبيع عند غياب أي خزنة", () => {
+    assert.ok(html.includes("async function ensureSaleTreasury("), "ensureSaleTreasury مش موجودة");
+    const start = html.indexOf("async function ensureSaleTreasury(");
+    const end = html.indexOf("async function postJE(", start);
+    assert.ok(start > -1 && end > start, "بلوك ensureSaleTreasury مش كامل");
+    const block = html.slice(start, end);
+    assert.ok(block.includes("الخزينة الرئيسية"), "اسم الخزنة الافتراضية ناقص");
+    assert.ok(/use_in_sales:\s*true/.test(block), "الخزنة الافتراضية لازم use_in_sales=true");
+    assert.ok(block.includes("shop_id: APP.shopId"), "الإدخال لازم بقيد shop_id");
+  });
+  it("لو المحل فيه خزن لكن ولا واحدة مفعّلة للبيع، الأولى بتتفعّل بدل إنشاء مكرر", () => {
+    const start = html.indexOf("async function ensureSaleTreasury(");
+    const end = html.indexOf("async function postJE(", start);
+    const block = html.slice(start, end);
+    assert.ok(block.includes("update({ use_in_sales: true })"), "تفعيل الخزنة الحالية الأولى ناقص");
+  });
+  it("بعد إنشاء الخزنة الافتراضية حسابات النقد بتتجهز (ensureCashAccounts)", () => {
+    const start = html.indexOf("async function ensureSaleTreasury(");
+    const end = html.indexOf("async function postJE(", start);
+    const block = html.slice(start, end);
+    assert.ok(block.includes("ensureCashAccounts"), "تجهيز حساب النقد بعد إنشاء الخزنة ناقص");
+  });
+  it("شاشة البيع بتستخدم ensureSaleTreasury ومفيش رسالة «اعملها من شاشة الخزينة» تاني", () => {
+    assert.ok(html.includes("await ensureSaleTreasury()"), "saleOpen لازم تنادي ensureSaleTreasury");
+    assert.ok(!html.includes("اعملها من شاشة الخزينة"), "رسالة غياب الخزنة لسه موجودة");
+  });
+  it("الخزن الجديدة من شاشة الخزينة بتتضاف مفعّلة للبيع افتراضيًا", () => {
+    assert.ok(/name: name, kind: 'cash', payment_method: 'cash', balance: 0, use_in_sales: true/.test(html), "treAdd لازم يضيف use_in_sales=true");
+  });
+  it("defaultTreasuryId بيرجع للخزنة الافتراضية لو مفيش أي خزنة خالص", () => {
+    const start = html.indexOf("async function defaultTreasuryId(");
+    const end = html.indexOf("async function postJE(", start);
+    assert.ok(start > -1 && end > start, "بلوك defaultTreasuryId مش كامل");
+    const block = html.slice(start, end);
+    assert.ok(block.includes("ensureSaleTreasury()"), "الرجوع للخزنة الافتراضية ناقص");
+  });
+});
+
+describe("إدارة خزن المحل في الإعدادات (لصاحب المحل)", () => {
+  it("قسم خزن المحل موجود بحقوله (اسم + تفعيل للبيع + زر إضافة + قائمة)", () => {
+    for (const id of ["setTreName", "setTreUse", "setTreAdd", "setTreList", "setTreMsg"]) {
+      assert.ok(html.includes('id="' + id + '"'), id + " مش موجود");
+    }
+    assert.ok(html.includes("خزن المحل"), "عنوان قسم الخزن ناقص");
+  });
+  it("القسم ظاهر لصاحب المحل (والمسؤولين) بس", () => {
+    assert.ok(/setTreOwner[\s\S]{0,300}role === 'shop_owner'/.test(html), "بوابة صاحب المحل ناقصة");
+    assert.ok(html.includes("role === 'system_admin'") && html.includes("is_program_owner === true"), "بوابة المسؤولين ناقصة");
+  });
+  it("إضافة خزنة من الإعدادات بتحفظ بقيد shop_id وبنفس حقول شاشة الخزينة", () => {
+    const start = html.indexOf("setTreAdd').onclick");
+    assert.ok(start > -1, "ربط إضافة الخزنة ناقص");
+    const block = html.slice(start, start + 900);
+    assert.ok(block.includes("from('treasuries').insert"), "إدخال الخزنة ناقص");
+    assert.ok(block.includes("shop_id: APP.shopId"), "قيد shop_id ناقص");
+    assert.ok(block.includes("use_in_sales: use"), "حفظ خيار التفعيل للبيع ناقص");
+  });
+  it("تبديل «تُستخدم في البيع» بيتحفظ، وممنوع تقفل آخر خزنة مفعّلة للبيع", () => {
+    assert.ok(html.includes("data-tre-use"), "مفاتيح تبديل البيع ناقصة");
+    assert.ok(html.includes("لازم خزنة واحدة على الأقل تفضل مفعّلة للبيع"), "حارس آخر خزنة للبيع ناقص");
+    assert.ok(html.includes("update({ use_in_sales: cb.checked })"), "حفظ التبديل ناقص");
+  });
+});

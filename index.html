@@ -3807,7 +3807,7 @@ var qrcode = function() {
     <div id="lgErr" style="display:none;background:#fdecef;color:#c82346;border:1px solid #f5c2cd;border-radius:10px;padding:9px 11px;font-size:13px;margin-bottom:12px;line-height:1.5"></div>
     <button id="lgBtn" type="button" style="width:100%;padding:14px;border:1px solid #d4a63a;border-radius:11px;background:linear-gradient(#e0b64a,#b8860b);color:#12181c;font-size:17px;font-weight:900;cursor:pointer;box-shadow:0 3px 0 #7a5a08, inset 0 1px 0 rgba(255,255,255,.5);transition:transform .06s ease, box-shadow .06s ease">دخول</button>
     <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px">
-      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-19 23:48</span>
+      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-19 23:51</span>
       <button id="lgHardRefresh" type="button" style="border:1px solid #3a4a55;background:#22303a;color:#c9d3d8;border-radius:9px;padding:7px 10px;font-size:12px;font-weight:800;cursor:pointer">تحديث النسخة</button>
     </div>
   </div>
@@ -4230,7 +4230,7 @@ var qrcode = function() {
   });
 
   (function(){
-    var BUILD = '2026-12-19 23:48';
+    var BUILD = '2026-12-19 23:51';
     async function hardRefresh(){
       try { var rs = await navigator.serviceWorker.getRegistrations(); for (var i=0;i<rs.length;i++) await rs[i].unregister(); } catch(e){}
       try { var ks = await caches.keys(); for (var j=0;j<ks.length;j++) await caches.delete(ks[j]); } catch(e){}
@@ -5402,6 +5402,25 @@ var qrcode = function() {
         if (h) salePickItem(h.id);
       } else if (ev.key === 'Escape') { saleSearchHide(); }
     };
+    document.getElementById('saleBarcode').addEventListener('input', function () {
+      var code = this.value.trim();
+      if (!code) return;
+      var hit = (sale.stock || []).filter(function (x) { return (x.barcode || '') === code; })[0];
+      if (hit) {
+        salePickedId = hit.id;
+        var si2 = document.getElementById('saleItemSearch');
+        if (si2) si2.value = (hit.name || 'بدون اسم');
+        salePickMeta(hit);
+      } else if (salePickedId) {
+        var cur = (sale.stock || []).filter(function (x) { return x.id === salePickedId; })[0];
+        if (!cur || (cur.barcode || '') !== code) {
+          salePickedId = null;
+          salePickMeta(null);
+          var si3 = document.getElementById('saleItemSearch');
+          if (si3) si3.value = '';
+        }
+      }
+    });
     document.getElementById('saleBarcode').addEventListener('keydown', function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); document.getElementById('saleScanBtn').click(); } });
     m.addEventListener('mousedown', function (ev) { if (ev.target && ev.target.closest && !ev.target.closest('#salePickCard')) saleSearchHide(); });
     document.getElementById('salePaid').addEventListener('input', function () { salePaidAuto = false; saleDueUpdate(saleTotalCents()); });
@@ -5488,6 +5507,8 @@ var qrcode = function() {
     var inp = document.getElementById('saleItemSearch');
     if (inp) inp.value = (it.name || 'بدون اسم');
     salePickMeta(it);
+    var bc = document.getElementById('saleBarcode');
+    if (bc) bc.value = it.barcode || '';
     saleSearchHide();
   }
 
@@ -5495,6 +5516,8 @@ var qrcode = function() {
     salePickedId = null;
     var inp = document.getElementById('saleItemSearch');
     if (inp) { inp.value = ''; if (focusIt) inp.focus(); }
+    var bc = document.getElementById('saleBarcode');
+    if (bc) bc.value = '';
     salePickMeta(null);
     saleSearchHide();
   }
@@ -5557,12 +5580,12 @@ var qrcode = function() {
     sale.stock = r.data || [];
     salePickClear(false);
     if (!salePrices()) saleMsg('مفيش سعر معتمد للعيار — تقدر تضيف الأصناف، وهيتحفظ السطر بسعر السطر نفسه. الفاتورة مش هتتحفظ لو أي سطر من غير سعر.', false);
-    var tr = await SB.from('treasuries').select('id,name,balance').eq('use_in_sales', true).order('created_at');
-    window.__saleTres = tr.data || [];
+    var tresSale = await ensureSaleTreasury();
+    window.__saleTres = tresSale;
     var tsel = document.getElementById('saleTreasury');
     if (tsel) {
-      tsel.innerHTML = (tr.data || []).map(function (x) { return '<option value="' + x.id + '">' + x.name + '</option>'; }).join('')
-        || '<option value="">مفيش خزينة — اعملها من شاشة الخزينة</option>';
+      tsel.innerHTML = tresSale.map(function (x) { return '<option value="' + x.id + '">' + x.name + '</option>'; }).join('')
+        || '<option value="">جارٍ تجهيز خزنة المحل…</option>';
     }
   }
 
@@ -6109,7 +6132,7 @@ var qrcode = function() {
       var name = document.getElementById('treName').value.trim();
       var el = document.getElementById('treMsg');
       if (!name) { el.textContent = 'اكتب اسم الخزينة.'; el.style.display = 'block'; el.style.background = '#fdecef'; el.style.color = '#c82346'; return; }
-      var r = await SB.from('treasuries').insert({ shop_id: APP.shopId, name: name, kind: 'cash', payment_method: 'cash', balance: 0 });
+      var r = await SB.from('treasuries').insert({ shop_id: APP.shopId, name: name, kind: 'cash', payment_method: 'cash', balance: 0, use_in_sales: true });
       if (r.error) { el.textContent = 'فشل: ' + r.error.message; el.style.display = 'block'; el.style.background = '#fdecef'; el.style.color = '#c82346'; return; }
       document.getElementById('treName').value = '';
       el.textContent = 'اتضافت الخزينة.'; el.style.display = 'block'; el.style.background = '#e9f7ef'; el.style.color = '#1e7d4a';
@@ -7316,6 +7339,7 @@ var qrcode = function() {
     if (m) return m;
     var st = settingsGet();
     var scan = st.scan || {};
+    var setTreOwner = APP.profile && (APP.profile.role === 'shop_owner' || APP.profile.role === 'system_admin' || APP.profile.is_program_owner === true);
     m = document.createElement('div');
     m.id = 'settingsModal';
     m.dir = 'rtl';
@@ -7387,6 +7411,19 @@ var qrcode = function() {
       + '<div id="wtList" style="border:1px solid #e6e9ec;border-radius:10px;padding:8px;font-size:13px;color:#5a666d">جارٍ التحميل…</div>'
       + '<div style="font-size:11.5px;color:#6b7780;margin-top:6px">الأنواع دي هي اللي بتظهر في قائمة «النوع» عند إدخال الصنف. كل الأصناف هنا قابلة للتعديل: الموقوف بيختفي من القائمة، والمحذوف بيتمسح خالص، وتقدر تضيف أنواع جديدة في أي وقت.</div>'
       + '</div>'
+      + (setTreOwner
+        ? '<div style="font-weight:800;color:#2c3f4e;margin-bottom:6px">خزن المحل</div>'
+          + '<div style="border:1px solid #e6e9ec;border-radius:10px;padding:8px;margin-bottom:14px">'
+          + '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px">'
+          + '<input id="setTreName" placeholder="اسم الخزينة الجديدة" style="flex:1 1 150px;padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:14px" />'
+          + '<label style="display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700"><input id="setTreUse" type="checkbox" checked style="width:16px;height:16px" />تُستخدم في البيع</label>'
+          + '<button id="setTreAdd" type="button" style="border:0;border-radius:9px;background:#2c3f4e;color:#fff;font-weight:700;cursor:pointer;padding:10px 14px">إضافة</button>'
+          + '</div>'
+          + '<div id="setTreMsg" style="display:none;border-radius:9px;padding:8px 10px;font-size:12.5px;margin-bottom:8px"></div>'
+          + '<div id="setTreList" style="font-size:13px;color:#5a666d">جارٍ التحميل…</div>'
+          + '<div style="font-size:11.5px;color:#6b7780;margin-top:6px">فيه خزنة افتراضية للمحل دايمًا («الخزينة الرئيسية» بتتجهز تلقائيًا أول مرة تفتح شاشة البيع). الخزن المفعّلة هنا هي اللي بتظهر في قائمة خزنة الدفع عند البيع — ولازم تفضل واحدة على الأقل مفعّلة.</div>'
+          + '</div>'
+        : '')
       + '<div style="font-weight:800;color:#2c3f4e;margin-bottom:6px">أعمدة الفاتورة — الشاشة والطباعة كل واحدة لوحدها</div>'
       + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px">'
       + '<div style="border:1px solid #e6e9ec;border-radius:10px;padding:8px"><div style="font-size:12.5px;font-weight:800;margin-bottom:4px">على الشاشة</div>' + invColChecks('scr', st.colsScreen) + '</div>'
@@ -7404,6 +7441,49 @@ var qrcode = function() {
       + '</div>';
     document.body.appendChild(m);
     document.getElementById('setClose').onclick = function () { m.style.display = 'none'; };
+    /* ── خزن المحل (لصاحب المحل): إضافة خزنة وتحديد اللي بتظهر في شاشة البيع ── */
+    function setTreSay(t, ok) {
+      var el = document.getElementById('setTreMsg'); if (!el) return;
+      el.textContent = t; el.style.display = 'block';
+      el.style.background = ok ? '#e9f7ef' : '#fdecef'; el.style.color = ok ? '#1e7d4a' : '#c82346';
+    }
+    async function setTreLoad() {
+      var list = document.getElementById('setTreList'); if (!list) return;
+      var r = await SB.from('treasuries').select('id,name,balance,use_in_sales').eq('shop_id', APP.shopId).order('created_at');
+      if (r.error) { list.textContent = 'تعذر تحميل الخزن: ' + r.error.message; return; }
+      var rows = r.data || [];
+      list.innerHTML = rows.map(function (x) {
+        return '<label style="display:flex;align-items:center;gap:8px;padding:7px 4px;border-bottom:1px solid #eef0f2;font-size:13.5px">'
+          + '<input type="checkbox" data-tre-use="' + x.id + '"' + (x.use_in_sales ? ' checked' : '') + ' style="width:16px;height:16px" />'
+          + '<span style="flex:1;font-weight:700;color:#1b262c">' + (x.name || 'بدون اسم') + '</span>'
+          + '<span style="color:#5a666d">الرصيد: <b dir="ltr">' + money(Number(x.balance || 0)) + '</b> ج.م</span></label>';
+      }).join('') || '<div style="padding:6px;color:#6b7780">لسه مفيش خزن — الخزنة الرئيسية بتتجهز تلقائيًا أول مرة تفتح شاشة البيع.</div>';
+    }
+    if (setTreOwner) {
+      setTreLoad();
+      document.getElementById('setTreList').addEventListener('change', async function (ev) {
+        var cb = ev.target; if (!cb || !cb.getAttribute || !cb.getAttribute('data-tre-use')) return;
+        var id = cb.getAttribute('data-tre-use');
+        if (!cb.checked) {
+          var onCount = document.querySelectorAll('#setTreList [data-tre-use]:checked').length;
+          if (onCount === 0) { cb.checked = true; setTreSay('لازم خزنة واحدة على الأقل تفضل مفعّلة للبيع.', false); return; }
+        }
+        var up = await SB.from('treasuries').update({ use_in_sales: cb.checked }).eq('id', id).eq('shop_id', APP.shopId);
+        if (up.error) { cb.checked = !cb.checked; setTreSay('فشل حفظ التعديل: ' + up.error.message, false); return; }
+        setTreSay('اتحفظ تعديل الخزنة.', true);
+      });
+      document.getElementById('setTreAdd').onclick = async function () {
+        var nm = (document.getElementById('setTreName').value || '').trim();
+        if (!nm) { setTreSay('اكتب اسم الخزنة الأول.', false); document.getElementById('setTreName').focus(); return; }
+        var use = document.getElementById('setTreUse').checked;
+        var r = await SB.from('treasuries').insert({ shop_id: APP.shopId, name: nm, kind: 'cash', payment_method: 'cash', balance: 0, use_in_sales: use });
+        if (r.error) { setTreSay('فشل حفظ الخزنة: ' + r.error.message, false); return; }
+        if (typeof ensureCashAccounts === 'function') await ensureCashAccounts();
+        document.getElementById('setTreName').value = '';
+        setTreSay('اتضافت الخزنة: ' + nm, true);
+        setTreLoad();
+      };
+    }
     mfrLoadList();
     document.getElementById('mfrAdd').onclick = async function () {
       var nm = (document.getElementById('mfrName').value || '').trim();
@@ -8850,6 +8930,25 @@ var qrcode = function() {
   window.__docUploadLocal = docUpload;
   window.docPolicyKind = docPolicyKind;
 
+  /* خزنة افتراضية للمحل دايمًا: لو مفيش أي خزنة مفعّلة للبيع، الأولى الموجودة بتتفعّل،
+     ولو المحل من غير خزن خالص بتتنشأ «الخزينة الرئيسية» ومعاها حساب النقد بتاعها. */
+  async function ensureSaleTreasury() {
+    if (!window.APP || !APP.shopId) return [];
+    var r = await SB.from('treasuries').select('id,name,balance,use_in_sales').eq('use_in_sales', true).eq('shop_id', APP.shopId).order('created_at');
+    if (r.data && r.data.length) return r.data;
+    var all = await SB.from('treasuries').select('id,name,balance,use_in_sales').eq('shop_id', APP.shopId).order('created_at');
+    if (all.data && all.data.length) {
+      var first = all.data[0];
+      var up = await SB.from('treasuries').update({ use_in_sales: true }).eq('id', first.id).eq('shop_id', APP.shopId);
+      if (!up.error) { first.use_in_sales = true; return all.data.filter(function (x) { return x.use_in_sales; }); }
+      return [first];
+    }
+    var ins = await SB.from('treasuries').insert({ shop_id: APP.shopId, name: 'الخزينة الرئيسية', kind: 'cash', payment_method: 'cash', balance: 0, use_in_sales: true }).select('id,name,balance,use_in_sales').single();
+    if (ins.error || !ins.data) return [];
+    if (typeof ensureCashAccounts === 'function') await ensureCashAccounts();
+    return [ins.data];
+  }
+
   async function defaultTreasuryId() {
     var trq = SB.from('treasuries').select('id').eq('use_in_sales', true);
     if (window.APP && APP.shopId) trq = trq.eq('shop_id', APP.shopId);
@@ -8858,7 +8957,9 @@ var qrcode = function() {
     var allq = SB.from('treasuries').select('id');
     if (window.APP && APP.shopId) allq = allq.eq('shop_id', APP.shopId);
     var all = await allq.order('created_at').limit(1);
-    return (all.data && all.data.length) ? all.data[0].id : null;
+    if (all.data && all.data.length) return all.data[0].id;
+    var made = await ensureSaleTreasury();
+    return made.length ? made[0].id : null;
   }
 
   async function postJE(date, refType, refId, memo, lines) {

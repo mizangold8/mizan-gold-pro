@@ -41,6 +41,25 @@ describe("منطقة اختيار الصنف في فاتورة البيع: بح�
   it("الكتابة اليدوية بعد الاختيار بتلغي الاختيار (مفيش إضافة بنص حر)", () => {
     assert.ok(/salePickedId\s*=\s*null/.test(html), "تصفير salePickedId عند الكتابة ناقص");
   });
+  it("اختيار الصنف من البحث بيملأ خانة الباركود بباركود الصنف قبل الإضافة", () => {
+    const start = html.indexOf("function salePickItem(");
+    const end = html.indexOf("function salePickClear(", start);
+    assert.ok(start > -1 && end > start, "بلوك salePickItem مش كامل");
+    const block = html.slice(start, end);
+    assert.ok(block.includes("saleBarcode"), "salePickItem لازم تملأ خانة الباركود");
+    assert.ok(/\.value\s*=\s*it\.barcode/.test(block), "باركود الصنف لازم يتكتب في الخانة نفسها");
+  });
+  it("كتابة/مسح باركود مطابق للمخزن بيعرض الصنف والعيار والوزن قبل الإضافة (معاينة حية)", () => {
+    assert.ok(/saleBarcode'\)\.addEventListener\('input'[\s\S]{0,900}salePickMeta\(hit\)/.test(html), "معاينة الباركود الحية ناقصة");
+    assert.ok(/saleBarcode'\)\.addEventListener\('input'[\s\S]{0,900}salePickedId = hit\.id/.test(html), "الباركود المطابق لازم يبقى هو الصنف المختار");
+  });
+  it("مسح الاختيار (salePickClear) بيفضّي خانة الباركود كمان", () => {
+    const start = html.indexOf("function salePickClear(");
+    const end = html.indexOf("var salePaidAuto", start);
+    assert.ok(start > -1 && end > start, "بلوك salePickClear مش كامل");
+    const block = html.slice(start, end);
+    assert.ok(block.includes("saleBarcode"), "salePickClear لازم تفضّي الباركود");
+  });
   it("الباركود لسه شغال ومعرفاته كما هي (saleBarcode / saleScanBtn / saleAddBtn)", () => {
     assert.ok(html.includes("getElementById('saleScanBtn').onclick"), "ربط الباركود ناقص");
     assert.ok(html.includes("getElementById('saleBarcode')"), "حقل الباركود ناقص");
