@@ -548,9 +548,9 @@
                 <div class="bc-meta">
                   <div class="bc-code"><span dir="ltr" id="bcCode">—</span></div>
                   <div class="bc-parts">
-                    <span>المكان: <b dir="ltr" id="bcPlace">—</b></span>
-                    <span>التاريخ: <b dir="ltr" id="bcDate">—</b></span>
                     <span>الوزن: <b dir="ltr" id="bcWeight">—</b></span>
+                    <span>التاريخ: <b dir="ltr" id="bcDate">—</b></span>
+                    <span>المكان: <b dir="ltr" id="bcPlace">—</b></span>
                   </div>
                   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px">
                     <button type="button" id="genBcBtn" style="padding:9px 14px;font-size:13px;font-weight:700;border:0;border-radius:8px;background:#229655;color:#fff;cursor:pointer">توليد باركود</button>
@@ -3285,6 +3285,7 @@ var qrcode = function() {
     clearTimeout(toast._t);
     toast._t = setTimeout(function () { t.classList.remove("show"); }, 3400);
   }
+  window.toast = toast;
 
   /* ---------- أحداث ---------- */
   $("approveBtn").addEventListener("click", approvePrice);
@@ -3490,7 +3491,20 @@ var qrcode = function() {
     var svg = $("qrBox").innerHTML;
     var w = window.open("", "_blank");
     if (!w) { toast("المتصفح منع نافذة الطباعة."); return; }
-    w.document.write('<html dir="rtl"><head><meta charset="utf-8"><title>' + bcGenerated + '</title></head><body style="text-align:center;font-family:sans-serif;padding:16px">' + svg + '<div style="font-size:18px;letter-spacing:3px;margin-top:8px" dir="ltr">' + bcGenerated + '</div></body></html>');
+    var wgt = ($("bcWeight") ? $("bcWeight").textContent : '—');
+    var dt = ($("bcDate") ? $("bcDate").textContent : '—');
+    var plc = ($("bcPlace") ? $("bcPlace").textContent : '—');
+    w.document.write('<html dir="rtl"><head><meta charset="utf-8"><title>' + bcGenerated + '</title>'
+      + '<style>@page{margin:6mm}body{text-align:center;font-family:Tahoma,Arial,sans-serif;padding:10px;margin:0}'
+      + '.lbl{width:62mm;margin:0 auto;border:1px solid #bbb;border-radius:6px;padding:8px 6px}'
+      + '.qr{display:flex;justify-content:center}.qr svg{width:44mm;height:44mm}'
+      + '.code{font-size:15px;letter-spacing:2.5px;margin-top:6px;direction:ltr}'
+      + '.parts{display:flex;justify-content:space-between;margin-top:8px;font-size:12px;font-weight:700}'
+      + '.parts span{flex:1;text-align:center}.parts b{direction:ltr;display:block;font-size:13px}'
+      + '</style></head><body><div class="lbl"><div class="qr">' + svg + '</div>'
+      + '<div class="code">' + bcGenerated + '</div>'
+      + '<div class="parts"><span>الوزن<b>' + wgt + '</b></span><span>التاريخ<b>' + dt + '</b></span><span>المكان<b>' + plc + '</b></span></div>'
+      + '</div></body></html>');
     w.document.close();
     setTimeout(function () { try { w.focus(); w.print(); } catch (e) {} }, 400);
   });
@@ -3678,7 +3692,45 @@ var qrcode = function() {
 <style>
   html,body{max-width:100%;overflow-x:hidden}
   .sidebar{display:none!important}
+  .topbar{display:none!important}
+  .pricebar{margin-top:0!important}
+  #groupBar{border-radius:0;position:sticky;top:0;z-index:1200}
+  #groupSub{border-radius:0;position:sticky;top:0;z-index:1100}
+  .main{overflow:visible!important}
+  html,body{overflow-y:auto!important}
+  #pageHost,#pageHost input,#pageHost select,#pageHost textarea{scroll-margin-top:96px}
   .app{grid-template-columns:1fr!important}
+  #groupBar button{
+    background:linear-gradient(#31424d,#18222a)!important;
+    border:1px solid #3d5160!important;
+    box-shadow:0 2px 0 #0a0f12, inset 0 1px 0 rgba(255,255,255,.14), 0 1px 6px rgba(0,0,0,.35);
+    transition:transform .06s ease, box-shadow .06s ease, background .12s ease;
+    text-shadow:0 1px 0 rgba(0,0,0,.45);
+  }
+  #groupBar button:hover{background:linear-gradient(#3a4e5b,#1d2932)!important}
+  #groupBar button:active{transform:translateY(2px);box-shadow:inset 0 3px 8px rgba(0,0,0,.6)}
+  #groupBar button[data-active="1"]{
+    background:linear-gradient(#d9ab45,#a97c14)!important;
+    border-color:#f0cd7a!important;color:#14100a!important;
+    box-shadow:inset 0 3px 7px rgba(0,0,0,.45), 0 1px 0 rgba(255,255,255,.15);
+    transform:translateY(1px);text-shadow:0 1px 0 rgba(255,255,255,.25);
+  }
+  #groupSub button{
+    background:linear-gradient(#2b3b45,#1a252c)!important;border:1px solid #374a56!important;color:#e6edf1!important;
+    box-shadow:0 2px 0 #0a0f12, inset 0 1px 0 rgba(255,255,255,.10);
+    transition:transform .06s ease, box-shadow .06s ease;
+  }
+  #groupSub button:active{transform:translateY(2px);box-shadow:inset 0 3px 8px rgba(0,0,0,.6)}
+  #pageHost button,.content button{
+    border-radius:9px;
+    box-shadow:0 2px 0 rgba(0,0,0,.16), inset 0 1px 0 rgba(255,255,255,.35);
+    transition:transform .06s ease, box-shadow .06s ease, filter .12s ease;
+  }
+  #pageHost button:hover,.content button:hover{filter:brightness(1.04)}
+  #pageHost button:active,.content button:active{transform:translateY(2px);box-shadow:inset 0 3px 7px rgba(0,0,0,.35)}
+  #pageHost input,#pageHost select,#pageHost textarea{
+    box-shadow:inset 0 1px 2px rgba(0,0,0,.08);border-radius:9px;
+  }
   #pageHost{color:#1b262c}
   #pageHost div,#pageHost span,#pageHost table,#pageHost td,#pageHost th,#pageHost label,#pageHost input,#pageHost select{color:#1b262c}
   #pageHost td[style*="color:"],#pageHost span[style*="color:"],#pageHost div[style*="color:"]{color:inherit}
@@ -3778,6 +3830,7 @@ var qrcode = function() {
     if(r.error){showErr('مشكلة في قراءة الحساب: '+r.error.message);return false;}
     if(!r.data){showErr('الحساب ده مش مربوط بأي محل. كلّم صاحب النظام.');return false;}
     if(r.data.is_active===false){showErr('الحساب موقوف. كلّم صاحب النظام.');return false;}
+    if(r.data.role!=='system_admin' && !r.data.shop_id){showErr('الحساب ده مش مربوط بأي محل — كلّم مالك البرنامج يربطه بمحلك.');return false;}
     APP.profile=r.data; APP.shopId=r.data.shop_id;
     var s=await sb.from('shops').select('id,name,subscription_end,subscription_cycle,subscription_amount').eq('id',r.data.shop_id).maybeSingle();
     APP.shop=s.data||null;
@@ -3817,6 +3870,7 @@ var qrcode = function() {
     hookSalesNav();
     addCustomersEntry();
     addTreasuryEntry();
+    if (window.APP && APP.profile && APP.profile.role === 'shop_owner' && window.addEmpEntry) window.addEmpEntry();
     hookInventoryNav();
     var pl = Array.prototype.slice.call(document.querySelectorAll('.nav-item')).filter(function(a){return a.textContent.trim()==='المشتريات'})[0];
     if (pl && !pl.dataset.purchHooked) { pl.dataset.purchHooked = '1'; pl.addEventListener('click', function(e){ e.preventDefault(); purchOpen(); }); }
@@ -3907,7 +3961,7 @@ var qrcode = function() {
     { key: 'sell', label: 'البيع', items: ['الفواتير', 'المبيعات', 'المشتريات', 'الحجوزات', 'المرمات'] },
     { key: 'parties', label: 'الأطراف', items: ['العملاء', 'التجار', 'الفضة', 'كشف حساب عميل'] },
     { key: 'acc', label: 'المحاسبة', items: ['دفتر اليومية', 'المطابقة', 'الخزينة', 'التقارير', 'تصدير Excel'] },
-    { key: 'admin', label: 'الإدارة', items: ['الموظفين', 'الهوالك', 'الإعدادات', 'البحث الحر', 'حسابي'] }
+    { key: 'admin', label: 'الإدارة', items: ['الموظفين', 'حسابات الموظفين', 'الهوالك', 'الإعدادات', 'البحث الحر', 'حسابي'] }
   ];
 
   function navItemByLabel(label) {
@@ -3927,7 +3981,7 @@ var qrcode = function() {
     var bar = document.createElement('div');
     bar.id = 'groupBar';
     bar.dir = 'rtl';
-    bar.style.cssText = 'display:flex;align-items:center;gap:8px;padding:8px 10px;background:#12181c;border-bottom:1px solid #223;flex-wrap:nowrap;overflow:visible';
+    bar.style.cssText = 'display:flex;align-items:center;gap:6px;padding:6px 8px;background:#12181c;border-bottom:1px solid #223;flex-wrap:nowrap;overflow:visible';
     var groupsHtml = NAV_GROUPS.map(function (g) {
       return '<button type="button" data-group="' + g.key + '" style="flex:0 0 auto;padding:9px 14px;border-radius:9px;border:1px solid #2a3a44;background:#1b262c;color:#dbe4e8;font-size:13.5px;font-weight:800;cursor:pointer;white-space:nowrap">' + g.label + '</button>';
     }).join('');
@@ -3939,12 +3993,19 @@ var qrcode = function() {
     var sub = document.createElement('div');
     sub.id = 'groupSub';
     sub.dir = 'rtl';
-    sub.style.cssText = 'display:none;gap:8px;padding:8px 10px;background:#182026;border-bottom:1px solid #223;flex-wrap:wrap';
+    sub.style.cssText = 'display:none;align-items:center;gap:6px;padding:6px 8px;background:#182026;border-bottom:1px solid #223;flex-wrap:wrap';
     bar.parentNode.insertBefore(sub, bar.nextSibling);
 
     Array.prototype.forEach.call(bar.querySelectorAll('[data-group]'), function (b) {
       b.onclick = function () { openGroup(b.getAttribute('data-group')); };
     });
+    function stickOffset() {
+      var subEl = document.getElementById('groupSub');
+      if (subEl) subEl.style.top = bar.offsetHeight + 'px';
+    }
+    stickOffset();
+    window.addEventListener('resize', stickOffset);
+    setTimeout(stickOffset, 400);
     document.getElementById('logoutTop').onclick = function () {
       var lo = navItemByLabel('تسجيل الخروج');
       if (lo) lo.click();
@@ -3955,21 +4016,32 @@ var qrcode = function() {
     };
   }
 
+  var OPEN_GROUP = null;
+
+  function closeGroup() {
+    var bar = document.getElementById('groupBar');
+    var sub = document.getElementById('groupSub');
+    if (bar) Array.prototype.forEach.call(bar.querySelectorAll('[data-group]'), function (b) { b.removeAttribute('data-active'); });
+    if (sub) { sub.style.display = 'none'; sub.innerHTML = ''; }
+    OPEN_GROUP = null;
+    closePage();
+  }
+
   function openGroup(key) {
+    if (OPEN_GROUP === key) { closeGroup(); return; }
     var g = NAV_GROUPS.filter(function (x) { return x.key === key; })[0];
     if (!g) return;
+    OPEN_GROUP = key;
     var bar = document.getElementById('groupBar');
     var sub = document.getElementById('groupSub');
     Array.prototype.forEach.call(bar.querySelectorAll('[data-group]'), function (b) {
       var on = b.getAttribute('data-group') === key;
-      b.style.background = on ? '#b8860b' : '#1b262c';
-      b.style.color = on ? '#12181c' : '#dbe4e8';
-      b.style.borderColor = on ? '#d4a63a' : '#2a3a44';
+      if (on) { b.setAttribute('data-active', '1'); } else { b.removeAttribute('data-active'); }
     });
     var avail = g.items.filter(function (l) { return !!navItemByLabel(l); });
     sub.innerHTML = avail.map(function (l) {
-      return '<button type="button" data-sub="' + l + '" style="padding:8px 12px;border-radius:8px;border:1px solid #2a3a44;background:#22303a;color:#dbe4e8;font-size:12.5px;font-weight:800;cursor:pointer">' + l + '</button>';
-    }).join('');
+      return '<button type="button" data-sub="' + l + '" style="padding:7px 11px;border-radius:8px;border:1px solid #2a3a44;background:#22303a;color:#dbe4e8;font-size:12.5px;font-weight:800;cursor:pointer">' + l + '</button>';
+    }).join('') + '<button id="pageBack" type="button" style="margin-inline-start:auto;padding:7px 11px;border-radius:8px;border:1px solid #3a4d59;background:#22303a;color:#dbe4e8;font-size:12.5px;font-weight:800;cursor:pointer">رجوع</button>';
     sub.style.display = 'flex';
     Array.prototype.forEach.call(sub.querySelectorAll('[data-sub]'), function (b) {
       b.onclick = function () { clickNav(b.getAttribute('data-sub')); };
@@ -4003,7 +4075,7 @@ var qrcode = function() {
     if (card) card.style.cssText = card.style.cssText.replace(/max-width:[^;]+;?/g, '') + ';max-width:100%;box-shadow:none;border-radius:12px';
     var close = m.querySelector('[id$="Close"]');
     if (close) close.style.display = 'none';
-    Array.prototype.forEach.call(h.children, function (c) { if (c.id !== 'pageBack') c.style.display = 'none'; });
+    Array.prototype.forEach.call(h.children, function (c) { c.style.display = 'none'; });
     if (m.parentNode !== h) h.appendChild(m);
     m.style.display = 'block';
     var content = document.querySelector('.main > .content') || document.querySelector('.content');
@@ -4013,11 +4085,13 @@ var qrcode = function() {
     if (!back) {
       back = document.createElement('button');
       back.id = 'pageBack'; back.type = 'button';
-      back.style.cssText = 'margin:10px 0;padding:9px 14px;border:1px solid #d8dde2;background:#fff;border-radius:9px;font-weight:800;cursor:pointer';
       back.textContent = 'رجوع';
-      back.onclick = closePage;
-      h.insertBefore(back, h.firstChild);
+      back.style.cssText = 'margin-inline-start:auto;padding:7px 11px;border-radius:8px;border:1px solid #3a4d59;background:#22303a;color:#dbe4e8;font-size:12.5px;font-weight:800;cursor:pointer';
+      var subEl = document.getElementById('groupSub');
+      if (subEl && getComputedStyle(subEl).display !== 'none') { subEl.appendChild(back); }
+      else { back.style.cssText = 'margin:6px 0;padding:7px 11px;border-radius:8px;border:1px solid #d8dde2;background:#fff;color:#1b262c;font-weight:800;cursor:pointer'; h.insertBefore(back, h.firstChild); }
     }
+    back.onclick = closePage;
   }
 
   window.openPage = openPage;
@@ -4409,6 +4483,126 @@ var qrcode = function() {
       m.remove(); admMsg('المحل بقى مدى الحياة.', true); await admLoad();
     };
   }
+
+
+  /* ---------- حسابات الموظفين (صاحب المحل) ---------- */
+  function empModal() {
+    var m = document.getElementById('empModal');
+    if (m) return m;
+    m = document.createElement('div');
+    m.id = 'empModal'; m.dir = 'rtl';
+    m.style.cssText = 'display:none;width:100%;box-sizing:border-box';
+    m.innerHTML = '<div style="background:#fff;border-radius:12px;padding:14px;box-sizing:border-box">'
+      + '<div style="font-size:18px;font-weight:800;color:#1b262c;margin-bottom:4px">حسابات الموظفين</div>'
+      + '<div id="empLimit" style="font-size:12.5px;color:#6b7780;margin-bottom:10px"></div>'
+      + '<div id="empMsg" style="display:none;border-radius:9px;padding:9px 11px;font-size:13px;margin-bottom:10px"></div>'
+      + '<div id="empList" style="margin-bottom:14px"></div>'
+      + '<div style="font-weight:800;color:#2c3f4e;margin-bottom:6px">إضافة موظف</div>'
+      + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px">'
+      + '<input id="empName" placeholder="اسم الموظف" style="padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px" />'
+      + '<input id="empUser" dir="ltr" placeholder="اسم المستخدم (إنجليزي)" style="padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px;text-align:left;direction:ltr" />'
+      + '<input id="empPass" dir="ltr" placeholder="كلمة المرور (8 حروف على الأقل)" style="padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px;text-align:left;direction:ltr" />'
+      + '<input id="empPass2" dir="ltr" placeholder="تأكيد كلمة المرور" style="padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px;text-align:left;direction:ltr" />'
+      + '</div>'
+      + '<div style="font-weight:800;color:#2c3f4e;margin:8px 0 4px;font-size:13px">الصلاحيات</div>'
+      + '<div id="empPerms" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:6px;margin-bottom:10px"></div>'
+      + '<button id="empAdd" type="button" style="width:100%;padding:12px;border:0;border-radius:10px;background:#229655;color:#fff;font-weight:800;cursor:pointer">إضافة الموظف</button>'
+      + '</div>';
+    document.body.appendChild(m);
+    var perms = [['entry', 'إدخال صنف'], ['stock', 'الأصناف والمخزن'], ['sales', 'المبيعات'], ['purchases', 'المشتريات'], ['invoices', 'الفواتير'], ['customers', 'العملاء'], ['traders', 'التجار'], ['treasury', 'الخزينة'], ['journal', 'دفتر اليومية'], ['reports', 'التقارير'], ['money', 'يشوف المبالغ والأرصدة'], ['cancel', 'إلغاء القيود']];
+    document.getElementById('empPerms').innerHTML = perms.map(function (p) {
+      return '<label style="display:flex;align-items:center;gap:6px;font-size:12.5px;color:#2c3f4e;border:1px solid #e6e9ec;border-radius:8px;padding:7px 9px">'
+        + '<input type="checkbox" data-perm="' + p[0] + '" style="width:16px;height:16px" /> ' + p[1] + '</label>';
+    }).join('');
+    document.getElementById('empAdd').onclick = empAdd;
+    return m;
+  }
+
+  function empMsg(t, ok) {
+    var el = document.getElementById('empMsg');
+    el.textContent = t; el.style.display = 'block';
+    el.style.background = ok ? '#e9f7ef' : '#fdecef';
+    el.style.color = ok ? '#1e7d4a' : '#c82346';
+    if (window.toast) window.toast(t);
+  }
+
+  async function empOpen() { openPage(empModal()); await empLoad(); }
+
+  async function empLoad() {
+    var sh = await SB.from('shops').select('name,members_allowed').eq('id', APP.shopId).maybeSingle();
+    var allowed = (sh.data && sh.data.members_allowed) || 1;
+    var r = await SB.from('profiles').select('id,full_name,username,role,is_active,permissions').eq('shop_id', APP.shopId).order('role');
+    var rows = r.data || [];
+    document.getElementById('empLimit').innerHTML = 'الحسابات المستخدمة: <b dir="ltr">' + rows.length + '/' + allowed + '</b>' + (rows.length >= allowed ? ' — <span style="color:#c82346;font-weight:800">وصلت للحد الأقصى، اطلب زيادة من مالك البرنامج</span>' : '');
+    document.getElementById('empList').innerHTML = '<div style="border:1px solid #e6e9ec;border-radius:10px;overflow-x:auto"><table style="width:100%;min-width:520px;border-collapse:collapse;font-size:12.5px;color:#1b262c">'
+      + '<thead><tr>' + ['الاسم', 'اسم المستخدم', 'النوع', 'الحالة', ''].map(function (h) { return '<th style="background:#f4f2ec;color:#5a666d;padding:7px;font-size:11.5px">' + h + '</th>'; }).join('') + '</tr></thead><tbody>'
+      + (rows.map(function (u) {
+        return '<tr style="border-top:1px solid #eef0f2">'
+          + '<td style="padding:7px;text-align:right;font-weight:700">' + (u.full_name || '—') + '</td>'
+          + '<td style="padding:7px;text-align:center" dir="ltr">' + (u.username || '—') + '</td>'
+          + '<td style="padding:7px;text-align:center">' + (u.role === 'shop_owner' ? 'صاحب المحل' : 'موظف') + '</td>'
+          + '<td style="padding:7px;text-align:center;font-weight:800;color:' + (u.is_active === false ? '#c82346' : '#229655') + '">' + (u.is_active === false ? 'موقوف' : 'نشط') + '</td>'
+          + '<td style="padding:7px;text-align:center;white-space:nowrap">'
+          + (u.role === 'shop_owner' ? '—' :
+              '<button data-empact="' + u.id + '" data-on="' + (u.is_active === false ? '0' : '1') + '" type="button" style="border:1px solid #dfe3e6;background:#fff;border-radius:7px;padding:4px 8px;font-size:11.5px;font-weight:700;cursor:pointer;color:' + (u.is_active === false ? '#229655' : '#c82346') + '">' + (u.is_active === false ? 'تفعيل' : 'إيقاف') + '</button> '
+              + '<button data-emppass="' + u.id + '" type="button" style="border:1px solid #dfe3e6;background:#fff;border-radius:7px;padding:4px 8px;font-size:11.5px;font-weight:700;cursor:pointer">باسورد جديد</button>')
+          + '</td></tr>';
+      }).join('') || '<tr><td colspan="5" style="padding:12px;text-align:center;color:#6b7780">مفيش حسابات</td></tr>')
+      + '</tbody></table></div>';
+    Array.prototype.forEach.call(document.querySelectorAll('[data-empact]'), function (b) {
+      b.onclick = async function () {
+        var on = b.getAttribute('data-on') === '1';
+        var r2 = await SB.rpc('owner_set_employee', { p_user: b.getAttribute('data-empact'), p_active: !on, p_password: null, p_permissions: null });
+        if (r2.error) return empMsg(r2.error.message, false);
+        empMsg(on ? 'اتوقف الحساب.' : 'اتفعل الحساب.', true); empLoad();
+      };
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-emppass]'), function (b) {
+      b.onclick = async function () {
+        var np = window.prompt('كلمة مرور جديدة (8 حروف على الأقل):');
+        if (!np) return;
+        var r3 = await SB.rpc('owner_set_employee', { p_user: b.getAttribute('data-emppass'), p_active: null, p_password: np, p_permissions: null });
+        if (r3.error) return empMsg(r3.error.message, false);
+        empMsg('اتغيرت كلمة المرور.', true);
+      };
+    });
+    var addBtn = document.getElementById('empAdd');
+    if (addBtn) {
+      if (rows.length >= allowed) { addBtn.disabled = true; addBtn.style.opacity = '.5'; addBtn.textContent = 'الحد الأقصى — اطلب زيادة من مالك البرنامج'; }
+      else { addBtn.disabled = false; addBtn.style.opacity = '1'; addBtn.textContent = 'إضافة الموظف'; }
+    }
+  }
+
+  async function empAdd() {
+    var name = (document.getElementById('empName').value || '').trim();
+    var user = (document.getElementById('empUser').value || '').trim().toLowerCase();
+    var p1 = document.getElementById('empPass').value || '';
+    var p2 = document.getElementById('empPass2').value || '';
+    if (!name) return empMsg('اكتب اسم الموظف.', false);
+    if (!/^[a-z0-9._-]{3,32}$/.test(user)) return empMsg('اسم المستخدم لازم 3-32 حرف إنجليزي أو رقم أو . _ -', false);
+    if (p1.length < 8) return empMsg('كلمة المرور لازم 8 حروف على الأقل.', false);
+    if (p1 !== p2) return empMsg('تأكيد كلمة المرور مش مطابق.', false);
+    var perms = {};
+    Array.prototype.forEach.call(document.querySelectorAll('[data-perm]'), function (c) { perms[c.getAttribute('data-perm')] = !!c.checked; });
+    var r = await SB.rpc('owner_create_employee', { p_username: user, p_password: p1, p_full_name: name, p_permissions: perms });
+    if (r.error) return empMsg('فشل: ' + r.error.message, false);
+    document.getElementById('empName').value = ''; document.getElementById('empUser').value = '';
+    document.getElementById('empPass').value = ''; document.getElementById('empPass2').value = '';
+    empMsg('اتعمل حساب الموظف: ' + user + ' — يدخل باسم المستخدم ده.', true);
+    await empLoad();
+  }
+
+  function addEmpEntry() {
+    if (document.getElementById('empNavBtn')) return;
+    var nav = document.querySelector('.sidebar nav') || document.querySelector('nav');
+    if (!nav) return;
+    var b = document.createElement('button');
+    b.id = 'empNavBtn'; b.dataset.hooked = '1'; b.type = 'button'; b.className = 'nav-item'; b.textContent = 'حسابات الموظفين';
+    b.onclick = empOpen;
+    nav.insertBefore(b, nav.firstChild);
+  }
+  window.empOpen = empOpen;
+  window.addEmpEntry = addEmpEntry;
 
   function addAdminEntry() {
     if (document.getElementById('adminNavBtn')) return;
@@ -5386,6 +5580,13 @@ var qrcode = function() {
       + '<select id="purchSource" style="padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px"><option value="تاجر">من تاجر</option><option value="ورشة">من ورشة</option><option value="أبونيه">أبونيه / شركة</option><option value="شراء كسر">شراء كسر</option></select>'
       + '<select id="purchPlace" style="padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px"></select>'
       + '</div>'
+      + '<div id="purchPartyWrap" style="display:none;margin-bottom:8px">'
+      + '<div style="font-size:12px;color:#6b7780;margin-bottom:4px" id="purchPartyLabel">الطرف (إلزامي)</div>'
+      + '<input id="purchParty" list="purchPartyList" placeholder="اكتب اسم التاجر / الورشة / الشركة" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px" />'
+      + '<datalist id="purchPartyList"></datalist>'
+      + '<div id="purchPartyHint" style="font-size:11.5px;color:#6b7780;margin-top:4px">اختار من القائمة أو اكتب اسم جديد — الاسم الجديد هيتفتح له حساب.</div>'
+      + '<div id="purchPartyErr" style="display:none;color:#c82346;font-size:12px;margin-top:4px"></div>'
+      + '</div>'
       + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px" id="purchLine">'
       + '<input id="plName" placeholder="اسم الصنف" style="padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px" />'
       + '<select id="plKarat" style="padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px"><option value="21">عيار 21</option><option value="22">عيار 22</option><option value="24">عيار 24</option><option value="18">عيار 18</option></select>'
@@ -5409,6 +5610,9 @@ var qrcode = function() {
     document.getElementById('purchClose').onclick = function () { m.style.display = 'none'; };
     document.getElementById('plAdd').onclick = purchAddLine;
     document.getElementById('purchSave').onclick = purchSave;
+    var srcSel = document.getElementById('purchSource');
+    if (srcSel) { srcSel.onchange = function () { purchPartySetup(); }; }
+    purchPartySetup();
     return m;
   }
 
@@ -5428,6 +5632,49 @@ var qrcode = function() {
     var sel = document.getElementById('purchPlace');
     sel.innerHTML = places.map(function (p) { return '<option value="' + p.code + '">' + p.code + ' — ' + p.name + '</option>'; }).join('') || '<option value="01">01</option>';
     purchRender();
+  }
+
+  async function purchPartySetup() {
+    var srcEl = document.getElementById('purchSource');
+    var wrap = document.getElementById('purchPartyWrap');
+    if (!srcEl || !wrap) return;
+    var isScrap = srcEl.value === 'شراء كسر';
+    wrap.style.display = isScrap ? 'none' : 'block';
+    var lbl = document.getElementById('purchPartyLabel');
+    if (lbl) lbl.textContent = (srcEl.value === 'ورشة' ? 'الورشة (إلزامي)' : (srcEl.value === 'أبونيه' ? 'الشركة / الأبونيه (إلزامي)' : 'التاجر (إلزامي)'));
+    if (isScrap) return;
+    var list = document.getElementById('purchPartyList');
+    if (!list || list.getAttribute('data-loaded') === '1') return;
+    var r = await SB.from('traders').select('id,name,kind,cash').order('name').limit(500);
+    var rows = r.data || [];
+    list.innerHTML = rows.map(function (t) {
+      return '<option value="' + String(t.name).replace(/"/g, '&quot;') + '">' + money(t.cash || 0) + ' ج.م</option>';
+    }).join('');
+    list.setAttribute('data-loaded', '1');
+  }
+
+  function purchParty() {
+    var el = document.getElementById('purchParty');
+    return el ? (el.value || '').trim() : '';
+  }
+
+  async function ensurePartyAccount(name, type, role) {
+    var nm = String(name || '').trim();
+    if (!nm) return null;
+    var accType = type || 'liability';
+    var accRole = role || 'ap_party';
+    var found = await SB.from('accounts').select('id,name,role').eq('role', accRole).ilike('name', nm).maybeSingle();
+    if (found.data) return found.data;
+    var parent = accRole === 'ar_party' ? acct('ar') : acct('ap');
+    var cnt = await SB.from('accounts').select('id').eq('role', accRole);
+    var seq = ((cnt.data || []).length + 1);
+    var ins = await SB.from('accounts').insert({
+      shop_id: APP.shopId, code: (accRole === 'ar_party' ? '1200-' : '2100-') + String(seq).padStart(2, '0'), name: nm,
+      type: accType, parent_id: parent ? parent.id : null, is_postable: true, role: accRole
+    }).select('id,name,role').single();
+    if (ins.error) return null;
+    await loadAccts(true);
+    return ins.data;
   }
 
   function purchAddLine() {
@@ -5470,6 +5717,15 @@ var qrcode = function() {
   async function purchSave() {
     if (!purch.lines.length) { purchMsg('ضيف صنف واحد على الأقل.', false); return; }
     var pSrc = document.getElementById('purchSource').value;
+    var partyName = purchParty();
+    var errEl = document.getElementById('purchPartyErr');
+    if (errEl) { errEl.style.display = 'none'; errEl.textContent = ''; }
+    if (pSrc !== 'شراء كسر' && !partyName) {
+      if (errEl) { errEl.textContent = 'لازم تحدد ' + (pSrc === 'ورشة' ? 'الورشة' : (pSrc === 'أبونيه' ? 'الشركة / الأبونيه' : 'التاجر')) + ' الأول — الدين بيتسجل على حسابه.'; errEl.style.display = 'block'; }
+      purchMsg('اختار الطرف الأول — الحركة دي بتتسجل على حسابه.', false);
+      var pf = document.getElementById('purchParty'); if (pf) pf.focus();
+      return;
+    }
     var pKind = docPolicyKind(pSrc);
     var pPol = docPolicy(pKind);
     var pFileEl = document.getElementById('purchFile');
@@ -5501,9 +5757,18 @@ var qrcode = function() {
       }
       var pTot = pLines.reduce(function (a, x) { return a + x.debit; }, 0);
       if (pTot > 0) {
-        pLines.push(jl(acct('ap'), 0, pTot, null, null, 'شراء من ' + sourceLabel));
-        var pj8 = await postJE(today, 'purchase', null, 'شراء ' + sourceLabel + ' — كود ' + code, pLines);
-        if (!pj8.ok) purchMsg('اتضاف للمخزن بس القيد فشل: ' + pj8.why, false);
+        var apAcc = null;
+        if (pSrc !== 'شراء كسر' && partyName) apAcc = await ensurePartyAccount(partyName);
+        pLines.push(jl(apAcc || acct('ap'), 0, pTot, null, null, 'شراء من ' + (partyName || sourceLabel)));
+        var pj8 = await postJE(today, 'purchase', null, 'شراء ' + sourceLabel + (partyName ? ' — ' + partyName : '') + ' — كود ' + code, pLines);
+        if (!pj8.ok) { purchMsg('اتضاف للمخزن بس القيد فشل: ' + pj8.why, false); return; }
+        if (pSrc !== 'شراء كسر' && partyName) {
+          var trRow = await SB.from('traders').select('id,cash').ilike('name', partyName).maybeSingle();
+          if (trRow.data) {
+            await SB.from('traders').update({ cash: Math.round((Number(trRow.data.cash || 0) - pTot) * 100) / 100 }).eq('id', trRow.data.id);
+            await SB.from('trader_movements').insert({ shop_id: APP.shopId, trader_id: trRow.data.id, kind: 'cash', cash: -pTot, note: 'شراء أصناف — كود ' + code });
+          }
+        }
       }
       var pNote = '';
       if (pFile) {
@@ -5716,7 +5981,12 @@ var qrcode = function() {
       + '<input id="mfrCode" placeholder="كود" maxlength="2" dir="ltr" style="padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:14px;text-align:center" />'
       + '<button id="mfrAdd" type="button" style="border:0;border-radius:9px;background:#2c3f4e;color:#fff;font-weight:700;cursor:pointer">إضافة</button>'
       + '</div>'
+      + '<div id="mfrMsg" style="display:none;border-radius:9px;padding:8px 10px;font-size:12.5px;margin-bottom:8px"></div>'
       + '<div id="mfrList" style="border:1px solid #e6e9ec;border-radius:10px;padding:8px;margin-bottom:14px;font-size:13px;color:#5a666d">جارٍ التحميل…</div>'
+      + '<div style="font-weight:800;color:#2c3f4e;margin-bottom:6px">نسبة خصم شراء الكسر من الزبون (%)</div>'
+      + '<div style="display:flex;gap:8px;align-items:center;margin-bottom:14px">'
+      + '<input id="setScrapDiscount" type="number" step="0.01" min="0" max="100" dir="ltr" value="' + (settingsGet().scrapDiscount !== undefined ? settingsGet().scrapDiscount : 2) + '" style="width:120px;padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px;text-align:left" />'
+      + '<span style="font-size:12.5px;color:#6b7780">بتتخصم من سعر شراء الكسر لما يكون من زبون — وتقدر تعدلها على الفاتورة نفسها.</span></div>'
       + '<div style="font-weight:800;color:#2c3f4e;margin-bottom:6px">احتساب مكسب فرق سعر الذهب</div>'
       + '<div style="margin-bottom:14px">'
       + '<select id="setGoldGain" style="width:100%;padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px">'
@@ -5749,12 +6019,18 @@ var qrcode = function() {
     document.getElementById('mfrAdd').onclick = async function () {
       var nm = (document.getElementById('mfrName').value || '').trim();
       var cd = (document.getElementById('mfrCode').value || '').trim().toUpperCase();
-      var msgEl = document.getElementById('setMsg');
-      function say(t, ok) { msgEl.textContent = t; msgEl.style.display = 'block'; msgEl.style.background = ok ? '#e9f7ef' : '#fdecef'; msgEl.style.color = ok ? '#1e7d4a' : '#c82346'; }
-      if (!nm) { say('اكتب اسم المصنّع.', false); return; }
-      if (cd.length !== 2) { say('كود المصنّع لازم يكون حرفين بالظبط.', false); return; }
+      var msgEl = document.getElementById('mfrMsg') || document.getElementById('setMsg');
+      function say(t, ok) {
+        msgEl.textContent = t; msgEl.style.display = 'block';
+        msgEl.style.background = ok ? '#e9f7ef' : '#fdecef';
+        msgEl.style.color = ok ? '#1e7d4a' : '#c82346';
+        if (window.toast) window.toast(t);
+      }
+      if (!nm) { say('اكتب اسم المصنّع الأول.', false); document.getElementById('mfrName').focus(); return; }
+      if (cd.length !== 2) { say('كود المصنّع لازم حرفين بالظبط (مثال AB).', false); document.getElementById('mfrCode').focus(); return; }
       var r = await SB.from('manufacturers').insert({ shop_id: APP.shopId, name: nm, code: cd });
       if (r.error) { say('فشل حفظ المصنّع: ' + r.error.message, false); return; }
+      if (window.loadMfrs) window.loadMfrs();
       document.getElementById('mfrName').value = ''; document.getElementById('mfrCode').value = '';
       say('اتضاف المصنّع: ' + nm + ' — ' + cd, true);
       mfrLoadList();
@@ -5765,6 +6041,8 @@ var qrcode = function() {
       o.scan = {};
       Array.prototype.forEach.call(m.querySelectorAll('[data-scan]'), function (el) { o.scan[el.getAttribute('data-scan')] = el.value; });
       o.wageDefault = document.getElementById('setWageDefault').value;
+      var sd = document.getElementById('setScrapDiscount');
+      if (sd) o.scrapDiscount = Number(sd.value || 0);
       o.minWage = document.getElementById('setMinWage').value;
       o.colsScreen = Array.prototype.map.call(m.querySelectorAll('[data-scr]'), function (el) { return el.getAttribute('data-scr'); }).filter(function (k) { var el = m.querySelector('[data-scr="' + k + '"]'); return el && el.checked; });
       o.colsPrint = Array.prototype.map.call(m.querySelectorAll('[data-prt]'), function (el) { return el.getAttribute('data-prt'); }).filter(function (k) { var el = m.querySelector('[data-prt="' + k + '"]'); return el && el.checked; });
@@ -7455,6 +7733,18 @@ var qrcode = function() {
       + '<input id="scCost" type="number" step="0.01" min="0" dir="ltr" placeholder="إجمالي التكلفة (ج.م)" style="padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px;text-align:left" />'
       + '<input id="scPrice" type="number" step="0.01" min="0" dir="ltr" placeholder="أو سعر الجرام (ج.م)" style="padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px;text-align:left" />'
       + '</div>'
+      + '<div id="scCustWrap" style="display:none;border:1px solid #e6e9ec;border-radius:10px;padding:10px;margin-bottom:8px;background:#fbfbfa">'
+      + '<div style="font-size:12.5px;font-weight:800;color:#2c3f4e;margin-bottom:6px">شراء كسر من زبون — من غير مصنعية</div>'
+      + '<input id="scCustName" list="scCustList" placeholder="اسم الزبون (إلزامي)" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px;margin-bottom:6px" />'
+      + '<datalist id="scCustList"></datalist>'
+      + '<div style="display:grid;grid-template-columns:1fr 90px 110px 1fr;gap:6px;align-items:end">'
+      + '<div><div style="font-size:11px;color:#6b7780">السعر (ج.م)</div><input id="scCustPrice" type="number" step="0.01" min="0" dir="ltr" style="width:100%;box-sizing:border-box;padding:9px;border:1px solid #d8dde2;border-radius:9px;font-size:14px;text-align:left" /></div>'
+      + '<div><div style="font-size:11px;color:#6b7780">الخصم %</div><input id="scCustPct" type="number" step="0.01" min="0" dir="ltr" style="width:100%;box-sizing:border-box;padding:9px;border:1px solid #d8dde2;border-radius:9px;font-size:14px;text-align:left" /></div>'
+      + '<div><div style="font-size:11px;color:#6b7780">قيمة الخصم</div><input id="scCustDisc" type="number" step="0.01" min="0" dir="ltr" style="width:100%;box-sizing:border-box;padding:9px;border:1px solid #d8dde2;border-radius:9px;font-size:14px;text-align:left" /></div>'
+      + '<div><div style="font-size:11px;color:#6b7780">الصافي المستحق للزبون</div><div id="scCustNet" style="padding:9px;border:1px solid #bfe6ce;border-radius:9px;background:#e9f7ef;font-weight:800;color:#1e7d4a" dir="ltr">0.00</div></div>'
+      + '</div>'
+      + '<div id="scCustErr" style="display:none;color:#c82346;font-size:12px;margin-top:6px"></div>'
+      + '</div>'
       + '<input id="scNote" placeholder="ملاحظات" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px;margin-bottom:8px" />'
       + '<button id="scSave" type="button" style="width:100%;padding:11px;border:0;border-radius:10px;background:#2c3f4e;color:#fff;font-weight:800;cursor:pointer">تسجيل الحركة</button>'
       + '<div id="scHist" style="margin-top:12px;font-size:12.5px;color:#2c3f4e"></div>'
@@ -7462,6 +7752,42 @@ var qrcode = function() {
     document.body.appendChild(m);
     document.getElementById('scClose').onclick = function () { m.style.display = 'none'; };
     document.getElementById('scSave').onclick = scSave;
+    var dEl = document.getElementById('scDir'), sEl = document.getElementById('scSource');
+    function scCustToggle() {
+      var show = dEl.value === 'in' && sEl.value === 'customer';
+      document.getElementById('scCustWrap').style.display = show ? 'block' : 'none';
+      if (show) {
+        var st = settingsGet();
+        var pct = document.getElementById('scCustPct');
+        if (!pct.value) pct.value = (st.scrapDiscount !== undefined ? st.scrapDiscount : 2);
+        var lst = document.getElementById('scCustList');
+        if (lst && lst.getAttribute('data-loaded') !== '1') {
+          SB.from('customers').select('name,phone').order('name').limit(500).then(function (r) {
+            lst.innerHTML = (r.data || []).map(function (c) { return '<option value="' + String(c.name).replace(/"/g, '&quot;') + '"></option>'; }).join('');
+            lst.setAttribute('data-loaded', '1');
+          });
+        }
+        scCustCalc();
+      }
+    }
+    function scCustCalc() {
+      var price = Number(document.getElementById('scCustPrice').value || 0);
+      var pct = Number(document.getElementById('scCustPct').value || 0);
+      var discEl = document.getElementById('scCustDisc');
+      var disc = Math.round(price * pct) / 100;
+      discEl.value = disc.toFixed(2);
+      document.getElementById('scCustNet').textContent = money(Math.round((price - disc) * 100) / 100);
+    }
+    document.getElementById('scCustPrice').oninput = scCustCalc;
+    document.getElementById('scCustPct').oninput = scCustCalc;
+    document.getElementById('scCustDisc').oninput = function () {
+      var price = Number(document.getElementById('scCustPrice').value || 0);
+      var disc = Number(document.getElementById('scCustDisc').value || 0);
+      document.getElementById('scCustNet').textContent = money(Math.round((price - disc) * 100) / 100);
+    };
+    dEl.onchange = scCustToggle;
+    sEl.onchange = scCustToggle;
+    scCustToggle();
     return m;
   }
 
@@ -7518,6 +7844,21 @@ var qrcode = function() {
     var price = Number(document.getElementById('scPrice').value || 0);
     var note = document.getElementById('scNote').value.trim();
     if (!(w > 0)) { scMsg('اكتب وزن أكبر من صفر.', false); return; }
+    var isCustScrap = (dir === 'in' && source === 'customer');
+    var custName = '', grossCost = 0, discPct = 0, discVal = 0;
+    if (isCustScrap) {
+      custName = (document.getElementById('scCustName').value || '').trim();
+      grossCost = Number(document.getElementById('scCustPrice').value || 0);
+      discPct = Number(document.getElementById('scCustPct').value || 0);
+      discVal = Number(document.getElementById('scCustDisc').value || 0);
+      var errC = document.getElementById('scCustErr');
+      if (errC) errC.style.display = 'none';
+      if (!custName) { if (errC) { errC.textContent = 'اكتب اسم الزبون — الدين/الدفعة بتتسجل على حسابه.'; errC.style.display = 'block'; } scMsg('اسم الزبون إلزامي في شراء الكسر من زبون.', false); return; }
+      if (!(grossCost > 0)) { if (errC) { errC.textContent = 'اكتب سعر الشراء.'; errC.style.display = 'block'; } scMsg('اكتب السعر.', false); return; }
+      if (discVal > grossCost) { if (errC) { errC.textContent = 'الخصم أكبر من السعر.'; errC.style.display = 'block'; } return; }
+      cost = Math.round((grossCost - discVal) * 100) / 100;
+      price = w > 0 ? Math.round((cost / w) * 100) / 100 : 0;
+    }
     if (!(cost > 0) && price > 0) cost = Math.round(w * price * 100) / 100;
     if (!(cost > 0)) { scMsg('اكتب إجمالي التكلفة أو سعر الجرام.', false); return; }
     var cur = await SB.from('scrap_stock').select('karat,weight_g,cost_total').eq('karat', karat).maybeSingle();
@@ -7526,7 +7867,11 @@ var qrcode = function() {
     var sign = dir === 'in' ? 1 : -1;
     var ins = await SB.from('scrap_movements').insert({
       shop_id: APP.shopId, karat: karat, direction: dir, source: source,
-      weight_g: w, cost_total: cost, price_per_g: Math.round((cost / w) * 100) / 100, note: note
+      weight_g: w, cost_total: cost, price_per_g: Math.round((cost / w) * 100) / 100,
+      note: note + (isCustScrap ? ' — شراء من ' + custName + ' بسعر ' + money(grossCost) + ' وخصم ' + money(discVal) + ' (' + discPct + '%)' : ''),
+      discount_pct: isCustScrap ? discPct : null,
+      discount_value: isCustScrap ? discVal : null,
+      party_name: isCustScrap ? custName : null
     });
     if (ins.error) { scMsg('فشل حفظ الحركة: ' + ins.error.message, false); return; }
     var newW = Math.round((have + sign * w) * 1000) / 1000;
@@ -7543,6 +7888,10 @@ var qrcode = function() {
     document.getElementById('scNote').value = '';
     var scAcc = acct('scrap_inv', karat);
     var scOther = dir === 'in' ? acct('ap') : acct('cash', null, (await defaultTreasuryId()));
+    if (isCustScrap && custName) {
+      var cAcc = await ensurePartyAccount(custName, 'asset', 'ar_party');
+      if (cAcc) scOther = cAcc;
+    }
     var scErr = null;
     if (!scAcc || !scOther) { scErr = 'حساب مش موجود في دليل الحسابات (كسر/خزينة).'; }
     else {
