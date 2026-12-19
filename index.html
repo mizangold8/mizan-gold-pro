@@ -378,6 +378,7 @@
                 <option value="دبلة">دبلة</option>
                 <option value="انسيال">انسيال</option>
                 <option value="حلق">حلق</option>
+                <option value="سلسلة">سلسلة</option>
                 <option value="سبيكة">سبيكة</option>
                 <option value="كسر">كسر</option>
                 <option value="أخرى">أخرى</option>
@@ -2958,6 +2959,28 @@ var qrcode = function() {
     notes: $("notes"), image: $("image"), thumb: $("thumb")
   };
 
+  /* ── نوع المشغولات من الإعدادات: القائمة النشطة بس هي اللي بتظهر في «النوع» ── */
+  var WT_SEED_NAMES = ['خاتم', 'دبلة', 'حلق', 'انسيال', 'سلسلة', 'سبيكة', 'كسر', 'أخرى'];
+  function refreshWorkTypeOptions() {
+    var sel = els.type; if (!sel) return;
+    var cur = sel.value;
+    var s = {};
+    try { s = JSON.parse(localStorage.getItem('goldshop_settings_v1') || '{}'); } catch (e) { s = {}; }
+    var list = Array.isArray(s.workTypes) ? s.workTypes : WT_SEED_NAMES.map(function (n) { return { name: n, is_active: true }; });
+    var active = list.filter(function (t) { return t && t.name && t.is_active !== false; });
+    sel.innerHTML = '';
+    function addOpt(val, text) { var op = document.createElement('option'); op.value = val; op.textContent = text; sel.appendChild(op); }
+    active.forEach(function (t) { addOpt(String(t.name), String(t.name)); });
+    if (cur) {
+      var found = false;
+      for (var i = 0; i < sel.options.length; i++) if (sel.options[i].value === cur) { found = true; break; }
+      if (!found) addOpt(cur, cur);
+      sel.value = cur;
+    }
+  }
+  window.refreshWorkTypeOptions = refreshWorkTypeOptions;
+  window.addEventListener('workTypesChanged', function () { refreshWorkTypeOptions(); });
+
   /* ---------- أماكن الشراء وأكوادها ---------- */
   var PLACES_KEY = "goldshop_places_v1";
   var DEFAULT_PLACES = [
@@ -3742,7 +3765,9 @@ var qrcode = function() {
   });
 
   /* ---------- بدء ---------- */
+  refreshWorkTypeOptions();
   load();
+  refreshWorkTypeOptions();
   document.addEventListener("app:ready", function () { dbLoad(); });
   loadPlaces();
   renderPlaces();
@@ -3782,7 +3807,7 @@ var qrcode = function() {
     <div id="lgErr" style="display:none;background:#fdecef;color:#c82346;border:1px solid #f5c2cd;border-radius:10px;padding:9px 11px;font-size:13px;margin-bottom:12px;line-height:1.5"></div>
     <button id="lgBtn" type="button" style="width:100%;padding:14px;border:1px solid #d4a63a;border-radius:11px;background:linear-gradient(#e0b64a,#b8860b);color:#12181c;font-size:17px;font-weight:900;cursor:pointer;box-shadow:0 3px 0 #7a5a08, inset 0 1px 0 rgba(255,255,255,.5);transition:transform .06s ease, box-shadow .06s ease">دخول</button>
     <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px">
-      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-19 18:27</span>
+      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-19 22:49</span>
       <button id="lgHardRefresh" type="button" style="border:1px solid #3a4a55;background:#22303a;color:#c9d3d8;border-radius:9px;padding:7px 10px;font-size:12px;font-weight:800;cursor:pointer">تحديث النسخة</button>
     </div>
   </div>
@@ -4150,6 +4175,19 @@ var qrcode = function() {
   body.topnav .sb-brand small{display:none}
   body.topnav .sb-foot{margin:0;padding:0;border:none}
   #saleModal .tbl-scroll,#custModal .tbl-scroll{max-width:100%}
+  /* جدول فاتورة البيع: حدود كاملة، أرقام أكبر في منتصف الخلية، صفوف أعرض */
+  .sale-inv-table{min-width:700px;width:100%;border-collapse:collapse;font-size:15px;border:2px solid #8a97a3;background:#fff}
+  .sale-inv-table th,.sale-inv-table td{border:1px solid #c9d2da;padding:11px 9px;text-align:center;vertical-align:middle;line-height:1.5}
+  .sale-inv-table thead th{font-size:14px;font-weight:800}
+  .sale-inv-table tbody tr:nth-child(even) td{background:#fafbfc}
+  .sale-inv-table td.num{font-size:16px;font-weight:700;color:#1b262c}
+  .sale-inv-table td.line-total{font-size:17px;font-weight:900;color:#1b262c}
+  .sale-inv-table td.inv-name{text-align:right;font-weight:700;font-size:15px}
+  .sale-inv-table input.making-input{width:118px;padding:8px 6px;border:1.5px solid #b8860b;border-radius:8px;font-size:16px;font-weight:800;text-align:center;background:#fffdf4;color:#1b262c}
+  .sale-inv-table input.lineprice-input{width:110px;padding:8px 6px;border:1.5px solid #e0a800;border-radius:8px;font-size:15px;font-weight:700;text-align:center;background:#fffdf4;color:#1b262c}
+  /* إجمالي الفاتورة: خلفية بمبي فاتح، إطار ذهبي من برّه وأسود من جوّه، خط أكبر من كل الأرقام */
+  .inv-grand{display:inline-flex;align-items:baseline;gap:10px;background:#fde7f1;border:3px solid #c9a227;box-shadow:inset 0 0 0 2px #111;border-radius:12px;padding:12px 22px;font-size:23px;font-weight:900;color:#1b262c}
+  .inv-grand .inv-grand-num{font-size:28px;letter-spacing:.3px}
 </style>
 
 <script src="gold-math.js"></script>
@@ -4177,7 +4215,7 @@ var qrcode = function() {
   });
 
   (function(){
-    var BUILD = '2026-12-19 18:27';
+    var BUILD = '2026-12-19 22:49';
     async function hardRefresh(){
       try { var rs = await navigator.serviceWorker.getRegistrations(); for (var i=0;i<rs.length;i++) await rs[i].unregister(); } catch(e){}
       try { var ks = await caches.keys(); for (var j=0;j<ks.length;j++) await caches.delete(ks[j]); } catch(e){}
@@ -5309,10 +5347,10 @@ var qrcode = function() {
       + '<select id="saleStockSel" style="flex:1 1 220px;padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px"></select>'
       + '<button id="saleAddBtn" type="button" style="padding:10px 14px;border:0;border-radius:9px;background:#229655;color:#fff;font-weight:700;cursor:pointer">إضافة</button>'
       + '</div>'
-      + '<div class="tbl-scroll" style="border:1px solid #e6e9ec;border-radius:10px"><table style="min-width:640px;width:100%;border-collapse:collapse;font-size:13px">'
-      + '<thead><tr id="saleHeadRow" style="background:#fafafb;color:#5a666d"></tr></thead>'
+      + '<div class="tbl-scroll" style="border:1px solid #e6e9ec;border-radius:10px"><table class="sale-inv-table" id="saleInvTable">'
+      + '<thead><tr id="saleHeadRow"></tr></thead>'
       + '<tbody id="saleBody"></tbody></table></div>'
-      + '<div id="saleTotals" style="display:flex;gap:16px;justify-content:flex-start;margin-top:10px;font-size:14px;font-weight:800;color:#1b262c"></div>'
+      + '<div id="saleTotals" style="margin-top:12px"></div>'
       + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px" id="salePayGrid">'
       + '<input id="salePaid" type="number" step="0.01" min="0" dir="ltr" placeholder="المدفوع (اختياري)" style="padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px;text-align:left" />'
       + '<select id="saleTreasury" style="padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px"></select>'
@@ -5399,7 +5437,7 @@ var qrcode = function() {
     sale.items.push({
       id: it.id, name: it.name || 'بدون اسم', karat: k, metal: it.metal || 'gold', weight: totalW,
       price_per_g: Number(p.sell), making_per_g: makingPerG,
-      wage_per_g: wagePerG, wage_value: wageC / 100,
+      wage_per_g: wagePerG, wage_value: wageC / 100, min_making_per_g: minMaking, making_below_min_approved: false,
       gold_value: slc ? slc.goldCents / 100 : Math.round(totalW * Number(p.sell) * 100) / 100,
       making_value: slc ? slc.makingCents / 100 : Math.round(totalW * makingPerG * 100) / 100,
       diamonds_value: slc ? slc.diamondsCents / 100 : dm,
@@ -5414,6 +5452,98 @@ var qrcode = function() {
     saleRender();
   }
 
+  /* ── تعديل المصنعية في سطر البيع + الحد الأدنى بموافقة صاحب المحل ── */
+  function saleMinMakingPerG(it) {
+    var m = Number(it.min_making_per_g || 0);
+    if (m > 0) return m;
+    var g = Number((settingsGet() || {}).minWage || 0);
+    return g > 0 ? g : 0;
+  }
+  function saleWeightMils(it) {
+    return (window.GoldMath && GoldMath.gramsToMils) ? GoldMath.gramsToMils(it.weight || 0) : Math.round(Number(it.weight || 0) * 1000);
+  }
+  function saleMakingBelowMin(it, makingCents) {
+    var gm = window.GoldMath;
+    if (!gm || !gm.isMakingBelowMinCents) return false;
+    return gm.isMakingBelowMinCents(saleWeightMils(it), makingCents, saleMinMakingPerG(it));
+  }
+  function saleApplyMaking(idx, makingCents, approvedBelow) {
+    var it = sale.items[idx];
+    if (!it) return false;
+    var gm = window.GoldMath;
+    var goldC = gm ? gm.egpToCentsExact(it.gold_value || 0) : Math.round(Number(it.gold_value || 0) * 100);
+    var dmC = gm ? gm.egpToCentsExact(it.diamonds_value || 0) : Math.round(Number(it.diamonds_value || 0) * 100);
+    var totC = (gm && gm.lineTotalWithMakingCents) ? gm.lineTotalWithMakingCents(goldC, makingCents, dmC) : goldC + makingCents + dmC;
+    it.making_value = makingCents / 100;
+    var wM = saleWeightMils(it);
+    it.making_per_g = (gm && gm.perGramCentsFromTotal && wM > 0) ? gm.perGramCentsFromTotal(makingCents, wM) / 100 : Number(it.making_per_g || 0);
+    it.line_total = totC / 100;
+    it.making_below_min_approved = !!approvedBelow;
+    return true;
+  }
+
+  var makingPassPending = null;
+  function makingPassModal() {
+    var m = document.getElementById('makingPassModal');
+    if (m) return m;
+    m = document.createElement('div');
+    m.id = 'makingPassModal'; m.dir = 'rtl';
+    m.style.cssText = 'position:fixed;inset:0;z-index:99998;background:rgba(20,28,33,.6);display:none;align-items:center;justify-content:center;padding:16px;box-sizing:border-box';
+    m.innerHTML = '<div style="background:#fff;border-radius:14px;width:100%;max-width:420px;padding:18px;box-sizing:border-box">'
+      + '<div style="font-size:16px;font-weight:800;color:#c82346;margin-bottom:6px">موافقة صاحب المحل على تخفيض المصنعية</div>'
+      + '<div style="font-size:14px;line-height:1.7;color:#1b262c;margin-bottom:6px">تخفيض المصنعيه بمبلغ أقل من الحد الأدنى تحتاج باسورد صاحب المحل للموافقه</div>'
+      + '<div id="mpDetail" style="font-size:12.5px;color:#6b7780;line-height:1.7;margin-bottom:10px"></div>'
+      + '<input id="mpPass" type="password" dir="ltr" placeholder="باسورد صاحب المحل الخاص بحسابه" autocomplete="off" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px;margin-bottom:8px;text-align:left;direction:ltr;unicode-bidi:plaintext" />'
+      + '<div id="mpMsg" style="display:none;border-radius:9px;padding:8px 10px;font-size:12.5px;margin-bottom:8px"></div>'
+      + '<div style="display:flex;gap:8px"><button id="mpGo" type="button" style="flex:1;padding:11px;border:0;border-radius:10px;background:#c82346;color:#fff;font-weight:800;cursor:pointer">تأكيد التخفيض</button>'
+      + '<button id="mpClose" type="button" style="flex:1;padding:11px;border:0;border-radius:10px;background:#f0f2f4;color:#1b262c;font-weight:800;cursor:pointer">إغلاق</button></div></div>';
+    document.body.appendChild(m);
+    document.getElementById('mpClose').onclick = function () { makingPassPending = null; m.style.display = 'none'; saleRender(); };
+    document.getElementById('mpGo').onclick = makingPassConfirm;
+    document.getElementById('mpPass').onkeydown = function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); makingPassConfirm(); } };
+    return m;
+  }
+  function mpSay(t, ok) {
+    var msg = document.getElementById('mpMsg'); if (!msg) return;
+    msg.textContent = t; msg.style.display = 'block';
+    msg.style.background = ok ? '#e9f7ef' : '#fdecef'; msg.style.color = ok ? '#1e7d4a' : '#c82346';
+  }
+  function makingPassOpen(idx, cents, minPerG) {
+    var it = sale.items[idx]; if (!it) return;
+    makingPassPending = { idx: idx, cents: cents, minPerG: minPerG };
+    var m = makingPassModal();
+    var gm = window.GoldMath;
+    var minC = (gm && gm.minMakingCents) ? gm.minMakingCents(saleWeightMils(it), minPerG) : 0;
+    var d = document.getElementById('mpDetail');
+    if (d) d.textContent = 'المصنعية الحالية للقطعة: ' + money(it.making_value || 0) + ' ج.م — المطلوب: ' + money(cents / 100) + ' ج.م — الحد الأدنى للقطعة: ' + money(minC / 100) + ' ج.م (' + money(minPerG) + ' ج.م/جرام × الوزن ' + money(it.weight || 0) + ' جم).';
+    var p = document.getElementById('mpPass'); if (p) p.value = '';
+    var mm = document.getElementById('mpMsg'); if (mm) mm.style.display = 'none';
+    m.style.display = 'flex';
+    setTimeout(function () { var f = document.getElementById('mpPass'); if (f) f.focus(); }, 150);
+  }
+  async function makingPassConfirm() {
+    var pend = makingPassPending; if (!pend) return;
+    var pw = (document.getElementById('mpPass').value || '');
+    if (!pw) { mpSay('اكتب باسورد صاحب المحل الأول — أو اقفل ورجع المصنعية زي ما كانت.', false); return; }
+    var go = document.getElementById('mpGo');
+    if (go) { go.disabled = true; go.textContent = 'جارٍ التحقق…'; }
+    try {
+      var v = await SB.rpc('verify_shop_owner_password', { p_password: pw });
+      if (go) { go.disabled = false; go.textContent = 'تأكيد التخفيض'; }
+      if (v.error || v.data !== true) { mpSay('كلمة المرور غلط — المصنعية فضلت زي ما هي. جرّب تاني أو اقفل.', false); return; }
+    } catch (e) {
+      if (go) { go.disabled = false; go.textContent = 'تأكيد التخفيض'; }
+      mpSay('تعذر التحقق من الباسورد: ' + (e && e.message ? e.message : e), false); return;
+    }
+    var cents = pend.cents;
+    makingPassPending = null;
+    var mop = document.getElementById('makingPassModal'); if (mop) mop.style.display = 'none';
+    if (saleApplyMaking(pend.idx, cents, true)) {
+      saleMsg('تم تخفيض المصنعية إلى ' + money(cents / 100) + ' ج.م.', true);
+    }
+    saleRender();
+  }
+
   function saleRender() {
     var body = document.getElementById('saleBody');
     if (!body) return;
@@ -5422,21 +5552,22 @@ var qrcode = function() {
     if (headRow) {
       headRow.innerHTML = scr.map(function (k) {
         var c = INV_COLS.filter(function (z) { return z[0] === k; })[0];
-        return '<th style="padding:8px;' + (k === 'name' ? 'text-align:right' : '') + '">' + (c ? c[1] : '') + '</th>';
+        return '<th' + (k === 'name' ? ' style="text-align:right"' : '') + '>' + (c ? c[1] : '') + '</th>';
       }).join('') + '<th></th>';
     }
     body.innerHTML = sale.items.map(function (x, i) {
-      return '<tr style="border-top:1px solid #eef0f2">' + scr.map(function (k) {
+      return '<tr>' + scr.map(function (k) {
         var v = invColCell(k, x);
-        if (k === 'price' && !(Number(x.price_per_g) > 0)) return '<td style="text-align:center" dir="ltr"><input data-lineprice="' + i + '" type="number" step="0.01" min="0" dir="ltr" placeholder="السعر" style="width:96px;padding:5px;border:1px solid #e0a800;border-radius:7px;font-size:13px;text-align:right" /></td>';
-        if (k === 'name') return '<td style="padding:8px;text-align:right;font-weight:600">' + v + '</td>';
-        if (k === 'total') return '<td style="text-align:center;font-weight:800" dir="ltr">' + v + '</td>';
-        if (k === 'karat') return '<td style="text-align:center">' + v + '</td>';
-        return '<td style="text-align:center" dir="ltr">' + v + '</td>';
+        if (k === 'price' && !(Number(x.price_per_g) > 0)) return '<td class="num"><input class="lineprice-input" data-lineprice="' + i + '" type="number" step="0.01" min="0" dir="ltr" placeholder="السعر" /></td>';
+        if (k === 'making') return '<td class="num"><input class="making-input" data-linemaking="' + i + '" type="number" step="0.01" min="0" dir="ltr" value="' + money(x.making_value) + '" title="المصنعية — قابلة للتعديل قبل حفظ الفاتورة" /></td>';
+        if (k === 'name') return '<td class="inv-name">' + v + '</td>';
+        if (k === 'total') return '<td class="line-total num" dir="ltr">' + v + '</td>';
+        return '<td class="num" dir="ltr">' + v + '</td>';
       }).join('')
         + '<td style="text-align:center"><button data-rm="' + i + '" type="button" style="border:0;background:none;color:#c82346;font-weight:700;cursor:pointer">حذف</button></td></tr>';
     }).join('') || '<tr><td colspan="8" style="padding:14px;text-align:center;color:#6b7780">مفيش أصناف في الفاتورة</td></tr>';
-    var tot = sale.items.reduce(function (a, x) { return a + x.line_total; }, 0);
+    var totC = (window.GoldMath && GoldMath.sumCentsExact) ? GoldMath.sumCentsExact(sale.items.map(function (x) { return x.line_total; })) : Math.round(sale.items.reduce(function (a, x) { return a + x.line_total; }, 0) * 100);
+    var tot = totC / 100;
     var gainLine = '';
     if (window.GOLD_GAIN) {
       var gsum = 0, gknown = 0;
@@ -5444,7 +5575,7 @@ var qrcode = function() {
       gainLine = '<div style="font-size:12.5px;color:#5a666d;margin-top:4px">مكسب فرق سعر الذهب: <b dir="ltr" style="color:' + (gsum >= 0 ? '#229655' : '#c82346') + '">' + money(gsum) + '</b> ج.م'
         + (gknown < sale.items.length ? ' — فيه ' + (sale.items.length - gknown) + ' قطعة من غير سعر شراء مسجل' : '') + '</div>';
     }
-    document.getElementById('saleTotals').innerHTML = 'الإجمالي: <span dir="ltr" style="color:#229655">' + money(tot) + '</span> ج.م' + gainLine;
+    document.getElementById('saleTotals').innerHTML = '<span class="inv-grand">الإجمالي: <span class="inv-grand-num" dir="ltr">' + money(tot) + '</span> ج.م</span>' + gainLine;
     Array.prototype.forEach.call(body.querySelectorAll('[data-rm]'), function (b) {
       b.onclick = function () { sale.items.splice(parseInt(b.getAttribute('data-rm'), 10), 1); saleRender(); };
     });
@@ -5459,6 +5590,21 @@ var qrcode = function() {
         it2.gold_value = (window.GoldMath && GoldMath.weightRateCents) ? GoldMath.weightRateCents(Math.round(it2.weight * 1000), pp) / 100 : Math.round(it2.weight * pp * 100) / 100;
         it2.line_total = (window.GoldMath && GoldMath.egpToCentsExact) ? (GoldMath.egpToCentsExact(it2.gold_value) + GoldMath.egpToCentsExact(it2.making_value || 0) + GoldMath.egpToCentsExact(it2.diamonds_value || 0)) / 100 : Math.round((it2.gold_value + Number(it2.making_value || 0) + Number(it2.diamonds_value || 0)) * 100) / 100;
         it2.no_price = false;
+        saleRender();
+      }
+      inp.onchange = apply;
+      inp.onkeydown = function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); apply(); } };
+    });
+    Array.prototype.forEach.call(body.querySelectorAll('[data-linemaking]'), function (inp) {
+      function apply() {
+        var idx = parseInt(inp.getAttribute('data-linemaking'), 10);
+        var it2 = sale.items[idx];
+        if (!it2) return;
+        var raw = String(inp.value || '').replace(/,/g, '').trim();
+        if (!/^\d+(\.\d+)?$/.test(raw)) { inp.style.borderColor = '#c82346'; saleMsg('اكتب مبلغ المصنعية برقم صحيح صفر أو أكبر.', false); return; }
+        var cents = (window.GoldMath && GoldMath.parsePriceToCents) ? GoldMath.parsePriceToCents(raw) : Math.round(Number(raw) * 100);
+        if (saleMakingBelowMin(it2, cents)) { makingPassOpen(idx, cents, saleMinMakingPerG(it2)); return; }
+        saleApplyMaking(idx, cents, false);
         saleRender();
       }
       inp.onchange = apply;
@@ -5480,26 +5626,38 @@ var qrcode = function() {
       if (tb && tb.scrollIntoView) tb.scrollIntoView({ behavior: 'smooth', block: 'center' });
       return;
     }
-    var __tot = Math.round(sale.items.reduce(function (a, x) { return a + x.line_total; }, 0) * 100) / 100;
-    var __paidIn = Number(document.getElementById('salePaid').value || 0);
-    Array.prototype.forEach.call(document.querySelectorAll('#saleExtraPays [data-payrow]'), function (rw) { __paidIn += Number(rw.querySelector('[data-pm="amount"]').value || 0); });
-    if (Math.round(__paidIn * 100) > Math.round(__tot * 100)) { saleMsg('المدفوع أكبر من إجمالي الفاتورة (' + money(__tot) + ' ج.م) — عدّل مبالغ الدفع قبل الحفظ، مفيش حاجة اتحفظت.', false); return; }
+    var belowMinBad = sale.items.filter(function (x) {
+      if (x.making_below_min_approved) return false;
+      var gm = window.GoldMath;
+      if (!gm || !gm.egpToCentsExact) return false;
+      return saleMakingBelowMin(x, gm.egpToCentsExact(x.making_value || 0));
+    });
+    if (belowMinBad.length) {
+      saleMsg('في صنف مصنعيته أقل من الحد الأدنى من غير موافقة صاحب المحل (' + belowMinBad.map(function (x) { return x.name; }).slice(0, 3).join('، ') + ') — عدّل المصنعية أو خد موافقة صاحب المحل الأول.', false);
+      return;
+    }
+    var __totC = (window.GoldMath && GoldMath.sumCentsExact) ? GoldMath.sumCentsExact(sale.items.map(function (x) { return x.line_total; })) : Math.round(sale.items.reduce(function (a, x) { return a + x.line_total; }, 0) * 100);
+    var __tot = __totC / 100;
+    var __paidInC = (window.GoldMath && GoldMath.egpToCentsExact) ? GoldMath.egpToCentsExact(Number(document.getElementById('salePaid').value || 0)) : Math.round(Number(document.getElementById('salePaid').value || 0) * 100);
+    Array.prototype.forEach.call(document.querySelectorAll('#saleExtraPays [data-payrow]'), function (rw) { __paidInC += (window.GoldMath && GoldMath.egpToCentsExact) ? GoldMath.egpToCentsExact(Number(rw.querySelector('[data-pm="amount"]').value || 0)) : Math.round(Number(rw.querySelector('[data-pm="amount"]').value || 0) * 100); });
+    if (__paidInC > __totC) { saleMsg('المدفوع أكبر من إجمالي الفاتورة (' + money(__tot) + ' ج.م) — عدّل مبالغ الدفع قبل الحفظ، مفيش حاجة اتحفظت.', false); return; }
     var btn = document.getElementById('saleSave');
     btn.disabled = true; btn.textContent = 'جارٍ الحفظ...';
     try {
-      var chkItems = await SB.from('inventory_items').select('id,status').in('id', sale.items.map(function (x) { return x.id; }));
-      if (chkItems.data) {
-        var badItems = chkItems.data.filter(function (x) { return x.status !== 'available'; });
-        if (badItems.length) { saleMsg('في قطعة اتباعت أو اتحجزت من جهاز تاني — افتح شاشة البيع من جديد قبل الحفظ.', false); return; }
-      }
-      var cust = await SB.from('customers').select('id,name,phone').eq('phone', phone).maybeSingle();
+      var chkItems = await SB.from('inventory_items').select('id,status,shop_id').in('id', sale.items.map(function (x) { return x.id; }));
+      /* عزل المحلات: العدد لازم يطابق بنود الفاتورة بالظبط، وكل قطعة متاحة وتابعة للمحل الحالي —
+         أي نقص معناه قطعة اتباعت/اتحذفت أو من محل تاني، والحفظ بيقف قبل ما يكتب أي حاجة. */
+      var chkRows = (chkItems && chkItems.data) || [];
+      var badItems = chkRows.filter(function (x) { return x.status !== 'available' || (x.shop_id && APP.shopId && x.shop_id !== APP.shopId); });
+      if (chkItems.error || chkRows.length !== sale.items.length || badItems.length) { saleMsg('في قطعة اتباعت أو اتحجزت من جهاز تاني — افتح شاشة البيع من جديد قبل الحفظ.', false); return; }
+      var cust = await SB.from('customers').select('id,name,phone').eq('phone', phone).eq('shop_id', APP.shopId).maybeSingle();
       var customerId = cust.data ? cust.data.id : null;
       if (!customerId) {
         var ci = await SB.from('customers').insert({ shop_id: APP.shopId, name: name, phone: phone }).select('id').single();
         if (ci.error) { saleMsg('فشل حفظ العميل: ' + ci.error.message, false); return; }
         customerId = ci.data.id;
       }
-      var total = Math.round(sale.items.reduce(function (a, x) { return a + x.line_total; }, 0) * 100) / 100;
+      var total = __totC / 100;
       var number = null;
       try { var nr = await SB.rpc('next_invoice_no'); if (!nr.error && nr.data) number = String(nr.data); } catch (eNo) {}
       if (!number) number = 'INV-' + Date.now().toString().slice(-6) + Math.floor(Math.random() * 1000);
@@ -5529,32 +5687,36 @@ var qrcode = function() {
         var aa = Number(rw.querySelector('[data-pm="amount"]').value || 0);
         if (aa > 0 && tt) pays.push({ method: mm, treasury_id: tt, amount: aa });
       });
-      var paid = Math.round(pays.reduce(function (a, x) { return a + x.amount; }, 0) * 100) / 100;
-      paid = Math.min(paid, total); /* الزيادة اتمنعت قبل أي حفظ — ده أمان أخير فقط */
+      var paidC = (window.GoldMath && GoldMath.sumCentsExact) ? GoldMath.sumCentsExact(pays.map(function (x) { return x.amount; })) : Math.round(pays.reduce(function (a, x) { return a + x.amount; }, 0) * 100);
+      paidC = Math.min(paidC, __totC); /* الزيادة اتمنعت قبل أي حفظ — ده أمان أخير فقط */
+      var paid = paidC / 100;
       if (pays.length) {
         for (var pp = 0; pp < pays.length; pp++) {
           await SB.from('payments').insert({ shop_id: APP.shopId, invoice_id: inv.data.id, treasury_id: pays[pp].treasury_id, method: pays[pp].method, amount: pays[pp].amount });
           /* رصيد الخزنة بيتحدث تلقائيًا بتريجر السيرفر على payments */
         }
-        await SB.from('invoices').update({ paid: paid, due: Math.max(0, Math.round((total - paid) * 100) / 100) }).eq('id', inv.data.id);
+        await SB.from('invoices').update({ paid: paid, due: Math.max(0, __totC - paidC) / 100 }).eq('id', inv.data.id);
       }
       try {
-        var goldSum = 0, mkSum = 0, dmSum = 0;
+        var goldC = 0, mkC = 0, dmC = 0;
         var invLines = [];
         for (var g = 0; g < sale.items.length; g++) {
           var x = sale.items[g];
-          goldSum += Number(x.gold_value || 0); mkSum += Number(x.making_value || 0); dmSum += Number(x.diamonds_value || 0);
+          var exC = (window.GoldMath && GoldMath.egpToCentsExact) ? GoldMath.egpToCentsExact : function (v) { return Math.round(Number(v || 0) * 100); };
+          goldC += exC(x.gold_value || 0); mkC += exC(x.making_value || 0); dmC += exC(x.diamonds_value || 0);
           var metal = (x.metal === 'silver') ? 'silver' : 'gold';
           var invAcct = acct(metal === 'silver' ? 'silver_inv' : 'gold_inv', x.karat);
-          var cost = Math.round(Number(x.weight || 0) * (await buyPriceOf(metal, x.karat)) * 100) / 100;
-          if (!(cost > 0) && Number(x.buy_price_at_entry || 0) > 0) cost = Math.round(Number(x.weight || 0) * Number(x.buy_price_at_entry) * 100) / 100;
-          if (!(cost > 0)) cost = Number(x.gold_value || 0);
+          var wM = (window.GoldMath && GoldMath.gramsToMils) ? GoldMath.gramsToMils(x.weight || 0) : Math.round(Number(x.weight || 0) * 1000);
+          var costC = (window.GoldMath && GoldMath.weightRateCents) ? GoldMath.weightRateCents(wM, await buyPriceOf(metal, x.karat)) : 0;
+          if (!(costC > 0) && Number(x.buy_price_at_entry || 0) > 0) costC = (window.GoldMath && GoldMath.weightRateCents) ? GoldMath.weightRateCents(wM, Number(x.buy_price_at_entry)) : Math.round(Number(x.weight || 0) * Number(x.buy_price_at_entry) * 100);
+          if (!(costC > 0)) costC = exC(x.gold_value || 0);
+          var cost = costC / 100;
           invLines.push(jl(invAcct, 0, cost, x.karat, Number(x.weight || 0), 'صرف من المخزن'));
           invLines.push(jl(acct('cogs'), cost, 0, null, null, 'تكلفة مبيعات'));
         }
         var postLines = [jl(acct('ar'), total, 0, null, null, 'فاتورة ' + inv.data.number)];
-        postLines.push(jl(acct('sales'), 0, Math.round((goldSum + dmSum) * 100) / 100, null, null, 'مبيعات'));
-        postLines.push(jl(acct('making_rev'), 0, Math.round(mkSum * 100) / 100, null, null, 'مصنعية'));
+        postLines.push(jl(acct('sales'), 0, (goldC + dmC) / 100, null, null, 'مبيعات'));
+        postLines.push(jl(acct('making_rev'), 0, mkC / 100, null, null, 'مصنعية'));
         postLines = postLines.concat(invLines);
         if (paid > 0) {
           for (var pq = 0; pq < pays.length; pq++) {
@@ -5575,7 +5737,18 @@ var qrcode = function() {
           sale.items = []; saleRender();
           return;
         }
-      } catch (eP) { window.__postErr = (eP && eP.message ? eP.message : String(eP)); }
+      } catch (eP) {
+        /* استثناء أثناء بناء/ترحيل القيد: نفس تراجع مسار الفشل — الفاتورة ما تفضلش محفوظة من غير قيد */
+        try {
+          await SB.from('payments').delete().eq('invoice_id', inv.data.id);
+          await SB.from('invoice_lines').delete().eq('invoice_id', inv.data.id);
+          await SB.from('invoices').delete().eq('id', inv.data.id);
+          for (var rb2 = 0; rb2 < sale.items.length; rb2++) { await SB.from('inventory_items').update({ status: 'available' }).eq('id', sale.items[rb2].id); }
+        } catch (eRb3) {}
+        saleMsg('قيد الفاتورة فشل — اترجعت الفاتورة كلها ومفيش حاجة اتحفظت: ' + (eP && eP.message ? eP.message : String(eP)), false);
+        sale.items = []; saleRender();
+        return;
+      }
       saleMsg('اتحفظت الفاتورة ' + inv.data.number + ' — الإجمالي ' + money(total) + ' ج.م' + (paid > 0 ? ' — مدفوع ' + money(paid) : ' — غير مدفوع') + (window.__postErr ? ' — القيد فشل: ' + window.__postErr : ''), !window.__postErr);
       window.__postErr = null;
       if (window.__rvConvert) {
@@ -5626,15 +5799,23 @@ var qrcode = function() {
       return '<th>' + (c ? c[1] : '') + '</th>';
     }).join('');
     var rows = sale.items.map(function (x) {
-      return '<tr>' + prc.map(function (k) { return '<td>' + invColCell(k, x) + '</td>'; }).join('') + '</tr>';
+      return '<tr>' + prc.map(function (k) { return '<td class="' + (k === 'total' ? 'num tot' : 'num') + '">' + invColCell(k, x) + '</td>'; }).join('') + '</tr>';
     }).join('');
     var shop = (APP.shop && APP.shop.name) ? APP.shop.name : '';
-    w.document.write('<html dir="rtl"><head><meta charset="utf-8"><title>' + number + '</title></head><body style="font-family:sans-serif;padding:18px">'
+    w.document.write('<html dir="rtl"><head><meta charset="utf-8"><title>' + number + '</title><style>'
+      + 'table{border-collapse:collapse;width:100%;font-size:15px;border:2px solid #333}'
+      + 'th,td{border:1px solid #444;padding:10px 8px;text-align:center;vertical-align:middle}'
+      + 'th{background:#f4f2ec;font-weight:800;font-size:14px}'
+      + 'td.num{font-size:16px;font-weight:700}'
+      + 'td.tot{font-size:17px;font-weight:900}'
+      + '.grand{margin-top:14px;background:#fde7f1;border:3px solid #c9a227;box-shadow:inset 0 0 0 2px #111;border-radius:12px;padding:13px 16px;font-size:22px;font-weight:900;text-align:center}'
+      + '.grand b{font-size:27px}'
+      + '</style></head><body style="font-family:sans-serif;padding:18px">'
       + '<h2 style="margin:0 0 4px">' + shop + '</h2>'
-      + '<div style="color:#555;margin-bottom:12px">فاتورة ' + number + ' — ' + new Date().toLocaleString('ar-EG') + '</div>'
-      + '<div style="margin-bottom:10px">العميل: <b>' + customer + '</b> — تليفون: <b dir="ltr">' + phone + '</b></div>'
-      + '<table border="1" cellspacing="0" cellpadding="6" style="border-collapse:collapse;width:100%;font-size:13px"><thead><tr>' + prHeads + '</tr></thead><tbody>' + rows + '</tbody></table>'
-      + '<h3 style="margin-top:12px">الإجمالي: ' + money(total) + ' ج.م</h3></body></html>');
+      + '<div style="color:#555;margin-bottom:12px;font-size:14px">فاتورة ' + number + ' — ' + new Date().toLocaleString('ar-EG') + '</div>'
+      + '<div style="margin-bottom:10px;font-size:15px">العميل: <b>' + customer + '</b> — تليفون: <b dir="ltr">' + phone + '</b></div>'
+      + '<table><thead><tr>' + prHeads + '</tr></thead><tbody>' + rows + '</tbody></table>'
+      + '<div class="grand">الإجمالي: <b dir="ltr">' + money(total) + '</b> ج.م</div></body></html>');
     w.document.close();
     setTimeout(function () { try { w.focus(); w.print(); } catch (e) {} }, 400);
   }
@@ -5795,22 +5976,33 @@ var qrcode = function() {
     if (!treId) { show('اختار الخزينة.', false); return; }
     if (!(amt > 0)) { show('اكتب مبلغ أكبر من صفر.', false); return; }
     if (!note) { show('اكتب بيان الحركة.', false); return; }
-    var signed = type === 'out' ? -Math.round(amt * 100) / 100 : Math.round(amt * 100) / 100;
+    var amtC = (window.GoldMath && GoldMath.egpToCentsExact) ? GoldMath.egpToCentsExact(amt) : Math.round(amt * 100);
+    amt = amtC / 100;
+    var signed = type === 'out' ? -amt : amt;
     var ins = await SB.from('payments').insert({
       shop_id: APP.shopId, treasury_id: treId, method: 'cash', amount: signed,
       note: note + (ref ? ' — مرجع: ' + ref : '')
-    });
+    }).select('id').single();
     if (ins.error) { show('فشل تسجيل الحركة: ' + ins.error.message, false); return; }
     /* الرصيد بيتحدث تلقائيًا بتريجر payments */
-    var accRole = (type === 'out') ? 'expense_general' : 'expense_general';
-    var pj3 = await postJE(GoldMath.localToday(), type === 'out' ? 'expense' : 'income', null, note,
-      type === 'out'
-        ? [jl(acct('expense_general'), amt, 0, null, null, note), jl(acct('cash', null, treId), 0, amt, null, null, 'صرف')]
-        : [jl(acct('cash', null, treId), amt, 0, null, null, 'قبض'), jl(acct('expense_general'), 0, amt, null, null, 'قبض/إيراد')]);
+    var pj3;
+    try {
+      pj3 = await postJE(GoldMath.localToday(), type === 'out' ? 'expense' : 'income', null, note,
+        type === 'out'
+          ? [jl(acct('expense_general'), amt, 0, null, null, note), jl(acct('cash', null, treId), 0, amt, null, null, 'صرف')]
+          : [jl(acct('cash', null, treId), amt, 0, null, null, 'قبض'), jl(acct('income') || acct('other_income') || acct('revenue') || acct('expense_general'), 0, amt, null, null, 'قبض/إيراد')]);
+    } catch (eMov) { pj3 = { ok: false, why: (eMov && eMov.message ? eMov.message : String(eMov)) }; }
+    if (!pj3.ok) {
+      /* القيد فشل: الدفعة اتسجلت وغيّرت رصيد الخزنة — بنحذفها فورًا (التريجر بيرجّع الرصيد) عشان الدفتر والخزنة يفضلوا متطابقين */
+      try { await SB.from('payments').delete().eq('id', ins.data.id).eq('shop_id', APP.shopId); } catch (eMovRb) {}
+      show('القيد فشل — اترجعت الحركة ومفيش حاجة اتسجلت: ' + pj3.why, false);
+      treLoad();
+      return;
+    }
     document.getElementById('movAmount').value = '';
     document.getElementById('movNote').value = '';
     document.getElementById('movRef').value = '';
-    show((type === 'out' ? 'اتسجل صرف ' : 'اتسجل قبض ') + money(amt) + ' ج.م.' + (pj3.ok ? '' : ' — القيد فشل: ' + pj3.why), true);
+    show((type === 'out' ? 'اتسجل صرف ' : 'اتسجل قبض ') + money(amt) + ' ج.م.', true);
     treLoad();
   }
 
@@ -6658,10 +6850,10 @@ var qrcode = function() {
     if (!nm) return null;
     var accType = type || 'liability';
     var accRole = role || 'ap_party';
-    var found = await SB.from('accounts').select('id,name,role').eq('role', accRole).ilike('name', nm).maybeSingle();
+    var found = await SB.from('accounts').select('id,name,role').eq('role', accRole).eq('shop_id', APP.shopId).ilike('name', nm).maybeSingle();
     if (found.data) return found.data;
     var parent = accRole === 'ar_party' ? acct('ar') : acct('ap');
-    var cnt = await SB.from('accounts').select('id').eq('role', accRole);
+    var cnt = await SB.from('accounts').select('id').eq('role', accRole).eq('shop_id', APP.shopId);
     var seq = ((cnt.data || []).length + 1);
     var ins = await SB.from('accounts').insert({
       shop_id: APP.shopId, code: (accRole === 'ar_party' ? '1200-' : '2100-') + String(seq).padStart(2, '0'), name: nm,
@@ -6737,7 +6929,7 @@ var qrcode = function() {
       var rows = purch.lines.map(function (x) {
         return { shop_id: APP.shopId, name: x.name, karat: x.karat, weight_g: x.weight, pieces: x.pieces,
           making_per_g: x.making, min_making_per_g: 0,
-          wage_per_g: x.wages, wages_paid: Math.round(x.wages * x.weight * 100) / 100,
+          wage_per_g: x.wages, wages_paid: ((window.GoldMath && GoldMath.weightRateCents && GoldMath.gramsToMils) ? GoldMath.weightRateCents(GoldMath.gramsToMils(x.weight), x.wages) : Math.round(x.wages * x.weight * 100)) / 100,
           status: 'available', entry_date: today, note: 'شراء من ' + sourceLabel + (partyName ? ' — ' + partyName + partyTag : '') + ' — كود ' + code };
       });
       var r = await SB.from('inventory_items').insert(rows).select('id');
@@ -6745,14 +6937,16 @@ var qrcode = function() {
       var pLines = [];
       for (var pi = 0; pi < purch.lines.length; pi++) {
         var pl = purch.lines[pi];
-        var pv = Math.round(Number(pl.weight || 0) * (await buyPriceOf('gold', pl.karat)) * 100) / 100;
+        var pvC = (window.GoldMath && GoldMath.weightRateCents && GoldMath.gramsToMils) ? GoldMath.weightRateCents(GoldMath.gramsToMils(pl.weight || 0), await buyPriceOf('gold', pl.karat)) : Math.round(Number(pl.weight || 0) * (await buyPriceOf('gold', pl.karat)) * 100);
+        var pv = pvC / 100;
         if (pv > 0) pLines.push(jl(acct('gold_inv', pl.karat), pv, 0, pl.karat, Number(pl.weight || 0), 'شراء'));
       }
       for (var pu = 0; pu < purch.lines.length; pu++) {
         var bpe = await buyPriceOf('gold', purch.lines[pu].karat);
-        if (bpe > 0 && r.data[pu]) await SB.from('inventory_items').update({ buy_price_at_entry: Math.round(bpe * 100) / 100 }).eq('id', r.data[pu].id);
+        if (bpe > 0 && r.data[pu]) await SB.from('inventory_items').update({ buy_price_at_entry: ((window.GoldMath && GoldMath.egpToCentsExact) ? GoldMath.egpToCentsExact(bpe) : Math.round(bpe * 100)) / 100 }).eq('id', r.data[pu].id);
       }
-      var pTot = pLines.reduce(function (a, x) { return a + x.debit; }, 0);
+      var pTotC = (window.GoldMath && GoldMath.sumCentsExact) ? GoldMath.sumCentsExact(pLines.map(function (x) { return x.debit; })) : Math.round(pLines.reduce(function (a, x) { return a + x.debit; }, 0) * 100);
+      var pTot = pTotC / 100;
       if (pTot > 0) {
         var apAcc = null;
         if (pSrc !== 'شراء كسر' && partyName) apAcc = await ensurePartyAccount(partyName);
@@ -6763,12 +6957,15 @@ var qrcode = function() {
           purchMsg('القيد فشل (' + pj8.why + ') — اتحذفت الأصناف المضافة ومفيش حاجة اتسجلت.', false); return;
         }
         if (pSrc !== 'شراء كسر' && partyName) {
-          var trRow = await SB.from('traders').select('id,cash').ilike('name', partyName).maybeSingle();
+          var trRow = await SB.from('traders').select('id,cash').eq('shop_id', APP.shopId).ilike('name', partyName).maybeSingle();
           if (trRow.data) {
-            await SB.from('traders').update({ cash: Math.round((Number(trRow.data.cash || 0) - pTot) * 100) / 100 }).eq('id', trRow.data.id);
+            var trCashC = ((window.GoldMath && GoldMath.egpToCentsExact) ? GoldMath.egpToCentsExact(Number(trRow.data.cash || 0)) : Math.round(Number(trRow.data.cash || 0) * 100)) - pTotC;
+            await SB.from('traders').update({ cash: trCashC / 100 }).eq('id', trRow.data.id).eq('shop_id', APP.shopId);
             await SB.from('trader_movements').insert({ shop_id: APP.shopId, trader_id: trRow.data.id, kind: 'cash', cash: -pTot, note: 'شراء أصناف' + partyTag + ' — كود ' + code });
           }
         }
+      } else {
+        pLines.__noPrice = true;
       }
       var pNote = '';
       if (pFile) {
@@ -7015,6 +7212,18 @@ var qrcode = function() {
       + '<input id="setWageDefault" type="number" step="0.01" min="0" dir="ltr" placeholder="المصنعية الافتراضية/جرام" value="' + (st.wageDefault || '') + '" style="padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px;text-align:left" />'
       + '<input id="setMinWage" type="number" step="0.01" min="0" dir="ltr" placeholder="أقل مصنعية/جرام" value="' + (st.minWage || '') + '" style="padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px;text-align:left" />'
       + '</div>'
+      + '<div style="font-weight:800;color:#2c3f4e;margin-bottom:6px">نوع المشغولات</div>'
+      + '<div style="border:1px solid #e6e9ec;border-radius:10px;padding:8px;margin-bottom:14px">'
+      + '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px">'
+      + '<input id="wtName" placeholder="اسم المشغولة (مثال: سلسلة)" style="flex:1 1 150px;padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:14px" />'
+      + '<input id="wtDesc" placeholder="الوصف (اختياري)" style="flex:1 1 150px;padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:14px" />'
+      + '<label style="display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700"><input id="wtActive" type="checkbox" checked style="width:16px;height:16px" />نشط</label>'
+      + '<button id="wtAdd" type="button" style="border:0;border-radius:9px;background:#2c3f4e;color:#fff;font-weight:700;cursor:pointer;padding:10px 14px">إضافة</button>'
+      + '</div>'
+      + '<div id="wtMsg" style="display:none;border-radius:9px;padding:8px 10px;font-size:12.5px;margin-bottom:8px"></div>'
+      + '<div id="wtList" style="border:1px solid #e6e9ec;border-radius:10px;padding:8px;font-size:13px;color:#5a666d">جارٍ التحميل…</div>'
+      + '<div style="font-size:11.5px;color:#6b7780;margin-top:6px">الأنواع دي هي اللي بتظهر في قائمة «النوع» عند إدخال الصنف. كل الأصناف هنا قابلة للتعديل: الموقوف بيختفي من القائمة، والمحذوف بيتمسح خالص، وتقدر تضيف أنواع جديدة في أي وقت.</div>'
+      + '</div>'
       + '<div style="font-weight:800;color:#2c3f4e;margin-bottom:6px">أعمدة الفاتورة — الشاشة والطباعة كل واحدة لوحدها</div>'
       + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px">'
       + '<div style="border:1px solid #e6e9ec;border-radius:10px;padding:8px"><div style="font-size:12.5px;font-weight:800;margin-bottom:4px">على الشاشة</div>' + invColChecks('scr', st.colsScreen) + '</div>'
@@ -7053,6 +7262,98 @@ var qrcode = function() {
       mfrLoadList();
       if (window.loadMfrs) window.loadMfrs();
     };
+    /* ── نوع المشغولات: الأنواع الافتراضية مزروعة من أول مرة، وتقدر تحذف/توقف/تضيف عليها ── */
+    var WT_DEFAULTS = ['خاتم', 'دبلة', 'حلق', 'انسيال', 'سلسلة', 'سبيكة', 'كسر', 'أخرى'];
+    function wtListAll() {
+      var s = settingsGet();
+      if (!Array.isArray(s.workTypes)) {
+        var seeded = WT_DEFAULTS.map(function (n) { return { name: n, description: '', is_active: true }; });
+        s.workTypes = seeded;
+        settingsSet(s);
+        return seeded;
+      }
+      return s.workTypes;
+    }
+    function wtSaveAll(list) {
+      var s = settingsGet();
+      s.workTypes = list;
+      settingsSet(s);
+      if (window.refreshWorkTypeOptions) window.refreshWorkTypeOptions();
+      try { window.dispatchEvent(new Event('workTypesChanged')); } catch (e) {}
+    }
+    function wtSay(t, ok) {
+      var msgEl = document.getElementById('wtMsg'); if (!msgEl) return;
+      msgEl.textContent = t; msgEl.style.display = 'block';
+      msgEl.style.background = ok ? '#e9f7ef' : '#fdecef';
+      msgEl.style.color = ok ? '#1e7d4a' : '#c82346';
+      if (window.toast) window.toast(t);
+    }
+    function wtRender() {
+      var box = document.getElementById('wtList');
+      if (!box) return;
+      var list = wtListAll();
+      box.innerHTML = '';
+      if (!list.length) { box.textContent = 'مفيش أنواع مشغولات — ضيف نوع فوق.'; return; }
+      list.forEach(function (t, i) {
+        var row = document.createElement('div');
+        row.style.cssText = 'display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid #f0f2f4;padding:6px 2px;flex-wrap:wrap';
+        var right = document.createElement('span');
+        var nm = document.createElement('b'); nm.textContent = t.name || '—';
+        right.appendChild(nm);
+        if (t.description) { var ds = document.createElement('span'); ds.textContent = ' — ' + t.description; ds.style.color = '#6b7780'; right.appendChild(ds); }
+        var st = document.createElement('span');
+        var on = t.is_active !== false;
+        st.textContent = on ? 'نشط' : 'موقف';
+        st.style.cssText = 'font-size:11px;font-weight:800;border-radius:999px;padding:2px 8px;background:' + (on ? '#e9f7ef' : '#fdecef') + ';color:' + (on ? '#1e7d4a' : '#c82346');
+        right.appendChild(document.createTextNode(' '));
+        right.appendChild(st);
+        var acts = document.createElement('span');
+        acts.style.cssText = 'display:flex;gap:8px';
+        var tb = document.createElement('button'); tb.type = 'button'; tb.textContent = on ? 'إيقاف' : 'تنشيط';
+        tb.setAttribute('data-wttoggle', String(i));
+        tb.style.cssText = 'border:0;background:none;color:#2c6fb0;font-weight:700;cursor:pointer';
+        var db = document.createElement('button'); db.type = 'button'; db.textContent = 'حذف';
+        db.setAttribute('data-wtdel', String(i));
+        db.style.cssText = 'border:0;background:none;color:#c82346;font-weight:700;cursor:pointer';
+        acts.appendChild(tb); acts.appendChild(db);
+        row.appendChild(right); row.appendChild(acts);
+        box.appendChild(row);
+      });
+    }
+    var wtBox = document.getElementById('wtList');
+    if (wtBox) wtBox.onclick = function (e) {
+      var b = e.target.closest ? e.target.closest('[data-wttoggle],[data-wtdel]') : null;
+      if (!b) return;
+      var list = wtListAll();
+      if (b.hasAttribute('data-wttoggle')) {
+        var i = parseInt(b.getAttribute('data-wttoggle'), 10);
+        if (list[i]) { list[i].is_active = !(list[i].is_active !== false); wtSaveAll(list); wtRender(); }
+      } else {
+        var j = parseInt(b.getAttribute('data-wtdel'), 10);
+        if (list[j]) {
+          var nm2 = list[j].name;
+          list.splice(j, 1);
+          wtSaveAll(list); wtRender();
+          wtSay('اتحذف نوع المشغولة: ' + nm2, true);
+        }
+      }
+    };
+    document.getElementById('wtAdd').onclick = function () {
+      var nm = (document.getElementById('wtName').value || '').trim();
+      var ds = (document.getElementById('wtDesc').value || '').trim();
+      var on = document.getElementById('wtActive').checked;
+      if (!nm) { wtSay('اكتب اسم المشغولة الأول.', false); document.getElementById('wtName').focus(); return; }
+      var list = wtListAll();
+      if (list.some(function (t) { return (t.name || '').trim() === nm; })) { wtSay('النوع ده موجود بالفعل في القائمة.', false); return; }
+      list.push({ name: nm, description: ds, is_active: on });
+      wtSaveAll(list);
+      document.getElementById('wtName').value = ''; document.getElementById('wtDesc').value = '';
+      document.getElementById('wtActive').checked = true;
+      wtRender();
+      wtSay('اتضاف نوع المشغولة: ' + nm, true);
+      document.getElementById('wtName').focus();
+    };
+    wtRender();
     document.getElementById('setSave').onclick = function () {
       var o = settingsGet();
       o.scan = {};
@@ -7553,6 +7854,16 @@ var qrcode = function() {
     document.getElementById('crmBody').innerHTML = html;
   }
 
+  async function crmRollback(applied, appliedPayIds) {
+    try {
+      if (appliedPayIds && appliedPayIds.length) await SB.from('payments').delete().in('id', appliedPayIds);
+      for (var rbI = 0; rbI < (applied || []).length; rbI++) {
+        var rb = applied[rbI];
+        await SB.from('invoices').update({ paid: rb.paidC / 100, due: rb.dueC / 100, status: rb.status || 'open' }).eq('id', rb.id);
+      }
+    } catch (e) {}
+  }
+
   async function crmPay() {
     var cu = crmCache.current;
     if (!cu) { crmMsg('اختار عميل أول.', false); return; }
@@ -7561,29 +7872,43 @@ var qrcode = function() {
     var note = document.getElementById('crmNote').value.trim();
     if (!(amt > 0)) { crmMsg('اكتب مبلغ أكبر من صفر.', false); return; }
     if (!treId) { crmMsg('اختار الخزينة.', false); return; }
+    var gm = window.GoldMath;
+    var amtC = gm ? gm.egpToCentsExact(amt) : Math.round(amt * 100);
     var open = crmCache.inv.filter(function (x) { return Number(x.due || 0) > 0; });
-    var openDue = open.reduce(function (a, x) { return a + Number(x.due || 0); }, 0);
-    if (openDue <= 0) { crmMsg('العميل مفيش عليه مستحقات — مفيش تحصيل.', false); return; }
-    if (amt > openDue + 0.001) { crmMsg('المبلغ أكبر من المستحق (' + money(openDue) + ' ج.م).', false); return; }
+    var duesC = open.map(function (x) { return gm ? gm.egpToCentsExact(x.due || 0) : Math.round(Number(x.due || 0) * 100); });
+    var openDueC = duesC.reduce(function (a, b) { return a + b; }, 0);
+    if (openDueC <= 0) { crmMsg('العميل مفيش عليه مستحقات — مفيش تحصيل.', false); return; }
+    if (amtC > openDueC) { crmMsg('المبلغ أكبر من المستحق (' + money(openDueC / 100) + ' ج.م).', false); return; }
+    var dist = (gm && gm.distributeReceiptCents) ? gm.distributeReceiptCents(amtC, duesC) : null;
+    if (!dist) { crmMsg('تعذر توزيع التحصيل بالقروش.', false); return; }
     var btn = document.getElementById('crmPay');
     btn.disabled = true; btn.textContent = 'جارٍ التسجيل…';
-    var remaining = amt, applied = 0, touched = 0;
-    for (var i = 0; i < open.length && remaining > 0.001; i++) {
+    var applied = [], appliedPayIds = [];
+    function crmFail(t) { btn.disabled = false; btn.textContent = 'تسجيل التحصيل'; crmMsg(t, false); }
+    for (var i = 0; i < open.length; i++) {
+      var takeC = dist.allocations[i] || 0;
+      if (!(takeC > 0)) continue;
       var inv = open[i];
-      var take = Math.min(remaining, Number(inv.due || 0));
-      take = Math.round(take * 100) / 100;
-      var newPaid = Math.round((Number(inv.paid || 0) + take) * 100) / 100;
-      var newDue = Math.round((Number(inv.due || 0) - take) * 100) / 100;
-      var up = await SB.from('invoices').update({ paid: newPaid, due: newDue, status: newDue <= 0 ? 'paid' : 'open' }).eq('id', inv.id);
-      if (up.error) { crmMsg('فشل تحديث الفاتورة ' + inv.number + ': ' + up.error.message, false); btn.disabled = false; btn.textContent = 'تسجيل التحصيل'; return; }
-      var pm = await SB.from('payments').insert({ shop_id: APP.shopId, invoice_id: inv.id, treasury_id: treId, method: 'cash', amount: take, note: 'تحصيل من ' + (cu.name || '') + (note ? ' — ' + note : '') });
-      if (pm.error) { crmMsg('فشل تسجيل الدفعة: ' + pm.error.message, false); btn.disabled = false; btn.textContent = 'تسجيل التحصيل'; return; }
-      applied += take; touched++; remaining = Math.round((remaining - take) * 100) / 100;
+      var paidBeforeC = gm ? gm.egpToCentsExact(inv.paid || 0) : Math.round(Number(inv.paid || 0) * 100);
+      var dueBeforeC = duesC[i];
+      var newPaidC = paidBeforeC + takeC, newDueC = dueBeforeC - takeC;
+      var up = await SB.from('invoices').update({ paid: newPaidC / 100, due: newDueC / 100, status: newDueC <= 0 ? 'paid' : 'open' }).eq('id', inv.id);
+      if (up.error) { await crmRollback(applied, appliedPayIds); crmFail('فشل تحديث الفاتورة ' + inv.number + ': ' + up.error.message + ' — اترجع التحصيل كله.'); return; }
+      applied.push({ id: inv.id, paidC: paidBeforeC, dueC: dueBeforeC, status: dueBeforeC <= 0 ? 'paid' : 'open' });
+      var pm = await SB.from('payments').insert({ shop_id: APP.shopId, invoice_id: inv.id, treasury_id: treId, method: 'cash', amount: takeC / 100, note: 'تحصيل من ' + (cu.name || '') + (note ? ' — ' + note : '') }).select('id').single();
+      if (pm.error) { await crmRollback(applied, appliedPayIds); crmFail('فشل تسجيل الدفعة: ' + pm.error.message + ' — اترجع التحصيل كله.'); return; }
+      if (pm.data && pm.data.id) appliedPayIds.push(pm.data.id);
     }
     /* أرصدة الخزن اتحدثت تلقائيًا بتريجر payments عند كل إدخال */
-    var pj2 = await postJE(GoldMath.localToday(), 'receipt', null, 'تحصيل من ' + (cu.name || ''), [jl(acct('cash', null, treId), applied, 0, null, null, 'قبض'), jl(acct('ar'), 0, applied, null, null, 'تحصيل')]);
-    if (!pj2.ok) crmMsg('اتسجل التحصيل بس القيد فشل: ' + pj2.why, false);
-    crmMsg('اتسجل تحصيل ' + money(applied) + ' ج.م على حساب ' + (cu.name || '') + ' — اتوزع على ' + touched + ' فاتورة بالترتيب من الأقدم.', true);
+    var appliedC = dist.totalCents;
+    var pj2 = await postJE(GoldMath.localToday(), 'receipt', null, 'تحصيل من ' + (cu.name || ''), [jl(acct('cash', null, treId), appliedC / 100, 0, null, null, 'قبض'), jl(acct('ar'), 0, appliedC / 100, null, null, 'تحصيل')]);
+    if (!pj2.ok) {
+      await crmRollback(applied, appliedPayIds);
+      crmFail('القيد فشل — اترجع التحصيل ومفيش حاجة اتسجلت: ' + pj2.why);
+      await crmSelect(cu.id);
+      return;
+    }
+    crmMsg('اتسجل تحصيل ' + money(appliedC / 100) + ' ج.م على حساب ' + (cu.name || '') + ' — اتوزع على ' + applied.length + ' فاتورة بالترتيب من الأقدم.', true);
     document.getElementById('crmAmt').value = '';
     document.getElementById('crmNote').value = '';
     btn.disabled = false; btn.textContent = 'تسجيل التحصيل';
@@ -8100,15 +8425,18 @@ var qrcode = function() {
 
   async function loadAccts(force) {
     if (ACCTS && !force) return ACCTS;
-    var aq = SB.from('accounts').select('id,code,name,type,role,karat,treasury_id,is_postable');
-    if (window.APP && APP.shopId) aq = aq.eq('shop_id', APP.shopId);
+    /* عزل المحلات: من غير محل حالي (لسه ما اتسجلش دخول، أو حساب نظام) بنرجّع فاضي بدل حسابات كل المحلات —
+       ترحيل على حساب محل تاني أخطر من رسالة خطأ واضحة. */
+    if (!window.APP || !APP.shopId) { ACCTS = []; return ACCTS; }
+    var aq = SB.from('accounts').select('id,code,name,type,role,karat,treasury_id,is_postable,shop_id');
+    aq = aq.eq('shop_id', APP.shopId);
     var r = await aq.order('code');
     if (r.error) { ACCTS = []; return ACCTS; }
     ACCTS = r.data || [];
     if (!ACCTS.length && window.APP && APP.shopId) {
       try {
         await SB.rpc('seed_chart', { p_shop: APP.shopId });
-        var aq2 = SB.from('accounts').select('id,code,name,type,role,karat,treasury_id,is_postable');
+        var aq2 = SB.from('accounts').select('id,code,name,type,role,karat,treasury_id,is_postable,shop_id');
         if (window.APP && APP.shopId) aq2 = aq2.eq('shop_id', APP.shopId);
         var r2 = await aq2.order('code');
         ACCTS = r2.data || [];
@@ -8142,6 +8470,10 @@ var qrcode = function() {
 
   function acct(role, karat, treasuryId) {
     if (!ACCTS) return null;
+    /* الحساب المطابق بالعيار الأول وبعده العام؛ غير القابل للترحيل وحسابات المحلات التانية بتتعدّى —
+       والقواعد دي مختبرة لوحدها في GoldMath.pickAccount. */
+    if (window.GoldMath && GoldMath.pickAccount) return GoldMath.pickAccount(ACCTS, role, karat, treasuryId, (window.APP && APP.shopId) || null);
+    if (!ACCTS) return null;
     for (var i = 0; i < ACCTS.length; i++) {
       var a = ACCTS[i];
       if (a.role !== role) continue;
@@ -8169,7 +8501,7 @@ var qrcode = function() {
       var w = Number(row.weight_g || 0);
       var unit = Number(row.buy_price_at_entry || 0);
       if (!(unit > 0)) unit = await buyPriceOf(metal, row.karat);
-      var cost = Math.round(unit * w * 100) / 100;
+      var cost = ((window.GoldMath && GoldMath.weightRateCents && GoldMath.gramsToMils) ? GoldMath.weightRateCents(GoldMath.gramsToMils(w), unit) : Math.round(unit * w * 100)) / 100;
       if (!invAcc || !other || !(cost > 0) || !(w > 0)) return;
       var pji = await postJE(row.entry_date || GoldMath.localToday(), 'item_entry', row.id || null, 'إدخال صنف — ' + (row.name || ''),
         [jl(invAcc, cost, 0, row.karat, w, 'مخزون جديد'), jl(other, 0, cost, null, null, 'موردون')]);
@@ -8356,9 +8688,13 @@ var qrcode = function() {
   window.docPolicyKind = docPolicyKind;
 
   async function defaultTreasuryId() {
-    var tr = await SB.from('treasuries').select('id').eq('use_in_sales', true).order('created_at').limit(1);
+    var trq = SB.from('treasuries').select('id').eq('use_in_sales', true);
+    if (window.APP && APP.shopId) trq = trq.eq('shop_id', APP.shopId);
+    var tr = await trq.order('created_at').limit(1);
     if (tr.data && tr.data.length) return tr.data[0].id;
-    var all = await SB.from('treasuries').select('id').order('created_at').limit(1);
+    var allq = SB.from('treasuries').select('id');
+    if (window.APP && APP.shopId) allq = allq.eq('shop_id', APP.shopId);
+    var all = await allq.order('created_at').limit(1);
     return (all.data && all.data.length) ? all.data[0].id : null;
   }
 
@@ -8368,6 +8704,17 @@ var qrcode = function() {
     var noAcc = (lines || []).filter(function (x) { return x && !x.account_id && (Number(x.debit || 0) !== 0 || Number(x.credit || 0) !== 0); });
     if (noAcc.length) return { ok: false, why: 'حساب مش موجود في دليل الحسابات: ' + noAcc.map(function (x) { return (x.memo || 'بند') + ' ' + money(Number(x.debit || 0) || Number(x.credit || 0)); }).join('، ') };
     if (!clean.length) return { ok: false, why: 'مفيش بنود للقيد' };
+    /* عزل وسلامة الترحيل: كل حساب لازم يكون في دليل حسابات المحل الحالي وقابل للترحيل،
+       والمبلغ ماينفعش يكون سالب أو مدين ودائن في نفس السطر. */
+    var acctById = {};
+    (ACCTS || []).forEach(function (a) { acctById[a.id] = a; });
+    for (var ci2 = 0; ci2 < clean.length; ci2++) {
+      var cx = clean[ci2];
+      var ca2 = acctById[cx.account_id];
+      if (!ca2 || ca2.is_postable === false) return { ok: false, why: 'حساب مش في دليل حسابات المحل الحالي أو مش قابل للترحيل: ' + (cx.memo || 'بند') };
+      if (Number(cx.debit || 0) < 0 || Number(cx.credit || 0) < 0) return { ok: false, why: 'مبلغ سالب في القيد: ' + (cx.memo || 'بند') };
+      if (Number(cx.debit || 0) !== 0 && Number(cx.credit || 0) !== 0) return { ok: false, why: 'سطر مدين ودائن معًا في القيد: ' + (cx.memo || 'بند') };
+    }
     var centsRows = clean.map(function (x) {
       var dc2 = (window.GoldMath && GoldMath.egpToCentsExact) ? GoldMath.egpToCentsExact(Number(x.debit) || 0) : Math.round((Number(x.debit) || 0) * 100);
       var cc2 = (window.GoldMath && GoldMath.egpToCentsExact) ? GoldMath.egpToCentsExact(Number(x.credit) || 0) : Math.round((Number(x.credit) || 0) * 100);
@@ -9079,7 +9426,7 @@ var qrcode = function() {
     }
     if (!(cost > 0) && price > 0) cost = Math.round(w * price * 100) / 100;
     if (!(cost > 0)) { scMsg('اكتب إجمالي التكلفة أو سعر الجرام.', false); return; }
-    var cur = await SB.from('scrap_stock').select('karat,weight_g,cost_total').eq('karat', karat).maybeSingle();
+    var cur = await SB.from('scrap_stock').select('karat,weight_g,cost_total').eq('karat', karat).eq('shop_id', APP.shopId).maybeSingle();
     var have = cur.data ? Number(cur.data.weight_g || 0) : 0;
     if (dir === 'out' && w > have + 0.0001) { scMsg('الوزن المطلوب أكبر من الكسر المتاح للعيار ده (' + money(have) + ' جم).', false); return; }
     var sign = dir === 'in' ? 1 : -1;
@@ -9097,7 +9444,7 @@ var qrcode = function() {
     if (newW < 0) newW = 0;
     if (newC < 0) newC = 0;
     var up;
-    if (cur.data) up = await SB.from('scrap_stock').update({ weight_g: newW, cost_total: newC, updated_at: new Date().toISOString() }).eq('karat', karat);
+    if (cur.data) up = await SB.from('scrap_stock').update({ weight_g: newW, cost_total: newC, updated_at: new Date().toISOString() }).eq('karat', karat).eq('shop_id', APP.shopId);
     else up = await SB.from('scrap_stock').insert({ shop_id: APP.shopId, karat: karat, weight_g: newW, cost_total: newC });
     if (up.error) { scMsg('اتسجلت الحركة بس فشل تحديث المخزون: ' + up.error.message, false); return; }
     document.getElementById('scWeight').value = '';
@@ -9984,7 +10331,7 @@ var qrcode = function() {
     }
     var pj6 = { ok: true };
     if (def[2] === 'cash') {
-      var cashAcc = acct('cash');
+      var cashAcc = acct('cash', null, await defaultTreasuryId());
       pj6 = await postJE(GoldMath.localToday(), 'trader_move', null, def[1] + ' — ' + (t.name || ''),
         kind === 'cash_out'
           ? [jl(acct('trader'), qty, 0, null, null, def[1]), jl(cashAcc, 0, qty, null, null, 'صرف نقدية')]

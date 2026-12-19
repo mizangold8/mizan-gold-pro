@@ -197,10 +197,110 @@
     if (needDebit) out[best].debitCents += Math.abs(diff); else out[best].creditCents += Math.abs(diff);
     return { rows: out, plugCents: Math.abs(diff), side: needDebit ? "debit" : "credit", index: best };
   }
+  // تحويل وزن بالجرام (Number أو نص) لميلي جرام صحيح بتحليل String(x) — من غير أخطاء float
+  // 2.96 جم → 2960 ميلي بالظبط، وأكتر من 3 خانات عشرية بتتقرب نصف لأعلى على الرابعة
+  function gramsToMils(x) {
+    if (x === null || x === undefined) return 0;
+    var n = Number(x);
+    if (!isFinite(n)) return 0;
+    var neg = n < 0;
+    var s = String(Math.abs(n));
+    if (/[eE]/.test(s)) return (neg ? -1 : 1) * Math.round(Math.abs(n) * 1000);
+    if (!/^\d+(\.\d+)?$/.test(s)) return 0;
+    var p = s.split(".");
+    var frac = p[1] || "";
+    var mils = parseInt(p[0], 10) * 1000 + parseInt((frac + "000").slice(0, 3), 10);
+    if (frac.length > 3 && frac.charAt(3) >= "5") mils += 1;
+    return neg ? -mils : mils;
+  }
+  // مجموع مبالغ بالجنيه كقروش صحيحة: كل مبلغ بيتقرب لوحده الأول وبعدين بيتجمع صحيح (من غير float تراكمي)
+  function sumCentsExact(values) {
+    var t = 0;
+    (values || []).forEach(function (v) { t += egpToCentsExact(v); });
+    return t;
+  }
+  // اختيار حساب من دليل الحسابات: الحساب المطابق بالعيار الأول، وبعده العام (karat null).
+  // بيعدّي الحسابات غير القابلة للترحيل (is_postable=false)، ولو اتبعت shopId بيعدّي حسابات محلات تانية.
+  // للنقدية (cash) treasuryId إلزامي — من غيره بيرجع null بدل ما يختار خزينة غلط.
+  function pickAccount(accounts, role, karat, treasuryId, shopId) {
+    var list = (accounts || []).filter(function (a) {
+      if (!a || a.role !== role) return false;
+      if (a.is_postable === false) return false;
+      if (shopId && a.shop_id && a.shop_id !== shopId) return false;
+      return true;
+    });
+    if (role === "cash") {
+      if (treasuryId === undefined || treasuryId === null || treasuryId === "") return null;
+      for (var i = 0; i < list.length; i++) if (list[i].treasury_id === treasuryId) return list[i];
+      return null;
+    }
+    var generic = null;
+    for (var a2 = 0; a2 < list.length; a2++) {
+      var acc = list[a2];
+      if (karat !== undefined && karat !== null) {
+        if (acc.karat !== null && acc.karat !== undefined) {
+          if (Number(acc.karat) === Number(karat)) return acc;
+        } else if (!generic) generic = acc;
+      } else if ((acc.karat === null || acc.karat === undefined) && !generic) generic = acc;
+    }
+    return generic;
+  }
+  // سطر تسوية قيد بالقروش: الفرق بين إجمالي المدين والدائن في الجهة الأقصر (للقيد الافتتاحي وحده)
+  function entryPlugLine(debitCents, creditCents) {
+    var d = Math.round(Number(debitCents || 0)), c = Math.round(Number(creditCents || 0));
+    var diff = d - c;
+    if (diff === 0) return { debitCents: 0, creditCents: 0 };
+    return diff > 0 ? { debitCents: 0, creditCents: diff } : { debitCents: -diff, creditCents: 0 };
+  }
+  // توزيع مبلغ تحصيل (قروش) على فواتير مفتوحة (قروش، بالترتيب من الأقدم): كل فاتورة تاخد لحد مستحقها بالظبط
+  function distributeReceiptCents(amountCents, dueCentsList) {
+    var amt = Math.max(0, Math.round(Number(amountCents || 0)));
+    var out = [];
+    var remaining = amt;
+    (dueCentsList || []).forEach(function (due) {
+      var d = Math.max(0, Math.round(Number(due || 0)));
+      var take = Math.min(remaining, d);
+      out.push(take);
+      remaining -= take;
+    });
+    return { allocations: out, totalCents: amt - remaining, remainderCents: remaining };
+  }
+  // قيمة كمية كسر مأخوذة من مخزون الكسر بمتوسط التكلفة: تكلفة × (المأخوذ ÷ المتاح) بالقروش صحيحة.
+  // لو بناخد الكل بناخد التكلفة كلها بالظبط (مفيش بقايا تقريب).
+  function scrapAvgValueCents(costTotalCents, haveMils, takeMils) {
+    var c = Math.round(Number(costTotalCents || 0));
+    var have = Math.round(Number(haveMils || 0)), take = Math.round(Number(takeMils || 0));
+    if (!(have > 0) || !(take > 0) || !(c > 0)) return 0;
+    if (take >= have) return c;
+    return roundHalfUpDiv(c * take, have);
+  }
+  // سعر الجرام بالقروش من إجمالي بالقروش ووزن بالميلي جرام (تقريب نصف لأعلى مرة واحدة)
+  function perGramCentsFromTotal(totalCents, weightMils) {
+    var t = Math.round(Number(totalCents || 0)), w = Math.round(Number(weightMils || 0));
+    if (!(w > 0) || !(t > 0)) return 0;
+    return roundHalfUpDiv(t * 1000, w);
+  }
   // تاريخ اليوم بالتوقيت المحلي للجهاز (القاهرة) بصيغة YYYY-MM-DD — بديل toISOString (UTC)
   function localToday() {
     var d = new Date();
     return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  }
+  // الحد الأدنى لمصنعية سطر بيع بالقروش: وزن (ميلي جرام) × أقل مصنعية/جرام — تقريب نصف لأعلى مرة واحدة
+  function minMakingCents(weightMils, minMakingPerGramEgp) {
+    return weightRateCents(weightMils, minMakingPerGramEgp || 0);
+  }
+  // هل مبلغ المصنعية الجديد (بالقروش) أقل من الحد الأدنى للسطر؟ مقارنة قروش صحيحة فقط.
+  // أقل مصنعية = صفر يعني مفيش حد أدنى، فأي مبلغ >= صفر مقبول — لكن السالب مرفوض دايمًا.
+  function isMakingBelowMinCents(weightMils, makingCents, minMakingPerGramEgp) {
+    var c = Math.round(Number(makingCents || 0));
+    if (c < 0) return true;
+    var minC = minMakingCents(weightMils, minMakingPerGramEgp || 0);
+    if (!(minC > 0)) return false;
+    return c < minC;
+  }
+  // إجمالي سطر بالقروش بعد تعديل مبلغ المصنعية يدويًا: ذهب + مصنعية معدّلة + ألماس — جمع قروش صحيحة
+  function lineTotalWithMakingCents(goldCents, makingCents, diamondsCents) {
+    return Math.round(Number(goldCents || 0)) + Math.round(Number(makingCents || 0)) + Math.round(Number(diamondsCents || 0));
   }
   return {
     localToday: localToday,
@@ -221,6 +321,16 @@
     rateToMicroEgp: rateToMicroEgp,
     weightRateCents: weightRateCents,
     saleLineCents: saleLineCents,
-    plugEntryCents: plugEntryCents
+    plugEntryCents: plugEntryCents,
+    gramsToMils: gramsToMils,
+    sumCentsExact: sumCentsExact,
+    pickAccount: pickAccount,
+    entryPlugLine: entryPlugLine,
+    distributeReceiptCents: distributeReceiptCents,
+    scrapAvgValueCents: scrapAvgValueCents,
+    perGramCentsFromTotal: perGramCentsFromTotal,
+    minMakingCents: minMakingCents,
+    isMakingBelowMinCents: isMakingBelowMinCents,
+    lineTotalWithMakingCents: lineTotalWithMakingCents
   };
 });

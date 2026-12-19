@@ -117,3 +117,59 @@ describe("plugEntryCents — توصيل فرق التقريب الصغير في 
     assert.deepEqual(totals(p.rows), [total + costA + costB, total + costA + costB]);
   });
 });
+
+describe("minMakingCents — الحد الأدنى لمصنعية السطر بالوزن", () => {
+  it("10 جم × 50 ج.م/جرام = 50000 قرش بالظبط", () => {
+    assert.equal(GM.minMakingCents(10000, 50), 50000);
+  });
+  it("2.09 جم × 33.335 = 6967 قرش (6967.015 نصف لأعلى)", () => {
+    assert.equal(GM.minMakingCents(2090, 33.335), 6967);
+  });
+  it("حد نصف قرش: 10.005 جم × 1.00 = 1001 قرش", () => {
+    assert.equal(GM.minMakingCents(10005, 1), 1001);
+  });
+  it("وزن صفر أو حد أدنى صفر = صفر", () => {
+    assert.equal(GM.minMakingCents(0, 50), 0);
+    assert.equal(GM.minMakingCents(5000, 0), 0);
+  });
+});
+
+describe("isMakingBelowMinCents — مقارنة مبلغ المصنعية المعدّل بالحد الأدنى بالقروش", () => {
+  it("المبلغ مساوي للحد الأدنى = مش أقل (البيع مسموح من غير باسورد)", () => {
+    assert.equal(GM.isMakingBelowMinCents(10000, 50000, 50), false);
+  });
+  it("قرش واحد أقل من الحد الأدنى = أقل (يحتاج موافقة صاحب المحل)", () => {
+    assert.equal(GM.isMakingBelowMinCents(10000, 49999, 50), true);
+  });
+  it("أكبر من الحد الأدنى = مش أقل", () => {
+    assert.equal(GM.isMakingBelowMinCents(10000, 50001, 50), false);
+  });
+  it("عند حد النصف: 1000 قرش أقل من حد 1001، و1001 مساوي له", () => {
+    assert.equal(GM.isMakingBelowMinCents(10005, 1000, 1), true);
+    assert.equal(GM.isMakingBelowMinCents(10005, 1001, 1), false);
+  });
+  it("مفيش حد أدنى (صفر): أي مبلغ موجب أو صفر مقبول", () => {
+    assert.equal(GM.isMakingBelowMinCents(10000, 1, 0), false);
+    assert.equal(GM.isMakingBelowMinCents(10000, 0, 0), false);
+    assert.equal(GM.isMakingBelowMinCents(0, 0, 50), false);
+  });
+  it("مبلغ سالب مرفوض دايمًا حتى من غير حد أدنى", () => {
+    assert.equal(GM.isMakingBelowMinCents(10000, -1, 0), true);
+    assert.equal(GM.isMakingBelowMinCents(10000, -50000, 50), true);
+  });
+});
+
+describe("lineTotalWithMakingCents — إجمالي السطر بعد تعديل المصنعية", () => {
+  it("الإجمالي = ذهب + مصنعية + ألماس بجمع قروش صحيحة", () => {
+    assert.equal(GM.lineTotalWithMakingCents(7098375, 123456, 1001), 7098375 + 123456 + 1001);
+  });
+  it("تخفيض المصنعية ينقّص الإجمالي بنفس الفرق بالظبط", () => {
+    const before = GM.lineTotalWithMakingCents(100000, 50000, 0);
+    const after = GM.lineTotalWithMakingCents(100000, 40000, 0);
+    assert.equal(before - after, 10000);
+  });
+  it("قيم صفرية آمنة", () => {
+    assert.equal(GM.lineTotalWithMakingCents(0, 0, 0), 0);
+    assert.equal(GM.lineTotalWithMakingCents(null, undefined, ""), 0);
+  });
+});
