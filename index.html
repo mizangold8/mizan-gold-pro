@@ -4087,7 +4087,16 @@ var qrcode = function() {
 (function(){
   var SB_URL='https://xfitwvlhmhmqyqoicioj.supabase.co';
   var SB_KEY='sb_publishable_PjxGWnNSlqqfXbF9Flh_Jw_4JlBaFbS';
-  var sb=supabase.createClient(SB_URL,SB_KEY);
+  var sb=supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
+  /* الجلسة تفضل مفتوحة لحد ما المستخدم يعمل خروج: تجديد تلقائي دوري + تجديد عند الرجوع للتطبيق */
+  (function(){
+    function keepAlive(){
+      try { sb.auth.getSession().then(function(s){ if (s && s.data && s.data.session) { sb.auth.refreshSession().catch(function(){}); } }); } catch(e){}
+    }
+    setInterval(keepAlive, 15 * 60 * 1000);
+    document.addEventListener('visibilitychange', function(){ if (!document.hidden) keepAlive(); });
+    window.addEventListener('focus', keepAlive);
+  })();
   window.SB=sb; window.APP=window.APP||{}; APP.shopId=null; APP.profile=null;
 
   document.querySelectorAll('table').forEach(function(t){
@@ -4145,7 +4154,7 @@ var qrcode = function() {
     hideErr();
     var u=(await sb.auth.getUser()).data.user;
     if(!u){showErr('انتهت الجلسة، ادخل تاني.');return false;}
-    var r=await sb.from('profiles').select('id,shop_id,full_name,role,is_active').eq('id',u.id).maybeSingle();
+    var r=await sb.from('profiles').select('id,shop_id,full_name,role,is_active,is_program_owner').eq('id',u.id).maybeSingle();
     if(r.error){showErr('مشكلة في قراءة الحساب: '+r.error.message);return false;}
     if(!r.data){showErr('الحساب ده مش مربوط بأي محل. كلّم صاحب النظام.');return false;}
     if(r.data.is_active===false){showErr('الحساب موقوف. كلّم صاحب النظام.');return false;}
@@ -4185,7 +4194,7 @@ var qrcode = function() {
     if (window.fetchIsaghaPrice) window.fetchIsaghaPrice(false);
     if (window.refreshPriceStrip) window.refreshPriceStrip();
     if (!window.__isaghaTimer) { window.__isaghaTimer = setInterval(function () { if (window.fetchIsaghaPrice) window.fetchIsaghaPrice(true); }, 60000); }
-    if(APP.profile&&APP.profile.role==='system_admin'){ addAdminEntry(); }
+    if(APP.profile&&(APP.profile.role==='system_admin'||APP.profile.is_program_owner===true)){ addAdminEntry(); }
     addAcctEntry();
     applyLook();
     loadAccts(true).then(function () { if (typeof ensureCashAccounts === 'function') ensureCashAccounts(); });
@@ -4483,7 +4492,7 @@ var qrcode = function() {
   function refreshGroupBar() {
     buildGroupBar();
     var ob = document.getElementById('ownerBtnTop');
-    if (ob) ob.style.display = (APP.profile && APP.profile.role === 'system_admin') ? 'block' : 'none';
+    if (ob) ob.style.display = (APP.profile && (APP.profile.role === 'system_admin' || APP.profile.is_program_owner === true)) ? 'block' : 'none';
   }
 
   /* ---------- صفحات كاملة بدل النوافذ الطايرة ---------- */
