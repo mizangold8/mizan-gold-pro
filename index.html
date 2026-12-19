@@ -3733,6 +3733,7 @@ var qrcode = function() {
     } catch (e) {}
     if(APP.profile&&APP.profile.role==='system_admin'){ addAdminEntry(); }
     applyLook();
+    loadAccts(true);
     if (window.loadSilverPrices) window.loadSilverPrices();
     hookSalesNav();
     addCustomersEntry();
@@ -3754,6 +3755,7 @@ var qrcode = function() {
     addRpEntry();
     addDmEntry();
     addHrEntry();
+    addJvEntry();
     hookAllNav();
     document.dispatchEvent(new CustomEvent('app:ready',{detail:{shop:APP.shop,profile:APP.profile}}));
     return true;
@@ -4078,6 +4080,27 @@ var qrcode = function() {
           if (trr.data) await SB.from('treasuries').update({ balance: Number(trr.data.balance || 0) + paid }).eq('id', treId);
         }
       }
+      try {
+        var goldSum = 0, mkSum = 0, dmSum = 0;
+        var invLines = [];
+        for (var g = 0; g < sale.items.length; g++) {
+          var x = sale.items[g];
+          goldSum += Number(x.gold_value || 0); mkSum += Number(x.making_value || 0); dmSum += Number(x.diamonds_value || 0);
+          var metal = (x.metal === 'silver') ? 'silver' : 'gold';
+          var invAcct = acct(metal === 'silver' ? 'silver_inv' : 'gold_inv', x.karat);
+          var cost = Math.round(Number(x.weight || 0) * (await buyPriceOf(metal, x.karat)) * 100) / 100;
+          if (cost <= 0) cost = Number(x.gold_value || 0);
+          invLines.push(jl(invAcct, 0, cost, x.karat, Number(x.weight || 0), 'صرف من المخزن'));
+          invLines.push(jl(acct('cogs'), cost, 0, null, null, 'تكلفة مبيعات'));
+        }
+        var postLines = [jl(acct('ar'), total, 0, null, null, 'فاتورة ' + inv.data.number)];
+        postLines.push(jl(acct('sales'), 0, Math.round((goldSum + dmSum) * 100) / 100, null, null, 'مبيعات'));
+        postLines.push(jl(acct('making_rev'), 0, Math.round(mkSum * 100) / 100, null, null, 'مصنعية'));
+        postLines = postLines.concat(invLines);
+        if (paid > 0 && treId) { postLines.push(jl(acct('cash', null, treId), paid, 0, null, null, 'تحصيل مع الفاتورة')); postLines.push(jl(acct('ar'), 0, paid, null, null, 'تحصيل مع الفاتورة')); }
+        var pj = await postJE(new Date().toISOString().slice(0, 10), 'sale', inv.data.id, 'فاتورة ' + inv.data.number + ' — ' + name, postLines);
+        if (!pj.ok) saleMsg('اتحفظت الفاتورة بس القيد فشل: ' + pj.why, false);
+      } catch (eP) { saleMsg('اتحفظت الفاتورة بس القيد فشل: ' + (eP && eP.message ? eP.message : eP), false); }
       saleMsg('اتحفظت الفاتورة ' + inv.data.number + ' — الإجمالي ' + money(total) + ' ج.م' + (paid > 0 ? ' — مدفوع ' + money(paid) : ' — غير مدفوع'), true);
       salePrint(inv.data.number, name, phone, total);
       sale.items = [];
@@ -4271,10 +4294,15 @@ var qrcode = function() {
     if (ins.error) { show('فشل تسجيل الحركة: ' + ins.error.message, false); return; }
     var t = await SB.from('treasuries').select('balance').eq('id', treId).maybeSingle();
     if (t.data) await SB.from('treasuries').update({ balance: Number(t.data.balance || 0) + signed }).eq('id', treId);
+    var accRole = (type === 'out') ? 'expense_general' : 'expense_general';
+    var pj3 = await postJE(new Date().toISOString().slice(0, 10), type === 'out' ? 'expense' : 'income', null, note,
+      type === 'out'
+        ? [jl(acct('expense_general'), amt, 0, null, null, note), jl(acct('cash', null, treId), 0, amt, null, null, 'صرف')]
+        : [jl(acct('cash', null, treId), amt, 0, null, null, 'قبض'), jl(acct('expense_general'), 0, amt, null, null, 'قبض/إيراد')]);
     document.getElementById('movAmount').value = '';
     document.getElementById('movNote').value = '';
     document.getElementById('movRef').value = '';
-    show((type === 'out' ? 'اتسجل صرف ' : 'اتسجل قبض ') + money(amt) + ' ج.م.', true);
+    show((type === 'out' ? 'اتسجل صرف ' : 'اتسجل قبض ') + money(amt) + ' ج.م.' + (pj3.ok ? '' : ' — القيد فشل: ' + pj3.why), true);
     treLoad();
   }
 
@@ -4615,6 +4643,18 @@ var qrcode = function() {
       });
       var r = await SB.from('inventory_items').insert(rows).select('id');
       if (r.error) { purchMsg('فشل الحفظ: ' + r.error.message, false); return; }
+      var pLines = [];
+      for (var pi = 0; pi < purch.lines.length; pi++) {
+        var pl = purch.lines[pi];
+        var pv = Math.round(Number(pl.weight || 0) * (await buyPriceOf('gold', pl.karat)) * 100) / 100;
+        if (pv > 0) pLines.push(jl(acct('gold_inv', pl.karat), pv, 0, pl.karat, Number(pl.weight || 0), 'شراء'));
+      }
+      var pTot = pLines.reduce(function (a, x) { return a + x.debit; }, 0);
+      if (pTot > 0) {
+        pLines.push(jl(acct('ap'), 0, pTot, null, null, 'شراء من ' + sourceLabel));
+        var pj8 = await postJE(today, 'purchase', null, 'شراء ' + sourceLabel + ' — كود ' + code, pLines);
+        if (!pj8.ok) purchMsg('اتضاف للمخزن بس القيد فشل: ' + pj8.why, false);
+      }
       purchMsg('اتضاف ' + r.data.length + ' صنف للمخزن.', true);
       purch.lines = [];
       purchRender();
@@ -4638,6 +4678,18 @@ var qrcode = function() {
     var inv = await SB.from('invoices').select('total,paid').eq('id', invId).maybeSingle();
     var paid = inv.data ? Number(inv.data.paid || 0) : 0;
     await SB.from('invoices').update({ status: 'returned', due: 0 }).eq('id', invId);
+    var rl = await SB.from('invoice_lines').select('karat,weight_g,gold_value,making_value,diamonds_value,line_total').eq('invoice_id', invId);
+    var rGold = 0, rTotal = 0, rLines = [];
+    (rl.data || []).forEach(function (x) {
+      rGold += Number(x.gold_value || 0); rTotal += Number(x.line_total || 0);
+      var k = x.karat;
+      rLines.push(jl(acct('gold_inv', k), Number(x.gold_value || 0), 0, k, Number(x.weight_g || 0), 'رجوع للمخزن'));
+    });
+    if (rTotal > 0) {
+      var pj9 = await postJE(new Date().toISOString().slice(0, 10), 'return', invId, 'مرتجع فاتورة ' + number,
+        [jl(acct('sales'), rTotal, 0, null, null, 'مرتجع'), jl(acct('ar'), 0, rTotal, null, null, 'مرتجع')].concat(rLines));
+      if (!pj9.ok) alert('اتعمل المرتجع بس القيد فشل: ' + pj9.why);
+    }
     if (paid > 0) {
       var tr = await SB.from('treasuries').select('id,name,balance').eq('use_in_sales', true).order('created_at').limit(1);
       if (tr.data && tr.data.length) {
@@ -4649,6 +4701,8 @@ var qrcode = function() {
         if (!pm.error) {
           await SB.from('treasuries').update({ balance: Number(t.balance || 0) - paid }).eq('id', t.id);
           await SB.from('invoices').update({ refunded: true }).eq('id', invId);
+          await postJE(new Date().toISOString().slice(0, 10), 'refund', invId, 'رد مرتجع ' + number,
+            [jl(acct('ar'), paid, 0, null, null, 'رد مبلغ'), jl(acct('cash', null, t.id), 0, paid, null, null, 'رد نقدية')]);
           alert('اتعمل المرتجع، واتسجل صرف ' + money(paid) + ' ج.م من «' + t.name + '» كرد للعميل.');
         } else {
           alert('اتعمل المرتجع، بس فشل تسجيل رد المبلغ: ' + pm.error.message);
@@ -5154,6 +5208,8 @@ var qrcode = function() {
     }
     var t = await SB.from('treasuries').select('balance').eq('id', treId).maybeSingle();
     if (t.data) await SB.from('treasuries').update({ balance: Number(t.data.balance || 0) + applied }).eq('id', treId);
+    var pj2 = await postJE(new Date().toISOString().slice(0, 10), 'receipt', null, 'تحصيل من ' + (cu.name || ''), [jl(acct('cash', null, treId), applied, 0, null, null, 'قبض'), jl(acct('ar'), 0, applied, null, null, 'تحصيل')]);
+    if (!pj2.ok) crmMsg('اتسجل التحصيل بس القيد فشل: ' + pj2.why, false);
     crmMsg('اتسجل تحصيل ' + money(applied) + ' ج.م على حساب ' + (cu.name || '') + ' — اتوزع على ' + touched + ' فاتورة بالترتيب من الأقدم.', true);
     document.getElementById('crmAmt').value = '';
     document.getElementById('crmNote').value = '';
@@ -5469,7 +5525,11 @@ var qrcode = function() {
     if (ins.error) { dmMsg('فشل: ' + ins.error.message, false); return; }
     var up = await SB.from('inventory_items').update({ status: 'damaged' }).eq('id', itemId);
     if (up.error) { dmMsg('اتسجل الهالك بس فشل تغيير حالة القطعة: ' + up.error.message, false); return; }
-    dmMsg('اتسجل الهالك والقطعة بقت «تالف».', true);
+    var costV = val;
+    if (!(costV > 0) && it.data) costV = Math.round(Number(it.data.weight_g || 0) * (await buyPriceOf('gold', it.data.karat)) * 100) / 100;
+    var pj5 = await postJE(on, 'damage', null, 'هالك — ' + label,
+      [jl(acct('damage_exp'), costV, 0, null, null, 'هالك'), jl(acct('gold_inv', it.data ? it.data.karat : null), 0, costV, it.data ? it.data.karat : null, it.data ? Number(it.data.weight_g || 0) : null, 'صرف تالف')]);
+    dmMsg('اتسجل الهالك والقطعة بقت «تالف».' + (pj5.ok ? '' : ' — القيد فشل: ' + pj5.why), true);
     await dmOpen();
   }
 
@@ -5628,7 +5688,9 @@ var qrcode = function() {
     if (pm.error) { hrMsg('اتسجل السجل بس فشل صرف الخزينة: ' + pm.error.message, false); return; }
     var t = await SB.from('treasuries').select('balance').eq('id', treId).maybeSingle();
     if (t.data) await SB.from('treasuries').update({ balance: Number(t.data.balance || 0) - amt }).eq('id', treId);
-    hrMsg('اتصرف ' + money(amt) + ' ج.م ' + (kind === 'salary' ? 'راتب' : 'سلفة') + ' لـ' + (emp ? emp.name : '') + ' من الخزينة.', true);
+    var pj4 = await postJE(new Date().toISOString().slice(0, 10), kind === 'salary' ? 'salary' : 'advance', null, (kind === 'salary' ? 'راتب ' : 'سلفة ') + (emp ? emp.name : '') + ' — ' + month,
+      [jl(acct('salary_exp'), amt, 0, null, null, (kind === 'salary' ? 'راتب' : 'سلفة')), jl(acct('cash', null, treId), 0, amt, null, null, 'صرف')]);
+    hrMsg('اتصرف ' + money(amt) + ' ج.م ' + (kind === 'salary' ? 'راتب' : 'سلفة') + ' لـ' + (emp ? emp.name : '') + ' من الخزينة.' + (pj4.ok ? '' : ' — القيد فشل: ' + pj4.why), true);
     document.getElementById('hrAmount').value = '';
     document.getElementById('hrPayNote').value = '';
     await hrLoad();
@@ -5640,6 +5702,148 @@ var qrcode = function() {
     var b = document.createElement('button');
     b.id = 'hrNavBtn'; b.dataset.hooked = '1'; b.type = 'button'; b.className = 'nav-item'; b.textContent = 'الموظفين';
     b.onclick = hrOpen;
+    nav.insertBefore(b, nav.firstChild);
+  }
+
+  /* ---------- نواة المحاسبة: دليل الحسابات والقيود ---------- */
+  var ACCTS = null;
+  var PRICE_CACHE = {};
+
+  async function loadAccts(force) {
+    if (ACCTS && !force) return ACCTS;
+    var r = await SB.from('accounts').select('id,code,name,type,role,karat,treasury_id,is_postable').order('code');
+    if (r.error) { ACCTS = []; return ACCTS; }
+    ACCTS = r.data || [];
+    return ACCTS;
+  }
+
+  function acct(role, karat, treasuryId) {
+    if (!ACCTS) return null;
+    for (var i = 0; i < ACCTS.length; i++) {
+      var a = ACCTS[i];
+      if (a.role !== role) continue;
+      if (role === 'cash') { if (a.treasury_id === treasuryId) return a; continue; }
+      if (karat !== undefined && karat !== null && a.karat !== null) { if (Number(a.karat) === Number(karat)) return a; continue; }
+      if (a.karat === null) return a;
+    }
+    return null;
+  }
+
+  function jl(account, debit, credit, karat, qty, memo) {
+    return { account_id: account ? account.id : null, debit: Math.round((Number(debit) || 0) * 100) / 100, credit: Math.round((Number(credit) || 0) * 100) / 100, karat: karat == null ? null : karat, qty_g: qty == null ? null : qty, memo: memo || '' };
+  }
+
+  async function postJE(date, refType, refId, memo, lines) {
+    await loadAccts();
+    var clean = (lines || []).filter(function (x) { return x && x.account_id; });
+    if (!clean.length) return { ok: false, why: 'مفيش حسابات للقيد' };
+    var d = clean.reduce(function (a, x) { return a + Number(x.debit || 0); }, 0);
+    var c = clean.reduce(function (a, x) { return a + Number(x.credit || 0); }, 0);
+    if (Math.round(d * 100) !== Math.round(c * 100)) return { ok: false, why: 'القيد مش متوازن: مدين ' + money(d) + ' / دائن ' + money(c) };
+    var r = await SB.rpc('post_entry', { p_date: date || new Date().toISOString().slice(0, 10), p_ref_type: refType, p_ref_id: refId || null, p_memo: memo || '', p_lines: clean });
+    if (r.error) return { ok: false, why: r.error.message };
+    return { ok: true, id: r.data };
+  }
+
+  async function buyPriceOf(metal, karat) {
+    var key = (metal || 'gold') + ':' + karat;
+    if (PRICE_CACHE[key] !== undefined) return PRICE_CACHE[key];
+    var r = await SB.from('gold_prices').select('buy_price,created_at').eq('metal', metal || 'gold').eq('karat', parseInt(karat, 10)).eq('approved', true).order('created_at', { ascending: false }).limit(1);
+    var v = (r.data && r.data[0]) ? Number(r.data[0].buy_price) || 0 : 0;
+    PRICE_CACHE[key] = v;
+    return v;
+  }
+
+  function metalOf(karat) {
+    var k = Number(karat);
+    return (k >= 600 && k !== 18 && k !== 21 && k !== 22 && k !== 24) ? 'silver' : 'gold';
+  }
+
+  /* ---------- شاشة دفتر اليومية ---------- */
+  function jvModal() {
+    var m = document.getElementById('jvModal');
+    if (m) return m;
+    m = document.createElement('div');
+    m.id = 'jvModal'; m.dir = 'rtl';
+    m.style.cssText = 'position:fixed;inset:0;z-index:99996;background:rgba(20,28,33,.55);display:none;align-items:flex-start;justify-content:center;padding:12px;overflow:auto;box-sizing:border-box';
+    m.innerHTML = '<div style="background:#fff;border-radius:14px;width:100%;max-width:900px;padding:16px;box-sizing:border-box;box-shadow:0 18px 50px rgba(0,0,0,.35)">'
+      + '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">'
+      + '<div style="font-size:18px;font-weight:800;color:#1b262c">دفتر اليومية</div>'
+      + '<button id="jvClose" type="button" style="border:0;background:#f0f2f4;border-radius:8px;padding:8px 12px;font-weight:700;cursor:pointer">إغلاق</button></div>'
+      + '<div id="jvMsg" style="display:none;border-radius:9px;padding:9px 11px;font-size:13px;margin-bottom:10px"></div>'
+      + '<div id="jvTotals" style="font-size:13px;font-weight:800;margin-bottom:8px"></div>'
+      + '<div style="font-weight:800;color:#2c3f4e;font-size:13.5px;margin-bottom:6px">ميزان المراجعة (من القيود فقط)</div>'
+      + '<div id="jvTB" style="margin-bottom:14px"></div>'
+      + '<div style="font-weight:800;color:#2c3f4e;font-size:13.5px;margin-bottom:6px">آخر القيود</div>'
+      + '<div id="jvList"></div>'
+      + '</div>';
+    document.body.appendChild(m);
+    document.getElementById('jvClose').onclick = function () { m.style.display = 'none'; };
+    return m;
+  }
+
+  async function jvOpen() {
+    jvModal().style.display = 'flex';
+    await jvLoad();
+  }
+
+  async function jvLoad() {
+    await loadAccts(true);
+    var accs = {};
+    (ACCTS || []).forEach(function (a) { accs[a.id] = a; });
+    var lines = await SB.from('journal_lines').select('entry_id,account_id,debit,credit,karat,qty_g').limit(20000);
+    if (lines.error) { document.getElementById('jvTB').textContent = lines.error.message; return; }
+    var rows = lines.data || [];
+    var byAcct = {};
+    rows.forEach(function (x) {
+      var a = accs[x.account_id]; if (!a) return;
+      var r = byAcct[x.account_id] = byAcct[x.account_id] || { code: a.code, name: a.name, type: a.type, d: 0, c: 0 };
+      r.d += Number(x.debit || 0); r.c += Number(x.credit || 0);
+    });
+    var list = Object.keys(byAcct).map(function (k) { return byAcct[k]; }).sort(function (a, b) { return a.code.localeCompare(b.code); });
+    var td = list.reduce(function (a, x) { return a + x.d; }, 0);
+    var tc = list.reduce(function (a, x) { return a + x.c; }, 0);
+    var diff = Math.round((td - tc) * 100) / 100;
+    document.getElementById('jvTotals').innerHTML = 'إجمالي المدين <span dir="ltr">' + money(td) + '</span> — إجمالي الدائن <span dir="ltr">' + money(tc) + '</span> — الفرق <span dir="ltr" style="color:' + (diff === 0 ? '#229655' : '#c82346') + '">' + money(diff) + '</span>';
+    document.getElementById('jvTB').innerHTML = '<div style="border:1px solid #e6e9ec;border-radius:10px;overflow-x:auto"><table style="width:100%;min-width:560px;border-collapse:collapse;font-size:12.5px">'
+      + '<thead><tr>' + ['الكود', 'الحساب', 'النوع', 'مدين', 'دائن', 'الرصيد'].map(function (h) { return '<th style="background:#f2f4f6;color:#5a666d;padding:7px 5px;font-size:11.5px;border-bottom:1px solid #e6e9ec">' + h + '</th>'; }).join('') + '</tr></thead><tbody>'
+      + (list.map(function (x) {
+        var bal = Math.round((x.d - x.c) * 100) / 100;
+        return '<tr><td style="padding:6px 5px;text-align:center;border-bottom:1px solid #f0f2f4" dir="ltr">' + x.code + '</td>'
+          + '<td style="padding:6px 5px;text-align:right;border-bottom:1px solid #f0f2f4">' + x.name + '</td>'
+          + '<td style="padding:6px 5px;text-align:center;border-bottom:1px solid #f0f2f4;color:#6b7780">' + ({ asset: 'أصول', liability: 'التزامات', equity: 'حقوق ملكية', revenue: 'إيراد', expense: 'مصروف' }[x.type] || x.type) + '</td>'
+          + '<td style="padding:6px 5px;text-align:center;border-bottom:1px solid #f0f2f4" dir="ltr">' + money(x.d) + '</td>'
+          + '<td style="padding:6px 5px;text-align:center;border-bottom:1px solid #f0f2f4" dir="ltr">' + money(x.c) + '</td>'
+          + '<td style="padding:6px 5px;text-align:center;border-bottom:1px solid #f0f2f4;font-weight:800;color:' + (bal >= 0 ? '#1b262c' : '#c82346') + '" dir="ltr">' + money(bal) + '</td></tr>';
+      }).join('') || '<tr><td colspan="6" style="padding:12px;text-align:center;color:#6b7780">مفيش قيود لسه</td></tr>')
+      + '</tbody></table></div>';
+    var ents = await SB.from('journal_entries').select('id,entry_no,entry_date,ref_type,memo,reverses').order('created_at', { ascending: false }).limit(30);
+    var ids = (ents.data || []).map(function (e) { return e.id; });
+    var ln = { data: [] };
+    if (ids.length) ln = await SB.from('journal_lines').select('entry_id,account_id,debit,credit,memo').in('entry_id', ids).limit(3000);
+    var byEntry = {};
+    (ln.data || []).forEach(function (x) { (byEntry[x.entry_id] = byEntry[x.entry_id] || []).push(x); });
+    var labels = { sale: 'فاتورة بيع', receipt: 'تحصيل', expense: 'مصروف', income: 'قبض', purchase: 'شراء', return: 'مرتجع', refund: 'رد مبلغ', trader_move: 'حركة تاجر', settlement: 'تسوية تاجر', salary: 'راتب', advance: 'سلفة', damage: 'هالك', opening: 'جرد افتتاحي', manual: 'قيد يدوي' };
+    document.getElementById('jvList').innerHTML = ((ents.data || []).map(function (e) {
+      var ls = byEntry[e.id] || [];
+      return '<div style="border:1px solid #e6e9ec;border-radius:10px;padding:8px;margin-bottom:8px">'
+        + '<div style="display:flex;justify-content:space-between;font-size:12.5px;font-weight:800;color:#1b262c"><span>#' + e.entry_no + ' — ' + (labels[e.ref_type] || e.ref_type) + (e.reverses ? ' (عكس قيد)' : '') + '</span><span dir="ltr">' + e.entry_date + '</span></div>'
+        + '<div style="font-size:12px;color:#6b7780;margin:2px 0 4px">' + (e.memo || '') + '</div>'
+        + ls.map(function (x) {
+          var a = accs[x.account_id] || { code: '', name: '—' };
+          var d = Number(x.debit || 0), c = Number(x.credit || 0);
+          return '<div style="display:flex;justify-content:space-between;font-size:12px;border-top:1px solid #f4f5f7;padding:3px 0"><span>' + a.code + ' — ' + a.name + '</span><span dir="ltr">' + (d ? 'مدين ' + money(d) : 'دائن ' + money(c)) + '</span></div>';
+        }).join('')
+        + '</div>';
+    }).join('') || '<div style="padding:12px;text-align:center;color:#6b7780">مفيش قيود</div>');
+  }
+
+  function addJvEntry() {
+    var nav = document.querySelector('.sidebar nav') || document.querySelector('nav');
+    if (!nav || document.getElementById('jvNavBtn')) return;
+    var b = document.createElement('button');
+    b.id = 'jvNavBtn'; b.dataset.hooked = '1'; b.type = 'button'; b.className = 'nav-item'; b.textContent = 'دفتر اليومية';
+    b.onclick = jvOpen;
     nav.insertBefore(b, nav.firstChild);
   }
 
@@ -5835,6 +6039,44 @@ var qrcode = function() {
     }
     var up = await SB.from('opening_stock').update({ status: 'closed', closed_at: new Date().toISOString(), closed_by: (APP.profile && APP.profile.id) || null, updated_at: new Date().toISOString() }).eq('id', row.id);
     if (up.error) { osMsg('اتحفظت البنود بس فشل القفل: ' + up.error.message, false); btn.disabled = false; btn.textContent = 'إغلاق الجرد الافتتاحي نهائيًا'; return; }
+    try {
+      var oLines = [];
+      var arTotal = 0;
+      p.customers.forEach(function (x) { arTotal += Number(x.due || 0); });
+      if (arTotal > 0) oLines.push(jl(acct('ar'), arTotal, 0, null, null, 'مستحقات افتتاحية'));
+      var cashTotal = 0;
+      p.treasuries.forEach(function (x) {
+        var v = Number(x.balance || 0); cashTotal += v;
+        var ca = acct('cash', null, x.id);
+        if (ca) oLines.push(jl(ca, v, 0, null, null, 'رصيد افتتاحي'));
+      });
+      var trTotal = 0;
+      var gp21 = await buyPriceOf('gold', 21);
+      for (var ti = 0; ti < p.traders.length; ti++) {
+        var tx = p.traders[ti];
+        trTotal += Number(tx.cash || 0) + (Number(tx.gold_g || 0) + Number(tx.scrap_g || 0)) * gp21;
+      }
+      if (trTotal !== 0) oLines.push(jl(acct('trader'), trTotal, 0, null, null, 'أرصدة افتتاحية للتجار'));
+      var invTotal = 0;
+      for (var oi = 0; oi < p.gold.length; oi++) {
+        var gi = p.gold[oi]; var gv2 = Math.round(gi.weight * (await buyPriceOf('gold', gi.karat)) * 100) / 100; invTotal += gv2;
+        if (gv2 > 0) oLines.push(jl(acct('gold_inv', gi.karat), gv2, 0, gi.karat, gi.weight, 'مخزون افتتاحي'));
+      }
+      for (var si = 0; si < p.silver.length; si++) {
+        var si2 = p.silver[si]; var sv2 = Math.round(si2.weight * (await buyPriceOf('silver', si2.karat)) * 100) / 100; invTotal += sv2;
+        if (sv2 > 0) oLines.push(jl(acct('silver_inv', si2.karat), sv2, 0, si2.karat, si2.weight, 'مخزون افتتاحي'));
+      }
+      for (var ki = 0; ki < p.scrap.length; ki++) {
+        var sk = p.scrap[ki]; var sv3 = Number(sk.cost_total || 0); invTotal += sv3;
+        if (sv3 > 0) oLines.push(jl(acct('scrap_inv', sk.karat), sv3, 0, sk.karat, Number(sk.weight_g || 0), 'كسر افتتاحي'));
+      }
+      var totalD = oLines.reduce(function (a, x) { return a + x.debit; }, 0);
+      if (totalD > 0) {
+        oLines.push(jl(acct('opening_equity'), 0, Math.round(totalD * 100) / 100, null, null, 'رصيد افتتاحي'));
+        var pjo = await postJE(new Date().toISOString().slice(0, 10), 'opening', row.id, 'الجرد الافتتاحي', oLines);
+        if (!pjo.ok) osMsg('اتقفل الجرد بس القيد فشل: ' + pjo.why, false);
+      }
+    } catch (eO) { osMsg('اتقفل الجرد بس القيد فشل: ' + (eO && eO.message ? eO.message : eO), false); }
     osMsg('اتقفل الجرد الافتتاحي — اتحفظ ' + lines.length + ' بند في القاعدة.', true);
     await osOpen();
   }
@@ -6357,7 +6599,9 @@ var qrcode = function() {
       var upd = await SB.from('traders').update({ gold_g: 0, scrap_g: 0 }).eq('id', t.id);
       if (upd.error) { stMsg('اتسجلت التسوية بس فشل تصفير الرصيد: ' + upd.error.message, false); btn.disabled = false; btn.textContent = 'تنفيذ التسوية'; return; }
     }
-    stMsg('اتسجلت التسوية: ' + money(settleCache.total) + ' ج.م بسعر شراء ' + money(settleCache.buy) + ' بتاريخ ' + settleCache.date + '.', true);
+    var pj7 = await postJE(settleCache.date, 'settlement', null, 'تسوية ' + (t.name || '') + ' — ' + settleCache.date,
+      [jl(acct('trader'), settleCache.total, 0, null, null, 'تسوية'), jl(acct('gold_inv', settleCache.karat), 0, Math.round(settleCache.gold * settleCache.buy * 100) / 100, settleCache.karat, settleCache.gold, 'تقييم ذهب'), jl(acct('scrap_inv', settleCache.karat), 0, Math.round(settleCache.scrap * settleCache.buy * 100) / 100, settleCache.karat, settleCache.scrap, 'تقييم كسر')]);
+    stMsg('اتسجلت التسوية: ' + money(settleCache.total) + ' ج.م بسعر شراء ' + money(settleCache.buy) + ' بتاريخ ' + settleCache.date + '.' + (pj7.ok ? '' : ' — القيد فشل: ' + pj7.why), true);
     btn.disabled = false; btn.textContent = 'تنفيذ التسوية';
     await trdLoad();
     if (trdCache.traders.filter(function (x) { return x.id === t.id; }).length) { trdSelect(t.id); }
@@ -6395,9 +6639,29 @@ var qrcode = function() {
     if (def[2] === 'gold' && itemId && kind === 'gold_out') {
       await SB.from('inventory_items').update({ status: 'reserved' }).eq('id', itemId);
     }
+    var pj6 = { ok: true };
+    if (def[2] === 'cash') {
+      var cashAcc = acct('cash');
+      pj6 = await postJE(new Date().toISOString().slice(0, 10), 'trader_move', null, def[1] + ' — ' + (t.name || ''),
+        kind === 'cash_out'
+          ? [jl(acct('trader'), qty, 0, null, null, def[1]), jl(cashAcc, 0, qty, null, null, 'صرف نقدية')]
+          : [jl(cashAcc, qty, 0, null, null, 'قبض نقدية'), jl(acct('trader'), 0, qty, null, null, def[1])]);
+    } else if (def[2] === 'scrap') {
+      var sv = Math.round(qty * (await buyPriceOf('gold', karat)) * 100) / 100;
+      pj6 = await postJE(new Date().toISOString().slice(0, 10), 'trader_move', null, def[1] + ' — ' + (t.name || ''),
+        kind === 'scrap_out'
+          ? [jl(acct('trader'), sv, 0, null, null, def[1]), jl(acct('scrap_inv', karat), 0, sv, karat, qty, 'كسر خارج')]
+          : [jl(acct('scrap_inv', karat), sv, 0, karat, qty, 'كسر داخل'), jl(acct('trader'), 0, sv, null, null, def[1])]);
+    } else {
+      var gv = Math.round(qty * (await buyPriceOf('gold', karat)) * 100) / 100;
+      pj6 = await postJE(new Date().toISOString().slice(0, 10), 'trader_move', null, def[1] + ' — ' + (t.name || ''),
+        kind === 'gold_out'
+          ? [jl(acct('trader'), gv, 0, null, null, def[1]), jl(acct('gold_inv', karat), 0, gv, karat, qty, 'ذهب خارج')]
+          : [jl(acct('gold_inv', karat), gv, 0, karat, qty, 'ذهب داخل'), jl(acct('trader'), 0, gv, null, null, def[1])]);
+    }
     document.getElementById('movQty').value = '';
     document.getElementById('movNote2').value = '';
-    trdMsg('اتسجلت: ' + def[1] + ' — ' + money(qty) + (def[2] === 'cash' ? ' ج.م' : ' جم'), true);
+    trdMsg('اتسجلت: ' + def[1] + ' — ' + money(qty) + (def[2] === 'cash' ? ' ج.م' : ' جم') + (pj6.ok ? '' : ' — القيد فشل: ' + pj6.why), true);
     await trdLoad();
     var fresh = trdCache.traders.filter(function (x) { return x.id === t.id; })[0];
     if (fresh) trdSelect(t.id);
