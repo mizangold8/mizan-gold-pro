@@ -304,6 +304,7 @@
       <a class="nav-item" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>المشتريات</a>
       <a class="nav-item" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>التقارير</a>
       <a class="nav-item" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2 2 2 0 1 1-4 0 1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3 15a2 2 0 1 1 0-4 1.7 1.7 0 0 0 1.2-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 10 4a2 2 0 1 1 4 0 1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1A1.7 1.7 0 0 0 21 11a2 2 0 1 1 0 4z"/></svg>الإعدادات</a>
+      <a class="nav-item" data-inv-hooked="1" href="#" onclick="if(window.invOpen){window.invOpen();}return false;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 2h9l5 5v15H6z"/><path d="M15 2v5h5"/><path d="M9 12h7M9 16h7"/></svg>الفواتير</a>
     </nav>
     <div class="sb-foot">
       <a class="nav-item danger" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 4h5v16h-5"/><path d="M9 8l-4 4 4 4M5 12h9"/></svg>تسجيل الخروج</a>
@@ -4716,6 +4717,168 @@ var qrcode = function() {
     });
   }
 
+  /* ---------- شاشة الفواتير ---------- */
+  function invModal() {
+    var m = document.getElementById('invModal');
+    if (m) return m;
+    m = document.createElement('div');
+    m.id = 'invModal'; m.dir = 'rtl';
+    m.style.cssText = 'position:fixed;inset:0;z-index:99989;background:rgba(20,28,33,.55);display:none;align-items:flex-start;justify-content:center;padding:12px;overflow:auto;box-sizing:border-box';
+    m.innerHTML = '<div style="background:#fff;border-radius:14px;width:100%;max-width:980px;padding:16px;box-sizing:border-box;box-shadow:0 18px 50px rgba(0,0,0,.35)">'
+      + '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">'
+      + '<div style="font-size:18px;font-weight:800;color:#1b262c">الفواتير</div>'
+      + '<button id="invClose" type="button" style="border:0;background:#f0f2f4;border-radius:8px;padding:8px 12px;font-weight:700;cursor:pointer">إغلاق</button></div>'
+      + '<div id="invMsg" style="display:none;border-radius:9px;padding:9px 11px;font-size:13px;margin-bottom:10px"></div>'
+      + '<div id="invBody"></div>'
+      + '</div>';
+    document.body.appendChild(m);
+    document.getElementById('invClose').onclick = function () { m.style.display = 'none'; };
+    return m;
+  }
+
+  async function invOpen() {
+    invModal().style.display = 'flex';
+    await invList();
+  }
+
+  function invSay(t, ok) {
+    var el = document.getElementById('invMsg');
+    if (!el) return;
+    el.textContent = t; el.style.display = 'block';
+    el.style.background = ok ? '#e9f7ef' : '#fdecef';
+    el.style.color = ok ? '#1e7d4a' : '#c82346';
+  }
+
+  async function invList() {
+    var box = document.getElementById('invBody');
+    box.innerHTML = '<div style="padding:16px;text-align:center;color:#6b7780">جارٍ التحميل...</div>';
+    var r = await SB.from('invoices').select('id,number,invoice_date,total,paid,due,status,customer_id').order('invoice_date', { ascending: false }).limit(200);
+    if (r.error) { box.innerHTML = '<div style="padding:12px;color:#c82346">' + r.error.message + '</div>'; return; }
+    var invs = r.data || [];
+    var cids = [], ids = [];
+    invs.forEach(function (x) { if (x.customer_id && cids.indexOf(x.customer_id) < 0) cids.push(x.customer_id); ids.push(x.id); });
+    var cmap = {}, jmap = {};
+    if (cids.length) {
+      var c = await SB.from('customers').select('id,name,phone').in('id', cids);
+      (c.data || []).forEach(function (x) { cmap[x.id] = x; });
+    }
+    if (ids.length) {
+      var j = await SB.from('journal_entries').select('id,ref_id,status').eq('ref_type', 'sale').in('ref_id', ids);
+      (j.data || []).forEach(function (x) { jmap[x.ref_id] = x; });
+    }
+    var sumT = 0, sumD = 0;
+    invs.forEach(function (x) { sumT += Number(x.total || 0); sumD += Number(x.due || 0); });
+    var head = '<div style="display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;font-weight:800;margin-bottom:10px;color:#2c3f4e">'
+      + '<span>عدد الفواتير: <span dir="ltr">' + invs.length + '</span></span>'
+      + '<span>إجمالي البيع: <span dir="ltr">' + money(sumT) + '</span> ج.م</span>'
+      + '<span>إجمالي المتبقي: <span dir="ltr" style="color:' + (sumD > 0 ? '#229655' : '#1b262c') + '">' + money(sumD) + '</span> ج.م</span></div>';
+    var rows = invs.map(function (x) {
+      var cu = cmap[x.customer_id] || {};
+      var jj = jmap[x.id];
+      var st = (jj && jj.status === 'canceled') ? '<span style="color:#c82346;font-weight:800">ملغاة</span>'
+        : (Number(x.due || 0) > 0 ? '<span style="color:#b8860b;font-weight:800">مفتوحة</span>' : '<span style="color:#229655;font-weight:800">مسددة</span>');
+      return '<tr data-inv="' + x.id + '" style="cursor:pointer;border-top:1px solid #eef0f2">'
+        + '<td style="padding:7px 5px;text-align:center" dir="ltr">' + (x.invoice_date || '') + '</td>'
+        + '<td style="padding:7px 5px;text-align:center;font-weight:700" dir="ltr">' + x.number + '</td>'
+        + '<td style="padding:7px 5px;text-align:right">' + (cu.name || '—') + (cu.phone ? '<div style="font-size:11px;color:#6b7780" dir="ltr">' + cu.phone + '</div>' : '') + '</td>'
+        + '<td style="padding:7px 5px;text-align:center;font-weight:800" dir="ltr">' + money(x.total) + '</td>'
+        + '<td style="padding:7px 5px;text-align:center" dir="ltr">' + money(x.paid) + '</td>'
+        + '<td style="padding:7px 5px;text-align:center;font-weight:800;color:' + (Number(x.due || 0) > 0 ? '#229655' : '#1b262c') + '" dir="ltr">' + money(x.due) + '</td>'
+        + '<td style="padding:7px 5px;text-align:center">' + st + '</td>'
+        + '<td style="padding:7px 5px;text-align:center"><button type="button" data-open="' + x.id + '" style="border:1px solid #d8dde2;background:#f7f9fa;border-radius:7px;padding:4px 9px;font-size:11.5px;font-weight:800;cursor:pointer">فتح</button></td></tr>';
+    }).join('') || '<tr><td colspan="8" style="padding:16px;text-align:center;color:#6b7780">مفيش فواتير لسه</td></tr>';
+    box.innerHTML = head + '<div style="border:1px solid #e6e9ec;border-radius:10px;overflow-x:auto"><table style="width:100%;min-width:700px;border-collapse:collapse;font-size:12.5px">'
+      + '<thead><tr>' + ['التاريخ', 'الرقم', 'العميل', 'الإجمالي', 'المدفوع', 'المتبقي', 'الحالة', ''].map(function (h) {
+        return '<th style="background:#f2f4f6;color:#5a666d;padding:7px 5px;font-size:11.5px;border-bottom:1px solid #e6e9ec">' + h + '</th>';
+      }).join('') + '</tr></thead><tbody>' + rows + '</tbody></table></div>';
+    Array.prototype.forEach.call(box.querySelectorAll('[data-inv]'), function (tr) {
+      tr.onclick = function () { invView(tr.getAttribute('data-inv')); };
+    });
+  }
+
+  async function invView(id) {
+    var box = document.getElementById('invBody');
+    box.innerHTML = '<div style="padding:16px;text-align:center;color:#6b7780">جارٍ التحميل...</div>';
+    var r = await SB.from('invoices').select('*').eq('id', id).maybeSingle();
+    if (r.error || !r.data) { box.innerHTML = '<div style="padding:12px;color:#c82346">' + ((r.error && r.error.message) || 'الفاتورة مش موجودة') + '</div>'; return; }
+    var inv = r.data;
+    var cu = { data: null };
+    if (inv.customer_id) cu = await SB.from('customers').select('name,phone').eq('id', inv.customer_id).maybeSingle();
+    var l = await SB.from('invoice_lines').select('*').eq('invoice_id', id);
+    var lines = l.data || [];
+    var iids = [];
+    lines.forEach(function (x) { if (x.item_id && iids.indexOf(x.item_id) < 0) iids.push(x.item_id); });
+    var imap = {};
+    if (iids.length) {
+      var it = await SB.from('inventory_items').select('*').in('id', iids);
+      (it.data || []).forEach(function (x) { imap[x.id] = x; });
+    }
+    var jr = await SB.from('journal_entries').select('id,entry_no,status,canceled_at').eq('ref_type', 'sale').eq('ref_id', id).maybeSingle();
+    var je = jr.data;
+    var canceled = je && je.status === 'canceled';
+    var lrows = lines.map(function (x) {
+      var it2 = imap[x.item_id] || {};
+      var nm = it2.name || it2.kind || '—';
+      return '<tr style="border-top:1px solid #eef0f2">'
+        + '<td style="padding:7px 5px;text-align:right">' + nm + '</td>'
+        + '<td style="padding:7px 5px;text-align:center" dir="ltr">' + (x.karat || '—') + '</td>'
+        + '<td style="padding:7px 5px;text-align:center" dir="ltr">' + money(x.weight_g) + '</td>'
+        + '<td style="padding:7px 5px;text-align:center" dir="ltr">' + money(x.price_per_g) + '</td>'
+        + '<td style="padding:7px 5px;text-align:center" dir="ltr">' + money(x.making_value) + '</td>'
+        + '<td style="padding:7px 5px;text-align:center;font-weight:800" dir="ltr">' + money(x.line_total) + '</td></tr>';
+    }).join('') || '<tr><td colspan="6" style="padding:14px;text-align:center;color:#6b7780">مفيش بنود</td></tr>';
+    var cust = cu.data || {};
+    box.innerHTML = '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px">'
+      + '<button id="invBack" type="button" style="border:1px solid #d8dde2;background:#f7f9fa;border-radius:8px;padding:7px 11px;font-weight:800;cursor:pointer">رجوع للقائمة</button>'
+      + '<div style="display:flex;gap:8px">'
+      + '<button id="invPrint" type="button" style="border:1px solid #d8dde2;background:#f7f9fa;border-radius:8px;padding:7px 11px;font-weight:800;cursor:pointer">طباعة</button>'
+      + ((APP.profile && APP.profile.role === 'shop_owner' && je && !canceled) ? '<button id="invCancelBtn" type="button" style="border:1px solid #f5c2cd;background:#fdecef;color:#c82346;border-radius:8px;padding:7px 11px;font-weight:800;cursor:pointer">إلغاء الفاتورة</button>' : '')
+      + '</div></div>'
+      + '<div style="border:1px solid #e6e9ec;border-radius:10px;padding:12px;margin-bottom:10px">'
+      + '<div style="display:flex;justify-content:space-between;font-size:13px;font-weight:800;color:#1b262c;margin-bottom:4px"><span dir="ltr">' + inv.number + '</span><span dir="ltr">' + (inv.invoice_date || '') + '</span></div>'
+      + '<div style="font-size:13px;color:#2c3f4e">العميل: <b>' + (cust.name || '—') + '</b>' + (cust.phone ? ' — <span dir="ltr">' + cust.phone + '</span>' : '') + '</div>'
+      + (canceled ? '<div style="margin-top:6px;font-size:12.5px;color:#c82346;font-weight:800">الفاتورة ملغاة' + (je.canceled_at ? ' — ' + String(je.canceled_at).slice(0, 10) : '') + ' — القيد الأصلي موجود وقيد العكس بجانبه.</div>' : '')
+      + '</div>'
+      + '<div style="border:1px solid #e6e9ec;border-radius:10px;overflow-x:auto"><table style="width:100%;min-width:620px;border-collapse:collapse;font-size:12.5px">'
+      + '<thead><tr>' + ['الصنف', 'العيار', 'الوزن', 'سعر الجرام', 'المصنعية', 'الإجمالي'].map(function (h) {
+        return '<th style="background:#f2f4f6;color:#5a666d;padding:7px 5px;font-size:11.5px;border-bottom:1px solid #e6e9ec">' + h + '</th>';
+      }).join('') + '</tr></thead><tbody>' + lrows + '</tbody></table></div>'
+      + '<div style="display:flex;gap:16px;flex-wrap:wrap;justify-content:flex-end;margin-top:10px;font-size:13px;font-weight:800">'
+      + '<span>الإجمالي: <span dir="ltr">' + money(inv.total) + '</span></span>'
+      + '<span>المدفوع: <span dir="ltr">' + money(inv.paid) + '</span></span>'
+      + '<span>المتبقي: <span dir="ltr" style="color:' + (Number(inv.due || 0) > 0 ? '#229655' : '#1b262c') + '">' + money(inv.due) + '</span></span></div>';
+    document.getElementById('invBack').onclick = function () { invList(); };
+    document.getElementById('invPrint').onclick = function () { invPrint(inv, lines, imap, cust, canceled); };
+    var cb = document.getElementById('invCancelBtn');
+    if (cb) cb.onclick = function () {
+      window.__afterCancel = function () { invView(id); };
+      jvCancel(je.id);
+    };
+  }
+
+  function invPrint(inv, lines, imap, cust, canceled) {
+    var w = window.open('', '_blank');
+    if (!w) { invSay('المتصفح منع نافذة الطباعة — افتح البرنامج في تاب عادي وجرب تاني.', false); return; }
+    var shop = (APP.shop && APP.shop.name) || '';
+    var rows = lines.map(function (x) {
+      var it2 = imap[x.item_id] || {};
+      return '<tr><td>' + (it2.name || it2.kind || '—') + '</td><td>' + (x.karat || '—') + '</td><td>' + money(x.weight_g) + '</td><td>' + money(x.price_per_g) + '</td><td>' + money(x.making_value) + '</td><td><b>' + money(x.line_total) + '</b></td></tr>';
+    }).join('');
+    var html = '<!doctype html><html dir="rtl" lang="ar"><head><meta charset="utf-8"><title>' + inv.number + '</title>'
+      + '<style>body{font-family:Tahoma,Arial,sans-serif;padding:18px;color:#1b262c}h1{font-size:18px;margin:0 0 4px}table{width:100%;border-collapse:collapse;margin-top:12px;font-size:13px}th,td{border:1px solid #ccd2d8;padding:6px;text-align:center}th{background:#f2f4f6}.meta{font-size:13px;margin-top:6px}.tot{margin-top:10px;font-size:14px;font-weight:800;text-align:left}.cn{color:#c82346;font-weight:800;margin-top:8px}</style></head><body>'
+      + '<h1>' + shop + '</h1><div class="meta">فاتورة بيع رقم <b>' + inv.number + '</b> — التاريخ ' + (inv.invoice_date || '') + '</div>'
+      + '<div class="meta">العميل: <b>' + (cust.name || '—') + '</b>' + (cust.phone ? ' — ' + cust.phone : '') + '</div>'
+      + (canceled ? '<div class="cn">فاتورة ملغاة — القيد الأصلي موجود وقيد العكس بجانبه.</div>' : '')
+      + '<table><thead><tr><th>الصنف</th><th>العيار</th><th>الوزن (جم)</th><th>سعر الجرام</th><th>المصنعية</th><th>الإجمالي</th></tr></thead><tbody>' + rows + '</tbody></table>'
+      + '<div class="tot">الإجمالي: ' + money(inv.total) + ' — المدفوع: ' + money(inv.paid) + ' — المتبقي: ' + money(inv.due) + '</div>'
+      + '</body></html>';
+    w.document.write(html);
+    w.document.close();
+    setTimeout(function () { try { w.focus(); w.print(); } catch (e) {} }, 400);
+  }
+
+  window.invOpen = invOpen;
+
   /* ---------- شاشة المشتريات ---------- */
   var purch = { lines: [] };
 
@@ -6458,7 +6621,7 @@ var qrcode = function() {
     if (ids.length) ln = await SB.from('journal_lines').select('entry_id,account_id,debit,credit,memo').in('entry_id', ids).limit(3000);
     var byEntry = {};
     (ln.data || []).forEach(function (x) { (byEntry[x.entry_id] = byEntry[x.entry_id] || []).push(x); });
-    var labels = { sale: 'فاتورة بيع', receipt: 'تحصيل', expense: 'مصروف', income: 'قبض', purchase: 'شراء', return: 'مرتجع', refund: 'رد مبلغ', trader_move: 'حركة تاجر', settlement: 'تسوية تاجر', salary: 'راتب', advance: 'سلفة', damage: 'هالك', opening: 'جرد افتتاحي', manual: 'قيد يدوي' };
+    var labels = { sale: 'فاتورة بيع', receipt: 'تحصيل', expense: 'مصروف', income: 'قبض', purchase: 'شراء', return: 'مرتجع', refund: 'رد مبلغ', trader_move: 'حركة تاجر', settlement: 'تسوية تاجر', salary: 'راتب', advance: 'سلفة', damage: 'هالك', opening: 'جرد افتتاحي', manual: 'قيد يدوي', reversal: 'عكس قيد' };
     document.getElementById('jvList').innerHTML = ((ents.data || []).map(function (e) {
       var ls = byEntry[e.id] || [];
       return '<div style="border:1px solid #e6e9ec;border-radius:10px;padding:8px;margin-bottom:8px">'
@@ -6504,7 +6667,7 @@ var qrcode = function() {
         if (r.error) { say(r.error.message, false); return; }
         say('اتعمل قيد عكس رقم ' + String(r.data || '').slice(0, 8) + ' — الأصل زي ما هو.', true);
         document.getElementById('jvCancelPass').value = '';
-        setTimeout(function () { m.style.display = 'none'; jvLoad(); }, 1200);
+        setTimeout(function () { m.style.display = 'none'; if (document.getElementById('jvTB')) { jvLoad(); } if (window.__afterCancel) { var f = window.__afterCancel; window.__afterCancel = null; f(); } }, 1200);
       };
     }
     m.setAttribute('data-entry', entryId);
