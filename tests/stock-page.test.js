@@ -46,6 +46,20 @@ describe("شاشة الأصناف والمخزن مستقلة عن شاشة ال
     assert.ok(html.includes("mizan-local-docs"), "مخزن المستندات المحلي مش موجود");
     assert.ok(!html.includes("storage.from('docs')"), "الملفات لسه بتترفع لتخزين Supabase");
   });
+  it("فولدر ميزان جولد على قرص المستخدم: صور + مستندات في مكان يختاره المستخدم", () => {
+    assert.ok(html.includes("showDirectoryPicker"), "اختيار مجلد الحفظ (File System Access) مش موجود");
+    assert.ok(html.includes("ميزان جولد"), "اسم الفولد ميزان جولد مش موجود");
+    assert.ok(html.includes("getDirectoryHandle('صور'"), "فولدر الصور مش موجود");
+    assert.ok(html.includes("getDirectoryHandle('مستندات'"), "فولدر المستندات مش موجود");
+    assert.ok(html.includes('id="mzDirBtn"') && html.includes('id="stkDir"'), "زرار اختيار مجلد الحفظ مش موجود في الأماكن المتوقعة");
+    assert.ok(html.includes("mzSavePhotoFile"), "حفظ صورة الملف داخل فولدر الصور مش موجود");
+  });
+  it("لو ما اختارش مكان بتطلع له رسالة تنبيه اختار مكان حفظ الصور والمستندات", () => {
+    assert.ok(html.includes("mzWarnNoFolder"), "دالة رسالة التنبيه مش موجودة");
+    assert.ok(html.includes("لسه ما اخترتش مكان حفظ الصور والمستندات على جهازك"), "نص رسالة التنبيه مش موجود");
+    assert.ok(html.includes('id="mzWarnPick"'), "زرار اختيار مكان الحفظ في التنبيه مش موجود");
+    assert.ok(html.includes("app:ready"), "التنبيه مش مربوط بفتح البرنامج");
+  });
 });
 
 describe("بنود المالك المنفذة: عرض كامل + تحييد CSV", () => {
