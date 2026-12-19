@@ -4242,9 +4242,9 @@ var qrcode = function() {
   }
 
   var INV_COLS = [
-    ['name', 'الصنف', function (x) { return x.name; }],
-    ['karat', 'العيار', function (x) { return (x.metal === 'silver' ? 'فضة ' : '') + x.karat; }],
-    ['weight', 'الوزن', function (x) { return money(x.weight); }],
+    ['name', 'الصنف', function (x) { return x.name; }, 1],
+    ['karat', 'العيار', function (x) { return (x.metal === 'silver' ? 'فضة ' : '') + x.karat; }, 1],
+    ['weight', 'الوزن', function (x) { return money(x.weight); }, 1],
     ['price', 'سعر الجرام', function (x) { return money(x.price_per_g); }],
     ['gold', 'قيمة الذهب', function (x) { return money(x.gold_value); }],
     ['making', 'المصنعية', function (x) { return money(x.making_value); }],
@@ -4253,10 +4253,10 @@ var qrcode = function() {
   function invCols(which) {
     var st = settingsGet();
     var v = (which === 'print') ? st.colsPrint : st.colsScreen;
-    var all = INV_COLS.map(function (c) { return c[0]; });
-    if (!v || !v.length) return all;
-    var out = all.filter(function (k) { return v.indexOf(k) > -1; });
-    return out.length ? out : all;
+    var fixed = INV_COLS.filter(function (c) { return c[3]; }).map(function (c) { return c[0]; });
+    var rest = INV_COLS.filter(function (c) { return !c[3]; }).map(function (c) { return c[0]; });
+    var on = (!v || !v.length) ? rest : rest.filter(function (k) { return v.indexOf(k) > -1; });
+    return INV_COLS.map(function (c) { return c[0]; }).filter(function (k) { return fixed.indexOf(k) > -1 || on.indexOf(k) > -1; });
   }
   function invColCell(key, x) {
     var c = INV_COLS.filter(function (z) { return z[0] === key; })[0];
@@ -5012,12 +5012,42 @@ var qrcode = function() {
     try { localStorage.setItem('goldshop_settings_v1', JSON.stringify(o)); } catch (e) {}
   }
 
-  function invColChecks(attr, cur) {
-    var sel = (cur && cur.length) ? cur : INV_COLS.map(function (c) { return c[0]; });
+  function invColSwitchRows(attr, cur) {
+    var sel = (cur && cur.length) ? cur : INV_COLS.filter(function (c) { return !c[3]; }).map(function (c) { return c[0]; });
     return INV_COLS.map(function (c) {
+      if (c[3]) {
+        return '<div style="display:flex;align-items:center;justify-content:space-between;padding:7px 2px;border-bottom:1px solid #f0f2f4">'
+          + '<span style="font-size:13px;color:#1b262c">' + c[1] + ' <span style="font-size:10.5px;color:#6b7780">(ثابت)</span></span>'
+          + '<span style="width:44px;height:24px;border-radius:24px;background:#229655;opacity:.55;display:flex;align-items:center;padding:0 4px;justify-content:flex-start">'
+          + '<span style="display:block;width:16px;height:16px;border-radius:50%;background:#fff;transform:translateX(20px)"></span></span></div>';
+      }
       var on = sel.indexOf(c[0]) > -1;
-      return '<label style="display:block;font-size:12.5px;margin:2px 0"><input type="checkbox" data-' + attr + '="' + c[0] + '"' + (on ? ' checked' : '') + ' /> ' + c[1] + '</label>';
+      return '<div style="display:flex;align-items:center;justify-content:space-between;padding:7px 2px;border-bottom:1px solid #f0f2f4">'
+        + '<span style="font-size:13px;color:#1b262c">' + c[1] + '</span>'
+        + '<button type="button" data-sw="' + attr + '" data-key="' + c[0] + '" data-on="' + (on ? '1' : '0') + '" aria-pressed="' + (on ? 'true' : 'false') + '" style="border:0;cursor:pointer;width:44px;height:24px;border-radius:24px;padding:0;background:' + (on ? '#229655' : '#c9d2da') + ';display:flex;align-items:center;justify-content:flex-start;padding:0 4px">'
+        + '<span style="display:block;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25);transform:translateX(' + (on ? '20px' : '0') + ');transition:transform .15s"></span>'
+        + '</button></div>';
     }).join('');
+  }
+
+  function refreshColSwitches(m) {
+    var st = settingsGet();
+    var a = m.querySelector('#setScrCols'), b = m.querySelector('#setPrtCols');
+    if (a) a.innerHTML = invColSwitchRows('scr', st.colsScreen);
+    if (b) b.innerHTML = invColSwitchRows('prt', st.colsPrint);
+  }
+
+  function saveColSwitches(m) {
+    var st = settingsGet();
+    function onList(attr) {
+      return Array.prototype.map.call(m.querySelectorAll('[data-sw="' + attr + '"]'), function (b) { return b.getAttribute('data-key'); })
+        .filter(function (k) { var el = m.querySelector('[data-sw="' + attr + '"][data-key="' + k + '"]'); return el && el.getAttribute('data-on') === '1'; });
+    }
+    var scr = onList('scr'), prt = onList('prt');
+    if (scr.length) st.colsScreen = scr;
+    if (prt.length) st.colsPrint = prt;
+    settingsSet(st);
+    if (typeof saleRender === 'function') { try { saleRender(); } catch (e) {} }
   }
 
   function settingsModal() {
@@ -5062,10 +5092,11 @@ var qrcode = function() {
       + '<input id="setMinWage" type="number" step="0.01" min="0" dir="ltr" placeholder="أقل مصنعية/جرام" value="' + (st.minWage || '') + '" style="padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px;text-align:left" />'
       + '</div>'
       + '<div style="font-weight:800;color:#2c3f4e;margin-bottom:6px">أعمدة الفاتورة — الشاشة والطباعة كل واحدة لوحدها</div>'
-      + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px">'
-      + '<div style="border:1px solid #e6e9ec;border-radius:10px;padding:8px"><div style="font-size:12.5px;font-weight:800;margin-bottom:4px">على الشاشة</div>' + invColChecks('scr', st.colsScreen) + '</div>'
-      + '<div style="border:1px solid #e6e9ec;border-radius:10px;padding:8px"><div style="font-size:12.5px;font-weight:800;margin-bottom:4px">في الطباعة</div>' + invColChecks('prt', st.colsPrint) + '</div>'
+      + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:6px">'
+      + '<div style="border:1px solid #e6e9ec;border-radius:10px;padding:8px"><div style="font-size:12.5px;font-weight:800;margin-bottom:4px">على الشاشة</div><div id="setScrCols"></div></div>'
+      + '<div style="border:1px solid #e6e9ec;border-radius:10px;padding:8px"><div style="font-size:12.5px;font-weight:800;margin-bottom:4px">في الطباعة</div><div id="setPrtCols"></div></div>'
       + '</div>'
+      + '<div style="font-size:11.5px;color:#6b7780;margin-bottom:14px">كل عمود ليه مفتاح لوحده — التغيير بيتطبق فورًا على شاشة البيع.</div>'
       + '<div style="font-weight:800;color:#2c3f4e;margin-bottom:6px">الشكل</div>'
       + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px" id="setLook">'
       + '<select id="setNav" style="padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px"><option value="sidebar"' + ((st.nav || 'sidebar') === 'sidebar' ? ' selected' : '') + '>قائمة جانبية</option><option value="top"' + (st.nav === 'top' ? ' selected' : '') + '>قائمة علوية</option></select>'
@@ -5077,6 +5108,19 @@ var qrcode = function() {
       + '</div>';
     document.body.appendChild(m);
     document.getElementById('setClose').onclick = function () { m.style.display = 'none'; };
+    refreshColSwitches(m);
+    m.addEventListener('click', function (ev) {
+      var b = ev.target && ev.target.closest ? ev.target.closest('[data-sw]') : null;
+      if (!b) return;
+      var on = b.getAttribute('data-on') === '1';
+      var next = !on;
+      b.setAttribute('data-on', next ? '1' : '0');
+      b.setAttribute('aria-pressed', next ? 'true' : 'false');
+      b.style.background = next ? '#229655' : '#c9d2da';
+      var knob = b.querySelector('span');
+      if (knob) knob.style.transform = 'translateX(' + (next ? '20px' : '0') + ')';
+      saveColSwitches(m);
+    });
     mfrLoadList();
     document.getElementById('mfrAdd').onclick = async function () {
       var nm = (document.getElementById('mfrName').value || '').trim();
@@ -5098,8 +5142,6 @@ var qrcode = function() {
       Array.prototype.forEach.call(m.querySelectorAll('[data-scan]'), function (el) { o.scan[el.getAttribute('data-scan')] = el.value; });
       o.wageDefault = document.getElementById('setWageDefault').value;
       o.minWage = document.getElementById('setMinWage').value;
-      o.colsScreen = Array.prototype.map.call(m.querySelectorAll('[data-scr]'), function (el) { return el.getAttribute('data-scr'); }).filter(function (k) { return m.querySelector('[data-scr="' + k + '"]').checked; });
-      o.colsPrint = Array.prototype.map.call(m.querySelectorAll('[data-prt]'), function (el) { return el.getAttribute('data-prt'); }).filter(function (k) { return m.querySelector('[data-prt="' + k + '"]').checked; });
       o.nav = document.getElementById('setNav').value;
       o.theme = document.getElementById('setTheme').value;
       settingsSet(o);
