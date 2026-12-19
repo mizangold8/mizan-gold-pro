@@ -4380,8 +4380,12 @@ var qrcode = function() {
         + '<td style="text-align:center" dir="ltr">' + (x.entry_date || '—') + '</td></tr>';
     }).join('') || '<tr><td colspan="7" style="padding:14px;text-align:center;color:#6b7780">مفيش أصناف مطابقة</td></tr>';
     var avail = rows.filter(function (x) { return x.status === 'available'; });
-    var w = avail.reduce(function (a, x) { return a + Number(x.weight_g || 0); }, 0);
-    document.getElementById('invTotals').innerHTML = 'الأصناف: ' + rows.length + ' — المتاح: ' + avail.length + ' قطعة بوزن <span dir="ltr" style="color:#229655">' + money(w) + '</span> جم';
+    var availG = avail.filter(function (x) { return (x.metal || 'gold') !== 'silver'; });
+    var availS = avail.filter(function (x) { return x.metal === 'silver'; });
+    var w = availG.reduce(function (a, x) { return a + Number(x.weight_g || 0); }, 0);
+    var ws = availS.reduce(function (a, x) { return a + Number(x.weight_g || 0); }, 0);
+    document.getElementById('invTotals').innerHTML = 'الأصناف: ' + rows.length + ' — المتاح: ' + avail.length + ' قطعة — ذهب <span dir="ltr" style="color:#229655">' + money(w) + '</span> جم'
+      + (availS.length ? ' — فضة <span dir="ltr" style="color:#2c3f4e">' + money(ws) + '</span> جم' : '');
   }
 
   function hookInventoryNav() {
@@ -4427,7 +4431,7 @@ var qrcode = function() {
     body.innerHTML = '<div style="grid-column:1/-1;padding:14px;text-align:center;color:#6b7780">جارٍ التحميل…</div>';
     var today = new Date().toISOString().slice(0, 10);
     var inv = await SB.from('invoices').select('total,due,invoice_date').limit(2000);
-    var items = await SB.from('inventory_items').select('weight_g,status').limit(2000);
+    var items = await SB.from('inventory_items').select('weight_g,status,metal').limit(2000);
     var tre = await SB.from('treasuries').select('balance').limit(200);
     if (inv.error || items.error || tre.error) {
       body.innerHTML = '<div style="grid-column:1/-1;color:#c82346">' + ((inv.error || items.error || tre.error).message) + '</div>';
@@ -4437,13 +4441,16 @@ var qrcode = function() {
     var todayCount = todayInv.length;
     var todayTotal = todayInv.reduce(function (a, x) { return a + Number(x.total || 0); }, 0);
     var avail = (items.data || []).filter(function (x) { return x.status === 'available'; });
-    var availW = avail.reduce(function (a, x) { return a + Number(x.weight_g || 0); }, 0);
+    var availGold = avail.filter(function (x) { return (x.metal || 'gold') !== 'silver'; });
+    var availSilver = avail.filter(function (x) { return x.metal === 'silver'; });
+    var availW = availGold.reduce(function (a, x) { return a + Number(x.weight_g || 0); }, 0);
+    var availS = availSilver.reduce(function (a, x) { return a + Number(x.weight_g || 0); }, 0);
     var cash = (tre.data || []).reduce(function (a, x) { return a + Number(x.balance || 0); }, 0);
     var due = (inv.data || []).reduce(function (a, x) { return a + Number(x.due || 0); }, 0);
     body.innerHTML =
       dashCard('مبيعات اليوم', money(todayTotal) + ' ج.م', todayCount + ' فاتورة النهاردة', '#229655') +
       dashCard('المستحق على العملاء', money(due) + ' ج.م', due > 0 ? 'مبالغ لنا عند العملاء' : (due < 0 ? 'مبالغ علينا للعملاء' : 'مفيش مستحقات'), due > 0 ? '#229655' : (due < 0 ? '#c82346' : '#1b262c')) +
-      dashCard('المخزون المتاح', money(availW) + ' جم', avail.length + ' قطعة متاحة', '#1b262c') +
+      dashCard('المخزون المتاح', money(availW) + ' جم ذهب', (availS > 0 ? money(availS) + ' جم فضة — ' : '') + avail.length + ' قطعة متاحة', '#1b262c') +
       dashCard('أرصدة الخزائن', money(cash) + ' ج.م', 'إجمالي النقدية في الخزائن', '#1b262c');
   }
 
