@@ -50,6 +50,17 @@ describe("شراء كسر - خصم النسبة من الإعدادات", () => 
   });
 });
 
+describe("localToday - تاريخ محلي YYYY-MM-DD", () => {
+  it("يرجع صيغة YYYY-MM-DD", () => {
+    assert.match(GM.localToday(), /^\d{4}-\d{2}-\d{2}$/);
+  });
+  it("يساوي تاريخ الجهاز المحلي", () => {
+    const d = new Date();
+    const exp = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+    assert.equal(GM.localToday(), exp);
+  });
+});
+
 describe("roundHalfUpDiv - تقريب نصف لأعلى بأعداد صحيحة", () => {
   it("5÷2 = 3 و 4÷2 = 2 و 3÷2 = 2", () => {
     assert.equal(GM.roundHalfUpDiv(5, 2), 3);
