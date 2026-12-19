@@ -3265,7 +3265,10 @@ var qrcode = function() {
     if (!sid) return { ok: false, why: "offline" };
     row.shop_id = sid;
     var r = await SB.from("inventory_items").insert(row).select("id").single();
-    if (r.error) return { ok: false, why: r.error.message };
+    if (r.error) {
+      try { if (window.Queue) window.Queue.push("inventory_items", row, r.error.message); } catch (eQ) {}
+      return { ok: false, why: r.error.message, queued: !!(window.Queue) };
+    }
     return { ok: true, id: r.data.id };
   }
 
@@ -3612,7 +3615,9 @@ var qrcode = function() {
         if (note) note.textContent = "آخر حفظ في القاعدة: " + savedName + " — رقم السجل " + shortId;
         dbLoad();
       } else if (res.why === "offline") {
-        toast("اتحفظ على الجهاز بس — الجلسة مش قادرة تحدد المحل. سجّل خروج وادخل تاني، ولو كرر كلّم مالك البرنامج.");
+        toast(res.queued
+          ? "اتحفظ على الجهاز واتحط في طابور الرفع — هيتحاول يترفع لوحده. السبب: " + res.why
+          : "اتحفظ على الجهاز بس — الجلسة مش قادرة تحدد المحل. سجّل خروج وادخل تاني، ولو كرر كلّم مالك البرنامج.");
       } else {
         toast("فشل الحفظ في القاعدة: " + res.why);
       }
@@ -3716,7 +3721,7 @@ var qrcode = function() {
     <div id="lgErr" style="display:none;background:#fdecef;color:#c82346;border:1px solid #f5c2cd;border-radius:10px;padding:9px 11px;font-size:13px;margin-bottom:12px;line-height:1.5"></div>
     <button id="lgBtn" type="button" style="width:100%;padding:14px;border:1px solid #d4a63a;border-radius:11px;background:linear-gradient(#e0b64a,#b8860b);color:#12181c;font-size:17px;font-weight:900;cursor:pointer;box-shadow:0 3px 0 #7a5a08, inset 0 1px 0 rgba(255,255,255,.5);transition:transform .06s ease, box-shadow .06s ease">دخول</button>
     <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px">
-      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-19 13:33</span>
+      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-19 13:44</span>
       <button id="lgHardRefresh" type="button" style="border:1px solid #3a4a55;background:#22303a;color:#c9d3d8;border-radius:9px;padding:7px 10px;font-size:12px;font-weight:800;cursor:pointer">تحديث النسخة</button>
     </div>
   </div>
@@ -4110,6 +4115,30 @@ var qrcode = function() {
   });
 
   (function(){
+    var BUILD = '2026-12-19 13:44';
+    async function hardRefresh(){
+      try { var rs = await navigator.serviceWorker.getRegistrations(); for (var i=0;i<rs.length;i++) await rs[i].unregister(); } catch(e){}
+      try { var ks = await caches.keys(); for (var j=0;j<ks.length;j++) await caches.delete(ks[j]); } catch(e){}
+      location.reload();
+    }
+    window.__hardRefresh = hardRefresh;
+    setTimeout(async function(){
+      try {
+        var r = await fetch('version.json?t=' + Date.now(), { cache: 'no-store' });
+        if (!r.ok) return;
+        var j = await r.json();
+        if (j && j.build && j.build !== BUILD) {
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.textContent = 'فيه تحديث جديد للبرنامج — اضغط للتحديث';
+          b.style.cssText = 'position:fixed;z-index:100001;bottom:14px;left:50%;transform:translateX(-50%);border:0;border-radius:10px;background:#b8860b;color:#12181c;font-weight:900;padding:11px 16px;font-size:13.5px;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.35)';
+          b.onclick = hardRefresh;
+          document.body.appendChild(b);
+        }
+      } catch (e) {}
+    }, 1500);
+  })();
+  (function(){
     var hb = document.getElementById('lgHardRefresh');
     if (hb) hb.onclick = async function(){
       try { var rs = await navigator.serviceWorker.getRegistrations(); for (var i=0;i<rs.length;i++) await rs[i].unregister(); } catch(e){}
@@ -4260,6 +4289,7 @@ var qrcode = function() {
   }
 
   async function boot(){
+    try { var tc = localStorage.getItem('goldshop_theme_v2'); if (tc) { window.THEME = tc; if (window.applyTheme) window.applyTheme(); } } catch (e0) {}
     try{
       var s=await sb.auth.getSession();
       if(s&&s.data&&s.data.session){ var ok=await afterLogin(); if(ok) return; }
@@ -4985,7 +5015,8 @@ var qrcode = function() {
     var allowed = (sh.data && sh.data.members_allowed) || 1;
     var r = await SB.from('profiles').select('id,full_name,username,role,is_active,permissions').eq('shop_id', APP.shopId).order('role');
     var rows = r.data || [];
-    document.getElementById('empLimit').innerHTML = 'الحسابات المستخدمة: <b dir="ltr">' + rows.length + '/' + allowed + '</b>' + (rows.length >= allowed ? ' — <span style="color:#c82346;font-weight:800">وصلت للحد الأقصى، اطلب زيادة من مالك البرنامج</span>' : '');
+    var empCount = rows.filter(function (u) { return u.role !== 'shop_owner' && u.role !== 'system_admin'; }).length;
+    document.getElementById('empLimit').innerHTML = 'حسابات الموظفين المستخدمة: <b dir="ltr">' + empCount + '/' + allowed + '</b>' + (empCount >= allowed ? ' — <span style="color:#c82346;font-weight:800">وصلت للحد الأقصى، اطلب زيادة من مالك البرنامج</span>' : '');
     document.getElementById('empList').innerHTML = '<div style="border:1px solid #e6e9ec;border-radius:10px;overflow-x:auto"><table style="width:100%;min-width:520px;border-collapse:collapse;font-size:12.5px;color:#1b262c">'
       + '<thead><tr>' + ['الاسم', 'اسم المستخدم', 'النوع', 'الحالة', ''].map(function (h) { return '<th style="background:#f4f2ec;color:#5a666d;padding:7px;font-size:11.5px">' + h + '</th>'; }).join('') + '</tr></thead><tbody>'
       + (rows.map(function (u) {
@@ -5020,7 +5051,7 @@ var qrcode = function() {
     });
     var addBtn = document.getElementById('empAdd');
     if (addBtn) {
-      if (rows.length >= allowed) { addBtn.disabled = true; addBtn.style.opacity = '.5'; addBtn.textContent = 'الحد الأقصى — اطلب زيادة من مالك البرنامج'; }
+      if (empCount >= allowed) { addBtn.disabled = true; addBtn.style.opacity = '.5'; addBtn.textContent = 'الحد الأقصى — اطلب زيادة من مالك البرنامج'; }
       else { addBtn.disabled = false; addBtn.style.opacity = '1'; addBtn.textContent = 'إضافة الموظف'; }
     }
   }
@@ -6798,8 +6829,9 @@ var qrcode = function() {
       o.nav = document.getElementById('setNav').value;
       o.theme = document.getElementById('setTheme').value;
       settingsSet(o);
+      var thSel = document.getElementById('setTheme');
       var thEl = m.querySelector('input[name="setThemeR"]:checked');
-      var thVal = thEl ? thEl.value : (window.THEME || 'dark');
+      var thVal = (thSel && thSel.value) ? thSel.value : (thEl ? thEl.value : (window.THEME || 'dark'));
       window.THEME = thVal;
       try { localStorage.setItem('goldshop_theme_v2', thVal); } catch (e) {}
       if (window.applyTheme) window.applyTheme();
@@ -9038,17 +9070,17 @@ var qrcode = function() {
     wrap.id = 'priceStrip';
     wrap.dir = 'rtl';
     wrap.style.cssText = 'flex:0 0 auto;display:flex;align-items:stretch;gap:0;padding:0;border-radius:10px;'
-      + 'background:linear-gradient(180deg,#f7ecd0,#efdfb4);color:#3a2f10;border:1px solid #d8c48a;white-space:nowrap;overflow:hidden';
-    wrap.innerHTML = '<div style="display:flex;flex-direction:column;justify-content:center;gap:1px;padding:5px 12px">'
-      + '<span style="font-size:10px;font-weight:700;color:#7a6531;letter-spacing:.2px">شراء 21</span>'
-      + '<b id="stripBuy21" dir="ltr" style="font-size:15px;font-weight:800;line-height:1.1;color:#2f2708">—</b></div>'
-      + '<div style="width:1px;background:#d8c48a;margin:6px 0"></div>'
-      + '<div style="display:flex;flex-direction:column;justify-content:center;gap:1px;padding:5px 12px">'
-      + '<span style="font-size:10px;font-weight:700;color:#7a6531;letter-spacing:.2px">بيع 21</span>'
-      + '<b id="stripSell21" dir="ltr" style="font-size:15px;font-weight:800;line-height:1.1;color:#2f2708">—</b></div>'
-      + '<span id="stripMeta" style="display:none;align-items:center;padding:0 8px;font-size:10px;font-weight:800;color:#7a6531"></span>'
-      + '<span id="stripState" style="display:none;align-items:center;padding:0 10px;font-size:11px;font-weight:800;color:#7a6531">لا يوجد سعر معتمد</span>'
-      + '<button id="priceAdoptBtn" type="button" style="border:0;border-inline-start:1px solid #d8c48a;background:#3a2f10;color:#f3e6c2;font-size:11.5px;font-weight:800;padding:0 12px;cursor:pointer">اعتماد السعر</button>';
+      + 'background:linear-gradient(180deg,#16211c,#0d1512);color:#d8e3dc;border:1px solid #2f4a3c;white-space:nowrap;overflow:hidden';
+    wrap.innerHTML = '<div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:5px 12px">'
+      + '<span style="font-size:10.5px;font-weight:900;color:#000;letter-spacing:.2px;text-align:center;background:#fff;border-radius:5px;padding:1px 6px">شراء 21</span>'
+      + '<b id="stripBuy21" dir="ltr" style="font-size:15px;font-weight:900;line-height:1.1;color:#39ff14;text-shadow:0 0 6px rgba(57,255,20,.55)">—</b></div>'
+      + '<div style="width:1px;background:#2f4a3c;margin:6px 0"></div>'
+      + '<div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:5px 12px">'
+      + '<span style="font-size:10.5px;font-weight:900;color:#000;letter-spacing:.2px;text-align:center;background:#fff;border-radius:5px;padding:1px 6px">بيع 21</span>'
+      + '<b id="stripSell21" dir="ltr" style="font-size:15px;font-weight:900;line-height:1.1;color:#39ff14;text-shadow:0 0 6px rgba(57,255,20,.55)">—</b></div>'
+      + '<span id="stripMeta" style="display:none;align-items:center;padding:0 8px;font-size:10px;font-weight:800;color:#cfe3d7"></span>'
+      + '<span id="stripState" style="display:none;align-items:center;padding:0 10px;font-size:11px;font-weight:800;color:#cfe3d7">لا يوجد سعر معتمد</span>'
+      + '<button id="priceAdoptBtn" type="button" style="border:0;border-inline-start:1px solid #2f4a3c;background:#0d1512;color:#f3e6c2;font-size:11.5px;font-weight:800;padding:0 12px;cursor:pointer">اعتماد السعر</button>';
     var logout = document.getElementById('logoutTop');
     if (logout && logout.parentNode === bar) bar.insertBefore(wrap, logout); else bar.appendChild(wrap);
     var btn = document.getElementById('priceAdoptBtn');
@@ -9480,6 +9512,73 @@ var qrcode = function() {
     mo.observe(document.documentElement, { childList: true, subtree: true });
   } catch(e){}
   setTimeout(function(){ strip(document); }, 900);
+})();
+</script>
+<script>
+/* ---------- طابور الرفع + مؤشر دائم في الشريط العلوي ---------- */
+(function(){
+  var KEY = 'goldshop_queue_v1';
+  var FLUSH_MS = 30000;
+  function load(){ try { return JSON.parse(localStorage.getItem(KEY) || '[]') || []; } catch(e){ return []; } }
+  function saveAll(a){ try { localStorage.setItem(KEY, JSON.stringify(a)); } catch(e){} }
+  var lastErr = '';
+  function paint(){
+    var el = document.getElementById('queueDot');
+    if (!el) return;
+    var q = load();
+    if (q.length === 0) {
+      el.textContent = '☁ متزامن';
+      el.style.background = '#12351f'; el.style.color = '#8ef0b0'; el.style.borderColor = '#1f7a45';
+      el.title = 'كل السجلات اترفعت على السحابة';
+    } else if (lastErr) {
+      el.textContent = '⚠ ' + q.length + ' مش اترفع';
+      el.style.background = '#3a1218'; el.style.color = '#ffc9cf'; el.style.borderColor = '#6a2630';
+      el.title = lastErr;
+    } else {
+      el.textContent = '⏳ ' + q.length + ' في انتظار الرفع';
+      el.style.background = '#3a2f10'; el.style.color = '#ffe9a8'; el.style.borderColor = '#7a5a08';
+      el.title = 'في انتظار الرفع على السحابة';
+    }
+  }
+  function mount(){
+    if (document.getElementById('queueDot')) return;
+    var bar = document.getElementById('groupBar');
+    if (!bar) return;
+    var el = document.createElement('span');
+    el.id = 'queueDot';
+    el.dir = 'rtl';
+    el.style.cssText = 'flex:0 0 auto;display:inline-flex;align-items:center;padding:6px 10px;border-radius:9px;border:1px solid #1f7a45;background:#12351f;color:#8ef0b0;font-size:11.5px;font-weight:900;white-space:nowrap;cursor:default';
+    var lo = document.getElementById('logoutTop');
+    if (lo && lo.parentNode === bar) bar.insertBefore(el, lo); else bar.appendChild(el);
+    paint();
+  }
+  async function flush(){
+    var q = load();
+    if (!q.length || !window.SB) { paint(); return; }
+    var left = [];
+    for (var i = 0; i < q.length; i++) {
+      var it = q[i];
+      try {
+        var r = await window.SB.from(it.table).insert(it.row).select('id').single();
+        if (r.error) { it.err = r.error.message; lastErr = r.error.message; left.push(it); }
+      } catch (e) { it.err = String(e && e.message || e); lastErr = it.err; left.push(it); }
+      saveAll(left.concat(q.slice(i + 1)));
+    }
+    saveAll(left);
+    if (!left.length) lastErr = '';
+    paint();
+  }
+  window.Queue = {
+    push: function(table, row, err){ var q = load(); q.push({ table: table, row: row, err: err || '', ts: Date.now() }); saveAll(q); lastErr = err || ''; paint(); setTimeout(flush, 800); },
+    flush: flush,
+    count: function(){ return load().length; },
+    lastError: function(){ return lastErr; }
+  };
+  document.addEventListener('DOMContentLoaded', function(){ mount(); setTimeout(flush, 2500); });
+  setInterval(function(){ mount(); flush(); }, FLUSH_MS);
+  window.addEventListener('online', flush);
+  window.addEventListener('focus', flush);
+  document.addEventListener('app:ready', function(){ mount(); flush(); });
 })();
 </script>
 <script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}</script>
