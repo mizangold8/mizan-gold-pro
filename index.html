@@ -6635,7 +6635,7 @@ var qrcode = function() {
       if (sdVal !== null && sdVal > 100) sdVal = 100;
       if (sdVal === null) { delete o.scrapDiscount; } else { o.scrapDiscount = sdVal; }
       window.SHOP_SCRAP_DISCOUNT = sdVal;
-      if (window.APP && APP.shopId) { SB.from('shops').update({ scrap_discount: sdVal }).then(function () {}); }
+      if (window.APP && APP.shopId) { SB.from('shops').update({ scrap_discount: sdVal }).eq('id', APP.shopId).then(function () {}); }
       o.minWage = document.getElementById('setMinWage').value;
       o.colsScreen = Array.prototype.map.call(m.querySelectorAll('[data-scr]'), function (el) { return el.getAttribute('data-scr'); }).filter(function (k) { var el = m.querySelector('[data-scr="' + k + '"]'); return el && el.checked; });
       o.colsPrint = Array.prototype.map.call(m.querySelectorAll('[data-prt]'), function (el) { return el.getAttribute('data-prt'); }).filter(function (k) { var el = m.querySelector('[data-prt="' + k + '"]'); return el && el.checked; });
@@ -6647,13 +6647,13 @@ var qrcode = function() {
       window.THEME = thVal;
       try { localStorage.setItem('goldshop_theme_v2', thVal); } catch (e) {}
       if (window.applyTheme) window.applyTheme();
-      if (window.APP && APP.shopId) { SB.from('shops').update({ theme: thVal }).then(function () {}); }
+      if (window.APP && APP.shopId) { SB.from('shops').update({ theme: thVal }).eq('id', APP.shopId).then(function () {}); }
       var actEl = m.querySelector('input[name="setActR"]:checked');
       var actVal = actEl ? actEl.value : (window.ACT || 'both');
       window.ACT = actVal;
       try { localStorage.setItem('goldshop_activity_v1', actVal); } catch (e) {}
       if (window.APP && APP.shopId) {
-        SB.from('shops').update({ activity: actVal }).then(function (rs) {
+        SB.from('shops').update({ activity: actVal }).eq('id', APP.shopId).then(function (rs) {
           if (window.applyActivityUI) window.applyActivityUI();
           if (rs && rs.error) { if (window.toast) window.toast('اتحفظ محليًا بس مش على المحل: ' + rs.error.message); }
         });
