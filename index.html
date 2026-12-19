@@ -4168,6 +4168,10 @@ var qrcode = function() {
       } catch (eP) { window.__postErr = (eP && eP.message ? eP.message : String(eP)); }
       saleMsg('اتحفظت الفاتورة ' + inv.data.number + ' — الإجمالي ' + money(total) + ' ج.م' + (paid > 0 ? ' — مدفوع ' + money(paid) : ' — غير مدفوع') + (window.__postErr ? ' — القيد فشل: ' + window.__postErr : ''), !window.__postErr);
       window.__postErr = null;
+      if (window.__rvConvert) {
+        try { await SB.from('reservations').update({ status: 'done' }).eq('id', window.__rvConvert); } catch (eRv) {}
+        window.__rvConvert = null;
+      }
       salePrint(inv.data.number, name, phone, total);
       sale.items = [];
       saleRender();
@@ -5472,10 +5476,27 @@ var qrcode = function() {
           + '<td style="padding:6px 5px;text-align:center;border-bottom:1px solid #f0f2f4" dir="ltr">' + (x.reserved_until || '—') + '</td>'
           + '<td style="padding:6px 5px;text-align:center;border-bottom:1px solid #f0f2f4;font-weight:800;color:' + (cols[x.status] || '#1b262c') + '">' + (labels[x.status] || x.status) + '</td>'
           + '<td style="padding:6px 5px;text-align:center;border-bottom:1px solid #f0f2f4">'
-          + (x.status === 'active' ? '<button data-rvdone="' + x.id + '" type="button" style="border:1px solid #bfe6ce;background:#e9f7ef;color:#1e7d4a;border-radius:7px;padding:4px 7px;font-size:11.5px;font-weight:700;cursor:pointer">تم</button> <button data-rvcancel="' + x.id + '" type="button" style="border:1px solid #f5c2cd;background:#fdecef;color:#c82346;border-radius:7px;padding:4px 7px;font-size:11.5px;font-weight:700;cursor:pointer">إلغاء</button>' : '')
+          + (x.status === 'active' ? '<button data-rvinv="' + x.id + '" type="button" style="border:1px solid #cfd8e3;background:#eef3f9;color:#2c3f4e;border-radius:7px;padding:4px 7px;font-size:11.5px;font-weight:800;cursor:pointer">فاتورة</button> <button data-rvdone="' + x.id + '" type="button" style="border:1px solid #bfe6ce;background:#e9f7ef;color:#1e7d4a;border-radius:7px;padding:4px 7px;font-size:11.5px;font-weight:700;cursor:pointer">تم</button> <button data-rvcancel="' + x.id + '" type="button" style="border:1px solid #f5c2cd;background:#fdecef;color:#c82346;border-radius:7px;padding:4px 7px;font-size:11.5px;font-weight:700;cursor:pointer">إلغاء</button>' : '')
           + '</td></tr>';
       }).join('') || '<tr><td colspan="7" style="padding:12px;text-align:center;color:#6b7780">مفيش حجوزات</td></tr>')
       + '</tbody></table></div>';
+    Array.prototype.forEach.call(document.querySelectorAll('[data-rvinv]'), function (b) {
+      b.onclick = async function () {
+        var id = b.getAttribute('data-rvinv');
+        var row = rvCache.rows.filter(function (x) { return x.id === id; })[0];
+        if (!row || !row.item_id) { rvMsg('الحجز ده مش مربوط بقطعة في المخزن.', false); return; }
+        var rc = document.getElementById('rvClose'); if (rc) rc.click();
+        await saleOpen();
+        var it = await SB.from('inventory_items').select('id,name,karat,metal,weight_g,cover_mils,making_per_g,min_making_per_g,wage_per_g,diamonds_value,barcode,status,buy_price_at_entry').eq('id', row.item_id).maybeSingle();
+        if (it.error || !it.data) { saleMsg('تعذر تحميل القطعة المحجوزة: ' + (it.error ? it.error.message : 'مش موجودة'), false); return; }
+        sale.stock.push(it.data);
+        saleAddById(it.data.id);
+        var cn = document.getElementById('saleCName'); if (cn) cn.value = row.customer_name || '';
+        var cp = document.getElementById('saleCPhone'); if (cp) cp.value = row.customer_phone || '';
+        window.__rvConvert = row.id;
+        if (Number(row.deposit || 0) > 0) saleMsg('الحجز عليه عربون ' + money(row.deposit) + ' ج.م — احسبه في المدفوع.', true);
+      };
+    });
     Array.prototype.forEach.call(document.querySelectorAll('[data-rvdone]'), function (b) {
       b.onclick = async function () { await SB.from('reservations').update({ status: 'done' }).eq('id', b.getAttribute('data-rvdone')); rvMsg('اتقفل الحجز كـ«تم». القطعة لسه محجوزة لحد ما تتباع من شاشة المبيعات.', true); await rvLoad(); };
     });
