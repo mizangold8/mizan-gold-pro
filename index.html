@@ -3746,6 +3746,7 @@ var qrcode = function() {
     if (sg && !sg.dataset.setHooked) { sg.dataset.setHooked = '1'; sg.addEventListener('click', function(e){ e.preventDefault(); settingsModal().style.display='flex'; }); }
     addTradersEntry();
     addSilverEntry();
+    addFsEntries();
     hookAllNav();
     document.dispatchEvent(new CustomEvent('app:ready',{detail:{shop:APP.shop,profile:APP.profile}}));
     return true;
@@ -4792,6 +4793,213 @@ var qrcode = function() {
     b.textContent = 'التجار';
     b.onclick = trdOpen;
     nav.insertBefore(b, nav.firstChild);
+  }
+
+  /* ---------- البحث الحر + تصدير Excel ---------- */
+  function fsModal() {
+    var m = document.getElementById('fsModal');
+    if (m) return m;
+    m = document.createElement('div');
+    m.id = 'fsModal';
+    m.dir = 'rtl';
+    m.style.cssText = 'position:fixed;inset:0;z-index:99997;background:rgba(20,28,33,.55);display:none;align-items:flex-start;justify-content:center;padding:12px;overflow:auto;box-sizing:border-box';
+    m.innerHTML = '<div style="background:#fff;border-radius:14px;width:100%;max-width:720px;padding:16px;box-sizing:border-box;box-shadow:0 18px 50px rgba(0,0,0,.35)">'
+      + '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">'
+      + '<div style="font-size:18px;font-weight:800;color:#1b262c">البحث الحر</div>'
+      + '<button id="fsClose" type="button" style="border:0;background:#f0f2f4;border-radius:8px;padding:8px 12px;font-weight:700;cursor:pointer">إغلاق</button></div>'
+      + '<input id="fsQuery" placeholder="اكتب اسم عميل، تليفون، رقم فاتورة، اسم صنف، باركود، أو اسم تاجر" style="width:100%;box-sizing:border-box;padding:11px;border:1px solid #d8dde2;border-radius:10px;font-size:15px" />'
+      + '<div id="fsHint" style="margin-top:8px;font-size:12.5px;color:#6b7780">اكتب حرفين على الأقل — البحث بيشتغل في كل الشاشات مرة واحدة.</div>'
+      + '<div id="fsResults" style="margin-top:10px"></div>'
+      + '</div>';
+    document.body.appendChild(m);
+    document.getElementById('fsClose').onclick = function () { m.style.display = 'none'; };
+    var q = document.getElementById('fsQuery');
+    var tmr = null;
+    q.oninput = function () { clearTimeout(tmr); tmr = setTimeout(function () { fsRun(q.value); }, 320); };
+    return m;
+  }
+
+  function fsSection(title, rowsHtml, openLabel, openFn) {
+    if (!rowsHtml) return '';
+    return '<div style="border:1px solid #e6e9ec;border-radius:10px;margin-bottom:10px;overflow:hidden">'
+      + '<div style="display:flex;align-items:center;justify-content:space-between;background:#f6f7f8;padding:8px 10px">'
+      + '<b style="font-size:13px;color:#1b262c">' + title + '</b>'
+      + (openLabel ? '<button type="button" data-open="' + openLabel + '" style="border:0;background:none;color:#229655;font-weight:800;font-size:12px;cursor:pointer">افتح الشاشة</button>' : '')
+      + '</div><div>' + rowsHtml + '</div></div>';
+  }
+
+  function fsRow(cells) {
+    return '<div style="display:flex;flex-wrap:wrap;gap:8px;padding:8px 10px;border-top:1px solid #f0f2f4;font-size:13px;color:#26333a">'
+      + cells.map(function (c) { return '<span>' + c + '</span>'; }).join('') + '</div>';
+  }
+
+  async function fsRun(raw) {
+    var q = String(raw || '').trim();
+    var box = document.getElementById('fsResults');
+    var hint = document.getElementById('fsHint');
+    if (q.length < 2) { box.innerHTML = ''; hint.style.display = 'block'; return; }
+    hint.style.display = 'none';
+    box.innerHTML = '<div style="padding:12px;color:#6b7780;font-size:13px">جارٍ البحث…</div>';
+    var like = '%' + q + '%';
+    var out = [];
+    try {
+      var cu = await SB.from('customers').select('id,name,phone').or('name.ilike.' + like + ',phone.ilike.' + like).limit(8);
+      var iv = await SB.from('invoices').select('id,number,invoice_date,total,due,status').ilike('number', like).limit(8);
+      var it = await SB.from('inventory_items').select('id,name,karat,metal,weight_g,status,barcode').or('name.ilike.' + like + ',barcode.ilike.' + like).limit(8);
+      var tr = await SB.from('traders').select('id,name').ilike('name', like).limit(8);
+      var html = '';
+      html += fsSection('العملاء', (cu.data || []).map(function (x) {
+        return fsRow(['<b>' + (x.name || '—') + '</b>', '<span dir="ltr">' + (x.phone || '') + '</span>']);
+      }).join(''), 'cust', null);
+      html += fsSection('الفواتير', (iv.data || []).map(function (x) {
+        return fsRow(['<b dir="ltr">' + (x.number || '') + '</b>', (x.invoice_date || ''), 'إجمالي <b dir="ltr">' + money(x.total) + '</b>', 'متبقي <b dir="ltr">' + money(x.due) + '</b>']);
+      }).join(''), 'inv', null);
+      html += fsSection('الأصناف', (it.data || []).map(function (x) {
+        return fsRow(['<b>' + (x.name || '—') + '</b>', (x.metal === 'silver' ? 'فضة ' : '') + (x.karat || ''), '<span dir="ltr">' + money(x.weight_g) + '</span> جم', (x.status || ''), (x.barcode ? '<span dir="ltr">' + x.barcode + '</span>' : '')]);
+      }).join(''), 'stock', null);
+      html += fsSection('التجار والمسواقجي', (tr.data || []).map(function (x) {
+        return fsRow(['<b>' + (x.name || '—') + '</b>']);
+      }).join(''), 'traders', null);
+      var total = (cu.data || []).length + (iv.data || []).length + (it.data || []).length + (tr.data || []).length;
+      box.innerHTML = total ? html : '<div style="padding:14px;text-align:center;color:#6b7780;font-size:13px">مفيش نتائج لـ «' + esc(q) + '» في العملاء ولا الفواتير ولا الأصناف ولا التجار.</div>';
+      Array.prototype.forEach.call(box.querySelectorAll('[data-open]'), function (b) {
+        b.onclick = function () {
+          var which = b.getAttribute('data-open');
+          var map = { cust: 'العملاء', inv: 'التقارير', stock: 'الأصناف والمخزن', traders: 'التجار' };
+          var label = map[which];
+          var el = Array.prototype.filter.call(document.querySelectorAll('.nav-item'), function (a) { return a.textContent.trim() === label; })[0];
+          if (el) { document.getElementById('fsModal').style.display = 'none'; el.click(); }
+        };
+      });
+    } catch (e) {
+      box.innerHTML = '<div style="padding:12px;color:#c82346;font-size:13px">تعذر البحث: ' + (e && e.message ? e.message : e) + '</div>';
+    }
+  }
+
+  function fsOpen() {
+    fsModal().style.display = 'flex';
+    setTimeout(function () { var q = document.getElementById('fsQuery'); if (q) q.focus(); }, 200);
+  }
+
+  /* ---- تصدير Excel محمي بباسورد المالك ---- */
+  var EXPORTS = {
+    stock: { label: 'الأصناف والمخزن', table: 'inventory_items', order: 'created_at', cols: ['name', 'karat', 'metal', 'weight_g', 'making_per_g', 'wage_per_g', 'status', 'barcode', 'entry_date'] },
+    invoices: { label: 'الفواتير', table: 'invoices', order: 'created_at', cols: ['number', 'invoice_date', 'total', 'paid', 'due', 'status'] },
+    customers: { label: 'العملاء', table: 'customers', order: 'created_at', cols: ['name', 'phone', 'created_at'] },
+    traders: { label: 'التجار والمسواقجي', table: 'traders', order: 'created_at', cols: [] },
+    silver: { label: 'أسعار الفضة', table: 'gold_prices', order: 'created_at', cols: ['karat', 'sell_price', 'buy_price', 'approved', 'created_at'], filter: { metal: 'silver' } },
+    gold: { label: 'أسعار الذهب المعتمدة', table: 'gold_prices', order: 'created_at', cols: ['karat', 'sell_price', 'buy_price', 'source', 'approved', 'created_at'], filter: { metal: 'gold' } }
+  };
+
+  function exModal() {
+    var m = document.getElementById('exModal');
+    if (m) return m;
+    m = document.createElement('div');
+    m.id = 'exModal';
+    m.dir = 'rtl';
+    m.style.cssText = 'position:fixed;inset:0;z-index:99997;background:rgba(20,28,33,.55);display:none;align-items:flex-start;justify-content:center;padding:12px;overflow:auto;box-sizing:border-box';
+    var opts = Object.keys(EXPORTS).map(function (k) { return '<option value="' + k + '">' + EXPORTS[k].label + '</option>'; }).join('');
+    m.innerHTML = '<div style="background:#fff;border-radius:14px;width:100%;max-width:520px;padding:16px;box-sizing:border-box;box-shadow:0 18px 50px rgba(0,0,0,.35)">'
+      + '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">'
+      + '<div style="font-size:18px;font-weight:800;color:#1b262c">تصدير Excel</div>'
+      + '<button id="exClose" type="button" style="border:0;background:#f0f2f4;border-radius:8px;padding:8px 12px;font-weight:700;cursor:pointer">إغلاق</button></div>'
+      + '<label style="font-size:13px;color:#4a575f;font-weight:700">البيانات</label>'
+      + '<select id="exWhat" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px;margin:4px 0 10px">' + opts + '</select>'
+      + '<label style="font-size:13px;color:#4a575f;font-weight:700">باسورد مالك البرنامج</label>'
+      + '<input id="exPass" type="password" dir="ltr" autocomplete="current-password" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px;margin:4px 0 10px" />'
+      + '<div id="exMsg" style="display:none;border-radius:9px;padding:9px 11px;font-size:13px;margin-bottom:10px"></div>'
+      + '<button id="exGo" type="button" style="width:100%;padding:12px;border:0;border-radius:10px;background:#229655;color:#fff;font-weight:800;cursor:pointer">تصدير الملف</button>'
+      + '<div style="margin-top:8px;font-size:12px;color:#6b7780">التصدير محمي بباسورد المالك. الملف بيتنزل CSV بترميز UTF-8 يفتح في Excel بالعربي من غير مشاكل.</div>'
+      + '</div>';
+    document.body.appendChild(m);
+    document.getElementById('exClose').onclick = function () { m.style.display = 'none'; };
+    document.getElementById('exGo').onclick = exRun;
+    return m;
+  }
+
+  function exMsg(t, ok) {
+    var el = document.getElementById('exMsg');
+    el.style.display = 'block';
+    el.textContent = t;
+    el.style.background = ok ? '#e9f7ef' : '#fdecef';
+    el.style.color = ok ? '#1e7d4a' : '#c82346';
+    el.style.border = '1px solid ' + (ok ? '#bfe6ce' : '#f5c2cd');
+  }
+
+  function csvCell(v) {
+    if (v === null || v === undefined) return '';
+    var s = String(v);
+    if (/[",\n;]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
+    return s;
+  }
+
+  function downloadCsv(name, cols, rows) {
+    var head = cols.join(',');
+    var body = rows.map(function (r) { return cols.map(function (c) { return csvCell(r[c]); }).join(','); }).join('\r\n');
+    var blob = new Blob(['\ufeff' + head + '\r\n' + body], { type: 'text/csv;charset=utf-8;' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+  }
+
+  async function exRun() {
+    var what = document.getElementById('exWhat').value;
+    var pw = (document.getElementById('exPass').value || '').trim();
+    var cfg = EXPORTS[what];
+    if (!pw) { exMsg('اكتب باسورد المالك الأول.', false); return; }
+    var btn = document.getElementById('exGo');
+    btn.disabled = true; btn.textContent = 'جارٍ التحقق…';
+    try {
+      var v = await SB.rpc('verify_my_password', { p_password: pw });
+      if (v.error || v.data !== true) {
+        exMsg('الباسورد غلط — التصدير متوقف.', false);
+        btn.disabled = false; btn.textContent = 'تصدير الملف';
+        return;
+      }
+      btn.textContent = 'جارٍ تجهيز الملف…';
+      var q = SB.from(cfg.table).select('*').order(cfg.order, { ascending: false }).limit(5000);
+      if (cfg.filter) Object.keys(cfg.filter).forEach(function (k) { q = q.eq(k, cfg.filter[k]); });
+      var r = await q;
+      if (r.error) { exMsg('فشل قراءة البيانات: ' + r.error.message, false); btn.disabled = false; btn.textContent = 'تصدير الملف'; return; }
+      var data = r.data || [];
+      if (!data.length) { exMsg('مفيش بيانات في القسم ده عشان تتصدر.', false); btn.disabled = false; btn.textContent = 'تصدير الملف'; return; }
+      var cols = (cfg.cols && cfg.cols.length) ? cfg.cols : Object.keys(data[0]).filter(function (k) { return k !== 'id' && k !== 'shop_id'; });
+      var stamp = new Date().toISOString().slice(0, 10);
+      downloadCsv('gold-shop-' + what + '-' + stamp + '.csv', cols, data);
+      exMsg('تم التصدير: ' + data.length + ' سطر — ' + cfg.label + '.', true);
+      document.getElementById('exPass').value = '';
+    } catch (e) {
+      exMsg('تعذر التصدير: ' + (e && e.message ? e.message : e), false);
+    }
+    btn.disabled = false; btn.textContent = 'تصدير الملف';
+  }
+
+  function addFsEntries() {
+    var nav = document.querySelector('.sidebar nav') || document.querySelector('nav');
+    if (!nav) return;
+    if (!document.getElementById('fsNavBtn')) {
+      var b = document.createElement('button');
+      b.id = 'fsNavBtn'; b.type = 'button'; b.className = 'nav-item'; b.textContent = 'البحث الحر';
+      b.onclick = fsOpen;
+      nav.insertBefore(b, nav.firstChild);
+    }
+    if (!document.getElementById('exNavBtn')) {
+      var e = document.createElement('button');
+      e.id = 'exNavBtn'; e.type = 'button'; e.className = 'nav-item'; e.textContent = 'تصدير Excel';
+      e.onclick = function () { exModal().style.display = 'flex'; };
+      nav.insertBefore(e, nav.firstChild);
+    }
+    if (!document.getElementById('fsFab')) {
+      var f = document.createElement('button');
+      f.id = 'fsFab'; f.type = 'button'; f.setAttribute('aria-label', 'البحث الحر');
+      f.textContent = 'بحث';
+      f.style.cssText = 'position:fixed;left:14px;bottom:14px;z-index:99999;border:0;border-radius:22px;padding:11px 16px;background:#1b262c;color:#fff;font-weight:800;font-size:13px;box-shadow:0 8px 22px rgba(0,0,0,.3);cursor:pointer';
+      f.onclick = fsOpen;
+      document.body.appendChild(f);
+    }
   }
 
   /* ---------- الفضة ---------- */
