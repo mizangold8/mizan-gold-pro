@@ -3077,7 +3077,7 @@ var qrcode = function() {
       el.className = p[1] > 0 ? "money-in" : "money-zero";
     });
     calcEls.minVal.textContent = fmt(t.minMaking);
-    $("totalWeight").textContent = t.totalW.toFixed(3);
+    $("totalWeight").textContent = fmt2(t.totalW);
     $("dmTotal").textContent = fmt(t.dmValue);
     calcEls.wagesVal.textContent = fmt(t.wages);
     calcEls.wagesVal.className = t.wages > 0 ? "money-out" : "money-zero";
@@ -3900,6 +3900,7 @@ var qrcode = function() {
   var sale = { items: [], stock: [], customer: { name: '', phone: '' } };
 
   function money(n) { return (Math.round((Number(n) || 0) * 100) / 100).toFixed(2); }
+  function fmt2(n) { return (Math.round((Number(n) || 0) * 100) / 100).toFixed(2); }
 
   function salePrices() {
     try { var raw = localStorage.getItem('goldshop_prices_v1'); if (!raw) return null; var o = JSON.parse(raw); return o && o.prices ? o.prices : null; } catch (e) { return null; }
@@ -3973,7 +3974,7 @@ var qrcode = function() {
     sale.stock = r.data || [];
     var sel = document.getElementById('saleStockSel');
     sel.innerHTML = sale.stock.map(function (x) {
-      return '<option value="' + x.id + '">' + (x.name || 'بدون اسم') + ' — ' + (x.metal === 'silver' ? 'فضة ' : '') + (x.karat || '?') + ' — ' + x.weight_g + ' جم' + (x.barcode ? ' — ' + x.barcode : '') + '</option>';
+      return '<option value="' + x.id + '">' + (x.name || 'بدون اسم') + ' — ' + (x.metal === 'silver' ? 'فضة ' : '') + (x.karat || '?') + ' — ' + fmt2(x.weight_g) + ' جم' + (x.barcode ? ' — ' + x.barcode : '') + '</option>';
     }).join('') || '<option value="">مفيش أصناف متاحة</option>';
     if (!salePrices()) saleMsg('اعتمد سعر الذهب الأول من شاشة إدخال الصنف قبل البيع.', false);
     var tr = await SB.from('treasuries').select('id,name,balance').eq('use_in_sales', true).order('created_at');
@@ -5327,7 +5328,7 @@ var qrcode = function() {
     if (!name) { rvMsg('اسم العميل إلزامي.', false); return; }
     if (phone.length < 8) { rvMsg('رقم التليفون إلزامي وصحيح.', false); return; }
     var it = rvCache.items.filter(function (x) { return x.id === itemId; })[0];
-    var label = it ? ((it.name || '—') + ' — ' + (it.metal === 'silver' ? 'فضة ' : '') + (it.karat || '') + ' — ' + it.weight_g + ' جم') : '';
+    var label = it ? ((it.name || '—') + ' — ' + (it.metal === 'silver' ? 'فضة ' : '') + (it.karat || '') + ' — ' + fmt2(it.weight_g) + ' جم') : '';
     var ins = await SB.from('reservations').insert({ shop_id: APP.shopId, item_id: itemId, item_label: label, customer_name: name, customer_phone: phone, deposit: dep, reserved_until: until, note: note, status: 'active' });
     if (ins.error) { rvMsg('فشل الحجز: ' + ins.error.message, false); return; }
     var up = await SB.from('inventory_items').update({ status: 'reserved' }).eq('id', itemId);
@@ -5522,7 +5523,7 @@ var qrcode = function() {
     var on = document.getElementById('dmDate').value || new Date().toISOString().slice(0, 10);
     if (!itemId) { dmMsg('اختار القطعة.', false); return; }
     var it = await SB.from('inventory_items').select('id,name,karat,weight_g').eq('id', itemId).maybeSingle();
-    var label = it.data ? ((it.data.name || '—') + ' — ' + (it.data.karat || '') + ' — ' + it.data.weight_g + ' جم') : '';
+    var label = it.data ? ((it.data.name || '—') + ' — ' + (it.data.karat || '') + ' — ' + fmt2(it.data.weight_g) + ' جم') : '';
     var ins = await SB.from('damages').insert({ shop_id: APP.shopId, item_id: itemId, label: label, karat: it.data ? it.data.karat : null, weight_g: it.data ? it.data.weight_g : 0, cost_value: val, reason: reason, happened_on: on });
     if (ins.error) { dmMsg('فشل: ' + ins.error.message, false); return; }
     var up = await SB.from('inventory_items').update({ status: 'damaged' }).eq('id', itemId);
