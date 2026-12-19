@@ -4758,18 +4758,23 @@ var qrcode = function() {
     m.id = 'silverModal';
     m.dir = 'rtl';
     m.style.cssText = 'position:fixed;inset:0;z-index:99996;background:rgba(20,28,33,.55);display:none;align-items:flex-start;justify-content:center;padding:12px;overflow:auto;box-sizing:border-box';
+    var IN = 'width:100%;box-sizing:border-box;padding:9px 4px;border:1px solid #d8dde2;border-radius:8px;font-size:15px;text-align:center;color:#1b262c;background:#fff';
     var rows = SILVER.map(function (k) {
-      return '<tr style="border-top:1px solid #eef0f2"><td style="padding:8px;text-align:right;font-weight:700">' + k + '</td>'
-        + '<td style="text-align:center"><input id="svSell' + k + '" type="number" step="0.01" min="0" dir="ltr" style="width:100%;box-sizing:border-box;padding:8px;border:1px solid #d8dde2;border-radius:8px;font-size:14px;text-align:left" /></td>'
-        + '<td style="text-align:center"><input id="svBuy' + k + '" type="number" step="0.01" min="0" dir="ltr" style="width:100%;box-sizing:border-box;padding:8px;border:1px solid #d8dde2;border-radius:8px;font-size:14px;text-align:left" /></td></tr>';
+      return '<tr style="border-top:1px solid #eef0f2"><td style="padding:6px 4px;text-align:center;font-weight:800;color:#1b262c;font-size:14px">' + k + '</td>'
+        + '<td style="padding:6px 4px;text-align:center"><input id="svSell' + k + '" type="number" inputmode="decimal" step="0.01" min="0" dir="ltr" style="' + IN + '" /></td>'
+        + '<td style="padding:6px 4px;text-align:center"><input id="svBuy' + k + '" type="number" inputmode="decimal" step="0.01" min="0" dir="ltr" style="' + IN + '" /></td></tr>';
     }).join('');
     m.innerHTML = '<div style="background:#fff;border-radius:14px;width:100%;max-width:560px;padding:16px;box-sizing:border-box;box-shadow:0 18px 50px rgba(0,0,0,.35">'
       + '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">'
       + '<div style="font-size:18px;font-weight:800;color:#1b262c">أسعار الفضة</div>'
       + '<button id="svClose" type="button" style="border:0;background:#f0f2f4;border-radius:8px;padding:8px 12px;font-weight:700;cursor:pointer">إغلاق</button></div>'
       + '<div id="svMsg" style="display:none;border-radius:9px;padding:9px 11px;font-size:13px;margin-bottom:10px"></div>'
-      + '<div class="tbl-scroll" style="border:1px solid #e6e9ec;border-radius:10px"><table style="min-width:380px;width:100%;border-collapse:collapse;font-size:13.5px">'
-      + '<thead><tr style="background:#fafafb;color:#5a666d"><th style="padding:8px;text-align:right">العيار</th><th>سعر البيع/جرام</th><th>سعر الشراء/جرام</th></tr></thead><tbody>' + rows + '</tbody></table></div>'
+      + '<div style="border:1px solid #e6e9ec;border-radius:10px;overflow:hidden"><table style="width:100%;border-collapse:collapse;font-size:13px;table-layout:fixed">'
+      + '<thead><tr>'
+      + '<th style="background:#f2f4f6;color:#5a666d;padding:8px 4px;font-size:12px;text-align:center;width:22%;border-bottom:1px solid #e6e9ec">العيار</th>'
+      + '<th style="background:#f2f4f6;color:#5a666d;padding:8px 4px;font-size:12px;text-align:center;width:39%;border-bottom:1px solid #e6e9ec">سعر البيع/جرام</th>'
+      + '<th style="background:#f2f4f6;color:#5a666d;padding:8px 4px;font-size:12px;text-align:center;width:39%;border-bottom:1px solid #e6e9ec">سعر الشراء/جرام</th>'
+      + '</tr></thead><tbody>' + rows + '</tbody></table></div>'
       + '<button id="svSave" type="button" style="margin-top:12px;width:100%;padding:12px;border:0;border-radius:10px;background:#229655;color:#fff;font-weight:800;cursor:pointer">حفظ أسعار الفضة</button>'
       + '<div style="margin-top:8px;font-size:12px;color:#6b7780">الأسعار دي بتتحفظ في القاعدة كسعر معتمد للفضة، وأي بند فاتورة هياخد لقطة منها وقت البيع.</div>'
       + '</div>';
