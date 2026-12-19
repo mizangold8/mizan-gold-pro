@@ -3753,6 +3753,7 @@ var qrcode = function() {
     addRvEntry();
     addRpEntry();
     addDmEntry();
+    addHrEntry();
     hookAllNav();
     document.dispatchEvent(new CustomEvent('app:ready',{detail:{shop:APP.shop,profile:APP.profile}}));
     return true;
@@ -5478,6 +5479,167 @@ var qrcode = function() {
     var b = document.createElement('button');
     b.id = 'dmNavBtn'; b.dataset.hooked = '1'; b.type = 'button'; b.className = 'nav-item'; b.textContent = 'الهوالك';
     b.onclick = dmOpen;
+    nav.insertBefore(b, nav.firstChild);
+  }
+
+  /* ---------- الموارد البشرية ---------- */
+  var hrCache = { emps: [], month: null };
+
+  function hrModal() {
+    var m = document.getElementById('hrModal');
+    if (m) return m;
+    m = document.createElement('div');
+    m.id = 'hrModal'; m.dir = 'rtl';
+    m.style.cssText = 'position:fixed;inset:0;z-index:99996;background:rgba(20,28,33,.55);display:none;align-items:flex-start;justify-content:center;padding:12px;overflow:auto;box-sizing:border-box';
+    m.innerHTML = '<div style="background:#fff;border-radius:14px;width:100%;max-width:860px;padding:16px;box-sizing:border-box;box-shadow:0 18px 50px rgba(0,0,0,.35)">'
+      + '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">'
+      + '<div style="font-size:18px;font-weight:800;color:#1b262c">الموارد البشرية</div>'
+      + '<button id="hrClose" type="button" style="border:0;background:#f0f2f4;border-radius:8px;padding:8px 12px;font-weight:700;cursor:pointer">إغلاق</button></div>'
+      + '<div id="hrMsg" style="display:none;border-radius:9px;padding:9px 11px;font-size:13px;margin-bottom:10px"></div>'
+      + '<div id="hrList"></div>'
+      + '<div style="border-top:1px solid #e6e9ec;margin:12px 0 8px"></div>'
+      + '<div style="font-weight:800;color:#2c3f4e;font-size:13.5px;margin-bottom:6px">موظف جديد</div>'
+      + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px">'
+      + '<input id="hrName" placeholder="الاسم" style="padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px" />'
+      + '<input id="hrPhone" type="tel" dir="ltr" placeholder="التليفون" style="padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px;text-align:left" />'
+      + '<input id="hrRole" placeholder="الوظيفة" style="padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px" />'
+      + '<input id="hrSalary" type="number" step="0.01" min="0" dir="ltr" placeholder="الراتب الشهري (ج.م)" style="padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px;text-align:left" />'
+      + '</div>'
+      + '<button id="hrAdd" type="button" style="width:100%;padding:11px;border:0;border-radius:10px;background:#229655;color:#fff;font-weight:800;cursor:pointer;margin-bottom:14px">إضافة الموظف</button>'
+      + '<div style="border-top:1px solid #e6e9ec;margin:12px 0 8px"></div>'
+      + '<div style="font-weight:800;color:#2c3f4e;font-size:13.5px;margin-bottom:6px">حضور اليوم</div>'
+      + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px">'
+      + '<select id="hrEmpAtt" style="padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px"></select>'
+      + '<input id="hrDate" type="date" style="padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px" />'
+      + '<select id="hrStatus" style="padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px"><option value="present">حاضر</option><option value="late">متأخر</option><option value="absent">غائب</option><option value="leave">إجازة</option></select>'
+      + '<input id="hrAttNote" placeholder="ملاحظة" style="padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px" />'
+      + '</div>'
+      + '<button id="hrAtt" type="button" style="width:100%;padding:11px;border:0;border-radius:10px;background:#2c3f4e;color:#fff;font-weight:800;cursor:pointer;margin-bottom:14px">تسجيل الحضور</button>'
+      + '<div style="border-top:1px solid #e6e9ec;margin:12px 0 8px"></div>'
+      + '<div style="font-weight:800;color:#2c3f4e;font-size:13.5px;margin-bottom:6px">راتب / سلفة</div>'
+      + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px">'
+      + '<select id="hrEmpPay" style="padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px"></select>'
+      + '<select id="hrKind" style="padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px"><option value="salary">راتب</option><option value="advance">سلفة</option></select>'
+      + '<input id="hrAmount" type="number" step="0.01" min="0" dir="ltr" placeholder="المبلغ (ج.م)" style="padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px;text-align:left" />'
+      + '<input id="hrMonth" type="month" style="padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px" />'
+      + '<select id="hrTre" style="padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px"></select>'
+      + '<input id="hrPayNote" placeholder="ملاحظات" style="padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px" />'
+      + '</div>'
+      + '<button id="hrPay" type="button" style="width:100%;padding:11px;border:0;border-radius:10px;background:#c82346;color:#fff;font-weight:800;cursor:pointer">صرف من الخزينة</button>'
+      + '</div>';
+    document.body.appendChild(m);
+    document.getElementById('hrClose').onclick = function () { m.style.display = 'none'; };
+    document.getElementById('hrAdd').onclick = hrAdd;
+    document.getElementById('hrAtt').onclick = hrAtt;
+    document.getElementById('hrPay').onclick = hrPay;
+    return m;
+  }
+
+  function hrMsg(t, ok) {
+    var el = document.getElementById('hrMsg');
+    el.style.display = 'block'; el.textContent = t;
+    el.style.background = ok ? '#e9f7ef' : '#fdecef';
+    el.style.color = ok ? '#1e7d4a' : '#c82346';
+    el.style.border = '1px solid ' + (ok ? '#bfe6ce' : '#f5c2cd');
+  }
+
+  async function hrOpen() {
+    hrModal().style.display = 'flex';
+    document.getElementById('hrMsg').style.display = 'none';
+    var d = new Date();
+    document.getElementById('hrDate').value = d.toISOString().slice(0, 10);
+    document.getElementById('hrMonth').value = d.toISOString().slice(0, 7);
+    var tr = await SB.from('treasuries').select('id,name').order('created_at').limit(50);
+    document.getElementById('hrTre').innerHTML = (tr.data || []).map(function (x) { return '<option value="' + x.id + '">' + x.name + '</option>'; }).join('') || '<option value="">مفيش خزينة</option>';
+    await hrLoad();
+  }
+
+  async function hrLoad() {
+    var r = await SB.from('employees').select('id,name,phone,role,salary,active').order('created_at').limit(300);
+    if (r.error) { document.getElementById('hrList').textContent = r.error.message; return; }
+    hrCache.emps = r.data || [];
+    var opts = hrCache.emps.map(function (x) { return '<option value="' + x.id + '">' + x.name + '</option>'; }).join('') || '<option value="">مفيش موظفين</option>';
+    document.getElementById('hrEmpAtt').innerHTML = opts;
+    document.getElementById('hrEmpPay').innerHTML = opts;
+    var month = (document.getElementById('hrMonth').value || new Date().toISOString().slice(0, 7));
+    var from = month + '-01', to = month + '-31';
+    var att = await SB.from('attendance').select('employee_id,status,work_date').gte('work_date', from).lte('work_date', to).limit(3000);
+    var pay = await SB.from('hr_payments').select('employee_id,kind,amount,for_month,paid_on').limit(2000);
+    var attBy = {}, payBy = {};
+    (att.data || []).forEach(function (x) { var a = attBy[x.employee_id] = attBy[x.employee_id] || { present: 0, absent: 0, late: 0, leave: 0 }; if (a[x.status] !== undefined) a[x.status]++; });
+    (pay.data || []).forEach(function (x) { var a = payBy[x.employee_id] = payBy[x.employee_id] || { salary: 0, advance: 0 }; a[x.kind] = (a[x.kind] || 0) + Number(x.amount || 0); });
+    document.getElementById('hrList').innerHTML = '<div style="border:1px solid #e6e9ec;border-radius:10px;overflow-x:auto"><table style="width:100%;min-width:640px;border-collapse:collapse;font-size:12.5px">'
+      + '<thead><tr>' + ['الموظف', 'الوظيفة', 'التليفون', 'الراتب', 'حضور الشهر', 'راتب مصروف', 'سلف'].map(function (h) { return '<th style="background:#f2f4f6;color:#5a666d;padding:7px 5px;font-size:11.5px;border-bottom:1px solid #e6e9ec">' + h + '</th>'; }).join('') + '</tr></thead><tbody>'
+      + (hrCache.emps.map(function (x) {
+        var a = attBy[x.id] || { present: 0, absent: 0, late: 0, leave: 0 };
+        var pb = payBy[x.id] || { salary: 0, advance: 0 };
+        return '<tr><td style="padding:6px 5px;text-align:right;border-bottom:1px solid #f0f2f4;font-weight:700">' + x.name + '</td>'
+          + '<td style="padding:6px 5px;text-align:center;border-bottom:1px solid #f0f2f4">' + (x.role || '—') + '</td>'
+          + '<td style="padding:6px 5px;text-align:center;border-bottom:1px solid #f0f2f4" dir="ltr">' + (x.phone || '') + '</td>'
+          + '<td style="padding:6px 5px;text-align:center;border-bottom:1px solid #f0f2f4" dir="ltr">' + money(x.salary) + '</td>'
+          + '<td style="padding:6px 5px;text-align:center;border-bottom:1px solid #f0f2f4">ح ' + a.present + ' / م ' + a.late + ' / غ ' + a.absent + ' / إ ' + a.leave + '</td>'
+          + '<td style="padding:6px 5px;text-align:center;border-bottom:1px solid #f0f2f4" dir="ltr">' + money(pb.salary) + '</td>'
+          + '<td style="padding:6px 5px;text-align:center;border-bottom:1px solid #f0f2f4" dir="ltr">' + money(pb.advance) + '</td></tr>';
+      }).join('') || '<tr><td colspan="7" style="padding:12px;text-align:center;color:#6b7780">مفيش موظفين</td></tr>')
+      + '</tbody></table></div>';
+  }
+
+  async function hrAdd() {
+    var name = (document.getElementById('hrName').value || '').trim();
+    var phone = (document.getElementById('hrPhone').value || '').trim();
+    var role = (document.getElementById('hrRole').value || '').trim();
+    var sal = Number(document.getElementById('hrSalary').value || 0);
+    if (!name) { hrMsg('اسم الموظف إلزامي.', false); return; }
+    var ins = await SB.from('employees').insert({ shop_id: APP.shopId, name: name, phone: phone, role: role, salary: sal, active: true });
+    if (ins.error) { hrMsg('فشل: ' + ins.error.message, false); return; }
+    hrMsg('اتضاف الموظف.', true);
+    document.getElementById('hrName').value = ''; document.getElementById('hrPhone').value = ''; document.getElementById('hrRole').value = ''; document.getElementById('hrSalary').value = '';
+    await hrLoad();
+  }
+
+  async function hrAtt() {
+    var empId = document.getElementById('hrEmpAtt').value;
+    var date = document.getElementById('hrDate').value;
+    var st = document.getElementById('hrStatus').value;
+    var note = (document.getElementById('hrAttNote').value || '').trim();
+    if (!empId) { hrMsg('اختار الموظف.', false); return; }
+    if (!date) { hrMsg('اختار التاريخ.', false); return; }
+    var up = await SB.from('attendance').upsert({ shop_id: APP.shopId, employee_id: empId, work_date: date, status: st, note: note }, { onConflict: 'employee_id,work_date' });
+    if (up.error) { hrMsg('فشل تسجيل الحضور: ' + up.error.message, false); return; }
+    hrMsg('اتسجل الحضور (' + date + ').', true);
+    document.getElementById('hrAttNote').value = '';
+    await hrLoad();
+  }
+
+  async function hrPay() {
+    var empId = document.getElementById('hrEmpPay').value;
+    var kind = document.getElementById('hrKind').value;
+    var amt = Number(document.getElementById('hrAmount').value || 0);
+    var month = document.getElementById('hrMonth').value || new Date().toISOString().slice(0, 7);
+    var treId = document.getElementById('hrTre').value;
+    var note = (document.getElementById('hrPayNote').value || '').trim();
+    if (!empId) { hrMsg('اختار الموظف.', false); return; }
+    if (!(amt > 0)) { hrMsg('اكتب مبلغ أكبر من صفر.', false); return; }
+    if (!treId) { hrMsg('اختار الخزينة.', false); return; }
+    var emp = hrCache.emps.filter(function (x) { return x.id === empId; })[0];
+    var ins = await SB.from('hr_payments').insert({ shop_id: APP.shopId, employee_id: empId, kind: kind, amount: amt, for_month: month, paid_on: new Date().toISOString().slice(0, 10), treasury_id: treId, note: note });
+    if (ins.error) { hrMsg('فشل: ' + ins.error.message, false); return; }
+    var pm = await SB.from('payments').insert({ shop_id: APP.shopId, treasury_id: treId, method: 'cash', amount: -amt, note: (kind === 'salary' ? 'راتب ' : 'سلفة ') + (emp ? emp.name : '') + ' — ' + month + (note ? ' — ' + note : '') });
+    if (pm.error) { hrMsg('اتسجل السجل بس فشل صرف الخزينة: ' + pm.error.message, false); return; }
+    var t = await SB.from('treasuries').select('balance').eq('id', treId).maybeSingle();
+    if (t.data) await SB.from('treasuries').update({ balance: Number(t.data.balance || 0) - amt }).eq('id', treId);
+    hrMsg('اتصرف ' + money(amt) + ' ج.م ' + (kind === 'salary' ? 'راتب' : 'سلفة') + ' لـ' + (emp ? emp.name : '') + ' من الخزينة.', true);
+    document.getElementById('hrAmount').value = '';
+    document.getElementById('hrPayNote').value = '';
+    await hrLoad();
+  }
+
+  function addHrEntry() {
+    var nav = document.querySelector('.sidebar nav') || document.querySelector('nav');
+    if (!nav || document.getElementById('hrNavBtn')) return;
+    var b = document.createElement('button');
+    b.id = 'hrNavBtn'; b.dataset.hooked = '1'; b.type = 'button'; b.className = 'nav-item'; b.textContent = 'الموظفين';
+    b.onclick = hrOpen;
     nav.insertBefore(b, nav.firstChild);
   }
 
