@@ -4986,7 +4986,8 @@ var qrcode = function() {
     var allowed = (sh.data && sh.data.members_allowed) || 1;
     var r = await SB.from('profiles').select('id,full_name,username,role,is_active,permissions').eq('shop_id', APP.shopId).order('role');
     var rows = r.data || [];
-    document.getElementById('empLimit').innerHTML = 'الحسابات المستخدمة: <b dir="ltr">' + rows.length + '/' + allowed + '</b>' + (rows.length >= allowed ? ' — <span style="color:#c82346;font-weight:800">وصلت للحد الأقصى، اطلب زيادة من مالك البرنامج</span>' : '');
+    var empCount = rows.filter(function (u) { return u.role !== 'shop_owner' && u.role !== 'system_admin'; }).length;
+    document.getElementById('empLimit').innerHTML = 'حسابات الموظفين المستخدمة: <b dir="ltr">' + empCount + '/' + allowed + '</b>' + (empCount >= allowed ? ' — <span style="color:#c82346;font-weight:800">وصلت للحد الأقصى، اطلب زيادة من مالك البرنامج</span>' : '');
     document.getElementById('empList').innerHTML = '<div style="border:1px solid #e6e9ec;border-radius:10px;overflow-x:auto"><table style="width:100%;min-width:520px;border-collapse:collapse;font-size:12.5px;color:#1b262c">'
       + '<thead><tr>' + ['الاسم', 'اسم المستخدم', 'النوع', 'الحالة', ''].map(function (h) { return '<th style="background:#f4f2ec;color:#5a666d;padding:7px;font-size:11.5px">' + h + '</th>'; }).join('') + '</tr></thead><tbody>'
       + (rows.map(function (u) {
@@ -5021,7 +5022,7 @@ var qrcode = function() {
     });
     var addBtn = document.getElementById('empAdd');
     if (addBtn) {
-      if (rows.length >= allowed) { addBtn.disabled = true; addBtn.style.opacity = '.5'; addBtn.textContent = 'الحد الأقصى — اطلب زيادة من مالك البرنامج'; }
+      if (empCount >= allowed) { addBtn.disabled = true; addBtn.style.opacity = '.5'; addBtn.textContent = 'الحد الأقصى — اطلب زيادة من مالك البرنامج'; }
       else { addBtn.disabled = false; addBtn.style.opacity = '1'; addBtn.textContent = 'إضافة الموظف'; }
     }
   }
@@ -9040,17 +9041,17 @@ var qrcode = function() {
     wrap.id = 'priceStrip';
     wrap.dir = 'rtl';
     wrap.style.cssText = 'flex:0 0 auto;display:flex;align-items:stretch;gap:0;padding:0;border-radius:10px;'
-      + 'background:linear-gradient(180deg,#f7ecd0,#efdfb4);color:#3a2f10;border:1px solid #d8c48a;white-space:nowrap;overflow:hidden';
+      + 'background:linear-gradient(180deg,#16211c,#0d1512);color:#d8e3dc;border:1px solid #2f4a3c;white-space:nowrap;overflow:hidden';
     wrap.innerHTML = '<div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:5px 12px">'
       + '<span style="font-size:10.5px;font-weight:900;color:#000;letter-spacing:.2px;text-align:center;background:#fff;border-radius:5px;padding:1px 6px">شراء 21</span>'
       + '<b id="stripBuy21" dir="ltr" style="font-size:15px;font-weight:900;line-height:1.1;color:#39ff14;text-shadow:0 0 6px rgba(57,255,20,.55)">—</b></div>'
-      + '<div style="width:1px;background:#d8c48a;margin:6px 0"></div>'
+      + '<div style="width:1px;background:#2f4a3c;margin:6px 0"></div>'
       + '<div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:5px 12px">'
       + '<span style="font-size:10.5px;font-weight:900;color:#000;letter-spacing:.2px;text-align:center;background:#fff;border-radius:5px;padding:1px 6px">بيع 21</span>'
       + '<b id="stripSell21" dir="ltr" style="font-size:15px;font-weight:900;line-height:1.1;color:#39ff14;text-shadow:0 0 6px rgba(57,255,20,.55)">—</b></div>'
-      + '<span id="stripMeta" style="display:none;align-items:center;padding:0 8px;font-size:10px;font-weight:800;color:#7a6531"></span>'
-      + '<span id="stripState" style="display:none;align-items:center;padding:0 10px;font-size:11px;font-weight:800;color:#7a6531">لا يوجد سعر معتمد</span>'
-      + '<button id="priceAdoptBtn" type="button" style="border:0;border-inline-start:1px solid #d8c48a;background:#3a2f10;color:#f3e6c2;font-size:11.5px;font-weight:800;padding:0 12px;cursor:pointer">اعتماد السعر</button>';
+      + '<span id="stripMeta" style="display:none;align-items:center;padding:0 8px;font-size:10px;font-weight:800;color:#cfe3d7"></span>'
+      + '<span id="stripState" style="display:none;align-items:center;padding:0 10px;font-size:11px;font-weight:800;color:#cfe3d7">لا يوجد سعر معتمد</span>'
+      + '<button id="priceAdoptBtn" type="button" style="border:0;border-inline-start:1px solid #2f4a3c;background:#0d1512;color:#f3e6c2;font-size:11.5px;font-weight:800;padding:0 12px;cursor:pointer">اعتماد السعر</button>';
     var logout = document.getElementById('logoutTop');
     if (logout && logout.parentNode === bar) bar.insertBefore(wrap, logout); else bar.appendChild(wrap);
     var btn = document.getElementById('priceAdoptBtn');
