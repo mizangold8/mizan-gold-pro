@@ -33,8 +33,8 @@ describe("خزنة افتراضية للمحل دايمًا (ensureSaleTreasury)
     assert.ok(html.includes("await ensureSaleTreasury()"), "saleOpen لازم تنادي ensureSaleTreasury");
     assert.ok(!html.includes("اعملها من شاشة الخزينة"), "رسالة غياب الخزنة لسه موجودة");
   });
-  it("الخزن الجديدة من شاشة الخزينة بتتضاف مفعّلة للبيع افتراضيًا", () => {
-    assert.ok(/name: name, kind: 'cash', payment_method: 'cash', balance: 0, use_in_sales: true/.test(html), "treAdd لازم يضيف use_in_sales=true");
+  it("الخزن الجديدة من شاشة الخزينة بتتضاف مفعّلة للبيع افتراضيًا (النقدية منها)", () => {
+    assert.ok(/name: name, kind: kind, payment_method: pm, balance: 0, use_in_sales: kind === 'cash'/.test(html), "treAdd لازم النقدية منه يبقى use_in_sales=true");
   });
   it("defaultTreasuryId بيرجع للخزنة الافتراضية لو مفيش أي خزنة خالص", () => {
     const start = html.indexOf("async function defaultTreasuryId(");
@@ -62,7 +62,7 @@ describe("إدارة خزن المحل في الإعدادات (لصاحب ال�
     const block = html.slice(start, start + 900);
     assert.ok(block.includes("from('treasuries').insert"), "إدخال الخزنة ناقص");
     assert.ok(block.includes("shop_id: APP.shopId"), "قيد shop_id ناقص");
-    assert.ok(block.includes("use_in_sales: use"), "حفظ خيار التفعيل للبيع ناقص");
+    assert.ok(block.includes("use_in_sales: (kind2 === 'cash') ? use : false"), "حفظ خيار التفعيل للبيع ناقص");
   });
   it("تبديل «تُستخدم في البيع» بيتحفظ، وممنوع تقفل آخر خزنة مفعّلة للبيع", () => {
     assert.ok(html.includes("data-tre-use"), "مفاتيح تبديل البيع ناقصة");

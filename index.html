@@ -3807,7 +3807,7 @@ var qrcode = function() {
     <div id="lgErr" style="display:none;background:#fdecef;color:#c82346;border:1px solid #f5c2cd;border-radius:10px;padding:9px 11px;font-size:13px;margin-bottom:12px;line-height:1.5"></div>
     <button id="lgBtn" type="button" style="width:100%;padding:14px;border:1px solid #d4a63a;border-radius:11px;background:linear-gradient(#e0b64a,#b8860b);color:#12181c;font-size:17px;font-weight:900;cursor:pointer;box-shadow:0 3px 0 #7a5a08, inset 0 1px 0 rgba(255,255,255,.5);transition:transform .06s ease, box-shadow .06s ease">دخول</button>
     <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px">
-      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-19 23:59</span>
+      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-20 00:09</span>
       <button id="lgHardRefresh" type="button" style="border:1px solid #3a4a55;background:#22303a;color:#c9d3d8;border-radius:9px;padding:7px 10px;font-size:12px;font-weight:800;cursor:pointer">تحديث النسخة</button>
     </div>
   </div>
@@ -4235,7 +4235,7 @@ var qrcode = function() {
   });
 
   (function(){
-    var BUILD = '2026-12-19 23:59';
+    var BUILD = '2026-12-20 00:09';
     async function hardRefresh(){
       try { var rs = await navigator.serviceWorker.getRegistrations(); for (var i=0;i<rs.length;i++) await rs[i].unregister(); } catch(e){}
       try { var ks = await caches.keys(); for (var j=0;j<ks.length;j++) await caches.delete(ks[j]); } catch(e){}
@@ -5437,6 +5437,9 @@ var qrcode = function() {
       var last = rows[rows.length - 1];
       var amtEl = last.querySelector('[data-pm="amount"]');
       if (amtEl) amtEl.focus();
+      var mEl = last.querySelector('[data-pm="method"]');
+      var dEl = last.querySelector('[data-pm="dest"]');
+      if (mEl && dEl) { dEl.textContent = payDestName(mEl.value); mEl.onchange = function () { dEl.textContent = payDestName(mEl.value); }; }
       var del = last.querySelector('[data-paydel]');
       if (del) del.onclick = function () { last.parentNode.removeChild(last); if (salePaidAuto) salePaidSync(saleTotalCents()); else saleDueUpdate(saleTotalCents()); };
     };
@@ -5690,20 +5693,25 @@ var qrcode = function() {
     sale.customers = (custR && custR.data) || [];
     if (!salePrices()) saleMsg('مفيش سعر معتمد للعيار — تقدر تضيف الأصناف، وهيتحفظ السطر بسعر السطر نفسه. الفاتورة مش هتتحفظ لو أي سطر من غير سعر.', false);
     var tresSale = await ensureSaleTreasury();
-    window.__saleTres = tresSale;
+    window.__saleTres = tresSale.filter(function (x) { return ((x.kind || 'cash') === 'cash'); });
     var tsel = document.getElementById('saleTreasury');
     if (tsel) {
-      tsel.innerHTML = tresSale.map(function (x) { return '<option value="' + x.id + '">' + x.name + '</option>'; }).join('')
+      tsel.innerHTML = window.__saleTres.map(function (x) { return '<option value="' + x.id + '">' + x.name + '</option>'; }).join('')
         || '<option value="">جارٍ تجهيز خزنة المحل…</option>';
     }
+    window.__salePayTres = await ensurePayTreasuries();
+  }
+
+  function payDestName(m) {
+    var p = (window.__salePayTres || {})[m];
+    if (p && p.name) return p.name;
+    return m === 'transfer' ? 'حساب البنك' : 'محفظة المحل';
   }
 
   function salePayRowHtml() {
-    var trs = (window.__saleTres || []).map(function (x) { return '<option value="' + x.id + '">' + x.name + '</option>'; }).join('')
-      || '<option value="">مفيش خزينة</option>';
     return '<div data-payrow="1" style="display:grid;grid-template-columns:1fr 1fr 1fr 34px;gap:6px;margin-bottom:6px">'
-      + '<select data-pm="method" style="padding:9px;border:1px solid #d8dde2;border-radius:8px;font-size:13.5px"><option value="cash">نقدي</option><option value="visa">فيزا / كارت</option><option value="wallet">محفظة إلكترونية</option><option value="transfer">تحويل بنكي</option></select>'
-      + '<select data-pm="treasury" style="padding:9px;border:1px solid #d8dde2;border-radius:8px;font-size:13.5px">' + trs + '</select>'
+      + '<select data-pm="method" style="padding:9px;border:1px solid #d8dde2;border-radius:8px;font-size:13.5px"><option value="wallet">محفظة إلكترونية</option><option value="transfer">تحويل بنكي</option></select>'
+      + '<div data-pm="dest" style="display:flex;align-items:center;justify-content:center;padding:9px;border:1px dashed #c9d2da;border-radius:8px;font-size:12.5px;font-weight:800;color:#2c3f4e;background:#f7f9fb;text-align:center">محفظة المحل</div>'
       + '<input data-pm="amount" type="number" step="0.01" min="0" dir="ltr" placeholder="المبلغ" style="padding:9px;border:1px solid #d8dde2;border-radius:8px;font-size:13.5px;text-align:center" />'
       + '<button type="button" data-paydel="1" style="border:0;background:#fdecef;color:#c82346;border-radius:8px;font-weight:800;cursor:pointer">×</button>'
       + '</div>';
@@ -5935,6 +5943,13 @@ var qrcode = function() {
     var __paidInC = (window.GoldMath && GoldMath.egpToCentsExact) ? GoldMath.egpToCentsExact(Number(document.getElementById('salePaid').value || 0)) : Math.round(Number(document.getElementById('salePaid').value || 0) * 100);
     Array.prototype.forEach.call(document.querySelectorAll('#saleExtraPays [data-payrow]'), function (rw) { __paidInC += (window.GoldMath && GoldMath.egpToCentsExact) ? GoldMath.egpToCentsExact(Number(rw.querySelector('[data-pm="amount"]').value || 0)) : Math.round(Number(rw.querySelector('[data-pm="amount"]').value || 0) * 100); });
     if (__paidInC > __totC) { saleMsg('المدفوع أكبر من إجمالي الفاتورة (' + money(__tot) + ' ج.م) — عدّل مبالغ الدفع قبل الحفظ، مفيش حاجة اتحفظت.', false); return; }
+    var badPayRow = false;
+    Array.prototype.forEach.call(document.querySelectorAll('#saleExtraPays [data-payrow]'), function (rw) {
+      var mm0 = rw.querySelector('[data-pm="method"]').value;
+      var aa0 = Number(rw.querySelector('[data-pm="amount"]').value || 0);
+      if (aa0 > 0 && !((window.__salePayTres || {})[mm0])) badPayRow = true;
+    });
+    if (badPayRow) { saleMsg('في دفعة إضافية من غير حساب وجهة جاهز (بنك/محفظة) — افتح شاشة البيع من جديد لتجهيز حسابات الدفع أو امسح الدفعة، مفيش حاجة اتحفظت.', false); return; }
     var btn = document.getElementById('saleSave');
     btn.disabled = true; btn.textContent = 'جارٍ الحفظ...';
     try {
@@ -5991,7 +6006,8 @@ var qrcode = function() {
       if (paid0 > 0 && tre0) pays.push({ method: 'cash', treasury_id: tre0, amount: paid0 });
       Array.prototype.forEach.call(document.querySelectorAll('#saleExtraPays [data-payrow]'), function (rw) {
         var mm = rw.querySelector('[data-pm="method"]').value;
-        var tt = rw.querySelector('[data-pm="treasury"]').value;
+        var pt = (window.__salePayTres || {})[mm];
+        var tt = pt ? pt.id : '';
         var aa = Number(rw.querySelector('[data-pm="amount"]').value || 0);
         if (aa > 0 && tt) pays.push({ method: mm, treasury_id: tt, amount: aa });
       });
@@ -6215,6 +6231,12 @@ var qrcode = function() {
   }
 
   /* ---------- شاشة الخزينة ---------- */
+  function treKindLabel(kind) {
+    if (kind === 'bank') return 'حساب بنكي';
+    if (kind === 'wallet') return 'محفظة إلكترونية';
+    return 'خزنة نقدية';
+  }
+
   function treModal() {
     var m = document.getElementById('treModal');
     if (m) return m;
@@ -6240,22 +6262,35 @@ var qrcode = function() {
       + '<input id="movRef" placeholder="المرجع (رقم فاتورة / مورد / مرتجع)" style="padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px" />'
       + '</div>'
       + '<button id="movSave" type="button" style="width:100%;padding:11px;border:0;border-radius:10px;background:#2c3f4e;color:#fff;font-weight:800;cursor:pointer">تسجيل الحركة</button>'
+      + '<div style="font-weight:800;color:#2c3f4e;margin:14px 0 6px">تحويل بين الحسابات (خزنة / بنك / محفظة)</div>'
+      + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px" id="treXferGrid">'
+      + '<div><label style="display:block;font-size:12px;font-weight:800;color:#7a6531;margin-bottom:4px">من حساب</label><select id="xferFrom" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:14px"></select></div>'
+      + '<div><label style="display:block;font-size:12px;font-weight:800;color:#7a6531;margin-bottom:4px">إلى حساب</label><select id="xferTo" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:14px"></select></div>'
+      + '<div><label style="display:block;font-size:12px;font-weight:800;color:#7a6531;margin-bottom:4px">المبلغ</label><input id="xferAmount" type="number" step="0.01" min="0" dir="ltr" placeholder="0.00" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:14px;text-align:center" /></div>'
+      + '<div><label style="display:block;font-size:12px;font-weight:800;color:#7a6531;margin-bottom:4px">البيان (اختياري)</label><input id="xferNote" placeholder="مثال: سحب نقدية من البنك" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:14px" /></div>'
+      + '</div>'
+      + '<button id="xferSave" type="button" style="width:100%;padding:11px;border:0;border-radius:10px;background:#7a6531;color:#fff;font-weight:800;cursor:pointer">تنفيذ التحويل</button>'
       + '<div id="movList" style="margin-top:10px;font-size:12.5px;color:#2c3f4e"></div>'
       + '<div style="border-top:1px solid #e6e9ec;margin:14px 0"></div>'
       + '<div style="font-weight:800;color:#2c3f4e;margin-bottom:6px">خزينة جديدة</div>'
       + '<div style="display:flex;gap:8px;flex-wrap:wrap">'
       + '<input id="treName" placeholder="اسم الخزينة" style="flex:1 1 180px;padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px" />'
+      + '<select id="treKind" style="padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:14px"><option value="cash">خزنة نقدية</option><option value="bank">حساب بنكي</option><option value="wallet">محفظة إلكترونية</option></select>'
       + '<button id="treAdd" type="button" style="padding:10px 16px;border:0;border-radius:9px;background:#229655;color:#fff;font-weight:700;cursor:pointer">إضافة</button></div>'
       + '<div id="treMsg" style="display:none;border-radius:9px;padding:9px 11px;font-size:13px;margin-top:10px"></div>'
       + '</div>';
     document.body.appendChild(m);
     document.getElementById('treClose').onclick = function () { m.style.display = 'none'; };
     document.getElementById('movSave').onclick = movSave;
+    document.getElementById('xferSave').onclick = treTransfer;
     document.getElementById('treAdd').onclick = async function () {
       var name = document.getElementById('treName').value.trim();
       var el = document.getElementById('treMsg');
       if (!name) { el.textContent = 'اكتب اسم الخزينة.'; el.style.display = 'block'; el.style.background = '#fdecef'; el.style.color = '#c82346'; return; }
-      var r = await SB.from('treasuries').insert({ shop_id: APP.shopId, name: name, kind: 'cash', payment_method: 'cash', balance: 0, use_in_sales: true });
+      var kindEl = document.getElementById('treKind');
+      var kind = kindEl ? kindEl.value : 'cash';
+      var pm = kind === 'bank' ? 'transfer' : (kind === 'wallet' ? 'wallet' : 'cash');
+      var r = await SB.from('treasuries').insert({ shop_id: APP.shopId, name: name, kind: kind, payment_method: pm, balance: 0, use_in_sales: kind === 'cash' });
       if (r.error) { el.textContent = 'فشل: ' + r.error.message; el.style.display = 'block'; el.style.background = '#fdecef'; el.style.color = '#c82346'; return; }
       document.getElementById('treName').value = '';
       el.textContent = 'اتضافت الخزينة.'; el.style.display = 'block'; el.style.background = '#e9f7ef'; el.style.color = '#1e7d4a';
@@ -6315,6 +6350,58 @@ var qrcode = function() {
     treLoad();
   }
 
+  /* تحويل بين حسابات المحل (خزنة نقدية / بنك / محفظة): حركتا دفع متقابلتان + قيد، والدفعات بترجع لو القيد فشل */
+  async function treTransfer() {
+    var fromId = document.getElementById('xferFrom').value;
+    var toId = document.getElementById('xferTo').value;
+    var amt = Number(document.getElementById('xferAmount').value || 0);
+    var note = document.getElementById('xferNote').value.trim();
+    var el = document.getElementById('treMsg');
+    function show(t, ok) {
+      el.textContent = t; el.style.display = 'block';
+      el.style.background = ok ? '#e9f7ef' : '#fdecef';
+      el.style.color = ok ? '#1e7d4a' : '#c82346';
+    }
+    if (!fromId || !toId) { show('اختار الحسابين اللي هتحوّل بينهم.', false); return; }
+    if (fromId === toId) { show('الحسابين لازم يكونوا مختلفين.', false); return; }
+    if (!(amt > 0)) { show('اكتب مبلغ التحويل أكبر من صفر.', false); return; }
+    var gm = window.GoldMath;
+    var amtC = gm ? gm.egpToCentsExact(amt) : Math.round(amt * 100);
+    amt = amtC / 100;
+    var br = await SB.from('treasuries').select('id,name,balance').in('id', [fromId, toId]);
+    var byId = {};
+    ((br && br.data) || []).forEach(function (x) { byId[x.id] = x; });
+    var fromRow = byId[fromId], toRow = byId[toId];
+    if (!fromRow || !toRow) { show('حصلت مشكلة في الحسابين المختارين — اتحدثت الشاشة، جرّب تاني.', false); treLoad(); return; }
+    var fromBalC = gm ? gm.egpToCentsExact(fromRow.balance || 0) : Math.round(Number(fromRow.balance || 0) * 100);
+    if (fromBalC < amtC) { show('رصيد «' + fromRow.name + '» (' + money(fromRow.balance) + ' ج.م) مش كفاية للتحويل.', false); return; }
+    var memo = 'تحويل من ' + fromRow.name + ' إلى ' + toRow.name + (note ? ' — ' + note : '');
+    var outP = await SB.from('payments').insert({ shop_id: APP.shopId, treasury_id: fromId, method: 'transfer', amount: -amt, note: memo }).select('id').single();
+    if (outP.error) { show('فشل تسجيل التحويل: ' + outP.error.message, false); return; }
+    var inP = await SB.from('payments').insert({ shop_id: APP.shopId, treasury_id: toId, method: 'transfer', amount: amt, note: memo }).select('id').single();
+    if (inP.error) {
+      try { await SB.from('payments').delete().eq('id', outP.data.id).eq('shop_id', APP.shopId); } catch (eTrRb1) {}
+      show('فشل تسجيل التحويل: ' + inP.error.message + ' — اترجع كل حاجة.', false);
+      return;
+    }
+    /* رصيدا الحسابين اتحدثا بتريجر payments عند كل إدخال */
+    var pjT;
+    try {
+      pjT = await postJE(GoldMath.localToday(), 'treasury_transfer', null, memo,
+        [jl(acct('cash', null, toId), amt, 0, null, null, 'تحويل وارد'), jl(acct('cash', null, fromId), 0, amt, null, null, 'تحويل صادر')]);
+    } catch (eTr) { pjT = { ok: false, why: (eTr && eTr.message ? eTr.message : String(eTr)) }; }
+    if (!pjT.ok) {
+      try { await SB.from('payments').delete().in('id', [outP.data.id, inP.data.id]).eq('shop_id', APP.shopId); } catch (eTrRb2) {}
+      show('القيد فشل — اترجع التحويل كله ومفيش حاجة اتنقلت: ' + pjT.why, false);
+      treLoad();
+      return;
+    }
+    document.getElementById('xferAmount').value = '';
+    document.getElementById('xferNote').value = '';
+    show('اتحوّل ' + money(amt) + ' ج.م من «' + fromRow.name + '» إلى «' + toRow.name + '».', true);
+    treLoad();
+  }
+
   async function movRender() {
     var box = document.getElementById('movList');
     if (!box) return;
@@ -6339,7 +6426,7 @@ var qrcode = function() {
     body.innerHTML = rows.map(function (x) {
       var bal = Number(x.balance || 0);
       return '<tr style="border-top:1px solid #eef0f2"><td style="padding:8px;text-align:right;font-weight:600">' + x.name + '</td>'
-        + '<td style="text-align:center">' + (x.kind === 'cash' ? 'نقدية' : x.kind) + '</td>'
+        + '<td style="text-align:center">' + treKindLabel(x.kind) + '</td>'
         + '<td dir="ltr" style="text-align:center;font-weight:800;color:#1b262c">' + money(bal) + '</td></tr>';
     }).join('') || '<tr><td colspan="3" style="padding:14px;text-align:center;color:#6b7780">مفيش خزائن — اعمل واحدة تحت</td></tr>';
     var msel = document.getElementById('movTreasury');
@@ -6348,6 +6435,13 @@ var qrcode = function() {
       msel.innerHTML = rows.map(function (x) { return '<option value="' + x.id + '">' + x.name + '</option>'; }).join('') || '<option value="">مفيش خزينة</option>';
       if (prev) msel.value = prev;
     }
+    ['xferFrom', 'xferTo'].forEach(function (xid) {
+      var xs = document.getElementById(xid);
+      if (!xs) return;
+      var prevX = xs.value;
+      xs.innerHTML = rows.map(function (x) { return '<option value="' + x.id + '">' + x.name + ' (' + treKindLabel(x.kind) + ') — ' + money(Number(x.balance || 0)) + ' ج.م</option>'; }).join('') || '<option value="">مفيش حسابات</option>';
+      if (prevX) xs.value = prevX;
+    });
     movRender();
     var tot = rows.reduce(function (a, x) { return a + Number(x.balance || 0); }, 0);
     document.getElementById('treTotals').innerHTML = 'إجمالي أرصدة الخزائن: <span dir="ltr" style="color:#1b262c">' + money(tot) + '</span> ج.م';
@@ -7554,6 +7648,7 @@ var qrcode = function() {
           + '<div style="border:1px solid #e6e9ec;border-radius:10px;padding:8px;margin-bottom:14px">'
           + '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px">'
           + '<input id="setTreName" placeholder="اسم الخزينة الجديدة" style="flex:1 1 150px;padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:14px" />'
+          + '<select id="setTreKind" style="padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:13.5px"><option value="cash">خزنة نقدية</option><option value="bank">حساب بنكي</option><option value="wallet">محفظة إلكترونية</option></select>'
           + '<label style="display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700"><input id="setTreUse" type="checkbox" checked style="width:16px;height:16px" />تُستخدم في البيع</label>'
           + '<button id="setTreAdd" type="button" style="border:0;border-radius:9px;background:#2c3f4e;color:#fff;font-weight:700;cursor:pointer;padding:10px 14px">إضافة</button>'
           + '</div>'
@@ -7591,14 +7686,23 @@ var qrcode = function() {
       if (r.error) { list.textContent = 'تعذر تحميل الخزن: ' + r.error.message; return; }
       var rows = r.data || [];
       list.innerHTML = rows.map(function (x) {
+        var isCash = ((x.kind || 'cash') === 'cash');
+        var kindCell = isCash
+          ? '<input type="checkbox" data-tre-use="' + x.id + '"' + (x.use_in_sales ? ' checked' : '') + ' style="width:16px;height:16px" />'
+          : '<span style="font-size:11.5px;font-weight:800;color:#7a6531;background:#fdf7e4;border:1px solid #e3d29b;border-radius:20px;padding:3px 9px;white-space:nowrap">' + treKindLabel(x.kind) + '</span>';
         return '<label style="display:flex;align-items:center;gap:8px;padding:7px 4px;border-bottom:1px solid #eef0f2;font-size:13.5px">'
-          + '<input type="checkbox" data-tre-use="' + x.id + '"' + (x.use_in_sales ? ' checked' : '') + ' style="width:16px;height:16px" />'
+          + kindCell
           + '<span style="flex:1;font-weight:700;color:#1b262c">' + (x.name || 'بدون اسم') + '</span>'
           + '<span style="color:#5a666d">الرصيد: <b dir="ltr">' + money(Number(x.balance || 0)) + '</b> ج.م</span></label>';
       }).join('') || '<div style="padding:6px;color:#6b7780">لسه مفيش خزن — الخزنة الرئيسية بتتجهز تلقائيًا أول مرة تفتح شاشة البيع.</div>';
     }
     if (setTreOwner) {
       setTreLoad();
+      document.getElementById('setTreKind').onchange = function () {
+        var k = this.value;
+        var useEl = document.getElementById('setTreUse');
+        if (useEl) { useEl.checked = (k === 'cash'); useEl.disabled = (k !== 'cash'); }
+      };
       document.getElementById('setTreList').addEventListener('change', async function (ev) {
         var cb = ev.target; if (!cb || !cb.getAttribute || !cb.getAttribute('data-tre-use')) return;
         var id = cb.getAttribute('data-tre-use');
@@ -7614,7 +7718,10 @@ var qrcode = function() {
         var nm = (document.getElementById('setTreName').value || '').trim();
         if (!nm) { setTreSay('اكتب اسم الخزنة الأول.', false); document.getElementById('setTreName').focus(); return; }
         var use = document.getElementById('setTreUse').checked;
-        var r = await SB.from('treasuries').insert({ shop_id: APP.shopId, name: nm, kind: 'cash', payment_method: 'cash', balance: 0, use_in_sales: use });
+        var kindEl2 = document.getElementById('setTreKind');
+        var kind2 = kindEl2 ? kindEl2.value : 'cash';
+        var pm2 = kind2 === 'bank' ? 'transfer' : (kind2 === 'wallet' ? 'wallet' : 'cash');
+        var r = await SB.from('treasuries').insert({ shop_id: APP.shopId, name: nm, kind: kind2, payment_method: pm2, balance: 0, use_in_sales: (kind2 === 'cash') ? use : false });
         if (r.error) { setTreSay('فشل حفظ الخزنة: ' + r.error.message, false); return; }
         if (typeof ensureCashAccounts === 'function') await ensureCashAccounts();
         document.getElementById('setTreName').value = '';
@@ -8297,7 +8404,7 @@ var qrcode = function() {
         + '<td style="padding:7px 5px;text-align:center" dir="ltr">' + money(x.making_value) + '</td>'
         + '<td style="padding:7px 5px;text-align:center;font-weight:800" dir="ltr">' + money(x.line_total) + '</td></tr>';
     }).join('') || '<tr><td colspan="6" style="padding:14px;text-align:center;color:#6b7780">مفيش بنود</td></tr>';
-    var methodLbl = { cash: 'نقدي', visa: 'فيزا / كارت', wallet: 'محفظة إلكترونية', transfer: 'تحويل بنكي' };
+    var methodLbl = { cash: 'نقدي', wallet: 'محفظة إلكترونية', transfer: 'تحويل بنكي' };
     var prows = pays.map(function (x) {
       return '<tr style="border-top:1px solid #eef0f2">'
         + '<td style="padding:6px 5px;text-align:center" dir="ltr">' + String(x.paid_at || '').slice(0, 10) + '</td>'
@@ -9185,26 +9292,50 @@ var qrcode = function() {
      ولو المحل من غير خزن خالص بتتنشأ «الخزينة الرئيسية» ومعاها حساب النقد بتاعها. */
   async function ensureSaleTreasury() {
     if (!window.APP || !APP.shopId) return [];
-    var r = await SB.from('treasuries').select('id,name,balance,use_in_sales').eq('use_in_sales', true).eq('shop_id', APP.shopId).order('created_at');
+    var r = await SB.from('treasuries').select('id,name,balance,use_in_sales,kind').eq('use_in_sales', true).eq('shop_id', APP.shopId).order('created_at');
     if (r.data && r.data.length) return r.data;
-    var all = await SB.from('treasuries').select('id,name,balance,use_in_sales').eq('shop_id', APP.shopId).order('created_at');
+    var all = await SB.from('treasuries').select('id,name,balance,use_in_sales,kind').eq('shop_id', APP.shopId).order('created_at');
     if (all.data && all.data.length) {
-      var first = all.data[0];
+      var first = all.data.filter(function (x) { return ((x.kind || 'cash') === 'cash'); })[0] || all.data[0];
       var up = await SB.from('treasuries').update({ use_in_sales: true }).eq('id', first.id).eq('shop_id', APP.shopId);
       if (!up.error) { first.use_in_sales = true; return all.data.filter(function (x) { return x.use_in_sales; }); }
       return [first];
     }
-    var ins = await SB.from('treasuries').insert({ shop_id: APP.shopId, name: 'الخزينة الرئيسية', kind: 'cash', payment_method: 'cash', balance: 0, use_in_sales: true }).select('id,name,balance,use_in_sales').single();
+    var ins = await SB.from('treasuries').insert({ shop_id: APP.shopId, name: 'الخزينة الرئيسية', kind: 'cash', payment_method: 'cash', balance: 0, use_in_sales: true }).select('id,name,balance,use_in_sales,kind').single();
     if (ins.error || !ins.data) return [];
     if (typeof ensureCashAccounts === 'function') await ensureCashAccounts();
     return [ins.data];
   }
 
+  /* حسابا استقبال الدفعات الإضافية: تحويل بنكي بيروح لحساب بنك المحل، ومحفظة إلكترونية لمحفظة المحل —
+     بيتنشأوا تلقائيًا أول مرة وبيتجهز معاهم حساب النقد بتاعهم. */
+  async function ensurePayTreasury(kind, defName, payMethod) {
+    var r = await SB.from('treasuries').select('id,name,kind').eq('kind', kind).eq('shop_id', APP.shopId).order('created_at').limit(1);
+    if (r.data && r.data.length) return r.data[0];
+    var ins = await SB.from('treasuries').insert({ shop_id: APP.shopId, name: defName, kind: kind, payment_method: payMethod, balance: 0, use_in_sales: false }).select('id,name,kind').single();
+    if (ins.error || !ins.data) return null;
+    if (typeof ensureCashAccounts === 'function') await ensureCashAccounts();
+    return ins.data;
+  }
+
+  async function ensurePayTreasuries() {
+    if (!window.APP || !APP.shopId) return {};
+    var bank = await ensurePayTreasury('bank', 'حساب البنك', 'transfer');
+    var wallet = await ensurePayTreasury('wallet', 'محفظة المحل', 'wallet');
+    var out = {};
+    if (bank) out.transfer = bank;
+    if (wallet) out.wallet = wallet;
+    return out;
+  }
+
   async function defaultTreasuryId() {
-    var trq = SB.from('treasuries').select('id').eq('use_in_sales', true);
+    var trq = SB.from('treasuries').select('id,kind').eq('use_in_sales', true);
     if (window.APP && APP.shopId) trq = trq.eq('shop_id', APP.shopId);
-    var tr = await trq.order('created_at').limit(1);
-    if (tr.data && tr.data.length) return tr.data[0].id;
+    var tr = await trq.order('created_at').limit(50);
+    if (tr.data && tr.data.length) {
+      var cashFirst = tr.data.filter(function (x) { return ((x.kind || 'cash') === 'cash'); })[0];
+      return (cashFirst || tr.data[0]).id;
+    }
     var allq = SB.from('treasuries').select('id');
     if (window.APP && APP.shopId) allq = allq.eq('shop_id', APP.shopId);
     var all = await allq.order('created_at').limit(1);
