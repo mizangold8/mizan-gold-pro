@@ -135,6 +135,68 @@
     });
     return rows;
   }
+  // تحويل مبلغ جنيه (Number أو نص) إلى قروش صحيحة بتحليل String(x):
+  // String() بيرجع أقصر تمثيل عشري يطابق القيمة، فمثلًا 20.015 (float) بتتقرأ "20.015"
+  // وتتقرب نصف لأعلى صح (2002) بدل خطأ Math.round(20.015*100) المعروف (2001).
+  function egpToCentsExact(x) {
+    if (x === null || x === undefined) return 0;
+    var n = Number(x);
+    if (!isFinite(n)) return 0;
+    var neg = n < 0;
+    var s = String(Math.abs(n));
+    if (/[eE]/.test(s)) return (neg ? -1 : 1) * Math.round(Math.abs(n) * 100);
+    var c = parsePriceToCents(s);
+    return neg ? -c : c;
+  }
+  // معدل (سعر جرام أو مصنعية بالجنيه) إلى ميكرو-جنيه صحيح (6 خانات عشرية)
+  function rateToMicroEgp(rate) {
+    if (rate === null || rate === undefined) return 0;
+    var n = Number(rate);
+    if (!isFinite(n)) return 0;
+    var neg = n < 0;
+    var s = String(Math.abs(n));
+    if (/[eE]/.test(s)) return (neg ? -1 : 1) * Math.round(Math.abs(n) * 1000000);
+    s = s.replace(/,/g, "");
+    if (!/^\d+(\.\d+)?$/.test(s)) return 0;
+    var p = s.split(".");
+    var frac = p[1] || "";
+    var micro = parseInt(p[0], 10) * 1000000 + parseInt((frac + "000000").slice(0, 6), 10);
+    if (frac.length > 6 && frac.charAt(6) >= "5") micro += 1;
+    return neg ? -micro : micro;
+  }
+  // قيمة وزن × معدل بالقروش: ميلي جرام × ميكرو جنيه ÷ 10^7 — أعداد صحيحة، تقريب نصف لأعلى مرة واحدة
+  function weightRateCents(weightMils, rateEgpPerGram) {
+    var w = Math.round(Number(weightMils || 0));
+    var m = rateToMicroEgp(rateEgpPerGram);
+    if (!(w > 0) || m === 0) return 0;
+    var prod = w * Math.abs(m);
+    if (prod > 9007199254740991) return egpToCentsExact((w / 1000) * Number(rateEgpPerGram || 0));
+    var c = roundHalfUpDiv(prod, 10000000);
+    return m < 0 ? -c : c;
+  }
+  // مبالغ سطر بيع بالقروش — الإجمالي = مجموع المكونات المقربة، وده اللي بيضمن توازن قيد البيع دايمًا
+  function saleLineCents(weightMils, pricePerGram, makingPerGram, diamondsEgp) {
+    var goldCents = weightRateCents(weightMils, pricePerGram);
+    var makingCents = weightRateCents(weightMils, makingPerGram);
+    var diamondsCents = egpToCentsExact(diamondsEgp || 0);
+    return { goldCents: goldCents, makingCents: makingCents, diamondsCents: diamondsCents, totalCents: goldCents + makingCents + diamondsCents };
+  }
+  // توصيل قيد بالقروش: فرق صغير (<= maxPlugCents) يتضاف لأكبر سطر في الجهة الأقصر؛ أكبر من كده null = القيد مرفوض
+  function plugEntryCents(rows, maxPlugCents) {
+    var out = (rows || []).map(function (r) { return { debitCents: Math.round(Number(r.debitCents || 0)), creditCents: Math.round(Number(r.creditCents || 0)) }; });
+    var d = 0, c = 0;
+    out.forEach(function (r) { d += r.debitCents; c += r.creditCents; });
+    var diff = d - c;
+    if (diff === 0) return { rows: out, plugCents: 0, side: null, index: -1 };
+    var max = (maxPlugCents === undefined || maxPlugCents === null) ? 5 : maxPlugCents;
+    if (Math.abs(diff) > max) return null;
+    var needDebit = diff < 0;
+    var best = -1, bestVal = -1;
+    out.forEach(function (r, i) { var v = needDebit ? r.debitCents : r.creditCents; if (v > bestVal) { bestVal = v; best = i; } });
+    if (best < 0) return null;
+    if (needDebit) out[best].debitCents += Math.abs(diff); else out[best].creditCents += Math.abs(diff);
+    return { rows: out, plugCents: Math.abs(diff), side: needDebit ? "debit" : "credit", index: best };
+  }
   // تاريخ اليوم بالتوقيت المحلي للجهاز (القاهرة) بصيغة YYYY-MM-DD — بديل toISOString (UTC)
   function localToday() {
     var d = new Date();
@@ -154,6 +216,11 @@
     centsToEgpString: centsToEgpString,
     parseIsaghaTiles: parseIsaghaTiles,
     stripDisplayPrice: stripDisplayPrice,
-    buildGoldRowsCents: buildGoldRowsCents
+    buildGoldRowsCents: buildGoldRowsCents,
+    egpToCentsExact: egpToCentsExact,
+    rateToMicroEgp: rateToMicroEgp,
+    weightRateCents: weightRateCents,
+    saleLineCents: saleLineCents,
+    plugEntryCents: plugEntryCents
   };
 });
