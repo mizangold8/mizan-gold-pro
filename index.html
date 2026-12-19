@@ -3986,11 +3986,21 @@ var qrcode = function() {
       + '<input id="salePaid" type="number" step="0.01" min="0" dir="ltr" placeholder="المدفوع (اختياري)" style="padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px;text-align:left" />'
       + '<select id="saleTreasury" style="padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px"></select>'
       + '</div>'
+      + '<div id="saleExtraPays" style="margin-top:8px"></div>'
+      + '<button id="saleAddPay" type="button" style="margin-top:4px;width:100%;padding:9px;border:1px dashed #c9d2da;border-radius:9px;background:#fafbfc;color:#2c3f4e;font-weight:700;cursor:pointer">+ طريقة دفع تانية</button>'
       + '<button id="saleSave" type="button" style="margin-top:12px;width:100%;padding:13px;border:0;border-radius:10px;background:#229655;color:#fff;font-size:16px;font-weight:800;cursor:pointer">حفظ الفاتورة وطباعتها</button>'
       + '</div>';
     document.body.appendChild(m);
     document.getElementById('saleClose').onclick = function () { m.style.display = 'none'; };
     document.getElementById('saleAddBtn').onclick = function () { saleAddById(document.getElementById('saleStockSel').value); };
+    document.getElementById('saleAddPay').onclick = function () {
+      var box = document.getElementById('saleExtraPays');
+      box.insertAdjacentHTML('beforeend', salePayRowHtml());
+      var rows = box.querySelectorAll('[data-payrow]');
+      var last = rows[rows.length - 1];
+      var del = last.querySelector('[data-paydel]');
+      if (del) del.onclick = function () { last.parentNode.removeChild(last); };
+    };
     document.getElementById('saleScanBtn').onclick = function () {
       var code = document.getElementById('saleBarcode').value.trim();
       if (!code) { saleMsg('اكتب أو امسح الباركود الأول.', false); return; }
@@ -4018,11 +4028,23 @@ var qrcode = function() {
     }).join('') || '<option value="">مفيش أصناف متاحة</option>';
     if (!salePrices()) saleMsg('اعتمد سعر الذهب الأول من شاشة إدخال الصنف قبل البيع.', false);
     var tr = await SB.from('treasuries').select('id,name,balance').eq('use_in_sales', true).order('created_at');
+    window.__saleTres = tr.data || [];
     var tsel = document.getElementById('saleTreasury');
     if (tsel) {
       tsel.innerHTML = (tr.data || []).map(function (x) { return '<option value="' + x.id + '">' + x.name + '</option>'; }).join('')
         || '<option value="">مفيش خزينة — اعملها من شاشة الخزينة</option>';
     }
+  }
+
+  function salePayRowHtml() {
+    var trs = (window.__saleTres || []).map(function (x) { return '<option value="' + x.id + '">' + x.name + '</option>'; }).join('')
+      || '<option value="">مفيش خزينة</option>';
+    return '<div data-payrow="1" style="display:grid;grid-template-columns:1fr 1fr 1fr 34px;gap:6px;margin-bottom:6px">'
+      + '<select data-pm="method" style="padding:9px;border:1px solid #d8dde2;border-radius:8px;font-size:13.5px"><option value="cash">نقدي</option><option value="visa">فيزا / كارت</option><option value="wallet">محفظة إلكترونية</option><option value="transfer">تحويل بنكي</option></select>'
+      + '<select data-pm="treasury" style="padding:9px;border:1px solid #d8dde2;border-radius:8px;font-size:13.5px">' + trs + '</select>'
+      + '<input data-pm="amount" type="number" step="0.01" min="0" dir="ltr" placeholder="المبلغ" style="padding:9px;border:1px solid #d8dde2;border-radius:8px;font-size:13.5px;text-align:left" />'
+      + '<button type="button" data-paydel="1" style="border:0;background:#fdecef;color:#c82346;border-radius:8px;font-weight:800;cursor:pointer">×</button>'
+      + '</div>';
   }
 
   function saleAddById(id) {
@@ -4120,16 +4142,34 @@ var qrcode = function() {
       for (var i = 0; i < sale.items.length; i++) {
         await SB.from('inventory_items').update({ status: 'sold' }).eq('id', sale.items[i].id);
       }
-      var paid = Number(document.getElementById('salePaid').value || 0);
-      var treId = document.getElementById('saleTreasury').value;
-      if (paid > 0 && treId) {
-        if (paid > total) paid = total;
-        var pay = await SB.from('payments').insert({ shop_id: APP.shopId, invoice_id: inv.data.id, treasury_id: treId, method: 'cash', amount: paid });
-        if (!pay.error) {
-          await SB.from('invoices').update({ paid: paid, due: Math.max(0, total - paid) }).eq('id', inv.data.id);
-          var trr = await SB.from('treasuries').select('balance').eq('id', treId).maybeSingle();
-          if (trr.data) await SB.from('treasuries').update({ balance: Number(trr.data.balance || 0) + paid }).eq('id', treId);
+      var pays = [];
+      var paid0 = Number(document.getElementById('salePaid').value || 0);
+      var tre0 = document.getElementById('saleTreasury').value;
+      if (paid0 > 0 && tre0) pays.push({ method: 'cash', treasury_id: tre0, amount: paid0 });
+      Array.prototype.forEach.call(document.querySelectorAll('#saleExtraPays [data-payrow]'), function (rw) {
+        var mm = rw.querySelector('[data-pm="method"]').value;
+        var tt = rw.querySelector('[data-pm="treasury"]').value;
+        var aa = Number(rw.querySelector('[data-pm="amount"]').value || 0);
+        if (aa > 0 && tt) pays.push({ method: mm, treasury_id: tt, amount: aa });
+      });
+      var paid = Math.round(pays.reduce(function (a, x) { return a + x.amount; }, 0) * 100) / 100;
+      if (paid > total) {
+        var over = Math.round((paid - total) * 100) / 100;
+        for (var pz = pays.length - 1; pz >= 0 && over > 0; pz--) {
+          var cut = Math.min(pays[pz].amount, over);
+          pays[pz].amount = Math.round((pays[pz].amount - cut) * 100) / 100;
+          over = Math.round((over - cut) * 100) / 100;
         }
+        pays = pays.filter(function (x) { return x.amount > 0; });
+        paid = total;
+      }
+      if (pays.length) {
+        for (var pp = 0; pp < pays.length; pp++) {
+          await SB.from('payments').insert({ shop_id: APP.shopId, invoice_id: inv.data.id, treasury_id: pays[pp].treasury_id, method: pays[pp].method, amount: pays[pp].amount });
+          var trr = await SB.from('treasuries').select('balance').eq('id', pays[pp].treasury_id).maybeSingle();
+          if (trr.data) await SB.from('treasuries').update({ balance: Number(trr.data.balance || 0) + pays[pp].amount }).eq('id', pays[pp].treasury_id);
+        }
+        await SB.from('invoices').update({ paid: paid, due: Math.max(0, Math.round((total - paid) * 100) / 100) }).eq('id', inv.data.id);
       }
       try {
         var goldSum = 0, mkSum = 0, dmSum = 0;
@@ -4148,7 +4188,12 @@ var qrcode = function() {
         postLines.push(jl(acct('sales'), 0, Math.round((goldSum + dmSum) * 100) / 100, null, null, 'مبيعات'));
         postLines.push(jl(acct('making_rev'), 0, Math.round(mkSum * 100) / 100, null, null, 'مصنعية'));
         postLines = postLines.concat(invLines);
-        if (paid > 0 && treId) { postLines.push(jl(acct('cash', null, treId), paid, 0, null, null, 'تحصيل مع الفاتورة')); postLines.push(jl(acct('ar'), 0, paid, null, null, 'تحصيل مع الفاتورة')); }
+        if (paid > 0) {
+          for (var pq = 0; pq < pays.length; pq++) {
+            postLines.push(jl(acct('cash', null, pays[pq].treasury_id), pays[pq].amount, 0, null, null, 'تحصيل ' + pays[pq].method + ' — ' + inv.data.number));
+          }
+          postLines.push(jl(acct('ar'), 0, paid, null, null, 'تحصيل مع الفاتورة'));
+        }
         var pj = await postJE(new Date().toISOString().slice(0, 10), 'sale', inv.data.id, 'فاتورة ' + inv.data.number + ' — ' + name, postLines);
         if (!pj.ok) {
           try {
@@ -4156,9 +4201,9 @@ var qrcode = function() {
             await SB.from('invoice_lines').delete().eq('invoice_id', inv.data.id);
             await SB.from('invoices').delete().eq('id', inv.data.id);
             for (var rb = 0; rb < sale.items.length; rb++) { await SB.from('inventory_items').update({ status: 'available' }).eq('id', sale.items[rb].id); }
-            if (paid > 0 && treId) {
-              var tb = await SB.from('treasuries').select('balance').eq('id', treId).maybeSingle();
-              if (tb.data) await SB.from('treasuries').update({ balance: Number(tb.data.balance || 0) - paid }).eq('id', treId);
+            for (var pr = 0; pr < pays.length; pr++) {
+              var tb = await SB.from('treasuries').select('balance').eq('id', pays[pr].treasury_id).maybeSingle();
+              if (tb.data) await SB.from('treasuries').update({ balance: Number(tb.data.balance || 0) - pays[pr].amount }).eq('id', pays[pr].treasury_id);
             }
           } catch (eRb) {}
           saleMsg('قيد الفاتورة فشل — اترجعت الفاتورة كلها ومفيش حاجة اتحفظت: ' + pj.why, false);
@@ -4178,6 +4223,7 @@ var qrcode = function() {
       document.getElementById('saleCName').value = '';
       document.getElementById('saleCPhone').value = '';
       document.getElementById('salePaid').value = '';
+      var exp = document.getElementById('saleExtraPays'); if (exp) exp.innerHTML = '';
       await saleOpen();
     } finally {
       btn.disabled = false; btn.textContent = 'حفظ الفاتورة وطباعتها';
@@ -7005,12 +7051,13 @@ var qrcode = function() {
     };
     var ins = await SB.from('trader_movements').insert(row);
     if (ins.error) { stMsg('فشل حفظ التسوية: ' + ins.error.message, false); btn.disabled = false; btn.textContent = 'تنفيذ التسوية'; return; }
+    var cashNow = Number(t.cash || 0);
     if (document.getElementById('stZero').checked) {
-      var upd = await SB.from('traders').update({ gold_g: 0, scrap_g: 0 }).eq('id', t.id);
-      if (upd.error) { stMsg('اتسجلت التسوية بس فشل تصفير الرصيد: ' + upd.error.message, false); btn.disabled = false; btn.textContent = 'تنفيذ التسوية'; return; }
+      var upd = await SB.from('traders').update({ gold_g: 0, scrap_g: 0, cash: Math.round((cashNow + settleCache.total) * 100) / 100 }).eq('id', t.id);
+      if (upd.error) { stMsg('اتسجلت التسوية بس فشل تحديث رصيد التاجر: ' + upd.error.message, false); btn.disabled = false; btn.textContent = 'تنفيذ التسوية'; return; }
     }
-    var pj7 = await postJE(settleCache.date, 'settlement', null, 'تسوية ' + (t.name || '') + ' — ' + settleCache.date,
-      [jl(acct('trader'), settleCache.total, 0, null, null, 'تسوية'), jl(acct('gold_inv', settleCache.karat), 0, Math.round(settleCache.gold * settleCache.buy * 100) / 100, settleCache.karat, settleCache.gold, 'تقييم ذهب'), jl(acct('scrap_inv', settleCache.karat), 0, Math.round(settleCache.scrap * settleCache.buy * 100) / 100, settleCache.karat, settleCache.scrap, 'تقييم كسر')]);
+    var pj7 = await postJE(settleCache.date, 'settlement', null, 'تسوية ' + (t.name || '') + ' — ' + settleCache.date + ' بسعر ' + settleCache.buy,
+      [jl(acct('trader'), settleCache.total, 0, null, null, 'تحويل ذهب إلى مبلغ'), jl(acct('ap'), 0, settleCache.total, null, null, 'مستحق للتاجر بعد التسوية')]);
     stMsg('اتسجلت التسوية: ' + money(settleCache.total) + ' ج.م بسعر شراء ' + money(settleCache.buy) + ' بتاريخ ' + settleCache.date + '.' + (pj7.ok ? '' : ' — القيد فشل: ' + pj7.why), true);
     btn.disabled = false; btn.textContent = 'تنفيذ التسوية';
     await trdLoad();
