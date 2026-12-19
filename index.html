@@ -3799,7 +3799,7 @@ var qrcode = function() {
 
     <label for="lgPass" style="display:block;font-size:13px;color:#2c3f4e;margin-bottom:6px">كلمة المرور</label>
     <div style="position:relative;margin-bottom:16px">
-      <input id="lgPass" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" dir="ltr"
+      <input id="lgPass" type="password" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" dir="ltr"
         style="width:100%;box-sizing:border-box;padding:11px 68px 11px 12px;border:1px solid #d8dde2;border-radius:10px;font-size:16px;text-align:left;direction:ltr;unicode-bidi:plaintext" />
       <button id="lgEye" type="button" aria-label="إظهار كلمة المرور"
         style="position:absolute;right:6px;left:auto;top:50%;transform:translateY(-50%);border:1.5px solid #229655;background:#e9f7ef;color:#166b3d;border-radius:9px;width:56px;height:42px;font-size:12.5px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;letter-spacing:.2px">إظهار</button>
@@ -3808,7 +3808,7 @@ var qrcode = function() {
     <div id="lgErr" style="display:none;background:#fdecef;color:#c82346;border:1px solid #f5c2cd;border-radius:10px;padding:9px 11px;font-size:13px;margin-bottom:12px;line-height:1.5"></div>
     <button id="lgBtn" type="button" style="width:100%;padding:14px;border:1px solid #d4a63a;border-radius:11px;background:linear-gradient(#e0b64a,#b8860b);color:#12181c;font-size:17px;font-weight:900;cursor:pointer;box-shadow:0 3px 0 #7a5a08, inset 0 1px 0 rgba(255,255,255,.5);transition:transform .06s ease, box-shadow .06s ease">دخول</button>
     <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px">
-      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-20 00:19</span>
+      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-20 00:34</span>
       <button id="lgHardRefresh" type="button" style="border:1px solid #3a4a55;background:#22303a;color:#c9d3d8;border-radius:9px;padding:7px 10px;font-size:12px;font-weight:800;cursor:pointer">تحديث النسخة</button>
     </div>
   </div>
@@ -4217,8 +4217,9 @@ var qrcode = function() {
 (function(){
   var SB_URL='https://xfitwvlhmhmqyqoicioj.supabase.co';
   var SB_KEY='sb_publishable_PjxGWnNSlqqfXbF9Flh_Jw_4JlBaFbS';
-  var sb=supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
-  /* الجلسة تفضل مفتوحة لحد ما المستخدم يعمل خروج: تجديد تلقائي دوري + تجديد عند الرجوع للتطبيق */
+  var sb=supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:false,autoRefreshToken:true,detectSessionInUrl:false}});
+  /* الجلسة في الذاكرة بس: البرنامج ما بيحفظش كلمة المرور ولا بيدخل لوحده — كل فتح بيبدأ من شاشة الدخول.
+     التجديد التلقائي الدوري جوه الجلسة الحالية بس عشان الشغل ما يقطعش أثناء الفتح. */
   (function(){
     function keepAlive(){
       try { sb.auth.getSession().then(function(s){ if (s && s.data && s.data.session) { sb.auth.refreshSession().catch(function(err){ var st = err && err.status; var msg = String((err && err.message) || err || ''); if (st === 401 || st === 403 || /invalid|revoked|expired/i.test(msg)) { try { sb.auth.signOut({ scope: 'local' }); } catch (e2) {} } }); } }); } catch(e){}
@@ -4236,7 +4237,7 @@ var qrcode = function() {
   });
 
   (function(){
-    var BUILD = '2026-12-20 00:19';
+    var BUILD = '2026-12-20 00:34';
     async function hardRefresh(){
       try { var rs = await navigator.serviceWorker.getRegistrations(); for (var i=0;i<rs.length;i++) await rs[i].unregister(); } catch(e){}
       try { var ks = await caches.keys(); for (var j=0;j<ks.length;j++) await caches.delete(ks[j]); } catch(e){}
@@ -4302,7 +4303,7 @@ var qrcode = function() {
       + '</div>';
     document.body.appendChild(d);
     var ovl=document.getElementById('loginOverlay'); if(ovl) ovl.style.display='none';
-    document.getElementById('expOut').onclick=function(){ Promise.resolve(sb.auth.signOut()).then(function(){ location.replace(location.pathname + '?out=' + Date.now()); }); };
+    document.getElementById('expOut').onclick=function(){ if (typeof appExit === 'function') appExit(); else Promise.resolve(sb.auth.signOut()).then(function(){ wipePasswordsAndSession(); location.replace(location.pathname + '?out=' + Date.now()); }); };
   }
 
   function showRenewSoon(shop, days){
@@ -4413,9 +4414,10 @@ var qrcode = function() {
     return 'ok';
   }
 
-  /* ---------- تحميل الجلسة: فيه جلسة = مفيش شاشة دخول ----------
-     لو تحميل بيانات المحل فشل لسبب مؤقت (نت بطيء/قاطع، السيرفر ما ردّش) منسيبش الجلسة
-     ومنرجّعش المستخدم لشاشة الدخول: نعرض رسالة واضحة ونعيد المحاولة تلقائيًا. */
+  /* ---------- تحميل بيانات المحل بعد الدخول الفعلي ----------
+     الجلسة للمستخدم اللي دخل بنفسه دلوقتي وفي الذاكرة بس: لو تحميل بيانات المحل فشل لسبب مؤقت
+     (نت بطيء/قاطع، السيرفر ما ردّش) منسيبش الجلسة ومنرجّعوش لشاشة الدخول: نعرض رسالة ونعيد المحاولة.
+     إعادة فتح البرنامج نفسه بتبدأ دائمًا من شاشة الدخول (شوف boot). */
   var __loadTimer = null, __loadTry = 0, __loadRunning = false;
 
   function showLoadCurtain(msg) {
@@ -4435,7 +4437,7 @@ var qrcode = function() {
     var rb = document.getElementById('loadCurtainRetry');
     if (rb) rb.onclick = function () { if (__loadTimer) { clearTimeout(__loadTimer); __loadTimer = null; } __loadTry = 0; runSessionLoad(); };
     var ob = document.getElementById('loadCurtainOut');
-    if (ob) ob.onclick = function () { Promise.resolve(sb.auth.signOut()).then(function () { location.replace(location.pathname + '?out=' + Date.now()); }); };
+    if (ob) ob.onclick = function () { if (typeof appExit === 'function') appExit(); else Promise.resolve(sb.auth.signOut()).then(function () { wipePasswordsAndSession(); location.replace(location.pathname + '?out=' + Date.now()); }); };
   }
   function hideLoadCurtain() { var c = document.getElementById('loadCurtain'); if (c) c.style.display = 'none'; }
 
@@ -4467,14 +4469,18 @@ var qrcode = function() {
   }
   window.__runSessionLoad = runSessionLoad;
 
-  function hasStoredSession() {
+  /* مسح أي توكنات جلسة متخزنة على الجهاز (من نسخ أقدم كانت بتحفظ الجلسة) —
+     البرنامج ما بيحفظش كلمات مرور ولا توكنات، وكل فتح بيبدأ من شاشة الدخول. */
+  function clearStoredAuthTokens() {
     try {
+      var dead = [];
       for (var i = 0; i < localStorage.length; i++) {
         var k = localStorage.key(i) || '';
-        if (/^sb-.*-auth-token/.test(k)) { var v = localStorage.getItem(k); if (v && v !== 'null' && v !== '{}') return true; }
+        if (/^sb-.*-auth-token/.test(k) || /auth-token|refresh[_-]?token/i.test(k)) dead.push(k);
       }
+      dead.forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} });
     } catch (e) {}
-    return false;
+    try { sessionStorage.clear(); } catch (e) {}
   }
 
   window.addEventListener('online', function () {
@@ -4485,17 +4491,10 @@ var qrcode = function() {
 
   async function boot(){
     try { var tc = localStorage.getItem('goldshop_theme_v2'); if (tc) { window.THEME = tc; if (window.applyTheme) window.applyTheme(); } } catch (e0) {}
-    var sess = null;
-    try {
-      var s = await sb.auth.getSession();
-      sess = (s && s.data) ? s.data.session : null;
-    } catch (e) {
-      if (hasStoredSession()) { showLoadCurtain('فيه مشكلة في تحميل بيانات المحل — بيعاد المحاولة'); scheduleLoadRetry(); return; }
-      if (ov) ov.style.display = 'flex';
-      return;
-    }
-    if (!sess) { if (ov) ov.style.display = 'flex'; return; }
-    await runSessionLoad();
+    /* البرنامج ما بيدخلش لوحده أبدًا: الجلسة في الذاكرة بس، وأي توكن متخزن من نسخة أقدم بيتمسح هنا،
+       وكل فتح للبرنامج بيبدأ من شاشة الدخول مهما كان. */
+    clearStoredAuthTokens();
+    if (ov) ov.style.display = 'flex';
   }
 
   async function doLogin(){
@@ -4532,8 +4531,211 @@ var qrcode = function() {
       }
       return;
     }
+    passEl.value = '';
     if (ov) ov.style.display = 'none';
     await runSessionLoad(true);
+  }
+
+  /* ---------- الخروج: نسخة احتياطية اختيارية لصاحب المحل + مسح كلمات المرور والجلسة ----------
+     البرنامج ما بيحفظش كلمات مرور ولا بيدخل لوحده (الجلسة في الذاكرة بس). وعند الخروج:
+     صاحب المحل بيتسأل «هل تريد أخذ نسخه احتياطيه الان؟» — نعم: بيتسأل عن مكان حفظ النسخة وتتحفظ
+     ملفًا على جهازه وبعدها بيخرج. لا: بيخرج على طول. وفي الحالتين كلمات المرور والجلسة بتتمسح
+     تمامًا أثناء الخروج. غير صاحب المحل بيخرج على طول مع المسح. */
+  var __exitInProgress = false;
+
+  function isExitPromptOwner() {
+    var p = (window.APP && APP.profile) || {};
+    return !!(p.role === 'shop_owner' || p.role === 'system_admin' || p.is_program_owner === true);
+  }
+
+  function wipePasswordsAndSession() {
+    clearStoredAuthTokens();
+    try { document.querySelectorAll('input[type="password"]').forEach(function (el) { el.value = ''; }); } catch (e) {}
+    APP.profile = null;
+    APP.shopId = null;
+    APP.shop = null;
+  }
+
+  async function doFinalExit() {
+    var m = document.getElementById('exitBackupModal');
+    if (m) m.style.display = 'none';
+    function withTimeout(p, ms) {
+      return Promise.race([Promise.resolve(p), new Promise(function (r) { setTimeout(r, ms); })]);
+    }
+    try { await withTimeout(sb.auth.signOut(), 3000); } catch (e) {}
+    try { await withTimeout(sb.auth.signOut({ scope: 'local' }), 3000); } catch (e2) {}
+    wipePasswordsAndSession();
+    location.replace(location.pathname + '?out=' + Date.now());
+  }
+
+  function appExit() {
+    if (__exitInProgress) return;
+    if (!isExitPromptOwner()) { __exitInProgress = true; doFinalExit(); return; }
+    __exitInProgress = true;
+    showExitBackupModal();
+  }
+  window.appExit = appExit;
+
+  function exitBkMsg(t, ok) {
+    var el = document.getElementById('exitBkMsg');
+    if (!el) return;
+    el.style.display = t ? 'block' : 'none';
+    el.textContent = t || '';
+    el.style.background = ok ? '#e9f7ef' : '#fdecef';
+    el.style.color = ok ? '#1e7d4a' : '#c82346';
+    el.style.border = '1px solid ' + (ok ? '#bfe6ce' : '#f5c2cd');
+  }
+
+  function exitBkSetBusy(busy) {
+    ['exitBkYes', 'exitBkNo', 'exitBkCancel'].forEach(function (id) {
+      var b = document.getElementById(id);
+      if (b) b.disabled = !!busy;
+    });
+  }
+
+  function showExitBackupModal() {
+    var m = document.getElementById('exitBackupModal');
+    if (!m) {
+      m = document.createElement('div');
+      m.id = 'exitBackupModal';
+      m.dir = 'rtl';
+      m.style.cssText = 'position:fixed;inset:0;z-index:100050;background:rgba(20,28,33,.55);display:flex;align-items:center;justify-content:center;padding:14px;box-sizing:border-box';
+      m.innerHTML = '<div style="background:#fff;border-radius:14px;width:100%;max-width:560px;padding:20px;box-sizing:border-box;box-shadow:0 18px 50px rgba(0,0,0,.35)">'
+        + '<div style="font-size:19px;font-weight:900;color:#1b262c;margin-bottom:8px">الخروج من البرنامج</div>'
+        + '<div style="font-size:14px;line-height:1.8;color:#2c3f4e;margin-bottom:14px">هل تريد أخذ نسخه احتياطيه الان قبل الخروج؟<br>النسخة هتتحفظ في ملف على جهازك في المكان اللي تختاره، وفيها بيانات المحل كلها (المخزن والفواتير والعملاء والخزنة والقيود) من غير أي كلمات مرور. لو اخترت «نعم» هنسألك عن مكان حفظها الأول وبعدين نخرج. لو اخترت «لا» هنخرج على طول ونمسح كلمات المرور والجلسة.</div>'
+        + '<div id="exitBkMsg" style="display:none;border-radius:9px;padding:9px 11px;font-size:13px;margin-bottom:12px;line-height:1.6"></div>'
+        + '<div style="display:flex;gap:8px;flex-wrap:wrap">'
+        + '<button id="exitBkYes" type="button" style="flex:1 1 160px;padding:12px;border:0;border-radius:10px;background:#229655;color:#fff;font-weight:800;cursor:pointer">نعم — أخذ نسخة احتياطية ثم الخروج</button>'
+        + '<button id="exitBkNo" type="button" style="flex:1 1 160px;padding:12px;border:0;border-radius:10px;background:#c82346;color:#fff;font-weight:800;cursor:pointer">لا — خروج من غير نسخة</button>'
+        + '<button id="exitBkCancel" type="button" style="flex:1 1 140px;padding:12px;border:1px solid #d8dde2;border-radius:10px;background:#fff;color:#2c3f4e;font-weight:800;cursor:pointer">إلغاء — الرجوع للبرنامج</button>'
+        + '</div></div>';
+      document.body.appendChild(m);
+      document.getElementById('exitBkCancel').onclick = function () {
+        m.style.display = 'none';
+        __exitInProgress = false;
+        document.querySelectorAll('.nav-item').forEach(function (n) { if (n.textContent.trim() === 'تسجيل الخروج') n.style.opacity = ''; });
+      };
+      document.getElementById('exitBkNo').onclick = function () { exitBkSetBusy(true); doFinalExit(); };
+      document.getElementById('exitBkYes').onclick = function () { exitBkYes(); };
+    }
+    exitBkSetBusy(false);
+    exitBkMsg('', true);
+    m.style.display = 'flex';
+  }
+
+  async function exitBkYes() {
+    exitBkSetBusy(true);
+    exitBkMsg('جارٍ تجهيز النسخة الاحتياطية لبيانات المحل…', true);
+    try {
+      var bk = await bkCollect();
+      var name = bkFileName();
+      var blob = new Blob([JSON.stringify(bk.data)], { type: 'application/json;charset=utf-8' });
+      exitBkMsg('تم تجهيز النسخة — اختار مكان حفظها على جهازك…', true);
+      var res = await bkSaveBackupFile(blob, name);
+      if (res === 'cancelled') {
+        exitBkMsg('اتلغى اختيار مكان الحفظ — لم يتم الخروج. اختار «نعم» تاني بمكان حفظ، أو «لا» للخروج من غير نسخة.', false);
+        exitBkSetBusy(false);
+        return;
+      }
+      if (bk.errors && Object.keys(bk.errors).length) {
+        exitBkMsg('اتحفظت النسخة في «' + name + '» لكن فيها نواقص في جداول: ' + Object.keys(bk.errors).join('، ') + ' — راجعها قبل ما تعتمد عليها. لم يتم الخروج بعد: «نعم» للمحاولة تاني أو «لا» للخروج من غير نسخة كاملة.', false);
+        exitBkSetBusy(false);
+        return;
+      }
+      exitBkMsg('اتحفظت النسخة الاحتياطية: ' + name + '. جارٍ الخروج ومسح كلمات المرور والجلسة…', true);
+      await doFinalExit();
+    } catch (e) {
+      exitBkMsg('تعذر أخذ النسخة الاحتياطية: ' + (e && e.message ? e.message : e) + ' — لم يتم الخروج.', false);
+      exitBkSetBusy(false);
+    }
+  }
+
+  /* جداول النسخة الاحتياطية: جداول المحل بتتفلتر بـshop_id، والجداول الفرعية بتتجاب بمعرفات أهاليها،
+     وجداول الأسعار العامة من غير فلتر محل. */
+  var BK_SHOP_TABLES = ['inventory_items', 'invoices', 'payments', 'customers', 'traders', 'trader_movements', 'treasuries', 'manufacturers', 'accounts', 'journal_entries', 'reservations', 'repairs', 'damages', 'employees', 'attendance', 'hr_payments', 'scrap_stock', 'scrap_movements', 'opening_stock'];
+  var BK_CHILD_TABLES = [['invoice_lines', 'invoice_id', 'invoices'], ['journal_lines', 'entry_id', 'journal_entries'], ['opening_stock_lines', 'opening_id', 'opening_stock']];
+  var BK_GLOBAL_TABLES = ['gold_prices'];
+
+  async function bkFetchAll(table, applyFilter) {
+    var rows = [], page = 1000, from = 0;
+    while (true) {
+      var q = SB.from(table).select('*').order('id', { ascending: true }).range(from, from + page - 1);
+      if (applyFilter) q = applyFilter(q);
+      var r = await q;
+      if (r.error) throw new Error(table + ': ' + r.error.message);
+      rows = rows.concat(r.data || []);
+      if (!r.data || r.data.length < page) break;
+      from += page;
+      if (rows.length >= 200000) break;
+    }
+    return rows;
+  }
+
+  async function bkFetchChildren(table, fk, parentRows) {
+    var out = [];
+    var ids = (parentRows || []).map(function (x) { return x && x.id; }).filter(Boolean);
+    for (var i = 0; i < ids.length; i += 200) {
+      var chunk = ids.slice(i, i + 200);
+      var rows = await bkFetchAll(table, (function (c) { return function (q) { return q.in(fk, c); }; })(chunk));
+      out = out.concat(rows);
+    }
+    return out;
+  }
+
+  async function bkSaveBackupFile(blob, name) {
+    if (window.showSaveFilePicker) {
+      var handle;
+      try {
+        handle = await window.showSaveFilePicker({ suggestedName: name, types: [{ description: 'نسخة احتياطية ميزان جولد (JSON)', accept: { 'application/json': ['.json'] } }] });
+      } catch (e) {
+        if (e && e.name === 'AbortError') return 'cancelled';
+        throw e;
+      }
+      var w = await handle.createWritable();
+      await w.write(blob);
+      await w.close();
+      return 'saved';
+    }
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () { try { URL.revokeObjectURL(a.href); } catch (e) {} a.remove(); }, 1500);
+    return 'downloaded';
+  }
+
+  async function bkCollect() {
+    if (!window.APP || !APP.shopId) throw new Error('مفيش محل مفتوح حاليًا — سجّل الدخول الأول.');
+    var bt = (document.getElementById('buildTag') || {}).textContent || '';
+    var data = { app: 'MizanGold', kind: 'shop-backup', version: 1, build: bt || null, exported_at: new Date().toISOString(), shop_id: APP.shopId, shop_name: (APP.shop && APP.shop.name) || '', tables: {}, counts: {}, errors: {} };
+    var errors = data.errors;
+    function put(name, rows) { data.tables[name] = rows || []; data.counts[name] = (rows || []).length; }
+    try { put('shops', await bkFetchAll('shops', function (q) { return q.eq('id', APP.shopId); })); }
+    catch (e) { put('shops', []); errors.shops = (e && e.message) || String(e); }
+    for (var i = 0; i < BK_SHOP_TABLES.length; i++) {
+      var t = BK_SHOP_TABLES[i];
+      try { put(t, await bkFetchAll(t, (function (sid) { return function (q) { return q.eq('shop_id', sid); }; })(APP.shopId))); }
+      catch (e2) { put(t, []); errors[t] = (e2 && e2.message) || String(e2); }
+    }
+    for (var c = 0; c < BK_CHILD_TABLES.length; c++) {
+      var ct = BK_CHILD_TABLES[c][0], fk = BK_CHILD_TABLES[c][1], pt = BK_CHILD_TABLES[c][2];
+      try { put(ct, await bkFetchChildren(ct, fk, data.tables[pt] || [])); }
+      catch (e3) { put(ct, []); errors[ct] = (e3 && e3.message) || String(e3); }
+    }
+    for (var g = 0; g < BK_GLOBAL_TABLES.length; g++) {
+      var gt = BK_GLOBAL_TABLES[g];
+      try { put(gt, await bkFetchAll(gt, null)); }
+      catch (e4) { put(gt, []); errors[gt] = (e4 && e4.message) || String(e4); }
+    }
+    return { data: data, errors: errors };
+  }
+
+  function bkFileName() {
+    var sfx = '';
+    try { sfx = '-' + String((APP.shop && APP.shop.name) || '').replace(/[\\/:*?"<>|]/g, '').trim(); } catch (e) {}
+    var stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-');
+    return 'mizan-gold-backup' + sfx + '-' + stamp + '.json';
   }
 
   /* ---------- لوحة المالك ---------- */
@@ -6559,7 +6761,7 @@ var qrcode = function() {
       } catch (e) {}
     });
     try {
-      var mzDirs2 = await mzEnsureDirs();
+      var mzDirs2 = await mzEnsureDirs({ silent: true });
       if (mzDirs2) {
         __mzObjUrls.forEach(function (u) { try { URL.revokeObjectURL(u); } catch (e) {} });
         __mzObjUrls = [];
@@ -6905,10 +7107,8 @@ var qrcode = function() {
         a.addEventListener('click', function (e) {
           e.preventDefault();
           a.style.opacity = '.6';
-          Promise.resolve(SB.auth.signOut()).then(function () {
-            try { Object.keys(localStorage).forEach(function (k) { if (k.indexOf('sb-') === 0) localStorage.removeItem(k); }); } catch (err) {}
-            location.replace(location.pathname + '?out=' + Date.now());
-          });
+          if (typeof appExit === 'function') appExit();
+          else Promise.resolve(SB.auth.signOut()).then(function () { wipePasswordsAndSession(); location.replace(location.pathname + '?out=' + Date.now()); });
         });
         return;
       }
@@ -8168,7 +8368,7 @@ var qrcode = function() {
       + '<label style="font-size:13px;color:#4a575f;font-weight:700">البيانات</label>'
       + '<select id="exWhat" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px;margin:4px 0 10px">' + opts + '</select>'
       + '<label style="font-size:13px;color:#4a575f;font-weight:700">باسورد مالك البرنامج (حساب الأدمن)</label>'
-      + '<input id="exPass" type="password" dir="ltr" autocomplete="current-password" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px;margin:4px 0 10px" />'
+      + '<input id="exPass" type="password" dir="ltr" autocomplete="off" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px;margin:4px 0 10px" />'
       + '<div id="exMsg" style="display:none;border-radius:9px;padding:9px 11px;font-size:13px;margin-bottom:10px"></div>'
       + '<button id="exGo" type="button" style="width:100%;padding:12px;border:0;border-radius:10px;background:#229655;color:#fff;font-weight:800;cursor:pointer">تصدير الملف</button>'
       + '<div style="margin-top:8px;font-size:12px;color:#6b7780">التصدير مقفول بباسورد مالك البرنامج نفسه (حساب الأدمن) — باسورد صاحب المحل مش بيفتحه. الملف بيتنزل CSV بترميز UTF-8 يفتح في Excel بالعربي.</div>'
@@ -9155,7 +9355,9 @@ var qrcode = function() {
      الصور والمستندات بتتحفظ كملفات حقيقية على قرص المستخدم في المكان اللي يختاره بنفسه (مش على بارتيشن C):
      <المكان المختار>/ميزان جولد/صور و <المكان المختار>/ميزان جولد/مستندات
      اختيار المكان بيحصل بزرار (File System Access API) ومقبض الفولدر بيتحفظ في IndexedDB صغير على الجهاز.
-     لو المستخدم ما اختارش مكان أو المتصفح ما بيدعمش، بنرجع للتخزين الداخلي على الجهاز كاحتياطي. */
+     لو المستخدم ما اختارش مكان أو المتصفح ما بيدعمش، بنرجع للتخزين الداخلي على الجهاز كاحتياطي.
+     سياسة السؤال عن المكان: أول استخدام بس، أو لو الفولدر المحفوظ ضاع/احتاج إعادة إذن. غير كده
+     الفحص صامت تمامًا (mzCheckFolderSilent) والحالة محفوظة بشكل دائم فمش بنسأل كل مرة البرنامج يفتح. */
   var __mzDirHandle = null;
   var __mzObjUrls = [];
   function mzSan(name) { return String(name || 'file').replace(/[\\/:*?"<>|\u0000-\u001f]/g, '_').slice(0, 120); }
@@ -9172,6 +9374,24 @@ var qrcode = function() {
         rq.onerror = function () { rej(rq.error); };
       } catch (e) { rej(e); }
     });
+  }
+  /* حالة فولدر الحفظ بشكل دائم على الجهاز: بنفتكر هل سألنا قبل كده ولا الفولدر كان موجود وضاع،
+     عشان البرنامج ما يزعجش المستخدم بالسؤال كل مرة يفتح. */
+  var MZ_FOLDER_KEY = 'goldshop_mz_folder_state_v1';
+  function mzFolderStateGet() {
+    try {
+      var raw = localStorage.getItem(MZ_FOLDER_KEY);
+      var st = raw ? JSON.parse(raw) : {};
+      return (st && typeof st === 'object') ? st : {};
+    } catch (e) { return {}; }
+  }
+  function mzFolderStateSet(patch) {
+    try {
+      var st = mzFolderStateGet();
+      Object.keys(patch || {}).forEach(function (k) { st[k] = patch[k]; });
+      localStorage.setItem(MZ_FOLDER_KEY, JSON.stringify(st));
+      return st;
+    } catch (e) { return {}; }
   }
   async function mzLoadHandle() {
     if (__mzDirHandle) return __mzDirHandle;
@@ -9199,59 +9419,156 @@ var qrcode = function() {
     } catch (e) {}
     return false;
   }
-  async function mzEnsureDirs() {
+  /* فحص إذن صامت: بنسأل المتصفح الإذن ساري ولا لأ — من غير ما نطلبه أبدًا،
+     لأن طلب الإذن من غير ضغطة مستخدم فعلية مالوش لازمة وبيقفل/بيزعج. */
+  async function mzPermSilent(handle, write) {
+    try {
+      if (!handle || typeof handle.queryPermission !== 'function') return false;
+      var opts = { mode: write ? 'readwrite' : 'read' };
+      return (await handle.queryPermission(opts)) === 'granted';
+    } catch (e) { return false; }
+  }
+  async function mzEnsureDirs(opts) {
+    var silent = !!(opts && opts.silent);
     try {
       var root = await mzLoadHandle();
       if (!root || !root.getDirectoryHandle) return null;
-      if (!(await mzPerm(root, true))) return null;
+      var permOk = silent ? await mzPermSilent(root, true) : await mzPerm(root, true);
+      if (!permOk) return null;
       var base = (root.name === 'ميزان جولد') ? root : await root.getDirectoryHandle('ميزان جولد', { create: true });
       var photos = await base.getDirectoryHandle('صور', { create: true });
       var docs = await base.getDirectoryHandle('مستندات', { create: true });
+      mzFolderStateSet({ status: 'found', everAsked: true, name: root.name || '', lastFoundAt: Date.now(), updatedAt: Date.now() });
       return { base: base, photos: photos, docs: docs };
     } catch (e) { return null; }
   }
   window.mzEnsureDirs = mzEnsureDirs;
+  /* فحص صامت تمامًا عن فولدر الحفظ المحفوظ: بيحمّل المقبض ويتأكد إن الفولدرات موجودة فعلًا
+     وإن الإذن ساري — من غير طلب إذن ومن غير إنشاء أي حاجة. */
+  async function mzCheckFolderSilent() {
+    var root = null;
+    try { root = await mzLoadHandle(); } catch (e) {}
+    if (!root) return { found: false, reason: 'no-handle', handle: null };
+    if (typeof root.queryPermission === 'function' && !(await mzPermSilent(root, true))) {
+      return { found: false, reason: 'permission', handle: root };
+    }
+    try {
+      var base = (root.name === 'ميزان جولد') ? root : await root.getDirectoryHandle('ميزان جولد', { create: false });
+      await base.getDirectoryHandle('صور', { create: false });
+      await base.getDirectoryHandle('مستندات', { create: false });
+      return { found: true, reason: 'ok', handle: root, name: root.name || '' };
+    } catch (e) {
+      return { found: false, reason: 'missing', handle: root };
+    }
+  }
+  window.mzCheckFolderSilent = mzCheckFolderSilent;
   async function mzPickFolder() {
     try {
       if (!window.showDirectoryPicker) { if (window.toast) toast('المتصفح ده مش بيدعم اختيار مجلد حفظ مباشر — الصور والمستندات هتتحفظ في تخزين الجهاز الداخلي.'); return false; }
       var picked = await window.showDirectoryPicker({ mode: 'readwrite' });
       await mzSaveHandle(picked);
       var dirs = await mzEnsureDirs();
+      if (dirs) mzFolderStateSet({ status: 'found', everAsked: true, name: picked.name || '', lastFoundAt: Date.now(), updatedAt: Date.now() });
       if (window.toast) toast(dirs ? 'تمام — الصور والمستندات هتتحفظ كملفات على جهازك جوه فولدر ميزان جولد في المكان اللي اخترته.' : 'اتحفظ اختيار المجلد، وهيتفعّل عند أول حفظ.');
       return !!dirs;
     } catch (e) { return false; }
   }
   window.mzPickFolder = mzPickFolder;
+  /* إصلاح الفولدر من زرار مودال التنبيه (ضغطة مستخدم فعلية): بنجرب المقبض المحفوظ الأول —
+     إعادة تأكيد إذنه وإعادة بناء أي فولدرات ناقصة — ولو ده ما نفعش بنرجع لاختيار يدوي. */
+  async function mzFixFolder() {
+    var chk = null;
+    try { chk = await mzCheckFolderSilent(); } catch (e) {}
+    if (chk && chk.handle) {
+      try {
+        if (await mzPerm(chk.handle, true)) {
+          var dirs = await mzEnsureDirs();
+          if (dirs) {
+            mzFolderStateSet({ status: 'found', everAsked: true, name: chk.handle.name || '', lastFoundAt: Date.now(), updatedAt: Date.now() });
+            if (window.toast) toast('تمام — فولدر الحفظ المحفوظ رجع يشتغل تاني، ومش هنتسأل عنه كل مرة.');
+            return true;
+          }
+        }
+      } catch (e) {}
+    }
+    var ok = await mzPickFolder();
+    if (ok) mzFolderStateSet({ status: 'found', everAsked: true, updatedAt: Date.now() });
+    return ok;
+  }
   var __mzWarnLast = 0;
-  function mzShowWarnModal() {
+  function mzShowWarnModal(reason) {
+    var msg = reason === 'permission'
+      ? 'فولدر الحفظ المحفوظ موجود على جهازك، بس المتصفح محتاج تأكيد إذن الوصول ليه مرة واحدة. دوس تأكيد وهيرجع البرنامج يكمل في صمت بعد كده ومش هيسأل تاني.'
+      : (reason === 'missing'
+        ? 'فولدر الحفظ المحفوظ مش موجود في مكانه (اتنقل أو اتمسح). دوس اختيار مكان الحفظ وحدد مكانه من جديد مرة واحدة، وبعد كده البرنامج هيلاقيه في صمت من غير ما يسأل كل مرة.'
+        : 'لسه ما اخترتش مكان حفظ الصور والمستندات على جهازك. اختار فولدر «ميزان جولد» في المكان اللي يعجبك (مش على بارتيشن C) عشان صور الأصناف ومستندات الشراء تتحفظ كملفات على جهازك ومساحة الخطة المجانية ما تخلصش. الاختيار ده مرة واحدة بس — بعد كده البرنامج هيلاقي الفولدر في صمت.');
+    var btnLbl = reason === 'permission' ? 'تأكيد الفولدر المحفوظ' : 'اختيار مكان الحفظ';
     var old = document.getElementById('mzFolderWarn');
-    if (old) { old.style.display = 'flex'; return; }
+    if (old) {
+      var ot = document.getElementById('mzWarnText'); if (ot) ot.textContent = msg;
+      var ob = document.getElementById('mzWarnPick'); if (ob) ob.textContent = btnLbl;
+      old.style.display = 'flex'; return;
+    }
     var w = document.createElement('div');
     w.id = 'mzFolderWarn'; w.dir = 'rtl';
     w.style.cssText = 'position:fixed;inset:0;z-index:100021;background:rgba(20,28,33,.55);display:flex;align-items:center;justify-content:center;padding:14px';
     w.innerHTML = '<div style="background:#fff;border-radius:14px;width:100%;max-width:520px;padding:20px;box-sizing:border-box;box-shadow:0 18px 50px rgba(0,0,0,.35)">'
       + '<div style="font-size:17px;font-weight:800;color:#7a5a12;margin-bottom:8px">📁 اختار مكان حفظ الصور والمستندات على جهازك</div>'
-      + '<div style="font-size:13.5px;line-height:1.7;color:#2c3f4e;margin-bottom:14px">لسه ما اخترتش مكان حفظ الصور والمستندات على جهازك. اختار فولدر «ميزان جولد» في المكان اللي يعجبك (مش على بارتيشن C) عشان صور الأصناف ومستندات الشراء تتحفظ كملفات على جهازك ومساحة الخطة المجانية ما تخلصش.</div>'
+      + '<div id="mzWarnText" style="font-size:13.5px;line-height:1.7;color:#2c3f4e;margin-bottom:14px">' + msg + '</div>'
       + '<div style="display:flex;gap:8px;justify-content:flex-start">'
-      + '<button type="button" id="mzWarnPick" style="border:0;background:#229655;color:#fff;border-radius:9px;padding:10px 16px;font-weight:800;cursor:pointer">اختيار مكان الحفظ</button>'
+      + '<button type="button" id="mzWarnPick" style="border:0;background:#229655;color:#fff;border-radius:9px;padding:10px 16px;font-weight:800;cursor:pointer">' + btnLbl + '</button>'
       + '<button type="button" id="mzWarnLater" style="border:1px solid #d8dde2;background:#fff;color:#2c3f4e;border-radius:9px;padding:10px 16px;font-weight:700;cursor:pointer">لاحقًا</button>'
       + '</div></div>';
     document.body.appendChild(w);
-    document.getElementById('mzWarnLater').onclick = function () { w.style.display = 'none'; };
-    document.getElementById('mzWarnPick').onclick = function () { w.style.display = 'none'; mzPickFolder(); };
+    document.getElementById('mzWarnLater').onclick = function () {
+      w.style.display = 'none';
+      __mzWarnLast = Date.now();
+      mzFolderStateSet({ status: 'missing-asked', everAsked: true, updatedAt: Date.now() });
+    };
+    document.getElementById('mzWarnPick').onclick = function () { w.style.display = 'none'; mzFixFolder(); };
   }
   async function mzWarnNoFolder(alreadyKnown) {
     try {
       var now = Date.now();
       if (now - __mzWarnLast < 5 * 60 * 1000) return false;
-      if (!alreadyKnown) { var dirs = await mzEnsureDirs(); if (dirs) return false; }
+      if (!alreadyKnown) return mzStartupFolderCheck();
+      /* حفظ فعلي اتعطّل لغياب الفولدر: تنبيه مرة واحدة في الجلسة */
       __mzWarnLast = now;
-      mzShowWarnModal();
+      mzFolderStateSet({ status: 'missing-asked', everAsked: true, updatedAt: now });
+      mzShowWarnModal('missing');
       return true;
     } catch (e) { return false; }
   }
   window.mzWarnNoFolder = mzWarnNoFolder;
-  document.addEventListener('app:ready', function () { mzWarnNoFolder(false); });
+
+  /* فحص فتح البرنامج: بيدور على فولدر الحفظ المحفوظ في صمت —
+     لقاه: يحدّث الحالة ويكمّل من غير أي سؤال.
+     ما لقاهوش: بيسأل مرة واحدة بس (أول استخدام، أو الفولدر كان موجود وضاع) وبيحفظ إنه سأل،
+     فالتشغيلات الجاية ما تسألش تاني لحد ما الفولدر يرجع أو المستخدم يختاره من الزرار. */
+  async function mzStartupFolderCheck() {
+    try {
+      var now = Date.now();
+      if (now - __mzWarnLast < 5 * 60 * 1000) return false;
+      var chk = await mzCheckFolderSilent();
+      if (chk.found) {
+        mzFolderStateSet({ status: 'found', everAsked: true, name: chk.name || '', lastFoundAt: now, missingReason: null, updatedAt: now });
+        return false;
+      }
+      var st = mzFolderStateGet();
+      if (!window.showDirectoryPicker && chk.reason === 'no-handle') {
+        /* المتصفح ما بيدعمش اختيار فولدر مباشر: بنكمل بالتخزين الداخلي في صمت من غير إزعاج كل مرة */
+        mzFolderStateSet({ status: 'missing-asked', everAsked: true, missingReason: 'unsupported', updatedAt: now });
+        return false;
+      }
+      if (st.status === 'missing-asked') return false;
+      __mzWarnLast = now;
+      mzFolderStateSet({ status: 'missing-asked', everAsked: true, missingReason: chk.reason || 'missing', updatedAt: now });
+      mzShowWarnModal(chk.reason);
+      return true;
+    } catch (e) { return false; }
+  }
+  window.mzStartupFolderCheck = mzStartupFolderCheck;
+  document.addEventListener('app:ready', function () { mzStartupFolderCheck(); });
   document.addEventListener('click', function (ev) {
     var t = ev.target;
     if (t && (t.id === 'mzDirBtn' || t.id === 'stkDir')) { ev.preventDefault(); mzPickFolder(); }
