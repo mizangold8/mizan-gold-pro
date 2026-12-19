@@ -3124,6 +3124,11 @@ var qrcode = function() {
     var ok = true;
     var firstBad = null;
     function fail(field, msg) {
+    try {
+      var el = document.getElementById("err-" + field);
+      if (el) { el.scrollIntoView({ block: "center", behavior: "smooth" }); }
+      if (window.toast) window.toast(msg);
+    } catch (e) {}
       setError(field, msg);
       ok = false;
       if (!firstBad) firstBad = document.querySelector('[data-field="' + field + '"]');
@@ -3163,7 +3168,7 @@ var qrcode = function() {
     if (!els.entryDate.value) fail("entryDate", "اختار تاريخ الإدخال.");
     else if (els.entryDate.value > todayISO()) fail("entryDate", "تاريخ الإدخال مينفعش يكون في المستقبل.");
 
-    if (!els.place.value) fail("place", "اختار مكان الشراء (كود المكان في الباركود).");
+    if (!els.place.value) { try { els.place.value = "01"; } catch (e) {} }
     var bc = currentBarcode();
     if (bc && items.some(function (it) { return it.barcode === bc; })) {
       fail("barcode", "الباركود ده اتسجل قبل كده (نفس المكان والتاريخ والوزن).");
