@@ -3749,6 +3749,7 @@ var qrcode = function() {
     addFsEntries();
     addOpeningEntry();
     addScrapEntry();
+    addCrmEntry();
     hookAllNav();
     document.dispatchEvent(new CustomEvent('app:ready',{detail:{shop:APP.shop,profile:APP.profile}}));
     return true;
@@ -5009,14 +5010,160 @@ var qrcode = function() {
       e.onclick = function () { exModal().style.display = 'flex'; };
       nav.insertBefore(e, nav.firstChild);
     }
-    if (!document.getElementById('fsFab')) {
-      var f = document.createElement('button');
-      f.id = 'fsFab'; f.type = 'button'; f.setAttribute('aria-label', 'البحث الحر');
-      f.textContent = 'بحث';
-      f.style.cssText = 'position:fixed;left:14px;bottom:14px;z-index:99999;border:0;border-radius:22px;padding:11px 16px;background:#1b262c;color:#fff;font-weight:800;font-size:13px;box-shadow:0 8px 22px rgba(0,0,0,.3);cursor:pointer';
-      f.onclick = fsOpen;
-      document.body.appendChild(f);
+
+  }
+
+  /* ---------- كشف حساب العميل (CRM) ---------- */
+  var crmCache = { customers: [], current: null, inv: [], pay: [] };
+
+  function crmModal() {
+    var m = document.getElementById('crmModal');
+    if (m) return m;
+    m = document.createElement('div');
+    m.id = 'crmModal';
+    m.dir = 'rtl';
+    m.style.cssText = 'position:fixed;inset:0;z-index:99996;background:rgba(20,28,33,.55);display:none;align-items:flex-start;justify-content:center;padding:12px;overflow:auto;box-sizing:border-box';
+    m.innerHTML = '<div style="background:#fff;border-radius:14px;width:100%;max-width:860px;padding:16px;box-sizing:border-box;box-shadow:0 18px 50px rgba(0,0,0,.35)">'
+      + '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">'
+      + '<div style="font-size:18px;font-weight:800;color:#1b262c">كشف حساب عميل</div>'
+      + '<button id="crmClose" type="button" style="border:0;background:#f0f2f4;border-radius:8px;padding:8px 12px;font-weight:700;cursor:pointer">إغلاق</button></div>'
+      + '<select id="crmCust" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px;margin-bottom:10px"></select>'
+      + '<div id="crmMsg" style="display:none;border-radius:9px;padding:9px 11px;font-size:13px;margin-bottom:10px"></div>'
+      + '<div id="crmHead" style="font-size:13.5px;font-weight:800;color:#1b262c;margin-bottom:8px"></div>'
+      + '<div id="crmBody"></div>'
+      + '<div style="border-top:1px solid #e6e9ec;margin:12px 0 8px"></div>'
+      + '<div style="font-weight:800;color:#2c3f4e;font-size:13.5px;margin-bottom:6px">تحصيل / تسوية جزئية</div>'
+      + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px">'
+      + '<input id="crmAmt" type="number" step="0.01" min="0" dir="ltr" placeholder="المبلغ (ج.م)" style="padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px;text-align:left" />'
+      + '<select id="crmTre" style="padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px"></select>'
+      + '</div>'
+      + '<input id="crmNote" placeholder="ملاحظات (اختياري)" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px;margin-bottom:8px" />'
+      + '<button id="crmPay" type="button" style="width:100%;padding:11px;border:0;border-radius:10px;background:#229655;color:#fff;font-weight:800;cursor:pointer">تسجيل التحصيل</button>'
+      + '<div style="margin-top:8px;font-size:12px;color:#6b7780">المبلغ بيتوزع على أقدم الفواتير المفتوحة الأول (FIFO)، وبيتسجل في الخزينة كقبض.</div>'
+      + '</div>';
+    document.body.appendChild(m);
+    document.getElementById('crmClose').onclick = function () { m.style.display = 'none'; };
+    document.getElementById('crmCust').onchange = function () { crmSelect(document.getElementById('crmCust').value); };
+    document.getElementById('crmPay').onclick = crmPay;
+    return m;
+  }
+
+  function crmMsg(t, ok) {
+    var el = document.getElementById('crmMsg');
+    el.style.display = 'block';
+    el.textContent = t;
+    el.style.background = ok ? '#e9f7ef' : '#fdecef';
+    el.style.color = ok ? '#1e7d4a' : '#c82346';
+    el.style.border = '1px solid ' + (ok ? '#bfe6ce' : '#f5c2cd');
+  }
+
+  async function crmOpen() {
+    crmModal().style.display = 'flex';
+    document.getElementById('crmMsg').style.display = 'none';
+    var c = await SB.from('customers').select('id,name,phone').order('name').limit(1000);
+    crmCache.customers = c.data || [];
+    var sel = document.getElementById('crmCust');
+    sel.innerHTML = '<option value="">اختار عميل</option>' + crmCache.customers.map(function (x) {
+      return '<option value="' + x.id + '">' + (x.name || '—') + ' — ' + (x.phone || '') + '</option>';
+    }).join('');
+    var tr = await SB.from('treasuries').select('id,name').order('created_at').limit(50);
+    document.getElementById('crmTre').innerHTML = (tr.data || []).map(function (x) { return '<option value="' + x.id + '">' + x.name + '</option>'; }).join('') || '<option value="">مفيش خزينة</option>';
+    if (crmCache.current) { sel.value = crmCache.current.id; crmSelect(crmCache.current.id); }
+  }
+
+  async function crmSelect(id) {
+    var cu = crmCache.customers.filter(function (x) { return x.id === id; })[0];
+    crmCache.current = cu || null;
+    if (!cu) { document.getElementById('crmHead').textContent = ''; document.getElementById('crmBody').innerHTML = ''; return; }
+    var iv = await SB.from('invoices').select('id,number,invoice_date,total,paid,due,status').eq('customer_id', id).order('invoice_date').limit(1000);
+    crmCache.inv = iv.data || [];
+    var ids = crmCache.inv.map(function (x) { return x.id; });
+    var pay = { data: [] };
+    if (ids.length) pay = await SB.from('payments').select('invoice_id,amount,note,paid_at').in('invoice_id', ids).order('paid_at').limit(2000);
+    crmCache.pay = pay.data || [];
+    crmRender();
+  }
+
+  function crmRender() {
+    var cu = crmCache.current;
+    if (!cu) return;
+    var due = crmCache.inv.reduce(function (a, x) { return a + Number(x.due || 0); }, 0);
+    var totalInvoiced = crmCache.inv.reduce(function (a, x) { return a + Number(x.total || 0); }, 0);
+    var paid = crmCache.pay.reduce(function (a, x) { return a + Number(x.amount || 0); }, 0);
+    var dueColor = due > 0 ? '#229655' : (due < 0 ? '#c82346' : '#1b262c');
+    document.getElementById('crmHead').innerHTML = '<b>' + (cu.name || '—') + '</b> — <span dir="ltr">' + (cu.phone || '') + '</span>'
+      + ' — إجمالي الفواتير <span dir="ltr">' + money(totalInvoiced) + '</span>'
+      + ' — المحصّل <span dir="ltr">' + money(paid) + '</span>'
+      + ' — <span style="color:' + dueColor + '" dir="ltr">' + money(Math.abs(due)) + '</span> ' + (due > 0 ? 'لنا عنده' : (due < 0 ? 'علينا له' : 'الحساب مصفّي'));
+    var rows = [];
+    crmCache.inv.forEach(function (x) {
+      rows.push({ at: x.invoice_date || '', label: 'فاتورة ' + x.number + (x.status === 'returned' ? ' (مرتجع)' : ''), debit: Number(x.total || 0), credit: 0 });
+    });
+    crmCache.pay.forEach(function (x) {
+      var a = Number(x.amount || 0);
+      rows.push({ at: String(x.paid_at || '').slice(0, 10), label: (a < 0 ? 'رد مبلغ' : 'تحصيل') + (x.note ? ' — ' + x.note : ''), debit: a < 0 ? -a : 0, credit: a > 0 ? a : 0 });
+    });
+    rows.sort(function (a, b) { return String(a.at).localeCompare(String(b.at)); });
+    var run = 0;
+    var html = '<div style="border:1px solid #e6e9ec;border-radius:10px;overflow-x:auto"><table style="width:100%;min-width:520px;border-collapse:collapse;font-size:12.5px">'
+      + '<thead><tr>' + ['التاريخ', 'البيان', 'عليه', 'له', 'الرصيد'].map(function (h) { return '<th style="background:#f2f4f6;color:#5a666d;padding:7px 5px;font-size:11.5px;border-bottom:1px solid #e6e9ec">' + h + '</th>'; }).join('') + '</tr></thead><tbody>';
+    if (!rows.length) html += '<tr><td colspan="5" style="padding:12px;text-align:center;color:#6b7780">مفيش حركات على العميل</td></tr>';
+    rows.forEach(function (r) {
+      run = Math.round((run + r.debit - r.credit) * 100) / 100;
+      var col = run > 0 ? '#229655' : (run < 0 ? '#c82346' : '#1b262c');
+      html += '<tr><td style="padding:6px 5px;text-align:center;border-bottom:1px solid #f0f2f4" dir="ltr">' + r.at + '</td>'
+        + '<td style="padding:6px 5px;text-align:right;border-bottom:1px solid #f0f2f4">' + r.label + '</td>'
+        + '<td style="padding:6px 5px;text-align:center;border-bottom:1px solid #f0f2f4" dir="ltr">' + (r.debit ? money(r.debit) : '—') + '</td>'
+        + '<td style="padding:6px 5px;text-align:center;border-bottom:1px solid #f0f2f4" dir="ltr">' + (r.credit ? money(r.credit) : '—') + '</td>'
+        + '<td style="padding:6px 5px;text-align:center;border-bottom:1px solid #f0f2f4;font-weight:800;color:' + col + '" dir="ltr">' + money(run) + '</td></tr>';
+    });
+    html += '</tbody></table></div>';
+    document.getElementById('crmBody').innerHTML = html;
+  }
+
+  async function crmPay() {
+    var cu = crmCache.current;
+    if (!cu) { crmMsg('اختار عميل أول.', false); return; }
+    var amt = Number(document.getElementById('crmAmt').value || 0);
+    var treId = document.getElementById('crmTre').value;
+    var note = document.getElementById('crmNote').value.trim();
+    if (!(amt > 0)) { crmMsg('اكتب مبلغ أكبر من صفر.', false); return; }
+    if (!treId) { crmMsg('اختار الخزينة.', false); return; }
+    var open = crmCache.inv.filter(function (x) { return Number(x.due || 0) > 0; });
+    var openDue = open.reduce(function (a, x) { return a + Number(x.due || 0); }, 0);
+    if (openDue <= 0) { crmMsg('العميل مفيش عليه مستحقات — مفيش تحصيل.', false); return; }
+    if (amt > openDue + 0.001) { crmMsg('المبلغ أكبر من المستحق (' + money(openDue) + ' ج.م).', false); return; }
+    var btn = document.getElementById('crmPay');
+    btn.disabled = true; btn.textContent = 'جارٍ التسجيل…';
+    var remaining = amt, applied = 0, touched = 0;
+    for (var i = 0; i < open.length && remaining > 0.001; i++) {
+      var inv = open[i];
+      var take = Math.min(remaining, Number(inv.due || 0));
+      take = Math.round(take * 100) / 100;
+      var newPaid = Math.round((Number(inv.paid || 0) + take) * 100) / 100;
+      var newDue = Math.round((Number(inv.due || 0) - take) * 100) / 100;
+      var up = await SB.from('invoices').update({ paid: newPaid, due: newDue, status: newDue <= 0 ? 'paid' : 'open' }).eq('id', inv.id);
+      if (up.error) { crmMsg('فشل تحديث الفاتورة ' + inv.number + ': ' + up.error.message, false); btn.disabled = false; btn.textContent = 'تسجيل التحصيل'; return; }
+      var pm = await SB.from('payments').insert({ shop_id: APP.shopId, invoice_id: inv.id, treasury_id: treId, method: 'cash', amount: take, note: 'تحصيل من ' + (cu.name || '') + (note ? ' — ' + note : '') });
+      if (pm.error) { crmMsg('فشل تسجيل الدفعة: ' + pm.error.message, false); btn.disabled = false; btn.textContent = 'تسجيل التحصيل'; return; }
+      applied += take; touched++; remaining = Math.round((remaining - take) * 100) / 100;
     }
+    var t = await SB.from('treasuries').select('balance').eq('id', treId).maybeSingle();
+    if (t.data) await SB.from('treasuries').update({ balance: Number(t.data.balance || 0) + applied }).eq('id', treId);
+    crmMsg('اتسجل تحصيل ' + money(applied) + ' ج.م على حساب ' + (cu.name || '') + ' — اتوزع على ' + touched + ' فاتورة بالترتيب من الأقدم.', true);
+    document.getElementById('crmAmt').value = '';
+    document.getElementById('crmNote').value = '';
+    btn.disabled = false; btn.textContent = 'تسجيل التحصيل';
+    await crmSelect(cu.id);
+  }
+
+  function addCrmEntry() {
+    var nav = document.querySelector('.sidebar nav') || document.querySelector('nav');
+    if (!nav || document.getElementById('crmNavBtn')) return;
+    var b = document.createElement('button');
+    b.id = 'crmNavBtn'; b.dataset.hooked = '1'; b.type = 'button'; b.className = 'nav-item'; b.textContent = 'كشف حساب عميل';
+    b.onclick = crmOpen;
+    nav.insertBefore(b, nav.firstChild);
   }
 
   /* ---------- الجرد الافتتاحي ---------- */
