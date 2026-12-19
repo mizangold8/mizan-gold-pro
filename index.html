@@ -3822,7 +3822,9 @@ var qrcode = function() {
   body.mz-light #pageHost .mzSub b,body.mz-light #pageHost .mzK b{color:#2f2708}
   #pageHost .mzTbl{min-width:0!important;width:100%!important;table-layout:fixed}
   /* ===== وضوح النصوص والحقول — الوضع الداكن ===== */
-  body.mz-dark label,body.mz-dark .field>label,body.mz-dark .hint,body.mz-dark .page-head p,body.mz-dark small{color:#c2d2e0!important}
+  body.mz-dark label,body.mz-dark .field>label,body.mz-dark .page-head p{color:#d7e3ee!important}
+  body.mz-dark .hint,body.mz-dark small{color:#b3c5d4!important}
+  body.mz-dark,body.mz-dark .content,body.mz-dark .card,body.mz-dark .card p,body.mz-dark .card span{color:#eef4f9}
   body.mz-dark .card h2,body.mz-dark .card h3,body.mz-dark .page-head h1{color:#f2f7fb!important}
   body.mz-dark .karats label{background:#16293f!important;border:1px solid rgba(212,175,55,.38)!important;color:#e9f1f8!important}
   body.mz-dark .karats input:checked+label{background:linear-gradient(180deg,#f3d97a,#d4af37)!important;border-color:#f3d97a!important;color:#20180a!important;font-weight:900!important}
@@ -3855,12 +3857,12 @@ var qrcode = function() {
     #pageHost .field.wide{grid-column:1 / -1}
   }
   #groupSub{position:fixed!important;left:0;right:0;z-index:1190;display:none;flex-direction:row;flex-wrap:wrap;align-items:center;gap:6px;
-    padding:8px 10px!important;border-radius:0;border-bottom:1px solid rgba(212,175,55,.35)!important;
-    background:linear-gradient(180deg,#122437,#0d1a28)!important;box-shadow:0 10px 22px rgba(0,0,0,.35)!important;
+    padding:8px 10px!important;border-radius:0;border-bottom:1px solid rgba(212,175,55,.40)!important;
+    background:linear-gradient(180deg,#16283e,#132338)!important;box-shadow:0 12px 26px rgba(0,0,0,.30)!important;
     animation:mzDrop .16s ease-out}
   #groupSub[data-open="1"]{display:flex!important}
   #groupSub button[data-sub]{width:auto;text-align:right;padding:9px 14px!important;border-radius:9px!important;
-    border:1px solid rgba(255,255,255,.10)!important;background:rgba(255,255,255,.04)!important;color:#e7eef3!important;
+    border:1px solid rgba(212,175,55,.25)!important;background:rgba(255,255,255,.06)!important;color:#f2f7fb!important;
     font-size:12.5px!important;font-weight:800!important;cursor:pointer;white-space:nowrap}
   #groupSub button[data-sub]:hover{background:rgba(212,175,55,.18)!important;border-color:rgba(212,175,55,.45)!important;color:#f6e3a1!important}
   #groupSub #pageBack{margin-top:2px;text-align:center;padding:8px 12px;border-radius:9px;border:1px solid rgba(255,255,255,.14);
@@ -9158,7 +9160,6 @@ var qrcode = function() {
         if (el.tagName !== 'INPUT' && el.tagName !== 'TEXTAREA') return;
         if (looksLikeExample(el.getAttribute('placeholder'))) el.removeAttribute('placeholder');
       });
-      Array.prototype.forEach.call(root.querySelectorAll('.hint'), function(el){ el.style.display = 'none'; });
     } catch(e){}
   }
   window.stripHints = strip;
