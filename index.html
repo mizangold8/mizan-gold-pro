@@ -3049,7 +3049,7 @@ var qrcode = function() {
     var isSilver = metal() === "silver";
     var gram = 0;
     if (k) {
-      if (isSilver) { gram = (SILVER_P[k] && Number(SILVER_P[k].sell)) || 0; }
+      if (isSilver) { gram = (window.SILVER_P && window.SILVER_P[k] && Number(window.SILVER_P[k].sell)) || 0; }
       else if (approved) { gram = ISAGHA[k].sell; }
     }
     var w = num(els.weight);
@@ -3120,7 +3120,7 @@ var qrcode = function() {
     }
 
     if (metal() === "silver") {
-      if (!SILVER_P[karat()]) fail("karat", "سجّل سعر الفضة للعيار ده من شاشة «الفضة» الأول.");
+      if (!(window.SILVER_P && window.SILVER_P[karat()])) fail("karat", "سجّل سعر الفضة للعيار ده من شاشة «الفضة» الأول.");
     } else if (!approved) fail("karat", "اعتمد سعر iSagha الأول من فوق.");
 
     var name = els.name.value.trim();
@@ -3344,7 +3344,7 @@ var qrcode = function() {
       if (sv) sv.style.display = isS ? '' : 'none';
       setError("karat", "");
       updateCalc();
-      if (isS && !Object.keys(SILVER_P).length) loadSilverPrices();
+      if (isS && !Object.keys(window.SILVER_P).length && window.loadSilverPrices) window.loadSilverPrices();
     });
   });
 
@@ -3733,7 +3733,7 @@ var qrcode = function() {
     } catch (e) {}
     if(APP.profile&&APP.profile.role==='system_admin'){ addAdminEntry(); }
     applyLook();
-    loadSilverPrices();
+    if (window.loadSilverPrices) window.loadSilverPrices();
     hookSalesNav();
     addCustomersEntry();
     addTreasuryEntry();
@@ -3977,7 +3977,7 @@ var qrcode = function() {
     var it = sale.stock.filter(function (x) { return x.id === id; })[0];
     if (!it) { saleMsg('اختار صنف متاح.', false); return; }
     var isSilver = (it.metal === 'silver');
-    var prices = isSilver ? SILVER_P : salePrices();
+    var prices = isSilver ? (window.SILVER_P || {}) : salePrices();
     if (!prices || (isSilver && !Object.keys(prices).length)) {
       saleMsg(isSilver ? 'سجّل أسعار الفضة من شاشة «الفضة» الأول.' : 'اعتمد سعر الذهب الأول من شاشة إدخال الصنف.', false);
       return;
@@ -4796,7 +4796,7 @@ var qrcode = function() {
 
   /* ---------- الفضة ---------- */
   var SILVER = ['999', '925', '900', '800', '600'];
-  var SILVER_P = {};
+  window.SILVER_P = window.SILVER_P || {};
   async function loadSilverPrices() {
     try {
       var r = await SB.from('gold_prices').select('karat,sell_price,buy_price,created_at')
@@ -4805,10 +4805,11 @@ var qrcode = function() {
       (r.data || []).forEach(function (x) {
         if (!m[x.karat]) m[x.karat] = { sell: Number(x.sell_price) || 0, buy: Number(x.buy_price) || 0 };
       });
-      SILVER_P = m;
+      window.SILVER_P = m;
     } catch (e) {}
     try { updateCalc(); } catch (e) {}
   }
+  window.loadSilverPrices = loadSilverPrices;
 
   function silverModal() {
     var m = document.getElementById('silverModal');
@@ -4877,7 +4878,7 @@ var qrcode = function() {
       msg.textContent = 'فشل الحفظ: ' + r.error.message;
       msg.style.background = '#fdecef'; msg.style.color = '#c82346'; msg.style.border = '1px solid #f5c2cd';
     } else {
-      await loadSilverPrices();
+      await window.loadSilverPrices();
       msg.textContent = 'اتحفظت أسعار الفضة (' + rows.length + ' عيار) في القاعدة.';
       msg.style.background = '#e9f7ef'; msg.style.color = '#1e7d4a'; msg.style.border = '1px solid #bfe6ce';
     }
