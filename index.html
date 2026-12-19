@@ -3850,6 +3850,12 @@ var qrcode = function() {
   #groupBar>button{padding:0 14px!important;font-size:13px!important}
   #groupBar>button[data-active]{background:linear-gradient(180deg,#f5df8f,#d4af37)!important;color:#241a05!important;border-color:#a8842a!important}
   #logoutTop{background:linear-gradient(180deg,#3a1a1f,#251013)!important;color:#ffc9cf!important;border:1px solid #6a2630!important}
+  /* النموذج بعرض الصفحة كامل */
+  #itemForm.grid{grid-template-columns:1fr!important}
+  #sec-item,#sec-making,#sec-source,#calcCard{grid-column:1/-1!important;grid-row:auto!important}
+  #itemForm .fields{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  @media(min-width:1250px){#itemForm .fields{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+  #itemForm .field.wide{grid-column:1/-1!important}
   #pageHost button[style*="background:#f0f2f4"],#pageHost button[style*="background:#fff"]{
     background:linear-gradient(180deg,#20344a,#16283e)!important;color:#e6eef6!important;border:1px solid rgba(212,175,55,.25)!important}
   /* ===== وضوح النصوص والحقول — الوضع الداكن ===== */
