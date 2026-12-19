@@ -3021,7 +3021,7 @@ var qrcode = function() {
       var sid = await window.ensureShopId();
       if (!sid) { toast("اتعتمد على الجهاز بس — الجلسة مش قادرة تحدد المحل."); return; }
       var gpRows = Object.keys(ISAGHA).map(function (k) {
-        return { shop_id: sid, karat: parseInt(k, 10), sell_price: ISAGHA[k].sell, buy_price: ISAGHA[k].buy, source: "iSagha", approved: true, approved_at: new Date().toISOString() };
+        return { shop_id: sid, karat: parseInt(k, 10), sell_price: ISAGHA[k].sell, buy_price: ISAGHA[k].buy, source: "iSagha", approved: true, approved_at: new Date().toISOString(), updated_by: (window.gpWho ? gpWho() : '—') };
       });
       var r2 = await SB.from("gold_prices").insert(gpRows);
       if (r2.error) toast("اتعتمد على الجهاز بس — فشل حفظ السعر في القاعدة: " + r2.error.message);
@@ -8808,13 +8808,21 @@ var qrcode = function() {
   }
   window.gpOpen = gpOpen;
 
+  function gpWho() {
+    try {
+      var pr = window.APP && APP.profile;
+      return (pr && (pr.full_name || pr.username)) || (pr && pr.role) || '—';
+    } catch (e) { return '—'; }
+  }
+  window.gpWho = gpWho;
+
   async function gpLoad() {
     var box = document.getElementById('gpBox');
     if (!metalOn('gold')) {
       box.innerHTML = '<div style="padding:10px;color:#8a6408;font-weight:800">المحل على نشاط «فضة» — أسعار الذهب مخفية. غيّر النشاط من الإعدادات لو حبيت ترجّعها.</div>';
       return;
     }
-    var r = await SB.from('gold_prices').select('karat,sell_price,buy_price,created_at').eq('metal', 'gold').eq('approved', true).order('created_at', { ascending: false }).limit(200);
+    var r = await SB.from('gold_prices').select('karat,sell_price,buy_price,created_at,approved_at,updated_by').eq('metal', 'gold').eq('approved', true).order('created_at', { ascending: false }).limit(200);
     var latest = {};
     (r.data || []).forEach(function (x) { if (!latest[x.karat]) latest[x.karat] = x; });
     var p21 = latest[21] || null;
@@ -8839,7 +8847,8 @@ var qrcode = function() {
       + '<th style="background:#f6f2e6;color:#5a4a1c;padding:8px 4px;font-size:11.5px;text-align:center;width:28%;border-bottom:1px solid #e3dcc6">سعر البيع/جرام</th>'
       + '<th style="background:#f6f2e6;color:#5a4a1c;padding:8px 4px;font-size:11.5px;text-align:center;width:22%;border-bottom:1px solid #e3dcc6">آخر تحديث</th>'
       + '</tr></thead><tbody>' + rows + '</tbody></table>'
-      + '<div style="margin-top:8px;font-size:12px;color:#6b7780">بتدخل عيار 21 بس — شراء على اليمين، بيع على الشمال. باقي العيارات بتتحسب بنسبة العيار (18 = 21 × 18 ÷ 21) مش بالنقاء.</div>';
+      + '<div style="margin-top:8px;font-size:12.5px;color:#41505c;font-weight:700">' + (p21 ? ('آخر تحديث: ' + gpFmt(p21.approved_at || p21.created_at) + ' — بواسطة ' + (p21.updated_by || '—')) : 'مفيش سعر محفوظ لسه — اكتب سعر عيار 21 واحفظ.') + '</div>'
+      + '<div style="margin-top:6px;font-size:12px;color:#6b7780">بتدخل عيار 21 بس — شراء على اليمين، بيع على الشمال. باقي العيارات بتتحسب بنسبة العيار (18 = 21 × 18 ÷ 21) مش بالنقاء.</div>';
     var b21 = document.getElementById('gpBuy21'), s21 = document.getElementById('gpSell21');
     if (b21) b21.oninput = gpRecalc;
     if (s21) s21.oninput = gpRecalc;
@@ -8872,9 +8881,10 @@ var qrcode = function() {
     var buy21 = Number((bEl && bEl.value) || 0), sell21 = Number((sEl && sEl.value) || 0);
     if (!(buy21 > 0) && !(sell21 > 0)) { say('اكتب سعر عيار 21 الأول (شراء أو بيع).', false); return; }
     var approvedAt = new Date().toISOString();
-    var rows = [{ shop_id: APP.shopId, karat: 21, buy_price: Math.round(buy21 * 100) / 100, sell_price: Math.round(sell21 * 100) / 100, source: 'manual', approved: true, approved_at: approvedAt, metal: 'gold' }];
+    var who = gpWho();
+    var rows = [{ shop_id: APP.shopId, karat: 21, buy_price: Math.round(buy21 * 100) / 100, sell_price: Math.round(sell21 * 100) / 100, source: 'manual', approved: true, approved_at: approvedAt, updated_by: who, metal: 'gold' }];
     ['24', '22', '18'].forEach(function (k) {
-      rows.push({ shop_id: APP.shopId, karat: parseInt(k, 10), buy_price: gpDerive(buy21, k), sell_price: gpDerive(sell21, k), source: 'manual', approved: true, approved_at: approvedAt, metal: 'gold' });
+      rows.push({ shop_id: APP.shopId, karat: parseInt(k, 10), buy_price: gpDerive(buy21, k), sell_price: gpDerive(sell21, k), source: 'manual', approved: true, approved_at: approvedAt, updated_by: who, metal: 'gold' });
     });
     var btn = document.getElementById('gpSave');
     btn.disabled = true; btn.textContent = 'جارٍ الحفظ...';
