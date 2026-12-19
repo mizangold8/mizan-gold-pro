@@ -3703,6 +3703,7 @@ var qrcode = function() {
     var sg = Array.prototype.slice.call(document.querySelectorAll('.nav-item')).filter(function(a){return a.textContent.trim()==='الإعدادات'})[0];
     if (sg && !sg.dataset.setHooked) { sg.dataset.setHooked = '1'; sg.addEventListener('click', function(e){ e.preventDefault(); settingsModal().style.display='flex'; }); }
     addTradersEntry();
+    addSilverEntry();
     hookAllNav();
     document.dispatchEvent(new CustomEvent('app:ready',{detail:{shop:APP.shop,profile:APP.profile}}));
     return true;
@@ -4744,6 +4745,89 @@ var qrcode = function() {
     b.className = 'nav-item';
     b.textContent = 'التجار';
     b.onclick = trdOpen;
+    nav.insertBefore(b, nav.firstChild);
+  }
+
+  /* ---------- الفضة ---------- */
+  var SILVER = ['999', '925', '900', '800', '600'];
+
+  function silverModal() {
+    var m = document.getElementById('silverModal');
+    if (m) return m;
+    m = document.createElement('div');
+    m.id = 'silverModal';
+    m.dir = 'rtl';
+    m.style.cssText = 'position:fixed;inset:0;z-index:99996;background:rgba(20,28,33,.55);display:none;align-items:flex-start;justify-content:center;padding:12px;overflow:auto;box-sizing:border-box';
+    var rows = SILVER.map(function (k) {
+      return '<tr style="border-top:1px solid #eef0f2"><td style="padding:8px;text-align:right;font-weight:700">' + k + '</td>'
+        + '<td style="text-align:center"><input id="svSell' + k + '" type="number" step="0.01" min="0" dir="ltr" style="width:100%;box-sizing:border-box;padding:8px;border:1px solid #d8dde2;border-radius:8px;font-size:14px;text-align:left" /></td>'
+        + '<td style="text-align:center"><input id="svBuy' + k + '" type="number" step="0.01" min="0" dir="ltr" style="width:100%;box-sizing:border-box;padding:8px;border:1px solid #d8dde2;border-radius:8px;font-size:14px;text-align:left" /></td></tr>';
+    }).join('');
+    m.innerHTML = '<div style="background:#fff;border-radius:14px;width:100%;max-width:560px;padding:16px;box-sizing:border-box;box-shadow:0 18px 50px rgba(0,0,0,.35">'
+      + '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">'
+      + '<div style="font-size:18px;font-weight:800;color:#1b262c">أسعار الفضة</div>'
+      + '<button id="svClose" type="button" style="border:0;background:#f0f2f4;border-radius:8px;padding:8px 12px;font-weight:700;cursor:pointer">إغلاق</button></div>'
+      + '<div id="svMsg" style="display:none;border-radius:9px;padding:9px 11px;font-size:13px;margin-bottom:10px"></div>'
+      + '<div class="tbl-scroll" style="border:1px solid #e6e9ec;border-radius:10px"><table style="min-width:380px;width:100%;border-collapse:collapse;font-size:13.5px">'
+      + '<thead><tr style="background:#fafafb;color:#5a666d"><th style="padding:8px;text-align:right">العيار</th><th>سعر البيع/جرام</th><th>سعر الشراء/جرام</th></tr></thead><tbody>' + rows + '</tbody></table></div>'
+      + '<button id="svSave" type="button" style="margin-top:12px;width:100%;padding:12px;border:0;border-radius:10px;background:#229655;color:#fff;font-weight:800;cursor:pointer">حفظ أسعار الفضة</button>'
+      + '<div style="margin-top:8px;font-size:12px;color:#6b7780">الأسعار دي بتتحفظ في القاعدة كسعر معتمد للفضة، وأي بند فاتورة هياخد لقطة منها وقت البيع.</div>'
+      + '</div>';
+    document.body.appendChild(m);
+    document.getElementById('svClose').onclick = function () { m.style.display = 'none'; };
+    document.getElementById('svSave').onclick = silverSave;
+    return m;
+  }
+
+  async function silverOpen() {
+    silverModal().style.display = 'flex';
+    var r = await SB.from('gold_prices').select('karat,sell_price,buy_price,created_at').eq('metal', 'silver').eq('approved', true).order('created_at', { ascending: false }).limit(50);
+    var latest = {};
+    (r.data || []).forEach(function (x) { if (!latest[x.karat]) latest[x.karat] = x; });
+    SILVER.forEach(function (k) {
+      var x = latest[parseInt(k, 10)];
+      if (x) {
+        document.getElementById('svSell' + k).value = x.sell_price;
+        document.getElementById('svBuy' + k).value = x.buy_price;
+      }
+    });
+  }
+
+  async function silverSave() {
+    var rows = [];
+    var msg = document.getElementById('svMsg');
+    for (var i = 0; i < SILVER.length; i++) {
+      var k = SILVER[i];
+      var sell = Number(document.getElementById('svSell' + k).value || 0);
+      var buy = Number(document.getElementById('svBuy' + k).value || 0);
+      if (sell > 0 || buy > 0) rows.push({ shop_id: APP.shopId, karat: parseInt(k, 10), sell_price: sell, buy_price: buy, source: 'manual', approved: true, metal: 'silver' });
+    }
+    if (!rows.length) {
+      msg.textContent = 'اكتب سعر واحد على الأقل.'; msg.style.display = 'block';
+      msg.style.background = '#fdecef'; msg.style.color = '#c82346'; msg.style.border = '1px solid #f5c2cd';
+      return;
+    }
+    var r = await SB.from('gold_prices').insert(rows);
+    msg.style.display = 'block';
+    if (r.error) {
+      msg.textContent = 'فشل الحفظ: ' + r.error.message;
+      msg.style.background = '#fdecef'; msg.style.color = '#c82346'; msg.style.border = '1px solid #f5c2cd';
+    } else {
+      msg.textContent = 'اتحفظت أسعار الفضة (' + rows.length + ' عيار) في القاعدة.';
+      msg.style.background = '#e9f7ef'; msg.style.color = '#1e7d4a'; msg.style.border = '1px solid #bfe6ce';
+    }
+  }
+
+  function addSilverEntry() {
+    if (document.getElementById('svNavBtn')) return;
+    var nav = document.querySelector('.sidebar nav') || document.querySelector('nav');
+    if (!nav) return;
+    var b = document.createElement('button');
+    b.id = 'svNavBtn';
+    b.type = 'button';
+    b.className = 'nav-item';
+    b.textContent = 'الفضة';
+    b.onclick = silverOpen;
     nav.insertBefore(b, nav.firstChild);
   }
 
