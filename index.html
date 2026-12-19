@@ -3344,6 +3344,7 @@ var qrcode = function() {
       if (sv) sv.style.display = isS ? '' : 'none';
       setError("karat", "");
       updateCalc();
+      if (isS && !Object.keys(SILVER_P).length) loadSilverPrices();
     });
   });
 
