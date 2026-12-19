@@ -3660,14 +3660,14 @@ var qrcode = function() {
 
     <label for="lgEmail" style="display:block;font-size:13px;color:#2c3f4e;margin-bottom:6px">أدخل اسم المستخدم</label>
     <input id="lgEmail" type="text" inputmode="text" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" dir="ltr" placeholder=""
-      style="width:100%;box-sizing:border-box;padding:11px 12px;border:1px solid #d8dde2;border-radius:10px;font-size:16px;margin-bottom:14px;text-align:left" />
+      style="width:100%;box-sizing:border-box;padding:11px 12px;border:1px solid #d8dde2;border-radius:10px;font-size:16px;margin-bottom:14px;text-align:left;direction:ltr;unicode-bidi:plaintext" />
 
     <label for="lgPass" style="display:block;font-size:13px;color:#2c3f4e;margin-bottom:6px">كلمة المرور</label>
     <div style="position:relative;margin-bottom:16px">
       <input id="lgPass" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" dir="ltr"
-        style="width:100%;box-sizing:border-box;padding:11px 56px 11px 12px;border:1px solid #d8dde2;border-radius:10px;font-size:16px;text-align:left" />
+        style="width:100%;box-sizing:border-box;padding:11px 68px 11px 12px;border:1px solid #d8dde2;border-radius:10px;font-size:16px;text-align:left;direction:ltr;unicode-bidi:plaintext" />
       <button id="lgEye" type="button" aria-label="إظهار كلمة المرور"
-        style="position:absolute;inset-inline-end:6px;top:50%;transform:translateY(-50%);border:0;background:#f0f2f4;color:#2c3f4e;border-radius:8px;padding:7px 10px;font-size:12px;font-weight:700;cursor:pointer">إظهار</button>
+        style="position:absolute;right:6px;left:auto;top:50%;transform:translateY(-50%);border:1.5px solid #229655;background:#e9f7ef;color:#166b3d;border-radius:9px;width:56px;height:42px;font-size:12.5px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;letter-spacing:.2px">إظهار</button>
     </div>
 
     <div id="lgErr" style="display:none;background:#fdecef;color:#c82346;border:1px solid #f5c2cd;border-radius:10px;padding:9px 11px;font-size:13px;margin-bottom:12px;line-height:1.5"></div>
@@ -3743,6 +3743,28 @@ var qrcode = function() {
     if(v!==low && emailEl.selectionStart===v.length){ emailEl.value=low; }
   });
 
+  function showExpired(shop){
+    var old=document.getElementById('expOverlay'); if(old) old.remove();
+    var d=document.createElement('div'); d.id='expOverlay'; d.dir='rtl';
+    d.style.cssText='position:fixed;inset:0;z-index:100000;background:#1b262c;display:flex;align-items:center;justify-content:center;padding:18px;box-sizing:border-box';
+    d.innerHTML='<div style="background:#fff;border-radius:14px;max-width:420px;width:100%;padding:22px;box-sizing:border-box;text-align:center">'
+      + '<div style="font-size:40px;line-height:1">🔒</div>'
+      + '<div style="font-size:18px;font-weight:800;color:#1b262c;margin:8px 0 6px">الاشتراك منتهي</div>'
+      + '<div style="font-size:13.5px;color:#2c3f4e;line-height:1.7">اشتراك محل <b>' + (shop.name||'') + '</b> انتهى في <b dir="ltr">' + (shop.subscription_end||'') + '</b>.<br>كلّم مالك البرنامج لتجديد الاشتراك، وبعد التجديد هتقدر تدخل عادي. بياناتك كلها محفوظة زي ما هي.</div>'
+      + '<button id="expOut" type="button" style="margin-top:14px;width:100%;padding:12px;border:0;border-radius:10px;background:#2c3f4e;color:#fff;font-weight:800;cursor:pointer">تسجيل الخروج</button>'
+      + '</div>';
+    document.body.appendChild(d);
+    var ovl=document.getElementById('loginOverlay'); if(ovl) ovl.style.display='none';
+    document.getElementById('expOut').onclick=function(){ Promise.resolve(sb.auth.signOut()).then(function(){ location.replace(location.pathname + '?out=' + Date.now()); }); };
+  }
+
+  function showRenewSoon(shop, days){
+    var b=document.createElement('div'); b.id='renewBanner'; b.dir='rtl';
+    b.style.cssText='position:fixed;inset-inline:0;top:0;z-index:99990;background:#fdf9ef;border-bottom:2px solid #b8860b;color:#6b4a00;padding:9px 12px;font-size:12.5px;font-weight:700;text-align:center';
+    b.textContent='اشتراك المحل بينتهي ' + (shop.subscription_end||'') + ' — باقي ' + days + ' يوم. كلّم مالك البرنامج للتجديد.';
+    document.body.appendChild(b);
+  }
+
   async function afterLogin(){
     hideErr();
     var u=(await sb.auth.getUser()).data.user;
@@ -3752,8 +3774,14 @@ var qrcode = function() {
     if(!r.data){showErr('الحساب ده مش مربوط بأي محل. كلّم صاحب النظام.');return false;}
     if(r.data.is_active===false){showErr('الحساب موقوف. كلّم صاحب النظام.');return false;}
     APP.profile=r.data; APP.shopId=r.data.shop_id;
-    var s=await sb.from('shops').select('id,name').eq('id',r.data.shop_id).maybeSingle();
+    var s=await sb.from('shops').select('id,name,subscription_end,subscription_cycle,subscription_amount').eq('id',r.data.shop_id).maybeSingle();
     APP.shop=s.data||null;
+    if(s.data && s.data.subscription_end && r.data.role !== 'system_admin'){
+      var endTs = new Date(s.data.subscription_end + 'T23:59:59').getTime();
+      if(Date.now() > endTs){ showExpired(s.data); return false; }
+      var leftDays = Math.ceil((endTs - Date.now())/86400000);
+      if(leftDays <= 7){ setTimeout(function(){ showRenewSoon(s.data, leftDays); }, 1200); }
+    }
     if(ov) ov.style.display='none';
     var hd=document.querySelector('header');
     if(hd&&APP.shop&&APP.shop.name){
@@ -3852,96 +3880,438 @@ var qrcode = function() {
     await afterLogin();
   }
 
+  /* ---------- لوحة المالك ---------- */
+  var ADM = { shops: [], q: '', view: 'list', prices: {}, msg: null };
+
+  function admStat(label, val, dot) {
+    return '<div style="flex:1 1 110px;min-width:110px;background:#fff;border:1px solid #e6e9ec;border-radius:10px;padding:8px 10px">'
+      + '<div style="display:flex;align-items:center;gap:5px;font-size:11.5px;color:#6b7780">' + (dot ? '<span style="width:8px;height:8px;border-radius:50%;background:' + dot + ';display:inline-block"></span>' : '') + label + '</div>'
+      + '<div style="font-size:17px;font-weight:800;color:#1b262c;margin-top:2px" dir="ltr">' + val + '</div></div>';
+  }
+
+  function admDays(sh) {
+    if (!sh.subscription_end) return null;
+    return Math.ceil((new Date(sh.subscription_end + 'T23:59:59').getTime() - Date.now()) / 86400000);
+  }
+
+  /* ---------- صفحات كاملة بدل النوافذ الطايرة ---------- */
+  function pageHost() {
+    var h = document.getElementById('pageHost');
+    if (h) return h;
+    var main = document.querySelector('.main') || document.body;
+    h = document.createElement('div');
+    h.id = 'pageHost';
+    h.dir = 'rtl';
+    h.style.cssText = 'display:none;width:100%;padding:0 0 20px';
+    main.appendChild(h);
+    return h;
+  }
+
+  function openPage(m) {
+    var h = pageHost();
+    m.style.cssText = 'position:static;inset:auto;background:transparent;padding:0;overflow:visible;display:block;z-index:auto';
+    var card = m.firstElementChild;
+    if (card) card.style.cssText = card.style.cssText.replace(/max-width:[^;]+;?/g, '') + ';max-width:100%;box-shadow:none;border-radius:12px';
+    var close = m.querySelector('[id$="Close"]');
+    if (close) close.style.display = 'none';
+    if (m.parentNode !== h) h.appendChild(m);
+    var content = document.querySelector('.main > .content') || document.querySelector('.content');
+    if (content) content.style.display = 'none';
+    h.style.display = 'block';
+    var back = document.getElementById('pageBack');
+    if (!back) {
+      back = document.createElement('button');
+      back.id = 'pageBack'; back.type = 'button';
+      back.style.cssText = 'margin:10px 0;padding:9px 14px;border:1px solid #d8dde2;background:#fff;border-radius:9px;font-weight:800;cursor:pointer';
+      back.textContent = 'رجوع';
+      back.onclick = closePage;
+      h.insertBefore(back, h.firstChild);
+    }
+  }
+
+  function closePage() {
+    var h = document.getElementById('pageHost');
+    if (h) h.style.display = 'none';
+    var content = document.querySelector('.main > .content') || document.querySelector('.content');
+    if (content) content.style.display = '';
+  }
+
   function adminModal() {
     var m = document.getElementById('adminModal');
     if (m) return m;
     m = document.createElement('div');
-    m.id = 'adminModal';
-    m.dir = 'rtl';
-    m.style.cssText = 'position:fixed;inset:0;z-index:99998;background:rgba(20,28,33,.55);display:none;align-items:flex-start;justify-content:center;padding:16px;overflow:auto;box-sizing:border-box';
-    m.innerHTML = '<div style="background:#fff;border-radius:14px;width:100%;max-width:760px;padding:18px;box-sizing:border-box;box-shadow:0 18px 50px rgba(0,0,0,.35)">'
-      + '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">'
-      + '<div style="font-size:18px;font-weight:800;color:#1b262c">لوحة المالك</div>'
-      + '<button id="admClose" type="button" style="border:0;background:#f0f2f4;border-radius:8px;padding:8px 12px;font-weight:700;cursor:pointer">إغلاق</button></div>'
+    m.id = 'adminModal'; m.dir = 'rtl';
+    m.style.cssText = 'display:none;width:100%;box-sizing:border-box';
+    m.innerHTML = '<div style="background:#fbfbfa;border-radius:12px;width:100%;padding:14px;box-sizing:border-box">'
+      + '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">'
+      + '<div style="font-size:18px;font-weight:800;color:#1b262c">لوحة المالك — إدارة المحلات</div></div>'
       + '<div id="admMsg" style="display:none;border-radius:9px;padding:9px 11px;font-size:13px;margin-bottom:10px"></div>'
-      + '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px;margin-bottom:16px">'
-      + '<div style="border:2px solid #229655;border-radius:12px;padding:12px;background:#f6fbf8">'
-      + '<div style="font-size:15px;font-weight:800;color:#1b262c;margin-bottom:2px">محل جديد</div>'
-      + '<div style="font-size:12px;color:#6b7780;margin-bottom:8px">أضف محل للمنظومة — خطوة واحدة.</div>'
-      + '<input id="admShopName" placeholder="اسم المحل" style="width:100%;box-sizing:border-box;padding:11px;border:1px solid #d8dde2;border-radius:9px;font-size:15px;margin-bottom:8px" />'
-      + '<button id="admShopBtn" type="button" style="width:100%;padding:12px;border:0;border-radius:10px;background:#229655;color:#fff;font-weight:800;cursor:pointer">إنشاء المحل</button>'
-      + '</div>'
-      + '<div style="border:2px solid #2c6fb0;border-radius:12px;padding:12px;background:#f5f8fc">'
-      + '<div style="font-size:15px;font-weight:800;color:#1b262c;margin-bottom:2px">حساب صاحب محل</div>'
-      + '<div style="font-size:12px;color:#6b7780;margin-bottom:8px">اسم مستخدم وكلمة مرور يدخل بيهم صاحب المحل.</div>'
-      + '<input id="admName" placeholder="اسم صاحب المحل" style="width:100%;box-sizing:border-box;padding:11px;border:1px solid #d8dde2;border-radius:9px;font-size:15px;margin-bottom:8px" />'
-      + '<select id="admShopSel" style="width:100%;box-sizing:border-box;padding:11px;border:1px solid #d8dde2;border-radius:9px;font-size:15px;margin-bottom:8px"></select>'
-      + '<input id="admEmail" type="text" inputmode="text" autocapitalize="none" autocorrect="off" dir="ltr" placeholder="اسم المستخدم (حروف إنجليزية وأرقام)" style="width:100%;box-sizing:border-box;padding:11px;border:1px solid #d8dde2;border-radius:9px;font-size:15px;text-align:left;margin-bottom:8px" />'
-      + '<input id="admPass" type="text" dir="ltr" placeholder="كلمة مرور (8 حروف على الأقل)" style="width:100%;box-sizing:border-box;padding:11px;border:1px solid #d8dde2;border-radius:9px;font-size:15px;text-align:left;margin-bottom:8px" />'
-      + '<button id="admOwnerBtn" type="button" style="width:100%;padding:12px;border:0;border-radius:10px;background:#2c6fb0;color:#fff;font-weight:800;cursor:pointer">إنشاء حساب صاحب المحل</button>'
-      + '</div>'
-      + '</div>'
-      + '<div style="font-weight:800;color:#2c3f4e;margin:10px 0 6px">المحلات والحسابات</div>'
-      + '<div id="admList" style="font-size:13px;color:#2c3f4e">جارٍ التحميل…</div>'
-      + '</div>';
+      + '<div id="admInner"></div></div>';
     document.body.appendChild(m);
-    document.getElementById('admClose').onclick = function () { m.style.display = 'none'; };
-    document.getElementById('admShopBtn').onclick = async function () {
-      var name = document.getElementById('admShopName').value.trim();
-      if (!name) return admMsg('اكتب اسم المحل.', false);
-      var r = await sb.functions.invoke('admin-console', { body: { action: 'create_shop', name: name } });
-      if (r.error || !r.data || r.data.error) return admMsg('فشل: ' + ((r.data && r.data.error) || (r.error && r.error.message) || 'خطأ'), false);
-      document.getElementById('admShopName').value = '';
-      admMsg('اتعمل المحل: ' + r.data.shop.name, true);
-      admLoad();
-    };
-    document.getElementById('admOwnerBtn').onclick = async function () {
-      var uname = document.getElementById('admEmail').value.trim().toLowerCase();
-      var pass = document.getElementById('admPass').value.trim();
-      var name = document.getElementById('admName').value.trim();
-      var shop = document.getElementById('admShopSel').value;
-      if (!uname || !pass) return admMsg('اكتب اسم المستخدم وكلمة المرور.', false);
-      if (uname.indexOf('@') < 0) {
-        if (!/^[a-z0-9._-]{3,32}$/.test(uname)) return admMsg('اسم المستخدم لازم 3-32 حرف إنجليزي أو رقم أو . _ -', false);
-        uname = uname + '@shops.local';
-      }
-      var email = uname;
-      if (pass.length < 8) return admMsg('كلمة المرور لازم 8 حروف على الأقل.', false);
-      var r = await sb.functions.invoke('admin-console', { body: { action: 'create_owner', email: email, password: pass, full_name: name, shop_id: shop || null } });
-      if (r.error || !r.data || r.data.error) return admMsg('فشل: ' + ((r.data && r.data.error) || (r.error && r.error.message) || 'خطأ'), false);
-      document.getElementById('admEmail').value = '';
-      document.getElementById('admPass').value = '';
-      document.getElementById('admName').value = '';
-      admMsg('اتعمل الحساب: ' + r.data.email, true);
-      admLoad();
-    };
     return m;
   }
 
+  async function admOpen() { openPage(adminModal()); await admLoad(); }
+
   function admMsg(text, ok) {
     var el = document.getElementById('admMsg');
-    el.textContent = text;
-    el.style.display = 'block';
+    if (!el) return;
+    el.textContent = text; el.style.display = 'block';
     el.style.background = ok ? '#e9f7ef' : '#fdecef';
     el.style.color = ok ? '#1e7d4a' : '#c82346';
     el.style.border = '1px solid ' + (ok ? '#bfe6ce' : '#f5c2cd');
   }
 
   async function admLoad() {
-    var r = await sb.functions.invoke('admin-console', { body: { action: 'list_shops' } });
-    var list = document.getElementById('admList');
+    var r = await SB.rpc('admin_shops');
+    var shops = (r.error ? null : (r.data || []));
+    if (!shops) {
+      shops = [];
+      try {
+        var lf = await SB.functions.invoke('admin-console', { body: { action: 'list_shops' } });
+        var base = (lf.data && lf.data.shops) || [];
+        var profs = (lf.data && lf.data.profiles) || [];
+        var sq = await SB.from('shops').select('id,name,subscription_cycle,subscription_start,subscription_end,subscription_amount,interaction_on,edition,members_allowed,last_seen_at');
+        var map = {};
+        (sq.data || []).forEach(function (x) { map[x.id] = x; });
+        shops = base.map(function (b) {
+          var m = map[b.id] || {};
+          var own = profs.filter(function (p) { return p.shop_id === b.id && p.role === 'shop_owner'; })[0] || {};
+          var cnt = profs.filter(function (p) { return p.shop_id === b.id; }).length;
+          return { id: b.id, name: b.name, subscription_cycle: m.subscription_cycle, subscription_start: m.subscription_start,
+            subscription_end: m.subscription_end, subscription_amount: m.subscription_amount, interaction_on: m.interaction_on,
+            edition: m.edition, members_allowed: m.members_allowed, last_seen_at: m.last_seen_at,
+            members: cnt, owner_name: own.full_name, owner_username: own.username };
+        });
+      } catch (e) { admMsg('فشل تحميل المحلات: ' + (r.error ? r.error.message : e.message), false); }
+    }
+    ADM.shops = shops || [];
+    try {
+      var pr = await SB.from('program_settings').select('key,value');
+      var map = {};
+      (pr.data || []).forEach(function (x) { map[x.key] = x.value; });
+      ADM.prices = map;
+    } catch (e) {}
+    admRender();
+  }
+
+  function admRender() {
+    var box = document.getElementById('admInner');
+    if (!box) return;
+    if (ADM.view === 'add') return admRenderAdd(box);
+    if (ADM.view === 'prices') return admRenderPrices(box);
+    var shops = ADM.shops;
+    var members = shops.reduce(function (a, s) { return a + Number(s.members || 0); }, 0);
+    var active = 0, week = 0, expired = 0, soon = 0, lastSeen = null;
+    shops.forEach(function (s) {
+      var d = admDays(s);
+      if (s.subscription_cycle === 'lifetime') { active++; }
+      else if (d === null || d < 0) expired++;
+      else if (d <= 7) { week++; soon++; }
+      else active++;
+      if (s.last_seen_at && (!lastSeen || s.last_seen_at > lastSeen)) lastSeen = s.last_seen_at;
+    });
+    var lastTxt = lastSeen ? String(lastSeen).slice(0, 16).replace('T', ' ') : '—';
+    var stats = '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">'
+      + admStat('المحلات', shops.length, '#b8860b')
+      + admStat('الأعضاء', members, '#2c6fb0')
+      + admStat('نشطة', active, '#229655')
+      + admStat('خلال أسبوع', week, '#b8860b')
+      + admStat('منتهية / مقفلة', expired, '#c82346')
+      + admStat('تنتهي قريبًا', soon, '#b8860b')
+      + admStat('آخر اتصال', lastTxt, '#6b7780')
+      + '</div>';
+    var btns = '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">'
+      + '<button id="admRefresh" type="button" style="padding:10px 14px;border:0;border-radius:9px;background:#2c3f4e;color:#fff;font-weight:800;cursor:pointer">تحديث القائمة</button>'
+      + '<button id="admNewShop" type="button" style="padding:10px 14px;border:0;border-radius:9px;background:#229655;color:#fff;font-weight:800;cursor:pointer">إضافة محل جديد</button>'
+      + '<button id="admPricesBtn" type="button" style="padding:10px 14px;border:0;border-radius:9px;background:#b8860b;color:#fff;font-weight:800;cursor:pointer">الاشتراكات والأسعار</button>'
+      + '</div>';
+    var search = '<div style="display:flex;gap:8px;margin-bottom:10px">'
+      + '<input id="admSearch" placeholder="بحث بالاسم أو بالتليفون أو بالبريد" value="' + (ADM.q || '').replace(/"/g, '&quot;') + '" style="flex:1;padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:14px" />'
+      + '<button id="admClear" type="button" style="padding:10px 14px;border:1px solid #d8dde2;background:#fff;border-radius:9px;font-weight:800;cursor:pointer">مسح البحث</button></div>';
+    var q = (ADM.q || '').toLowerCase();
+    var rows = shops.filter(function (s) {
+      if (!q) return true;
+      return ((s.name || '') + ' ' + (s.owner_name || '') + ' ' + (s.owner_username || '')).toLowerCase().indexOf(q) > -1;
+    });
+    var ths = ['المحل', 'البريد / الرقم', 'المالك', 'الأعضاء', 'من تاريخ', 'إلى تاريخ', 'الحالة', 'النسخة الممكّنة', 'آخر اتصال', 'المزايا', 'إجراءات'];
+    var trs = rows.map(function (s) {
+      var d = admDays(s);
+      var statusTxt, statusCol;
+      if (s.subscription_cycle === 'lifetime') { statusTxt = 'مدى الحياة'; statusCol = '#229655'; }
+      else if (d === null) { statusTxt = 'مفيش اشتراك'; statusCol = '#c82346'; }
+      else if (d < 0) { statusTxt = 'منتهي — متبقي ' + d + ' يوم'; statusCol = '#c82346'; }
+      else if (d <= 7) { statusTxt = 'تنتهي خلال ' + d + ' يوم'; statusCol = '#b8860b'; }
+      else { statusTxt = 'نشطة'; statusCol = '#229655'; }
+      var plan = { monthly: 'شهري', half_yearly: 'نصف سنوي', yearly: 'سنوي', lifetime: 'مدى الحياة' }[s.subscription_cycle] || '—';
+      return '<tr data-shop="' + s.id + '" style="border-top:1px solid #eef0f2">'
+        + '<td style="padding:7px 5px;text-align:right;font-weight:800;color:#1b262c">' + (s.name || '') + '<div style="font-size:11px;color:#6b7780">' + plan + '</div></td>'
+        + '<td style="padding:7px 5px;text-align:center;font-size:11.5px" dir="ltr">' + (s.owner_username || '—') + '</td>'
+        + '<td style="padding:7px 5px;text-align:center">' + (s.owner_name || '—') + '</td>'
+        + '<td style="padding:7px 5px;text-align:center" dir="ltr">' + (s.members || 0) + '/' + (s.members_allowed || 1) + '</td>'
+        + '<td style="padding:7px 5px;text-align:center;font-size:11.5px" dir="ltr">' + (s.subscription_start || '—') + '</td>'
+        + '<td style="padding:7px 5px;text-align:center;font-size:11.5px" dir="ltr">' + (s.subscription_cycle === 'lifetime' ? 'مدى الحياة' : (s.subscription_end || '—')) + '</td>'
+        + '<td style="padding:7px 5px;text-align:center;font-size:11.5px;font-weight:800;color:' + statusCol + '">' + statusTxt + '</td>'
+        + '<td style="padding:7px 5px;text-align:center"><button type="button" data-ed="' + s.id + '" style="border:0;border-radius:7px;background:#2c3f4e;color:#fff;padding:6px 9px;font-size:11px;font-weight:800;cursor:pointer">' + (s.edition || 'كامل') + '</button></td>'
+        + '<td style="padding:7px 5px;text-align:center;font-size:11px" dir="ltr">' + (s.last_seen_at ? String(s.last_seen_at).slice(0, 16).replace('T', ' ') : '—') + '</td>'
+        + '<td style="padding:7px 5px;text-align:center"><button type="button" data-ben="' + s.id + '" style="border:0;border-radius:7px;background:#229655;color:#fff;padding:6px 9px;font-size:11px;font-weight:800;cursor:pointer">المزايا</button></td>'
+        + '<td style="padding:7px 5px;text-align:center;white-space:nowrap">'
+        + '<button type="button" data-renew2="' + s.id + '" style="border:0;border-radius:7px;background:#b8860b;color:#fff;padding:5px 7px;font-size:10.5px;font-weight:800;cursor:pointer">تمديد</button> '
+        + '<button type="button" data-msg="' + s.id + '" style="border:0;border-radius:7px;background:#2c6fb0;color:#fff;padding:5px 7px;font-size:10.5px;font-weight:800;cursor:pointer">رسالة</button> '
+        + '<button type="button" data-int="' + s.id + '" data-on="' + (s.interaction_on === false ? '0' : '1') + '" style="border:0;border-radius:7px;background:' + (s.interaction_on === false ? '#229655' : '#c82346') + ';color:#fff;padding:5px 7px;font-size:10.5px;font-weight:800;cursor:pointer">' + (s.interaction_on === false ? 'تفعيل التفاعل' : 'إيقاف التفاعل') + '</button>'
+        + '</td></tr>';
+    }).join('') || '<tr><td colspan="11" style="padding:14px;text-align:center;color:#6b7780">مفيش محلات لسه — اضغط «إضافة محل جديد»</td></tr>';
+    var expiredLines = shops.filter(function (s) { if (s.subscription_cycle === 'lifetime') return false; var d = admDays(s); return d === null || d < 0; }).map(function (s) {
+      return '<div style="color:#c82346;font-size:12.5px;margin-top:4px">محل <b>' + (s.name || '') + '</b> انتهى اشتراكه بتاريخ <span dir="ltr">' + (s.subscription_end || '—') + '</span> — <a href="#" data-renew="' + s.id + '" style="color:#2c6fb0;font-weight:800">حدّثه</a></div>';
+    }).join('');
+    box.innerHTML = stats + btns + search
+      + '<div style="font-size:11.5px;color:#6b7780;margin-bottom:4px">اضغط ضغطتين على أي محل لتعديل اشتراكه</div>'
+      + '<div style="border:1px solid #e6e9ec;border-radius:10px;overflow-x:auto;background:#fff;color:#1b262c"><table style="width:100%;min-width:1000px;border-collapse:collapse;font-size:12px;color:#1b262c">'
+      + '<thead><tr>' + ths.map(function (h) { return '<th style="background:#f4f2ec;color:#5a666d;padding:7px 5px;font-size:11px;border-bottom:1px solid #e6e9ec">' + h + '</th>'; }).join('') + '</tr></thead>'
+      + '<tbody>' + trs + '</tbody></table></div>'
+      + (expiredLines ? '<div style="margin-top:10px">' + expiredLines + '</div>' : '')
+      + '<div style="margin-top:12px;padding-top:8px;border-top:1px solid #e6e9ec;font-size:11.5px;color:#6b7780;text-align:center">الإصدار 1.0 — 01002655282</div>';
+    document.getElementById('admRefresh').onclick = function () { admLoad(); };
+    document.getElementById('admNewShop').onclick = function () { ADM.view = 'add'; admRender(); };
+    document.getElementById('admPricesBtn').onclick = function () { ADM.view = 'prices'; admRender(); };
+    var sEl = document.getElementById('admSearch');
+    sEl.oninput = function () { ADM.q = sEl.value; var v = sEl.value; admRender(); var e2 = document.getElementById('admSearch'); if (e2) { e2.focus(); e2.value = v; } };
+    document.getElementById('admClear').onclick = function () { ADM.q = ''; admRender(); };
+    Array.prototype.forEach.call(box.querySelectorAll('[data-int]'), function (b) {
+      b.onclick = async function () {
+        var on = b.getAttribute('data-on') === '1';
+        var r = await SB.rpc('admin_shop_flags', { p_shop: b.getAttribute('data-int'), p_key: 'interaction', p_value: on ? 'off' : 'on' });
+        if (r.error) return admMsg(r.error.message, false);
+        admMsg(on ? 'اتوقف التفاعل للمحل.' : 'اتفعل التفاعل للمحل.', true); admLoad();
+      };
+    });
+    Array.prototype.forEach.call(box.querySelectorAll('[data-renew2]'), function (b) {
+      b.onclick = function () { admRenew(b.getAttribute('data-renew2')); };
+    });
+    Array.prototype.forEach.call(box.querySelectorAll('[data-msg]'), function (b) {
+      b.onclick = function () { admMsgBox(b.getAttribute('data-msg')); };
+    });
+    Array.prototype.forEach.call(box.querySelectorAll('[data-ed]'), function (b) {
+      b.onclick = async function () {
+        var cur = b.textContent.trim();
+        var next = cur === 'كامل' ? 'مخفض' : (cur === 'مخفض' ? 'قراءة فقط' : 'كامل');
+        var r = await SB.rpc('admin_shop_flags', { p_shop: b.getAttribute('data-ed'), p_key: 'edition', p_value: next });
+        if (r.error) return admMsg(r.error.message, false);
+        admMsg('النسخة الممكّنة بقت: ' + next, true); admLoad();
+      };
+    });
+    Array.prototype.forEach.call(box.querySelectorAll('[data-ben]'), function (b) {
+      b.onclick = function () { admMsg('كل المزايا ممنوحة (لا جديد).', true); };
+    });
+    Array.prototype.forEach.call(box.querySelectorAll('[data-shop]'), function (tr) {
+      tr.ondblclick = function () { ADM.view = 'prices'; admRender(); };
+    });
+    Array.prototype.forEach.call(box.querySelectorAll('[data-renew]'), function (a) {
+      a.onclick = function (e) { e.preventDefault(); ADM.view = 'prices'; admRender(); };
+    });
+  }
+
+
+  var ADM_PLANS = { monthly: { label: 'شهري', days: 30, amount: 300 }, half_yearly: { label: 'نصف سنوي', days: 180, amount: 1650 }, yearly: { label: 'سنوي', days: 365, amount: 3000 }, lifetime: { label: 'مدى الحياة', days: 0, amount: 0 } };
+
+  function admBack() {
+    return '<button id="admBack" type="button" style="padding:9px 13px;border:1px solid #d8dde2;background:#fff;border-radius:9px;font-weight:800;cursor:pointer;margin-bottom:10px">رجوع للقائمة</button>';
+  }
+
+  function admRenderAdd(box) {
+    box.innerHTML = admBack()
+      + '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px">'
+      + '<div style="border:2px solid #229655;border-radius:12px;padding:12px;background:#f6fbf8">'
+      + '<div style="font-size:15px;font-weight:800;color:#1b262c;margin-bottom:8px">إضافة محل جديد</div>'
+      + '<input id="admShopName" placeholder="اسم المحل" style="width:100%;box-sizing:border-box;padding:11px;border:1px solid #d8dde2;border-radius:9px;font-size:15px;margin-bottom:8px" />'
+      + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px">'
+      + '<select id="admShopPlan" style="padding:11px;border:1px solid #d8dde2;border-radius:9px;font-size:15px"><option value="monthly">شهري</option><option value="half_yearly">نصف سنوي</option><option value="yearly">سنوي</option><option value="lifetime">مدى الحياة</option></select>'
+      + '<input id="admShopAmount" type="number" step="0.01" min="0" dir="ltr" value="0" style="padding:11px;border:1px solid #d8dde2;border-radius:9px;font-size:15px;text-align:left" />'
+      + '</div>'
+      + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px">'
+      + '<input id="admShopDays" type="number" min="1" dir="ltr" value="30" placeholder="المدة (أيام)" style="padding:11px;border:1px solid #d8dde2;border-radius:9px;font-size:15px;text-align:left" />'
+      + '<input id="admShopStart" type="date" style="padding:11px;border:1px solid #d8dde2;border-radius:9px;font-size:15px" />'
+      + '</div>'
+      + '<button id="admShopBtn" type="button" style="width:100%;padding:12px;border:0;border-radius:10px;background:#229655;color:#fff;font-weight:800;cursor:pointer">إنشاء المحل</button>'
+      + '</div>'
+      + '<div style="border:2px solid #2c6fb0;border-radius:12px;padding:12px;background:#f5f8fc">'
+      + '<div style="font-size:15px;font-weight:800;color:#1b262c;margin-bottom:8px">حساب صاحب المحل</div>'
+      + '<input id="admName" placeholder="اسم صاحب المحل" style="width:100%;box-sizing:border-box;padding:11px;border:1px solid #d8dde2;border-radius:9px;font-size:15px;margin-bottom:8px" />'
+      + '<select id="admShopSel" style="width:100%;box-sizing:border-box;padding:11px;border:1px solid #d8dde2;border-radius:9px;font-size:15px;margin-bottom:8px"></select>'
+      + '<input id="admEmail" type="text" dir="ltr" placeholder="اسم المستخدم (إنجليزي وأرقام)" style="width:100%;box-sizing:border-box;padding:11px;border:1px solid #d8dde2;border-radius:9px;font-size:15px;text-align:left;direction:ltr;margin-bottom:8px" />'
+      + '<input id="admPass" type="text" dir="ltr" placeholder="كلمة المرور (8 حروف على الأقل)" style="width:100%;box-sizing:border-box;padding:11px;border:1px solid #d8dde2;border-radius:9px;font-size:15px;text-align:left;direction:ltr;margin-bottom:8px" />'
+      + '<button id="admOwnerBtn" type="button" style="width:100%;padding:12px;border:0;border-radius:10px;background:#2c6fb0;color:#fff;font-weight:800;cursor:pointer">إنشاء حساب صاحب المحل</button>'
+      + '</div></div>';
+    document.getElementById('admBack').onclick = function () { ADM.view = 'list'; admRender(); };
     var sel = document.getElementById('admShopSel');
-    if (r.error || !r.data || r.data.error) { list.textContent = 'فشل التحميل: ' + ((r.data && r.data.error) || (r.error && r.error.message)); return; }
-    var shops = r.data.shops || [], profs = r.data.profiles || [];
-    sel.innerHTML = shops.map(function (sh) { return '<option value="' + sh.id + '">' + sh.name + '</option>'; }).join('');
-    list.innerHTML = shops.map(function (sh) {
-      var own = profs.filter(function (p) { return p.shop_id === sh.id; });
-      return '<div style="border:1px solid #e6e9ec;border-radius:9px;padding:9px 11px;margin-bottom:6px">'
-        + '<div style="font-weight:700">' + sh.name + '</div>'
-        + '<div style="color:#6b7780;font-size:12px">' + own.length + ' حساب — '
-        + (own.map(function (p) { return (p.full_name || '') + ' (' + p.role + ')'; }).join('، ') || 'مفيش حسابات')
-        + '</div></div>';
-    }).join('') || 'مفيش محلات لسه.';
+    sel.innerHTML = ADM.shops.map(function (s) { return '<option value="' + s.id + '">' + s.name + '</option>'; }).join('') || '<option value="">مفيش محلات</option>';
+    document.getElementById('admShopStart').value = new Date().toISOString().slice(0, 10);
+    var planEl = document.getElementById('admShopPlan');
+    planEl.onchange = function () {
+      var p = ADM_PLANS[planEl.value] || ADM_PLANS.monthly;
+      document.getElementById('admShopAmount').value = p.amount;
+      document.getElementById('admShopDays').value = p.days;
+      var dEl = document.getElementById('admShopDays');
+      if (dEl) { dEl.disabled = planEl.value === 'lifetime'; dEl.value = planEl.value === 'lifetime' ? '' : p.days; }
+    };
+    document.getElementById('admShopBtn').onclick = async function () {
+      var name = document.getElementById('admShopName').value.trim();
+      if (!name) return admMsg('اكتب اسم المحل.', false);
+      var r = await SB.functions.invoke('admin-console', { body: { action: 'create_shop', name: name } });
+      if (r.error || !r.data || r.data.error) return admMsg('فشل إنشاء المحل: ' + ((r.data && r.data.error) || (r.error && r.error.message) || 'خطأ'), false);
+      var sub = await SB.rpc('set_shop_subscription', {
+        p_shop: r.data.shop.id, p_cycle: planEl.value,
+        p_start: document.getElementById('admShopStart').value || null,
+        p_amount: Number(document.getElementById('admShopAmount').value || 0),
+        p_days: Number(document.getElementById('admShopDays').value || 0)
+      });
+      admMsg('اتعمل المحل: ' + r.data.shop.name + (sub.error ? ' — الاشتراك ما اتسجلش: ' + sub.error.message : ' — الاشتراك لحد ' + (sub.data && sub.data.end ? sub.data.end : '')), !sub.error);
+      document.getElementById('admShopName').value = '';
+      await admLoad();
+    };
+    document.getElementById('admOwnerBtn').onclick = async function () {
+      var uname = (document.getElementById('admEmail').value || '').trim().toLowerCase();
+      var pass = (document.getElementById('admPass').value || '').trim();
+      var name = (document.getElementById('admName').value || '').trim();
+      var shop = sel.value;
+      if (!uname || !pass) return admMsg('اكتب اسم المستخدم وكلمة المرور.', false);
+      if (uname.indexOf('@') < 0) {
+        if (!/^[a-z0-9._-]{3,32}$/.test(uname)) return admMsg('اسم المستخدم لازم 3-32 حرف إنجليزي أو رقم أو . _ -', false);
+        uname = uname + '@shops.local';
+      }
+      if (pass.length < 8) return admMsg('كلمة المرور لازم 8 حروف على الأقل.', false);
+      var r = await SB.functions.invoke('admin-console', { body: { action: 'create_owner', email: uname, password: pass, full_name: name, shop_id: shop || null } });
+      if (r.error || !r.data || r.data.error) return admMsg('فشل إنشاء الحساب: ' + ((r.data && r.data.error) || (r.error && r.error.message) || 'خطأ'), false);
+      admMsg('اتعمل الحساب: ' + r.data.email + ' — يدخل باسم ' + uname.replace('@shops.local', ''), true);
+      document.getElementById('admEmail').value = ''; document.getElementById('admPass').value = ''; document.getElementById('admName').value = '';
+      await admLoad();
+    };
+  }
+
+  function admRenderPrices(box) {
+    var prices = ADM.prices || {};
+    var cards = ['monthly', 'half_yearly', 'yearly'].map(function (k) {
+      var p = ADM_PLANS[k];
+      var monthly = k === 'monthly' ? 1 : (k === 'half_yearly' ? 6 : 12);
+      var eq = 'يعني ' + money((Number(prices[k] !== undefined ? prices[k] : p.amount) / monthly)) + ' ج.م/شهر';
+      return '<div style="flex:1 1 190px;border:1px solid #e6e9ec;border-radius:12px;padding:10px;background:#fff">'
+        + '<div style="font-size:13px;font-weight:800;color:#1b262c;margin-bottom:6px">' + p.label + '</div>'
+        + '<input type="number" min="0" step="0.01" dir="ltr" data-price="' + k + '" value="' + Number(prices[k] !== undefined ? prices[k] : p.amount) + '" style="width:100%;box-sizing:border-box;padding:9px;border:1px solid #d8dde2;border-radius:9px;font-size:15px;text-align:left" />'
+        + '<div id="eq_' + k + '" data-eq="' + k + '" style="font-size:11px;color:#6b7780;margin-top:4px">' + eq + '</div></div>';
+    }).join('');
+    var rows = ADM.shops.map(function (s) {
+      var d = admDays(s);
+      return '<tr style="border-top:1px solid #eef0f2">'
+        + '<td style="padding:7px;text-align:right;font-weight:700">' + s.name + '</td>'
+        + '<td style="padding:7px;text-align:center">'
+        + '<select data-plan="' + s.id + '" style="padding:6px;border:1px solid #d8dde2;border-radius:7px;font-size:12px">'
+        + ['monthly', 'half_yearly', 'yearly', 'lifetime'].map(function (k) { return '<option value="' + k + '"' + (s.subscription_cycle === k ? ' selected' : '') + '>' + ADM_PLANS[k].label + '</option>'; }).join('')
+        + '</select></td>'
+        + '<td style="padding:7px;text-align:center"><input type="date" data-start="' + s.id + '" value="' + (s.subscription_start || '') + '" style="padding:5px;border:1px solid #d8dde2;border-radius:7px;font-size:11.5px" /></td>'
+        + '<td style="padding:7px;text-align:center"><input type="date" data-end="' + s.id + '" value="' + (s.subscription_end || '') + '" style="padding:5px;border:1px solid #d8dde2;border-radius:7px;font-size:11.5px" /></td>'
+        + '<td style="padding:7px;text-align:center"><input type="number" min="0" step="0.01" dir="ltr" data-amt="' + s.id + '" value="' + Number(s.subscription_amount || 0) + '" style="width:90px;padding:5px;border:1px solid #d8dde2;border-radius:7px;font-size:12px;text-align:left" /></td>'
+        + '<td style="padding:7px;text-align:center"><button type="button" data-save="' + s.id + '" style="border:0;border-radius:7px;background:#229655;color:#fff;padding:6px 9px;font-size:11px;font-weight:800;cursor:pointer">حفظ</button></td>'
+        + '<td style="padding:7px;text-align:center;font-size:11.5px;color:' + (d === null || d < 0 ? '#c82346' : (d <= 7 ? '#b8860b' : '#229655')) + ';font-weight:800">' + (d === null ? 'مفيش' : (d < 0 ? 'منتهي' : 'باقي ' + d + ' يوم')) + '</td></tr>';
+    }).join('') || '<tr><td colspan="7" style="padding:12px;text-align:center;color:#6b7780">مفيش محلات</td></tr>';
+    box.innerHTML = admBack()
+      + '<div style="font-size:14px;font-weight:800;color:#1b262c;margin-bottom:8px">الاشتراكات والأسعار</div>'
+      + '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px">' + cards + '</div>'
+      + '<button id="admSavePrices" type="button" style="padding:10px 14px;border:0;border-radius:9px;background:#b8860b;color:#fff;font-weight:800;cursor:pointer;margin-bottom:14px">حفظ أسعار الباقات</button>'
+      + '<div style="font-size:13px;font-weight:800;color:#1b262c;margin-bottom:6px">اشتراكات المحلات</div>'
+      + '<div style="border:1px solid #e6e9ec;border-radius:10px;overflow-x:auto;background:#fff;color:#1b262c"><table style="width:100%;min-width:760px;border-collapse:collapse;font-size:12px;color:#1b262c">'
+      + '<thead><tr>' + ['المحل', 'الخطة', 'من تاريخ', 'إلى تاريخ', 'المبلغ', '', 'الحالة'].map(function (h) { return '<th style="background:#f4f2ec;color:#5a666d;padding:7px;font-size:11px">' + h + '</th>'; }).join('') + '</tr></thead><tbody>' + rows + '</tbody></table></div>';
+    document.getElementById('admBack').onclick = function () { ADM.view = 'list'; admRender(); };
+    Array.prototype.forEach.call(box.querySelectorAll('[data-price]'), function (inp) {
+      inp.oninput = function () {
+        var k = inp.getAttribute('data-price');
+        var div = box.querySelector('[data-eq="' + k + '"]');
+        if (!div) return;
+        var per = k === 'monthly' ? 1 : (k === 'half_yearly' ? 6 : 12);
+        div.textContent = 'يعني ' + money(Number(inp.value || 0) / per) + ' ج.م/شهر';
+      };
+    });
+    document.getElementById('admSavePrices').onclick = async function () {
+      var ins = [];
+      Array.prototype.forEach.call(box.querySelectorAll('[data-price]'), function (i) {
+        ins.push({ key: i.getAttribute('data-price'), value: Number(i.value || 0), updated_at: new Date().toISOString() });
+      });
+      var r = await SB.from('program_settings').upsert(ins, { onConflict: 'key' });
+      if (r.error) return admMsg('فشل حفظ الأسعار: ' + r.error.message, false);
+      admMsg('اتحفظت أسعار الباقات.', true);
+    };
+    Array.prototype.forEach.call(box.querySelectorAll('[data-save]'), function (b) {
+      b.onclick = async function () {
+        var id = b.getAttribute('data-save');
+        var plan = box.querySelector('[data-plan="' + id + '"]').value;
+        var st = box.querySelector('[data-start="' + id + '"]').value || null;
+        var en = box.querySelector('[data-end="' + id + '"]').value || null;
+        var amt = Number(box.querySelector('[data-amt="' + id + '"]').value || 0);
+        var days = (st && en) ? Math.max(1, Math.round((new Date(en) - new Date(st)) / 86400000)) : null;
+        var r = await SB.rpc('set_shop_subscription', { p_shop: id, p_cycle: plan, p_start: st, p_amount: amt, p_days: days });
+        if (r.error) return admMsg('فشل: ' + r.error.message, false);
+        admMsg('اتحفظ اشتراك المحل لحد ' + r.data.end, true);
+        await admLoad();
+      };
+    });
+  }
+
+  function admMsgBox(shopId) {
+    var m = document.getElementById('admMsgModal');
+    if (m) m.remove();
+    m = document.createElement('div'); m.id = 'admMsgModal'; m.dir = 'rtl';
+    m.style.cssText = 'position:fixed;inset:0;z-index:100001;background:rgba(20,28,33,.6);display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box';
+    m.innerHTML = '<div style="background:#fff;border-radius:14px;max-width:420px;width:100%;padding:16px;box-sizing:border-box">'
+      + '<div style="font-size:15px;font-weight:800;color:#1b262c;margin-bottom:8px">رسالة تفاعل للمحل</div>'
+      + '<textarea id="admMsgText" rows="3" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:14px;font-family:inherit" placeholder="اكتب الرسالة اللي هتظهر لصاحب المحل"></textarea>'
+      + '<div style="display:flex;gap:8px;margin-top:10px"><button id="admMsgSend" type="button" style="flex:1;padding:11px;border:0;border-radius:10px;background:#2c6fb0;color:#fff;font-weight:800;cursor:pointer">حفظ الرسالة</button>'
+      + '<button id="admMsgClose" type="button" style="flex:1;padding:11px;border:0;border-radius:10px;background:#f0f2f4;color:#1b262c;font-weight:800;cursor:pointer">إلغاء</button></div></div>';
+    document.body.appendChild(m);
+    document.getElementById('admMsgClose').onclick = function () { m.remove(); };
+    document.getElementById('admMsgSend').onclick = async function () {
+      var txt = (document.getElementById('admMsgText').value || '').trim();
+      var r = await SB.rpc('admin_shop_flags', { p_shop: shopId, p_key: 'message', p_value: txt });
+      if (r.error) { admMsg('فشل: ' + r.error.message, false); return; }
+      m.remove(); admMsg('اتحفظت الرسالة — هتظهر لصاحب المحل أول ما يدخل.', true); admLoad();
+    };
+  }
+
+  function admRenew(shopId) {
+    var sh = (ADM.shops || []).filter(function (x) { return x.id === shopId; })[0] || {};
+    var m = document.getElementById('admRenewModal');
+    if (m) m.remove();
+    m = document.createElement('div'); m.id = 'admRenewModal'; m.dir = 'rtl';
+    m.style.cssText = 'position:fixed;inset:0;z-index:100002;background:rgba(20,28,33,.6);display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box';
+    m.innerHTML = '<div style="background:#fff;border-radius:14px;max-width:420px;width:100%;padding:16px;box-sizing:border-box">'
+      + '<div style="font-size:16px;font-weight:800;color:#1b262c;margin-bottom:2px">تمديد اشتراك</div>'
+      + '<div style="font-size:12.5px;color:#6b7780;margin-bottom:10px">' + (sh.name || '') + (sh.subscription_end ? ' — بينتهي ' + sh.subscription_end : '') + '</div>'
+      + '<div style="font-size:12px;color:#2c3f4e;margin-bottom:4px">المدة المضافة (أيام)</div>'
+      + '<input id="rnDays" type="number" min="1" dir="ltr" value="30" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px;text-align:left;margin-bottom:8px" />'
+      + '<div style="font-size:12px;color:#2c3f4e;margin-bottom:4px">المبلغ (اختياري)</div>'
+      + '<input id="rnAmount" type="number" min="0" step="0.01" dir="ltr" value="' + Number(sh.subscription_amount || 0) + '" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px;text-align:left;margin-bottom:10px" />'
+      + '<div style="display:flex;gap:8px">'
+      + '<button id="rnGo" type="button" style="flex:1;padding:11px;border:0;border-radius:10px;background:#b8860b;color:#fff;font-weight:800;cursor:pointer">تمديد</button>'
+      + '<button id="rnLife" type="button" style="flex:1;padding:11px;border:0;border-radius:10px;background:#229655;color:#fff;font-weight:800;cursor:pointer">مدى الحياة</button>'
+      + '<button id="rnClose" type="button" style="flex:0 0 80px;padding:11px;border:0;border-radius:10px;background:#f0f2f4;color:#1b262c;font-weight:800;cursor:pointer">إلغاء</button>'
+      + '</div></div>';
+    document.body.appendChild(m);
+    document.getElementById('rnClose').onclick = function () { m.remove(); };
+    document.getElementById('rnGo').onclick = async function () {
+      var days = Number(document.getElementById('rnDays').value || 0);
+      var amt = Number(document.getElementById('rnAmount').value || 0);
+      var base = sh.subscription_end ? new Date(sh.subscription_end + 'T00:00:00') : new Date();
+      if (base.getTime() < Date.now()) base = new Date();
+      var startStr = base.toISOString().slice(0, 10);
+      var cycle = sh.subscription_cycle === 'lifetime' ? 'monthly' : (sh.subscription_cycle || 'monthly');
+      var r = await SB.rpc('set_shop_subscription', { p_shop: shopId, p_cycle: cycle, p_start: startStr, p_amount: amt, p_days: days });
+      if (r.error) { admMsg('فشل التمديد: ' + r.error.message, false); return; }
+      m.remove(); admMsg('اتمدد اشتراك ' + r.data.shop + ' لحد ' + r.data.end, true); await admLoad();
+    };
+    document.getElementById('rnLife').onclick = async function () {
+      var amt = Number(document.getElementById('rnAmount').value || 0);
+      var r = await SB.rpc('set_shop_subscription', { p_shop: shopId, p_cycle: 'lifetime', p_start: new Date().toISOString().slice(0, 10), p_amount: amt, p_days: null });
+      if (r.error) { admMsg('فشل: ' + r.error.message, false); return; }
+      m.remove(); admMsg('المحل بقى مدى الحياة.', true); await admLoad();
+    };
   }
 
   function addAdminEntry() {
@@ -3953,7 +4323,7 @@ var qrcode = function() {
     b.type = 'button';
     b.className = 'nav-item';
     b.textContent = 'لوحة المالك';
-    b.onclick = function () { adminModal().style.display = 'flex'; admLoad(); };
+    b.onclick = function () { admOpen(); };
     nav.insertBefore(b, nav.firstChild);
   }
 
@@ -4728,8 +5098,10 @@ var qrcode = function() {
         return;
       }
       a.dataset.hooked = '1';
-      if (label === 'لوحة التحكم') {
-        a.addEventListener('click', function (e) { e.preventDefault(); dashOpen(); });
+      if (label === 'إدخال صنف') {
+        a.addEventListener('click', function (e) { e.preventDefault(); closePage(); });
+      } else if (label === 'لوحة التحكم') {
+        a.addEventListener('click', function (e) { e.preventDefault(); closePage(); dashOpen(); });
       } else {
         a.addEventListener('click', function (e) { e.preventDefault(); soonModal(label); });
       }
@@ -5369,9 +5741,9 @@ var qrcode = function() {
       + '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">'
       + '<div style="font-weight:800;color:#2c3f4e">تغيير كلمة المرور</div>'
       + '<button id="acctEye" type="button" style="border:1px solid #d8dde2;background:#f7f9fa;border-radius:7px;padding:4px 10px;font-size:12px;font-weight:700;cursor:pointer">إظهار</button></div>'
-      + '<input id="acctCur" type="password" dir="ltr" placeholder="كلمة المرور الحالية" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px;margin-bottom:8px;text-align:left" />'
-      + '<input id="acctNew" type="password" dir="ltr" placeholder="كلمة المرور الجديدة" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px;margin-bottom:8px;text-align:left" />'
-      + '<input id="acctNew2" type="password" dir="ltr" placeholder="تأكيد كلمة المرور الجديدة" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px;margin-bottom:10px;text-align:left" />'
+      + '<input id="acctCur" type="password" dir="ltr" placeholder="كلمة المرور الحالية" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px;margin-bottom:8px;text-align:left;direction:ltr;unicode-bidi:plaintext" />'
+      + '<input id="acctNew" type="password" dir="ltr" placeholder="كلمة المرور الجديدة" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px;margin-bottom:8px;text-align:left;direction:ltr;unicode-bidi:plaintext" />'
+      + '<input id="acctNew2" type="password" dir="ltr" placeholder="تأكيد كلمة المرور الجديدة" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px;margin-bottom:10px;text-align:left;direction:ltr;unicode-bidi:plaintext" />'
       + '<button id="acctPassBtn" type="button" style="width:100%;padding:11px;border:0;border-radius:10px;background:#229655;color:#fff;font-weight:800;cursor:pointer">تغيير كلمة المرور</button>'
       + '</div>';
     document.body.appendChild(m);
@@ -5432,6 +5804,7 @@ var qrcode = function() {
     if (!nav) return;
     var b = document.createElement('button');
     b.id = 'trdNavBtn';
+    b.dataset.hooked = '1';
     b.type = 'button';
     b.className = 'nav-item';
     b.textContent = 'التجار';
@@ -6680,7 +7053,7 @@ var qrcode = function() {
       m.innerHTML = '<div style="background:#fff;border-radius:14px;width:100%;max-width:380px;padding:18px;box-sizing:border-box">'
         + '<div style="font-size:16px;font-weight:800;color:#1b262c;margin-bottom:6px">إلغاء القيد</div>'
         + '<div style="font-size:12.5px;color:#6b7780;margin-bottom:10px">القيد الأصلي هيفضل في الدفتر زي ما هو، والبرنامج هيعمل قيد عكس بجانبه — النتيجة صفر. الإلغاء بباسورد مالك المحل.</div>'
-        + '<input id="jvCancelPass" type="password" dir="ltr" placeholder="باسورد مالك المحل" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px;margin-bottom:8px;text-align:left" />'
+        + '<input id="jvCancelPass" type="password" dir="ltr" placeholder="باسورد مالك المحل" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px;margin-bottom:8px;text-align:left;direction:ltr;unicode-bidi:plaintext" />'
         + '<div id="jvCancelMsg" style="display:none;border-radius:9px;padding:8px 10px;font-size:12.5px;margin-bottom:8px"></div>'
         + '<div style="display:flex;gap:8px"><button id="jvCancelGo" type="button" style="flex:1;padding:11px;border:0;border-radius:10px;background:#c82346;color:#fff;font-weight:800;cursor:pointer">تأكيد الإلغاء</button>'
         + '<button id="jvCancelClose" type="button" style="flex:1;padding:11px;border:0;border-radius:10px;background:#f0f2f4;color:#1b262c;font-weight:800;cursor:pointer">رجوع</button></div></div>';
