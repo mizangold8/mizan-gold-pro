@@ -3817,7 +3817,7 @@ var qrcode = function() {
     var rp = Array.prototype.slice.call(document.querySelectorAll('.nav-item')).filter(function(a){return a.textContent.trim()==='التقارير'})[0];
     if (rp && !rp.dataset.repHooked) { rp.dataset.repHooked = '1'; rp.addEventListener('click', function(e){ e.preventDefault(); repOpen(); }); }
     var sg = Array.prototype.slice.call(document.querySelectorAll('.nav-item')).filter(function(a){return a.textContent.trim()==='الإعدادات'})[0];
-    if (sg && !sg.dataset.setHooked) { sg.dataset.setHooked = '1'; sg.addEventListener('click', function(e){ e.preventDefault(); settingsModal().style.display='flex'; }); }
+    if (sg && !sg.dataset.setHooked) { sg.dataset.setHooked = '1'; sg.addEventListener('click', function(e){ e.preventDefault(); openPage(settingsModal()); }); }
     addTradersEntry();
     addSilverEntry();
     addFsEntries();
@@ -3928,6 +3928,9 @@ var qrcode = function() {
       h.insertBefore(back, h.firstChild);
     }
   }
+
+  window.openPage = openPage;
+  window.closePage = closePage;
 
   function closePage() {
     var h = document.getElementById('pageHost');
@@ -4409,7 +4412,7 @@ var qrcode = function() {
   }
 
   async function saleOpen() {
-    saleModal().style.display = 'flex';
+    openPage(saleModal());
     sale.items = [];
     saleRender();
     var r = await SB.from('inventory_items')
@@ -4714,7 +4717,7 @@ var qrcode = function() {
   var custCache = { rows: [] };
 
   async function custOpen() {
-    custModal().style.display = 'flex';
+    openPage(custModal());
     document.getElementById('custBody').innerHTML = '<tr><td colspan="5" style="padding:14px;text-align:center;color:#6b7780">جارٍ التحميل…</td></tr>';
     var c = await SB.from('customers').select('id,name,phone').order('created_at', { ascending: false }).limit(500);
     var i = await SB.from('invoices').select('customer_id,total,due').limit(1000);
@@ -4814,7 +4817,7 @@ var qrcode = function() {
   }
 
   async function treOpen() {
-    treModal().style.display = 'flex';
+    openPage(treModal());
     treLoad();
   }
 
@@ -4934,7 +4937,7 @@ var qrcode = function() {
   }
 
   async function invOpen() {
-    invModal().style.display = 'flex';
+    openPage(invModal());
     document.getElementById('invBody').innerHTML = '<tr><td colspan="7" style="padding:14px;text-align:center;color:#6b7780">جارٍ التحميل…</td></tr>';
     var r = await SB.from('inventory_items').select('name,karat,metal,weight_g,making_per_g,wage_per_g,status,barcode,entry_date').order('created_at', { ascending: false }).limit(500);
     if (r.error) { document.getElementById('invBody').innerHTML = '<tr><td colspan="7" style="padding:14px;color:#c82346">' + r.error.message + '</td></tr>'; return; }
@@ -5008,7 +5011,7 @@ var qrcode = function() {
   }
 
   async function dashOpen() {
-    dashModal().style.display = 'flex';
+    openPage(dashModal());
     var body = document.getElementById('dashBody');
     body.innerHTML = '<div style="grid-column:1/-1;padding:14px;text-align:center;color:#6b7780">جارٍ التحميل…</div>';
     var today = new Date().toISOString().slice(0, 10);
@@ -5128,7 +5131,7 @@ var qrcode = function() {
   }
 
   async function invOpen() {
-    invModal().style.display = 'flex';
+    openPage(invModal());
     await invList();
   }
 
@@ -5325,7 +5328,7 @@ var qrcode = function() {
   }
 
   function purchOpen() {
-    purchModal().style.display = 'flex';
+    openPage(purchModal());
     purch.lines = [];
     var places = [];
     try { places = JSON.parse(localStorage.getItem('goldshop_places_v1') || '[]'); } catch (e) {}
@@ -5533,7 +5536,7 @@ var qrcode = function() {
   }
 
   async function repOpen() {
-    repModal().style.display = 'flex';
+    openPage(repModal());
     repRun();
   }
 
@@ -5781,7 +5784,7 @@ var qrcode = function() {
   }
 
   async function acctOpen() {
-    acctModal().style.display = 'flex';
+    openPage(acctModal());
     try {
       var r = await SB.from('profiles').select('username,full_name,role').eq('id', (APP.profile && APP.profile.id) || '').maybeSingle();
       if (r.data) document.getElementById('acctUser').value = r.data.username || '';
@@ -5907,7 +5910,7 @@ var qrcode = function() {
   }
 
   function fsOpen() {
-    fsModal().style.display = 'flex';
+    openPage(fsModal());
     setTimeout(function () { var q = document.getElementById('fsQuery'); if (q) q.focus(); }, 200);
   }
 
@@ -6021,7 +6024,7 @@ var qrcode = function() {
       var e = document.createElement('button');
       e.id = 'exNavBtn'; e.type = 'button'; e.className = 'nav-item'; e.textContent = 'تصدير Excel';
       e.dataset.hooked = '1';
-      e.onclick = function () { exModal().style.display = 'flex'; };
+      e.onclick = function () { openPage(exModal()); };
       nav.insertBefore(e, nav.firstChild);
     }
 
@@ -6072,7 +6075,7 @@ var qrcode = function() {
   }
 
   async function crmOpen() {
-    crmModal().style.display = 'flex';
+    openPage(crmModal());
     document.getElementById('crmMsg').style.display = 'none';
     var c = await SB.from('customers').select('id,name,phone').order('name').limit(1000);
     crmCache.customers = c.data || [];
@@ -6224,7 +6227,7 @@ var qrcode = function() {
   }
 
   async function rvOpen() {
-    rvModal().style.display = 'flex';
+    openPage(rvModal());
     document.getElementById('rvMsg').style.display = 'none';
     var it = await SB.from('inventory_items').select('id,name,karat,metal,weight_g').eq('status', 'available').limit(300);
     rvCache.items = it.data || [];
@@ -6362,7 +6365,7 @@ var qrcode = function() {
   }
 
   async function rpOpen() {
-    rpModal().style.display = 'flex';
+    openPage(rpModal());
     document.getElementById('rpMsg').style.display = 'none';
     await rpLoad();
   }
@@ -6458,7 +6461,7 @@ var qrcode = function() {
   }
 
   async function dmOpen() {
-    dmModal().style.display = 'flex';
+    openPage(dmModal());
     document.getElementById('dmMsg').style.display = 'none';
     document.getElementById('dmDate').value = new Date().toISOString().slice(0, 10);
     var it = await SB.from('inventory_items').select('id,name,karat,metal,weight_g,status').in('status', ['available', 'reserved']).limit(300);
@@ -6577,7 +6580,7 @@ var qrcode = function() {
   }
 
   async function hrOpen() {
-    hrModal().style.display = 'flex';
+    openPage(hrModal());
     document.getElementById('hrMsg').style.display = 'none';
     var d = new Date();
     document.getElementById('hrDate').value = d.toISOString().slice(0, 10);
@@ -6838,7 +6841,7 @@ var qrcode = function() {
   }
 
   async function recOpen() {
-    recModal().style.display = 'flex';
+    openPage(recModal());
     await recLoad();
   }
 
@@ -6982,7 +6985,7 @@ var qrcode = function() {
   }
 
   async function jvOpen() {
-    jvModal().style.display = 'flex';
+    openPage(jvModal());
     await jvLoad();
   }
 
@@ -7132,7 +7135,7 @@ var qrcode = function() {
   }
 
   async function osOpen() {
-    osModal().style.display = 'flex';
+    openPage(osModal());
     document.getElementById('osBody').innerHTML = '<div style="padding:12px;color:#6b7780">جارٍ التحميل…</div>';
     document.getElementById('osMsg').style.display = 'none';
     var r = await SB.from('opening_stock').select('id,status,closed_at,note').limit(1);
@@ -7379,7 +7382,7 @@ var qrcode = function() {
   }
 
   async function scOpen() {
-    scModal().style.display = 'flex';
+    openPage(scModal());
     document.getElementById('scMsg').style.display = 'none';
     await scLoad();
   }
@@ -7520,7 +7523,7 @@ var qrcode = function() {
   }
 
   async function silverOpen() {
-    silverModal().style.display = 'flex';
+    openPage(silverModal());
     var r = await SB.from('gold_prices').select('karat,sell_price,buy_price,created_at').eq('metal', 'silver').eq('approved', true).order('created_at', { ascending: false }).limit(50);
     var latest = {};
     (r.data || []).forEach(function (x) { if (!latest[x.karat]) latest[x.karat] = x; });
@@ -7640,7 +7643,7 @@ var qrcode = function() {
   }
 
   async function trdOpen() {
-    trdModal().style.display = 'flex';
+    openPage(trdModal());
     trdLoad();
   }
 
@@ -7785,7 +7788,7 @@ var qrcode = function() {
   function settleOpen() {
     var t = trdCache.current;
     if (!t) { trdMsg('اختار حساب أول.', false); return; }
-    settleModal().style.display = 'flex';
+    openPage(settleModal());
     document.getElementById('stWho').textContent = t.name + ' — ذهب ' + money(t.gold_g) + ' جم / كسر ' + money(t.scrap_g) + ' جم / نقدية ' + money(t.cash);
     var _d = new Date();
     document.getElementById('stDate').value = _d.getFullYear() + '-' + String(_d.getMonth() + 1).padStart(2, '0') + '-' + String(_d.getDate()).padStart(2, '0');
