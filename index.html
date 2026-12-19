@@ -3747,6 +3747,8 @@ var qrcode = function() {
     addTradersEntry();
     addSilverEntry();
     addFsEntries();
+    addOpeningEntry();
+    addScrapEntry();
     hookAllNav();
     document.dispatchEvent(new CustomEvent('app:ready',{detail:{shop:APP.shop,profile:APP.profile}}));
     return true;
@@ -5015,6 +5017,339 @@ var qrcode = function() {
       f.onclick = fsOpen;
       document.body.appendChild(f);
     }
+  }
+
+  /* ---------- الجرد الافتتاحي ---------- */
+  var openCache = { row: null, lines: [], preview: null };
+
+  function osModal() {
+    var m = document.getElementById('osModal');
+    if (m) return m;
+    m = document.createElement('div');
+    m.id = 'osModal';
+    m.dir = 'rtl';
+    m.style.cssText = 'position:fixed;inset:0;z-index:99996;background:rgba(20,28,33,.55);display:none;align-items:flex-start;justify-content:center;padding:12px;overflow:auto;box-sizing:border-box';
+    m.innerHTML = '<div style="background:#fff;border-radius:14px;width:100%;max-width:860px;padding:16px;box-sizing:border-box;box-shadow:0 18px 50px rgba(0,0,0,.35)">'
+      + '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">'
+      + '<div style="font-size:18px;font-weight:800;color:#1b262c">الجرد الافتتاحي</div>'
+      + '<button id="osClose" type="button" style="border:0;background:#f0f2f4;border-radius:8px;padding:8px 12px;font-weight:700;cursor:pointer">إغلاق</button></div>'
+      + '<div id="osState" style="font-size:13px;margin-bottom:10px"></div>'
+      + '<div id="osMsg" style="display:none;border-radius:9px;padding:9px 11px;font-size:13px;margin-bottom:10px"></div>'
+      + '<div id="osBody"></div>'
+      + '</div>';
+    document.body.appendChild(m);
+    document.getElementById('osClose').onclick = function () { m.style.display = 'none'; };
+    return m;
+  }
+
+  function osMsg(t, ok) {
+    var el = document.getElementById('osMsg');
+    el.style.display = 'block';
+    el.textContent = t;
+    el.style.background = ok ? '#e9f7ef' : '#fdecef';
+    el.style.color = ok ? '#1e7d4a' : '#c82346';
+    el.style.border = '1px solid ' + (ok ? '#bfe6ce' : '#f5c2cd');
+  }
+
+  function osTable(headers, rows) {
+    if (!rows.length) return '<div style="padding:10px;color:#6b7780;font-size:13px">مفيش بيانات</div>';
+    return '<div style="border:1px solid #e6e9ec;border-radius:10px;overflow-x:auto"><table style="width:100%;min-width:420px;border-collapse:collapse;font-size:12.5px">'
+      + '<thead><tr>' + headers.map(function (h) { return '<th style="background:#f2f4f6;color:#5a666d;padding:7px 5px;font-size:11.5px;border-bottom:1px solid #e6e9ec">' + h + '</th>'; }).join('') + '</tr></thead>'
+      + '<tbody>' + rows.map(function (r) {
+        return '<tr>' + r.map(function (c) { return '<td style="padding:7px 5px;text-align:center;border-bottom:1px solid #f0f2f4;color:#26333a">' + c + '</td>'; }).join('') + '</tr>';
+      }).join('') + '</tbody></table></div>';
+  }
+
+  function osSection(title, html) {
+    return '<div style="margin-bottom:14px"><div style="font-weight:800;color:#2c3f4e;font-size:13.5px;margin-bottom:6px">' + title + '</div>' + html + '</div>';
+  }
+
+  async function osOpen() {
+    osModal().style.display = 'flex';
+    document.getElementById('osBody').innerHTML = '<div style="padding:12px;color:#6b7780">جارٍ التحميل…</div>';
+    document.getElementById('osMsg').style.display = 'none';
+    var r = await SB.from('opening_stock').select('id,status,closed_at,note').limit(1);
+    if (r.error) { document.getElementById('osBody').textContent = r.error.message; return; }
+    openCache.row = (r.data && r.data[0]) || null;
+    if (openCache.row && openCache.row.status === 'closed') { await osShowClosed(); return; }
+    await osShowDraft();
+  }
+
+  async function osShowClosed() {
+    var st = document.getElementById('osState');
+    st.innerHTML = '<span style="background:#e9f7ef;color:#1e7d4a;border:1px solid #bfe6ce;border-radius:8px;padding:5px 9px;font-weight:800">مقفول</span> <span style="color:#6b7780">— اتقفل بتاريخ ' + String(openCache.row.closed_at || '').slice(0, 10) + '، مينفعش يتعدل غير بباسورد مالك المحل.</span>';
+    var lr = await SB.from('opening_stock_lines').select('kind,label,karat,weight_g,pieces,cash,gold_g,scrap_g,note').eq('opening_id', openCache.row.id).limit(2000);
+    if (lr.error) { document.getElementById('osBody').textContent = lr.error.message; return; }
+    var lines = lr.data || [];
+    var byKind = {};
+    lines.forEach(function (x) { (byKind[x.kind] = byKind[x.kind] || []).push(x); });
+    var html = '';
+    var groups = [['customer_due', 'مستحقات العملاء'], ['trader', 'أرصدة التجار والمسواقجي'], ['treasury', 'أرصدة الخزائن'], ['scrap', 'الكسر بالعيار'], ['gold_item', 'أصناف الذهب'], ['silver_item', 'أصناف الفضة']];
+    groups.forEach(function (g) {
+      var rows = byKind[g[0]] || [];
+      if (!rows.length) return;
+      if (g[0] === 'customer_due') {
+        html += osSection(g[1], osTable(['العميل', 'التليفون', 'المستحق'], rows.map(function (x) { return [x.label, '<span dir="ltr">' + (x.note || '') + '</span>', '<b dir="ltr">' + money(x.cash) + '</b>']; })));
+      } else if (g[0] === 'trader') {
+        html += osSection(g[1], osTable(['الحساب', 'ذهب (جم)', 'كسر (جم)', 'نقدية'], rows.map(function (x) { return [x.label, '<span dir="ltr">' + money(x.gold_g) + '</span>', '<span dir="ltr">' + money(x.scrap_g) + '</span>', '<span dir="ltr">' + money(x.cash) + '</span>']; })));
+      } else if (g[0] === 'treasury') {
+        html += osSection(g[1], osTable(['الخزينة', 'الرصيد'], rows.map(function (x) { return [x.label, '<b dir="ltr">' + money(x.cash) + '</b>']; })));
+      } else if (g[0] === 'scrap') {
+        html += osSection(g[1], osTable(['العيار', 'الوزن (جم)', 'التكلفة'], rows.map(function (x) { return [x.karat, '<span dir="ltr">' + money(x.weight_g) + '</span>', '<span dir="ltr">' + money(x.cash) + '</span>']; })));
+      } else {
+        html += osSection(g[1], osTable(['العيار', 'العدد', 'الوزن (جم)'], rows.map(function (x) { return [x.karat, x.pieces, '<span dir="ltr">' + money(x.weight_g) + '</span>']; })));
+      }
+    });
+    html += '<div style="border-top:1px solid #e6e9ec;margin:10px 0"></div>'
+      + '<div style="font-weight:800;color:#2c3f4e;font-size:13px;margin-bottom:6px">إعادة فتح الجرد (بباسورد مالك المحل)</div>'
+      + '<div style="display:flex;gap:8px;flex-wrap:wrap"><input id="osPass" type="password" dir="ltr" placeholder="باسورد مالك المحل" style="flex:1;min-width:180px;padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px" />'
+      + '<button id="osReopen" type="button" style="padding:10px 16px;border:0;border-radius:9px;background:#c82346;color:#fff;font-weight:800;cursor:pointer">إعادة فتح</button></div>';
+    document.getElementById('osBody').innerHTML = html;
+    document.getElementById('osReopen').onclick = osReopen;
+  }
+
+  async function osReopen() {
+    var pw = (document.getElementById('osPass').value || '').trim();
+    if (!pw) { osMsg('اكتب باسورد مالك المحل.', false); return; }
+    var r = await SB.rpc('reopen_opening_stock', { p_password: pw });
+    if (r.error) { osMsg('فشل: ' + r.error.message, false); return; }
+    if (r.data !== true) { osMsg('الباسورد غلط — الجرد فضل مقفول.', false); return; }
+    osMsg('اتفتح الجرد تاني — التعديل مسموح دلوقتي.', true);
+    await osOpen();
+  }
+
+  async function osBuildPreview() {
+    var p = { customers: [], traders: [], treasuries: [], scrap: [], gold: [], silver: [] };
+    var cu = await SB.from('customers').select('id,name,phone').limit(2000);
+    var iv = await SB.from('invoices').select('customer_id,due').limit(5000);
+    var byCust = {};
+    (iv.data || []).forEach(function (x) { if (x.customer_id) byCust[x.customer_id] = (byCust[x.customer_id] || 0) + Number(x.due || 0); });
+    (cu.data || []).forEach(function (c) {
+      var d = Math.round((byCust[c.id] || 0) * 100) / 100;
+      if (d !== 0) p.customers.push({ id: c.id, label: c.name || '—', phone: c.phone || '', due: d });
+    });
+    var tr = await SB.from('traders').select('id,name,kind,gold_g,scrap_g,cash').limit(500);
+    (tr.data || []).forEach(function (t) {
+      if (Number(t.gold_g || 0) !== 0 || Number(t.scrap_g || 0) !== 0 || Number(t.cash || 0) !== 0) p.traders.push(t);
+    });
+    var te = await SB.from('treasuries').select('id,name,balance').limit(200);
+    (te.data || []).forEach(function (t) { if (Number(t.balance || 0) !== 0) p.treasuries.push(t); });
+    var sc = await SB.from('scrap_stock').select('karat,weight_g,cost_total').limit(200);
+    (sc.data || []).forEach(function (x) { if (Number(x.weight_g || 0) !== 0) p.scrap.push(x); });
+    var it = await SB.from('inventory_items').select('karat,metal,weight_g,status').limit(5000);
+    var gold = {}, silver = {};
+    (it.data || []).forEach(function (x) {
+      if (x.status !== 'available' && x.status !== 'reserved') return;
+      var bucket = (x.metal === 'silver') ? silver : gold;
+      var k = x.karat || 0;
+      bucket[k] = bucket[k] || { karat: k, pieces: 0, weight: 0 };
+      bucket[k].pieces += 1;
+      bucket[k].weight = Math.round((bucket[k].weight + Number(x.weight_g || 0)) * 100) / 100;
+    });
+    Object.keys(gold).forEach(function (k) { p.gold.push(gold[k]); });
+    Object.keys(silver).forEach(function (k) { p.silver.push(silver[k]); });
+    return p;
+  }
+
+  async function osShowDraft() {
+    var st = document.getElementById('osState');
+    st.innerHTML = '<span style="background:#fff7e6;color:#8a6d1f;border:1px solid #f0dca8;border-radius:8px;padding:5px 9px;font-weight:800">مسودة</span> <span style="color:#6b7780">— دي صورة اللحظة الحالية لحساباتك. راجعها وبعدين اقفل الجرد، وبعد القفل مفيش تعديل غير بباسورد مالك المحل.</span>';
+    document.getElementById('osBody').innerHTML = '<div style="padding:12px;color:#6b7780">جارٍ تجهيز الصورة…</div>';
+    var p = await osBuildPreview();
+    openCache.preview = p;
+    var custTotal = p.customers.reduce(function (a, x) { return a + x.due; }, 0);
+    var trCash = p.traders.reduce(function (a, x) { return a + Number(x.cash || 0); }, 0);
+    var trGold = p.traders.reduce(function (a, x) { return a + Number(x.gold_g || 0); }, 0);
+    var trScrap = p.traders.reduce(function (a, x) { return a + Number(x.scrap_g || 0); }, 0);
+    var treTotal = p.treasuries.reduce(function (a, x) { return a + Number(x.balance || 0); }, 0);
+    var scrapW = p.scrap.reduce(function (a, x) { return a + Number(x.weight_g || 0); }, 0);
+    var scrapC = p.scrap.reduce(function (a, x) { return a + Number(x.cost_total || 0); }, 0);
+    var goldW = p.gold.reduce(function (a, x) { return a + x.weight; }, 0);
+    var silverW = p.silver.reduce(function (a, x) { return a + x.weight; }, 0);
+    var html = '';
+    html += osSection('مستحقات العملاء (' + p.customers.length + ')', osTable(['العميل', 'التليفون', 'المستحق'], p.customers.map(function (x) { return [x.label, '<span dir="ltr">' + x.phone + '</span>', '<b dir="ltr" style="color:#229655">' + money(x.due) + '</b>']; })));
+    html += osSection('أرصدة التجار والمسواقجي (' + p.traders.length + ')', osTable(['الحساب', 'ذهب (جم)', 'كسر (جم)', 'نقدية'], p.traders.map(function (x) { return [x.name, '<span dir="ltr">' + money(x.gold_g) + '</span>', '<span dir="ltr">' + money(x.scrap_g) + '</span>', '<span dir="ltr">' + money(x.cash) + '</span>']; })));
+    html += osSection('أرصدة الخزائن (' + p.treasuries.length + ')', osTable(['الخزينة', 'الرصيد'], p.treasuries.map(function (x) { return [x.name, '<b dir="ltr">' + money(x.balance) + '</b>']; })));
+    html += osSection('الكسر بالعيار', osTable(['العيار', 'الوزن (جم)', 'التكلفة'], p.scrap.map(function (x) { return [x.karat, '<span dir="ltr">' + money(x.weight_g) + '</span>', '<span dir="ltr">' + money(x.cost_total) + '</span>']; })));
+    html += osSection('أصناف الذهب', osTable(['العيار', 'العدد', 'الوزن (جم)'], p.gold.map(function (x) { return [x.karat, x.pieces, '<span dir="ltr">' + money(x.weight) + '</span>']; })));
+    html += osSection('أصناف الفضة', osTable(['العيار', 'العدد', 'الوزن (جم)'], p.silver.map(function (x) { return [x.karat, x.pieces, '<span dir="ltr">' + money(x.weight) + '</span>']; })));
+    html += '<div style="border:1px solid #e6e9ec;border-radius:10px;padding:10px;font-size:13px;color:#26333a;margin-bottom:12px">'
+      + '<div style="display:flex;justify-content:space-between"><span>إجمالي مستحقات العملاء</span><b dir="ltr">' + money(custTotal) + '</b></div>'
+      + '<div style="display:flex;justify-content:space-between"><span>أرصدة الخزائن</span><b dir="ltr">' + money(treTotal) + '</b></div>'
+      + '<div style="display:flex;justify-content:space-between"><span>ذهب التجار / كسر التجار / نقدية التجار</span><b dir="ltr">' + money(trGold) + ' جم / ' + money(trScrap) + ' جم / ' + money(trCash) + '</b></div>'
+      + '<div style="display:flex;justify-content:space-between"><span>كسر بالعيار / ذهب بالمخزن / فضة بالمخزن</span><b dir="ltr">' + money(scrapW) + ' جم / ' + money(goldW) + ' جم / ' + money(silverW) + ' جم</b></div>'
+      + '<div style="display:flex;justify-content:space-between"><span>تكلفة الكسر</span><b dir="ltr">' + money(scrapC) + '</b></div>'
+      + '</div>'
+      + '<button id="osCloseIt" type="button" style="width:100%;padding:12px;border:0;border-radius:10px;background:#229655;color:#fff;font-weight:800;cursor:pointer">إغلاق الجرد الافتتاحي نهائيًا</button>'
+      + '<div style="margin-top:8px;font-size:12px;color:#6b7780">بعد القفل بتتحفظ صورة كاملة من الأرصدة دي في القاعدة، ومش هينفع تتغير غير بباسورد مالك المحل.</div>';
+    document.getElementById('osBody').innerHTML = html;
+    document.getElementById('osCloseIt').onclick = osDoClose;
+  }
+
+  async function osDoClose() {
+    var p = openCache.preview;
+    if (!p) return;
+    if (!window.confirm('تقفل الجرد الافتتاحي نهائيًا؟ بعد القفل مفيش تعديل غير بباسورد مالك المحل.')) return;
+    var btn = document.getElementById('osCloseIt');
+    btn.disabled = true; btn.textContent = 'جارٍ الحفظ…';
+    var row = openCache.row;
+    if (!row) {
+      var ins = await SB.from('opening_stock').insert({ shop_id: APP.shopId, status: 'draft' }).select('id,status').single();
+      if (ins.error) { osMsg('فشل إنشاء الجرد: ' + ins.error.message, false); btn.disabled = false; btn.textContent = 'إغلاق الجرد الافتتاحي نهائيًا'; return; }
+      row = ins.data; openCache.row = row;
+    }
+    var lines = [];
+    p.customers.forEach(function (x) { lines.push({ shop_id: APP.shopId, opening_id: row.id, kind: 'customer_due', ref_id: x.id, label: x.label, note: x.phone, cash: x.due }); });
+    p.traders.forEach(function (x) { lines.push({ shop_id: APP.shopId, opening_id: row.id, kind: 'trader', ref_id: x.id, label: x.name, gold_g: Number(x.gold_g || 0), scrap_g: Number(x.scrap_g || 0), cash: Number(x.cash || 0) }); });
+    p.treasuries.forEach(function (x) { lines.push({ shop_id: APP.shopId, opening_id: row.id, kind: 'treasury', ref_id: x.id, label: x.name, cash: Number(x.balance || 0) }); });
+    p.scrap.forEach(function (x) { lines.push({ shop_id: APP.shopId, opening_id: row.id, kind: 'scrap', karat: x.karat, weight_g: Number(x.weight_g || 0), cash: Number(x.cost_total || 0) }); });
+    p.gold.forEach(function (x) { lines.push({ shop_id: APP.shopId, opening_id: row.id, kind: 'gold_item', karat: x.karat, pieces: x.pieces, weight_g: x.weight }); });
+    p.silver.forEach(function (x) { lines.push({ shop_id: APP.shopId, opening_id: row.id, kind: 'silver_item', karat: x.karat, pieces: x.pieces, weight_g: x.weight }); });
+    if (lines.length) {
+      var li = await SB.from('opening_stock_lines').insert(lines);
+      if (li.error) { osMsg('فشل حفظ بنود الجرد: ' + li.error.message, false); btn.disabled = false; btn.textContent = 'إغلاق الجرد الافتتاحي نهائيًا'; return; }
+    }
+    var up = await SB.from('opening_stock').update({ status: 'closed', closed_at: new Date().toISOString(), closed_by: (APP.profile && APP.profile.id) || null, updated_at: new Date().toISOString() }).eq('id', row.id);
+    if (up.error) { osMsg('اتحفظت البنود بس فشل القفل: ' + up.error.message, false); btn.disabled = false; btn.textContent = 'إغلاق الجرد الافتتاحي نهائيًا'; return; }
+    osMsg('اتقفل الجرد الافتتاحي — اتحفظ ' + lines.length + ' بند في القاعدة.', true);
+    await osOpen();
+  }
+
+  function addOpeningEntry() {
+    var nav = document.querySelector('.sidebar nav') || document.querySelector('nav');
+    if (!nav || document.getElementById('osNavBtn')) return;
+    var b = document.createElement('button');
+    b.id = 'osNavBtn'; b.dataset.hooked = '1'; b.type = 'button'; b.className = 'nav-item'; b.textContent = 'الجرد الافتتاحي';
+    b.onclick = osOpen;
+    nav.insertBefore(b, nav.firstChild);
+  }
+
+  /* ---------- مخزون الكسر ---------- */
+  var KARATS_G = ['24', '22', '21', '18'];
+  var SCRAP_SRC = [['customer', 'من عميل'], ['trader', 'من تاجر'], ['broker', 'من مسواقجي'], ['melting', 'للمصهر / الأبونيه'], ['manual', 'تسوية يدوية']];
+
+  function scModal() {
+    var m = document.getElementById('scModal');
+    if (m) return m;
+    m = document.createElement('div');
+    m.id = 'scModal';
+    m.dir = 'rtl';
+    m.style.cssText = 'position:fixed;inset:0;z-index:99996;background:rgba(20,28,33,.55);display:none;align-items:flex-start;justify-content:center;padding:12px;overflow:auto;box-sizing:border-box';
+    var kOpts = KARATS_G.map(function (k) { return '<option value="' + k + '">عيار ' + k + '</option>'; }).join('');
+    var sOpts = SCRAP_SRC.map(function (x) { return '<option value="' + x[0] + '">' + x[1] + '</option>'; }).join('');
+    m.innerHTML = '<div style="background:#fff;border-radius:14px;width:100%;max-width:820px;padding:16px;box-sizing:border-box;box-shadow:0 18px 50px rgba(0,0,0,.35)">'
+      + '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">'
+      + '<div style="font-size:18px;font-weight:800;color:#1b262c">مخزون الكسر</div>'
+      + '<button id="scClose" type="button" style="border:0;background:#f0f2f4;border-radius:8px;padding:8px 12px;font-weight:700;cursor:pointer">إغلاق</button></div>'
+      + '<div id="scMsg" style="display:none;border-radius:9px;padding:9px 11px;font-size:13px;margin-bottom:10px"></div>'
+      + '<div id="scTotals" style="font-size:13.5px;font-weight:800;color:#1b262c;margin-bottom:8px"></div>'
+      + '<div id="scTable" style="margin-bottom:14px"></div>'
+      + '<div style="font-weight:800;color:#2c3f4e;font-size:13.5px;margin-bottom:6px">حركة كسر</div>'
+      + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px">'
+      + '<select id="scDir" style="padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px"><option value="in">داخل (استلام كسر)</option><option value="out">خارج (تسليم للمصهر/الأبونيه)</option></select>'
+      + '<select id="scSource" style="padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px">' + sOpts + '</select>'
+      + '<select id="scKarat" style="padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px">' + kOpts + '</select>'
+      + '<input id="scWeight" type="number" step="0.001" min="0" dir="ltr" placeholder="الوزن (جرام)" style="padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px;text-align:left" />'
+      + '<input id="scCost" type="number" step="0.01" min="0" dir="ltr" placeholder="إجمالي التكلفة (ج.م)" style="padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px;text-align:left" />'
+      + '<input id="scPrice" type="number" step="0.01" min="0" dir="ltr" placeholder="أو سعر الجرام (ج.م)" style="padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px;text-align:left" />'
+      + '</div>'
+      + '<input id="scNote" placeholder="ملاحظات" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px;margin-bottom:8px" />'
+      + '<button id="scSave" type="button" style="width:100%;padding:11px;border:0;border-radius:10px;background:#2c3f4e;color:#fff;font-weight:800;cursor:pointer">تسجيل الحركة</button>'
+      + '<div id="scHist" style="margin-top:12px;font-size:12.5px;color:#2c3f4e"></div>'
+      + '</div>';
+    document.body.appendChild(m);
+    document.getElementById('scClose').onclick = function () { m.style.display = 'none'; };
+    document.getElementById('scSave').onclick = scSave;
+    return m;
+  }
+
+  function scMsg(t, ok) {
+    var el = document.getElementById('scMsg');
+    el.style.display = 'block';
+    el.textContent = t;
+    el.style.background = ok ? '#e9f7ef' : '#fdecef';
+    el.style.color = ok ? '#1e7d4a' : '#c82346';
+    el.style.border = '1px solid ' + (ok ? '#bfe6ce' : '#f5c2cd');
+  }
+
+  async function scOpen() {
+    scModal().style.display = 'flex';
+    document.getElementById('scMsg').style.display = 'none';
+    await scLoad();
+  }
+
+  async function scLoad() {
+    var r = await SB.from('scrap_stock').select('karat,weight_g,cost_total').order('karat');
+    if (r.error) { document.getElementById('scTable').textContent = r.error.message; return; }
+    var rows = r.data || [];
+    var tw = rows.reduce(function (a, x) { return a + Number(x.weight_g || 0); }, 0);
+    var tc = rows.reduce(function (a, x) { return a + Number(x.cost_total || 0); }, 0);
+    document.getElementById('scTotals').innerHTML = 'إجمالي الكسر: <span dir="ltr">' + money(tw) + '</span> جم — التكلفة <span dir="ltr">' + money(tc) + '</span> ج.م'
+      + (tw > 0 ? ' — متوسط <span dir="ltr">' + money(tc / tw) + '</span> ج.م/جم' : '');
+    var body = rows.map(function (x) {
+      var avg = Number(x.weight_g || 0) > 0 ? Number(x.cost_total || 0) / Number(x.weight_g) : 0;
+      return '<tr><td style="padding:7px 5px;text-align:center;border-bottom:1px solid #f0f2f4">' + x.karat + '</td>'
+        + '<td style="padding:7px 5px;text-align:center;border-bottom:1px solid #f0f2f4" dir="ltr">' + money(x.weight_g) + '</td>'
+        + '<td style="padding:7px 5px;text-align:center;border-bottom:1px solid #f0f2f4" dir="ltr">' + money(x.cost_total) + '</td>'
+        + '<td style="padding:7px 5px;text-align:center;border-bottom:1px solid #f0f2f4" dir="ltr">' + money(avg) + '</td></tr>';
+    }).join('') || '<tr><td colspan="4" style="padding:12px;text-align:center;color:#6b7780">مفيش كسر في المخزن</td></tr>';
+    document.getElementById('scTable').innerHTML = '<div style="border:1px solid #e6e9ec;border-radius:10px;overflow-x:auto"><table style="width:100%;min-width:400px;border-collapse:collapse;font-size:12.5px">'
+      + '<thead><tr>' + ['العيار', 'الوزن (جم)', 'التكلفة', 'متوسط/جم'].map(function (h) { return '<th style="background:#f2f4f6;color:#5a666d;padding:7px 5px;font-size:11.5px;border-bottom:1px solid #e6e9ec">' + h + '</th>'; }).join('') + '</tr></thead>'
+      + '<tbody>' + body + '</tbody></table></div>';
+    var hm = await SB.from('scrap_movements').select('direction,source,karat,weight_g,cost_total,price_per_g,note,created_at').order('created_at', { ascending: false }).limit(20);
+    var labels = {}; SCRAP_SRC.forEach(function (x) { labels[x[0]] = x[1]; });
+    document.getElementById('scHist').innerHTML = '<div style="font-weight:800;margin-bottom:4px">آخر حركات الكسر</div>' + ((hm.data || []).map(function (x) {
+      var sign = x.direction === 'in' ? '+' : '−';
+      var col = x.direction === 'in' ? '#229655' : '#c82346';
+      return '<div style="display:flex;justify-content:space-between;border-top:1px solid #eef0f2;padding:5px 0">'
+        + '<span>' + (labels[x.source] || x.source || '—') + ' — عيار ' + x.karat + (x.note ? ' — ' + x.note : '') + '</span>'
+        + '<span dir="ltr" style="font-weight:700;color:' + col + '">' + sign + money(x.weight_g) + ' جم / ' + money(x.cost_total) + '</span></div>';
+    }).join('') || '<div style="color:#6b7780">مفيش حركات</div>');
+  }
+
+  async function scSave() {
+    var dir = document.getElementById('scDir').value;
+    var source = document.getElementById('scSource').value;
+    var karat = parseInt(document.getElementById('scKarat').value, 10);
+    var w = Number(document.getElementById('scWeight').value || 0);
+    var cost = Number(document.getElementById('scCost').value || 0);
+    var price = Number(document.getElementById('scPrice').value || 0);
+    var note = document.getElementById('scNote').value.trim();
+    if (!(w > 0)) { scMsg('اكتب وزن أكبر من صفر.', false); return; }
+    if (!(cost > 0) && price > 0) cost = Math.round(w * price * 100) / 100;
+    if (!(cost > 0)) { scMsg('اكتب إجمالي التكلفة أو سعر الجرام.', false); return; }
+    var cur = await SB.from('scrap_stock').select('karat,weight_g,cost_total').eq('karat', karat).maybeSingle();
+    var have = cur.data ? Number(cur.data.weight_g || 0) : 0;
+    if (dir === 'out' && w > have + 0.0001) { scMsg('الوزن المطلوب أكبر من الكسر المتاح للعيار ده (' + money(have) + ' جم).', false); return; }
+    var sign = dir === 'in' ? 1 : -1;
+    var ins = await SB.from('scrap_movements').insert({
+      shop_id: APP.shopId, karat: karat, direction: dir, source: source,
+      weight_g: w, cost_total: cost, price_per_g: Math.round((cost / w) * 100) / 100, note: note
+    });
+    if (ins.error) { scMsg('فشل حفظ الحركة: ' + ins.error.message, false); return; }
+    var newW = Math.round((have + sign * w) * 1000) / 1000;
+    var newC = Math.round(((cur.data ? Number(cur.data.cost_total || 0) : 0) + sign * cost) * 100) / 100;
+    if (newW < 0) newW = 0;
+    if (newC < 0) newC = 0;
+    var up;
+    if (cur.data) up = await SB.from('scrap_stock').update({ weight_g: newW, cost_total: newC, updated_at: new Date().toISOString() }).eq('karat', karat);
+    else up = await SB.from('scrap_stock').insert({ shop_id: APP.shopId, karat: karat, weight_g: newW, cost_total: newC });
+    if (up.error) { scMsg('اتسجلت الحركة بس فشل تحديث المخزون: ' + up.error.message, false); return; }
+    document.getElementById('scWeight').value = '';
+    document.getElementById('scCost').value = '';
+    document.getElementById('scPrice').value = '';
+    document.getElementById('scNote').value = '';
+    scMsg('اتسجلت: ' + (dir === 'in' ? 'دخول' : 'خروج') + ' ' + money(w) + ' جم عيار ' + karat + ' بتكلفة ' + money(cost) + ' ج.م.', true);
+    await scLoad();
+  }
+
+  function addScrapEntry() {
+    var nav = document.querySelector('.sidebar nav') || document.querySelector('nav');
+    if (!nav || document.getElementById('scNavBtn')) return;
+    var b = document.createElement('button');
+    b.id = 'scNavBtn'; b.dataset.hooked = '1'; b.type = 'button'; b.className = 'nav-item'; b.textContent = 'مخزون الكسر';
+    b.onclick = scOpen;
+    nav.insertBefore(b, nav.firstChild);
   }
 
   /* ---------- الفضة ---------- */
