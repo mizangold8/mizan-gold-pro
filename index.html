@@ -548,9 +548,9 @@
                 <div class="bc-meta">
                   <div class="bc-code"><span dir="ltr" id="bcCode">—</span></div>
                   <div class="bc-parts">
-                    <span>المكان: <b dir="ltr" id="bcPlace">—</b></span>
-                    <span>التاريخ: <b dir="ltr" id="bcDate">—</b></span>
                     <span>الوزن: <b dir="ltr" id="bcWeight">—</b></span>
+                    <span>التاريخ: <b dir="ltr" id="bcDate">—</b></span>
+                    <span>المكان: <b dir="ltr" id="bcPlace">—</b></span>
                   </div>
                   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px">
                     <button type="button" id="genBcBtn" style="padding:9px 14px;font-size:13px;font-weight:700;border:0;border-radius:8px;background:#229655;color:#fff;cursor:pointer">توليد باركود</button>
@@ -3490,7 +3490,20 @@ var qrcode = function() {
     var svg = $("qrBox").innerHTML;
     var w = window.open("", "_blank");
     if (!w) { toast("المتصفح منع نافذة الطباعة."); return; }
-    w.document.write('<html dir="rtl"><head><meta charset="utf-8"><title>' + bcGenerated + '</title></head><body style="text-align:center;font-family:sans-serif;padding:16px">' + svg + '<div style="font-size:18px;letter-spacing:3px;margin-top:8px" dir="ltr">' + bcGenerated + '</div></body></html>');
+    var wgt = ($("bcWeight") ? $("bcWeight").textContent : '—');
+    var dt = ($("bcDate") ? $("bcDate").textContent : '—');
+    var plc = ($("bcPlace") ? $("bcPlace").textContent : '—');
+    w.document.write('<html dir="rtl"><head><meta charset="utf-8"><title>' + bcGenerated + '</title>'
+      + '<style>@page{margin:6mm}body{text-align:center;font-family:Tahoma,Arial,sans-serif;padding:10px;margin:0}'
+      + '.lbl{width:62mm;margin:0 auto;border:1px solid #bbb;border-radius:6px;padding:8px 6px}'
+      + '.qr{display:flex;justify-content:center}.qr svg{width:44mm;height:44mm}'
+      + '.code{font-size:15px;letter-spacing:2.5px;margin-top:6px;direction:ltr}'
+      + '.parts{display:flex;justify-content:space-between;margin-top:8px;font-size:12px;font-weight:700}'
+      + '.parts span{flex:1;text-align:center}.parts b{direction:ltr;display:block;font-size:13px}'
+      + '</style></head><body><div class="lbl"><div class="qr">' + svg + '</div>'
+      + '<div class="code">' + bcGenerated + '</div>'
+      + '<div class="parts"><span>الوزن<b>' + wgt + '</b></span><span>التاريخ<b>' + dt + '</b></span><span>المكان<b>' + plc + '</b></span></div>'
+      + '</div></body></html>');
     w.document.close();
     setTimeout(function () { try { w.focus(); w.print(); } catch (e) {} }, 400);
   });
