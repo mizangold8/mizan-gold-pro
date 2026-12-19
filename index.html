@@ -5716,6 +5716,13 @@ var qrcode = function() {
     var r = await SB.from('accounts').select('id,code,name,type,role,karat,treasury_id,is_postable').order('code');
     if (r.error) { ACCTS = []; return ACCTS; }
     ACCTS = r.data || [];
+    if (!ACCTS.length && window.APP && APP.shopId) {
+      try {
+        await SB.rpc('seed_chart', { p_shop: APP.shopId });
+        var r2 = await SB.from('accounts').select('id,code,name,type,role,karat,treasury_id,is_postable').order('code');
+        ACCTS = r2.data || [];
+      } catch (e) {}
+    }
     return ACCTS;
   }
 
