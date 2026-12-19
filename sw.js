@@ -1,4 +1,4 @@
-const CACHE = 'goldshop-shell-v1';
+const CACHE = 'goldshop-shell-v2';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', function (e) {
@@ -19,7 +19,7 @@ self.addEventListener('fetch', function (e) {
   const isShell = req.mode === 'navigate' || url.pathname.endsWith('/index.html') || url.pathname.endsWith('/');
   if (isShell) {
     e.respondWith(
-      fetch(req).then(function (r) {
+      fetch(new Request(req.url, { cache: 'no-store', credentials: 'same-origin' })).then(function (r) {
         const cp = r.clone();
         caches.open(CACHE).then(function (c) { c.put(req, cp); });
         return r;
