@@ -3793,7 +3793,11 @@ var qrcode = function() {
   body.mz-dark table th{background:rgba(212,175,55,.10)!important;color:#f0dfa4!important;border-bottom:1px solid var(--mz-line)!important}
   body.mz-dark table td{color:var(--mz-text)!important;border-bottom:1px solid rgba(255,255,255,.07)!important}
   body.mz-dark tbody tr:hover{background:rgba(212,175,55,.06)!important}
-  body.mz-dark input,body.mz-dark select,body.mz-dark textarea{background:#101a22!important;color:var(--mz-text)!important;border:1px solid #24343f!important}
+  body.mz-dark input,body.mz-dark select,body.mz-dark textarea{background:#0f1a24!important;color:#eef4f9!important;border:1px solid #2a3d4d!important;caret-color:#f6e3a1!important}
+  body.mz-dark input[style],body.mz-dark select[style],body.mz-dark textarea[style]{background:#0f1a24!important;color:#eef4f9!important;border-color:#2a3d4d!important}
+  body.mz-dark input::placeholder,body.mz-dark textarea::placeholder{color:#7f93a6!important;opacity:1}
+  body.mz-dark input:focus,body.mz-dark select:focus,body.mz-dark textarea:focus{outline:none!important;border-color:#d4af37!important;box-shadow:0 0 0 3px rgba(212,175,55,.25)!important}
+  body.mz-light input:focus,body.mz-light select:focus,body.mz-light textarea:focus{outline:none!important;border-color:#b8860b!important;box-shadow:0 0 0 3px rgba(184,134,11,.18)!important}
   body.mz-dark label,body.mz-dark h1,body.mz-dark h2,body.mz-dark h3,body.mz-dark .page-head p{color:var(--mz-text)!important}
   body.mz-light{background:linear-gradient(180deg,#f7f8fa,#eef1f4)!important;color:#16202a}
   body.mz-dark #pageHost div,body.mz-dark #pageHost span,body.mz-dark #pageHost table,body.mz-dark #pageHost td,
@@ -4065,6 +4069,15 @@ var qrcode = function() {
     });
     if (window.loadSilverPrices) window.loadSilverPrices();
     if (window.loadActivity) window.loadActivity();
+    SB.from('shops').select('scrap_discount').eq('id', APP.shopId).maybeSingle().then(function (rs) {
+      var v = rs && rs.data ? rs.data.scrap_discount : null;
+      window.SHOP_SCRAP_DISCOUNT = (v === null || v === undefined || v === '') ? null : Number(v);
+      try {
+        var st = JSON.parse(localStorage.getItem('goldshop_settings_v1') || '{}');
+        if (window.SHOP_SCRAP_DISCOUNT === null) { delete st.scrapDiscount; } else { st.scrapDiscount = window.SHOP_SCRAP_DISCOUNT; }
+        localStorage.setItem('goldshop_settings_v1', JSON.stringify(st));
+      } catch (e) {}
+    });
     if (window.loadTheme) window.loadTheme(); else if (window.applyTheme) window.applyTheme();
     hookSalesNav();
     addCustomersEntry();
@@ -6432,7 +6445,7 @@ var qrcode = function() {
       + '<div id="mfrList" style="border:1px solid #e6e9ec;border-radius:10px;padding:8px;margin-bottom:14px;font-size:13px;color:#5a666d">جارٍ التحميل…</div>'
       + '<div style="font-weight:800;color:#2c3f4e;margin-bottom:6px">نسبة خصم شراء الكسر من الزبون (%)</div>'
       + '<div style="display:flex;gap:8px;align-items:center;margin-bottom:14px">'
-      + '<input id="setScrapDiscount" type="number" step="0.01" min="0" max="100" dir="ltr" value="' + (settingsGet().scrapDiscount !== undefined ? settingsGet().scrapDiscount : 2) + '" style="width:120px;padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px;text-align:left" />'
+      + '<input id="setScrapDiscount" type="number" step="0.01" min="0" max="100" dir="ltr" placeholder="مثال 2" value="' + (function () { var st0 = settingsGet(); var v = st0.scrapDiscount; return (v === undefined || v === null || v === '') ? '' : v; })() + '" style="width:120px;padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px;text-align:left" />'
       + '<span style="font-size:12.5px;color:#6b7780">بتتخصم من سعر شراء الكسر لما يكون من زبون — وتقدر تعدلها على الفاتورة نفسها.</span></div>'
       + '<div style="font-weight:800;color:#2c3f4e;margin-bottom:6px">احتساب مكسب فرق سعر الذهب</div>'
       + '<div style="margin-bottom:14px">'
@@ -6489,7 +6502,13 @@ var qrcode = function() {
       Array.prototype.forEach.call(m.querySelectorAll('[data-scan]'), function (el) { o.scan[el.getAttribute('data-scan')] = el.value; });
       o.wageDefault = document.getElementById('setWageDefault').value;
       var sd = document.getElementById('setScrapDiscount');
-      if (sd) o.scrapDiscount = Number(sd.value || 0);
+      var sdRaw = sd ? String(sd.value).trim() : '';
+      var sdVal = sdRaw === '' ? null : Number(sdRaw);
+      if (sdVal !== null && (!isFinite(sdVal) || sdVal < 0)) sdVal = null;
+      if (sdVal !== null && sdVal > 100) sdVal = 100;
+      if (sdVal === null) { delete o.scrapDiscount; } else { o.scrapDiscount = sdVal; }
+      window.SHOP_SCRAP_DISCOUNT = sdVal;
+      if (window.APP && APP.shopId) { SB.from('shops').update({ scrap_discount: sdVal }).then(function () {}); }
       o.minWage = document.getElementById('setMinWage').value;
       o.colsScreen = Array.prototype.map.call(m.querySelectorAll('[data-scr]'), function (el) { return el.getAttribute('data-scr'); }).filter(function (k) { var el = m.querySelector('[data-scr="' + k + '"]'); return el && el.checked; });
       o.colsPrint = Array.prototype.map.call(m.querySelectorAll('[data-prt]'), function (el) { return el.getAttribute('data-prt'); }).filter(function (k) { var el = m.querySelector('[data-prt="' + k + '"]'); return el && el.checked; });
