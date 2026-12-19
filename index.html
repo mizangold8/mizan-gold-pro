@@ -4142,7 +4142,7 @@ var qrcode = function() {
       b.textContent=APP.shop.name;
     }
     try {
-      var gp = await sb.from('gold_prices').select('karat,sell_price,buy_price,created_at,metal').eq('approved', true).eq('metal', 'gold').order('created_at', { ascending: false }).limit(60);
+      var gp = await sb.from('gold_prices').select('karat,sell_price,buy_price,created_at,metal').eq('approved', true).or('metal.eq.gold,metal.is.null').order('created_at', { ascending: false }).limit(60);
       if (gp.data && gp.data.length) {
         var latest = {}, prices = {};
         gp.data.forEach(function (r) { if (!latest[r.karat]) latest[r.karat] = r; });
@@ -4187,6 +4187,7 @@ var qrcode = function() {
     addTradersEntry();
     addGoldPricesEntry();
     addSilverEntry();
+    addSoldEntry();
     if (typeof refreshPriceStrip === 'function') refreshPriceStrip();
     addFsEntries();
     addOpeningEntry();
@@ -4266,7 +4267,7 @@ var qrcode = function() {
   /* ---------- الشريط العلوي بالمجموعات ---------- */
   var NAV_GROUPS = [
     { key: 'stock', label: 'المخزن', items: ['إدخال صنف', 'أسعار الذهب', 'الأصناف والمخزن', 'الجرد الافتتاحي', 'مخزون الكسر'] },
-    { key: 'sell', label: 'البيع', items: ['الفواتير', 'المبيعات', 'المشتريات', 'الحجوزات', 'المرمات'] },
+    { key: 'sell', label: 'البيع', items: ['الفواتير', 'المبيعات', 'المباع', 'المشتريات', 'الحجوزات', 'المرمات'] },
     { key: 'parties', label: 'الأطراف', items: ['العملاء', 'التجار', 'الفضة', 'كشف حساب عميل'] },
     { key: 'acc', label: 'المحاسبة', items: ['دفتر اليومية', 'المطابقة', 'الخزينة', 'التقارير', 'تصدير Excel'] },
     { key: 'admin', label: 'الإدارة', items: ['الموظفين', 'حسابات الموظفين', 'الهوالك', 'الإعدادات', 'البحث الحر', 'حسابي'] }
@@ -5605,7 +5606,7 @@ var qrcode = function() {
       + '<button id="invClose" type="button" style="border:0;background:#f0f2f4;border-radius:8px;padding:8px 12px;font-weight:700;cursor:pointer">إغلاق</button></div>'
       + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px" id="invFilters">'
       + '<input id="invSearch" placeholder="ابحث بالاسم أو الباركود" style="padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px" />'
-      + '<select id="invStatus" style="padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px"><option value="">كل الحالات</option><option value="available">متاح</option><option value="reserved">محجوز</option><option value="sold">مباع</option><option value="damaged">تالف</option></select>'
+      + '<select id="invStatus" style="padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px"><option value="">كل المخزون</option><option value="available">متاح</option><option value="reserved">محجوز</option></select>'
       + '</div>'
       + '<div id="invTotals" style="font-size:14px;font-weight:800;color:#1b262c;margin-bottom:8px"></div>'
       + '<div class="tbl-scroll" style="border:1px solid #e6e9ec;border-radius:10px"><table style="min-width:620px;width:100%;border-collapse:collapse;font-size:13px">'
@@ -5622,7 +5623,7 @@ var qrcode = function() {
   async function invOpen() {
     openPage(invModal());
     document.getElementById('invBody').innerHTML = '<tr><td colspan="7" style="padding:14px;text-align:center;color:#6b7780">جارٍ التحميل…</td></tr>';
-    var r = await SB.from('inventory_items').select('name,karat,metal,weight_g,making_per_g,wage_per_g,status,barcode,entry_date').order('created_at', { ascending: false }).limit(500);
+    var r = await SB.from('inventory_items').select('name,karat,metal,weight_g,making_per_g,wage_per_g,status,barcode,entry_date').in('status', ['available', 'reserved']).order('created_at', { ascending: false }).limit(500);
     if (r.error) { document.getElementById('invBody').innerHTML = '<tr><td colspan="7" style="padding:14px;color:#c82346">' + r.error.message + '</td></tr>'; return; }
     invCache = r.data || [];
     invRender();
@@ -6113,6 +6114,65 @@ var qrcode = function() {
   }
 
   window.invOpen = invOpen;
+
+  /* ---------- المباع ---------- */
+  function soldModal() {
+    var m = document.getElementById('soldModal');
+    if (m) return m;
+    m = document.createElement('div');
+    m.id = 'soldModal';
+    m.dir = 'rtl';
+    m.style.cssText = 'position:fixed;inset:0;z-index:99996;background:rgba(20,28,33,.55);display:none;align-items:flex-start;justify-content:center;padding:12px;overflow:auto;box-sizing:border-box';
+    m.innerHTML = '<div style="background:#fff;border-radius:14px;width:100%;max-width:1000px;padding:16px;box-sizing:border-box;box-shadow:0 18px 50px rgba(0,0,0,.35">'
+      + '<div style="font-size:18px;font-weight:800;color:#1b262c;margin-bottom:10px">المباع</div>'
+      + '<div id="soldTotals" style="font-size:13.5px;font-weight:800;color:#1b262c;margin-bottom:8px"></div>'
+      + '<div class="tbl-scroll" style="border:1px solid #e6e9ec;border-radius:10px"><table style="min-width:620px;width:100%;border-collapse:collapse;font-size:13px">'
+      + '<thead><tr style="background:#fafafb;color:#5a666d"><th style="padding:8px;text-align:right">الصنف</th><th>العيار</th><th>الوزن</th><th>الفاتورة</th><th>تاريخ البيع</th></tr></thead>'
+      + '<tbody id="soldBody"></tbody></table></div></div>';
+    document.body.appendChild(m);
+    return m;
+  }
+
+  async function soldOpen() {
+    openPage(soldModal());
+    var body = document.getElementById('soldBody');
+    body.innerHTML = '<tr><td colspan="5" style="padding:14px;text-align:center;color:#6b7780">جارٍ التحميل…</td></tr>';
+    var r = await SB.from('inventory_items').select('id,name,karat,metal,weight_g,status').eq('status', 'sold').order('created_at', { ascending: false }).limit(500);
+    if (r.error) { body.innerHTML = '<tr><td colspan="5" style="padding:14px;color:#c82346">' + r.error.message + '</td></tr>'; return; }
+    var rows = r.data || [];
+    var invMap = {};
+    if (rows.length) {
+      var ln = await SB.from('invoice_lines').select('item_id,invoice_id').in('item_id', rows.map(function (x) { return x.id; })).limit(1000);
+      var ids = [];
+      (ln.data || []).forEach(function (x) { if (x.item_id && invMap[x.item_id] === undefined) { invMap[x.item_id] = x.invoice_id; if (ids.indexOf(x.invoice_id) < 0) ids.push(x.invoice_id); } });
+      if (ids.length) {
+        var iv = await SB.from('invoices').select('id,number,invoice_date').in('id', ids);
+        var numMap = {};
+        (iv.data || []).forEach(function (x) { numMap[x.id] = x; });
+        Object.keys(invMap).forEach(function (k) { invMap[k] = numMap[invMap[k]] || null; });
+      }
+    }
+    var tw = rows.reduce(function (a, x) { return a + Number(x.weight_g || 0); }, 0);
+    document.getElementById('soldTotals').innerHTML = 'عدد القطع المباعة: <span dir="ltr">' + rows.length + '</span> — الوزن: <span dir="ltr">' + money(tw) + '</span> جم';
+    body.innerHTML = rows.map(function (x) {
+      var iv = invMap[x.id];
+      return '<tr style="border-top:1px solid #eef0f2"><td style="padding:8px;text-align:right;font-weight:700">' + (x.name || '—') + '</td>'
+        + '<td style="text-align:center">' + (x.metal === 'silver' ? 'فضة ' : '') + (x.karat || '') + '</td>'
+        + '<td style="text-align:center" dir="ltr">' + money(x.weight_g) + '</td>'
+        + '<td style="text-align:center" dir="ltr">' + (iv ? (iv.number || '') : '—') + '</td>'
+        + '<td style="text-align:center" dir="ltr">' + (iv && iv.invoice_date ? iv.invoice_date : '—') + '</td></tr>';
+    }).join('') || '<tr><td colspan="5" style="padding:14px;text-align:center;color:#6b7780">مفيش مبيعات لسه</td></tr>';
+  }
+
+  function addSoldEntry() {
+    if (document.getElementById('soldNavBtn')) return;
+    var nav = document.querySelector('.sidebar nav') || document.querySelector('nav');
+    if (!nav) return;
+    var b = document.createElement('button');
+    b.id = 'soldNavBtn'; b.dataset.hooked = '1'; b.type = 'button'; b.className = 'nav-item';
+    b.textContent = 'المباع'; b.onclick = soldOpen;
+    nav.insertBefore(b, nav.firstChild);
+  }
 
   /* ---------- شاشة المشتريات ---------- */
   var purch = { lines: [] };
@@ -8657,7 +8717,7 @@ var qrcode = function() {
   }
   async function refreshGoldCache() {
     try {
-      var r = await SB.from('gold_prices').select('karat,sell_price,buy_price,created_at').eq('metal', 'gold').eq('approved', true).order('created_at', { ascending: false }).limit(60);
+      var r = await SB.from('gold_prices').select('karat,sell_price,buy_price,created_at,metal').eq('approved', true).or('metal.eq.gold,metal.is.null').order('created_at', { ascending: false }).limit(60);
       var latest = {}, prices = {};
       (r.data || []).forEach(function (x) { if (!latest[x.karat]) latest[x.karat] = x; });
       Object.keys(latest).forEach(function (k) { prices[k] = { sell: Number(latest[k].sell_price) || 0, buy: Number(latest[k].buy_price) || 0 }; });
@@ -8785,7 +8845,8 @@ var qrcode = function() {
     if (!p || !(Number(p.buy) > 0 || Number(p.sell) > 0)) {
       var shopId = (window.APP && APP.shopId) ? APP.shopId : null;
       if (shopId && window.SB) {
-        SB.from('gold_prices').select('karat,sell_price,buy_price').eq('metal', 'gold').eq('karat', 21).eq('approved', true)
+        SB.from('gold_prices').select('karat,sell_price,buy_price,metal,created_at').eq('karat', 21).eq('approved', true)
+          .or('metal.eq.gold,metal.is.null')
           .order('created_at', { ascending: false }).limit(1).then(function (r) {
             if (r && r.data && r.data[0]) {
               var q = { buy: Number(r.data[0].buy_price), sell: Number(r.data[0].sell_price) };
