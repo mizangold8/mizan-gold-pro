@@ -4099,9 +4099,10 @@ var qrcode = function() {
         postLines = postLines.concat(invLines);
         if (paid > 0 && treId) { postLines.push(jl(acct('cash', null, treId), paid, 0, null, null, 'تحصيل مع الفاتورة')); postLines.push(jl(acct('ar'), 0, paid, null, null, 'تحصيل مع الفاتورة')); }
         var pj = await postJE(new Date().toISOString().slice(0, 10), 'sale', inv.data.id, 'فاتورة ' + inv.data.number + ' — ' + name, postLines);
-        if (!pj.ok) saleMsg('اتحفظت الفاتورة بس القيد فشل: ' + pj.why, false);
-      } catch (eP) { saleMsg('اتحفظت الفاتورة بس القيد فشل: ' + (eP && eP.message ? eP.message : eP), false); }
-      saleMsg('اتحفظت الفاتورة ' + inv.data.number + ' — الإجمالي ' + money(total) + ' ج.م' + (paid > 0 ? ' — مدفوع ' + money(paid) : ' — غير مدفوع'), true);
+        if (!pj.ok) { window.__postErr = pj.why; }
+      } catch (eP) { window.__postErr = (eP && eP.message ? eP.message : String(eP)); }
+      saleMsg('اتحفظت الفاتورة ' + inv.data.number + ' — الإجمالي ' + money(total) + ' ج.م' + (paid > 0 ? ' — مدفوع ' + money(paid) : ' — غير مدفوع') + (window.__postErr ? ' — القيد فشل: ' + window.__postErr : ''), !window.__postErr);
+      window.__postErr = null;
       salePrint(inv.data.number, name, phone, total);
       sale.items = [];
       saleRender();
@@ -6074,10 +6075,11 @@ var qrcode = function() {
       if (totalD > 0) {
         oLines.push(jl(acct('opening_equity'), 0, Math.round(totalD * 100) / 100, null, null, 'رصيد افتتاحي'));
         var pjo = await postJE(new Date().toISOString().slice(0, 10), 'opening', row.id, 'الجرد الافتتاحي', oLines);
-        if (!pjo.ok) osMsg('اتقفل الجرد بس القيد فشل: ' + pjo.why, false);
+        if (!pjo.ok) { window.__osErr = pjo.why; }
       }
-    } catch (eO) { osMsg('اتقفل الجرد بس القيد فشل: ' + (eO && eO.message ? eO.message : eO), false); }
-    osMsg('اتقفل الجرد الافتتاحي — اتحفظ ' + lines.length + ' بند في القاعدة.', true);
+    } catch (eO) { window.__osErr = (eO && eO.message ? eO.message : String(eO)); }
+    if (window.__osErr) { osMsg('اتقفل الجرد بس القيد فشل: ' + window.__osErr, false); window.__osErr = null; }
+    else { osMsg('اتقفل الجرد الافتتاحي — اتحفظ ' + lines.length + ' بند في القاعدة واتعمل القيد.', true); }
     await osOpen();
   }
 
