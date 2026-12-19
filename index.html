@@ -3780,9 +3780,11 @@ var qrcode = function() {
     --mz-line:rgba(212,175,55,.28); --mz-text:#e9eff3; --mz-muted:#9fb0ba;
     --mz-card:rgba(255,255,255,.045);
   }
-  body.mz-dark{background:radial-gradient(1200px 620px at 82% -12%,#17262f 0%,#0b1218 55%,#070c10 100%)!important;color:var(--mz-text)}
+  body.mz-dark{background:linear-gradient(180deg,#0e1a2b 0%,#0d1929 40%,#0a1420 100%)!important;color:#eaf1f8}
+  body.mz-dark .main,body.mz-dark #pageHost{background:transparent!important}
+  body.mz-dark #pageHost{background:linear-gradient(180deg,#0e1a2b 0%,#0a1420 100%)!important}
   body.mz-dark .main,body.mz-dark #pageHost{background:transparent}
-  body.mz-dark #pageHost>div>div{background:var(--mz-card)!important;border:1px solid var(--mz-line)!important;border-radius:16px!important;box-shadow:0 12px 34px rgba(0,0,0,.38)!important;backdrop-filter:blur(7px)}
+  body.mz-dark #pageHost>div>div{background:#132338!important;border:1px solid rgba(212,175,55,.32)!important;border-radius:16px!important;box-shadow:0 12px 34px rgba(0,0,0,.30)!important}
   body.mz-dark [style*="background:#fff"]{background:rgba(255,255,255,.05)!important}
   body.mz-dark [style*="background:#fafafb"],body.mz-dark [style*="background:#fafbfc"],body.mz-dark [style*="background:#f2f4f6"],body.mz-dark [style*="background:#f7f8f9"],body.mz-dark [style*="background:#f0f2f4"],body.mz-dark [style*="background:#f6f2e6"],body.mz-dark [style*="background:#fdf9ec"],body.mz-dark [style*="background:#fdf7e4"],body.mz-dark [style*="background:#eef1f4"]{background:rgba(255,255,255,.06)!important}
   body.mz-dark [style*="color:#1b262c"],body.mz-dark [style*="color:#2c3f4e"],body.mz-dark [style*="color:#16202a"]{color:var(--mz-text)!important}
@@ -3797,15 +3799,15 @@ var qrcode = function() {
   body.mz-dark #pageHost div,body.mz-dark #pageHost span,body.mz-dark #pageHost table,body.mz-dark #pageHost td,
   body.mz-dark #pageHost th,body.mz-dark #pageHost label,body.mz-dark #pageHost p,body.mz-dark #pageHost b,
   body.mz-dark #pageHost strong,body.mz-dark #pageHost h1,body.mz-dark #pageHost h2,body.mz-dark #pageHost h3{color:var(--mz-text)}
-  body.mz-dark #pageHost .mzBig{color:#f6e3a1}
+  body.mz-dark #pageHost .mzBig{color:#f7d774}
   body.mz-dark #pageHost .mzBig small{color:#c9b783}
-  body.mz-dark #pageHost .mzCardT,body.mz-dark #pageHost .mzTblT{color:#d9c690}
+  body.mz-dark #pageHost .mzCardT,body.mz-dark #pageHost .mzTblT{color:#a9c0d6}
   body.mz-dark #pageHost .mzName{color:#f7efd6}
   body.mz-dark #pageHost .mzName small{color:#c9b783}
-  body.mz-dark #pageHost .mzSub b,body.mz-dark #pageHost .mzK b{color:#f0f6fa}
-  body.mz-dark #pageHost .mzSub span,body.mz-dark #pageHost .mzK span{color:#9fb0ba}
-  body.mz-dark #pageHost .mzTbl td{color:#e7eef3}
-  body.mz-dark #pageHost .mzTbl tr.mzTot td{color:#f6e3a1}
+  body.mz-dark #pageHost .mzSub b,body.mz-dark #pageHost .mzK b{color:#ffffff}
+  body.mz-dark #pageHost .mzSub span,body.mz-dark #pageHost .mzK span{color:#9db2c8}
+  body.mz-dark #pageHost .mzTbl td{color:#f2f7fb}
+  body.mz-dark #pageHost .mzTbl tr.mzTot td{color:#f7d774}
   body.mz-light #pageHost .mzBig{color:#8a6408}
   body.mz-light #pageHost .mzCardT,body.mz-light #pageHost .mzTblT{color:#7a6531}
   body.mz-light #pageHost .mzSub b,body.mz-light #pageHost .mzK b{color:#2f2708}
@@ -3837,19 +3839,22 @@ var qrcode = function() {
   body.mz-light .mzMini td{color:#2a343c;border-bottom:1px solid #eef1f4}
   @media(max-width:1100px){.mzRow4{grid-template-columns:1fr}}
   body.mz-dark #pageHost table{background:transparent!important}
-  body.mz-dark #pageHost thead th{background:rgba(212,175,55,.16)!important;color:#f4e6b8!important;border-bottom:1px solid var(--mz-line)!important}
+  body.mz-dark #pageHost thead th{background:linear-gradient(180deg,rgba(212,175,55,.30),rgba(212,175,55,.18))!important;color:#f8ecc4!important;border-bottom:1px solid rgba(212,175,55,.45)!important}
   body.mz-dark #pageHost tbody td{background:transparent!important;color:#e7eef3!important;border-bottom:1px solid rgba(255,255,255,.07)!important}
   body.mz-dark #pageHost tbody tr{background:transparent!important}
-  body.mz-dark #pageHost .mzTbl thead th{background:rgba(212,175,55,.16)!important;color:#f4e6b8!important}
+  body.mz-dark #pageHost .mzTbl thead th{background:linear-gradient(180deg,rgba(212,175,55,.30),rgba(212,175,55,.18))!important;color:#f8ecc4!important}
   body.mz-dark #pageHost .mzTbl tbody td{color:#e7eef3!important}
   body.mz-dark #pageHost .mzTbl tr.mzTot td{color:#f6e3a1!important;font-weight:900}
 
   /* لوحة التحكم — تصميم المرجع */
-  .mzHead{position:relative;overflow:hidden;border-radius:16px;border:1px solid var(--mz-line);
-    background:linear-gradient(120deg,#111c24 0%,#16262f 45%,#0e161d 100%);padding:14px 16px;margin-bottom:12px}
-  .mzHead:before{content:"";position:absolute;inset:-40% -10% auto auto;width:60%;height:180%;
-    background:linear-gradient(115deg,rgba(212,175,55,0) 0%,rgba(212,175,55,.28) 45%,rgba(246,227,161,.10) 70%,rgba(212,175,55,0) 100%);
-    transform:rotate(8deg);pointer-events:none}
+  .mzHead{position:relative;overflow:hidden;border-radius:16px;border:1px solid rgba(212,175,55,.42);
+    background:linear-gradient(120deg,#122a42 0%,#1b3a58 42%,#0f2136 100%);padding:14px 16px}
+  .mzHead:before{content:"";position:absolute;inset:-60% -6% auto auto;width:62%;height:220%;
+    background:linear-gradient(115deg,rgba(246,227,161,0) 0%,rgba(246,227,161,.34) 38%,rgba(212,175,55,.55) 55%,rgba(246,227,161,.12) 74%,rgba(246,227,161,0) 100%);
+    transform:rotate(9deg);pointer-events:none}
+  .mzHead:after{content:"";position:absolute;inset:auto -6% -60% auto;width:55%;height:180%;
+    background:linear-gradient(115deg,rgba(212,175,55,0) 0%,rgba(212,175,55,.16) 50%,rgba(212,175,55,0) 100%);
+    transform:rotate(9deg);pointer-events:none}
   .mzBrand{display:flex;align-items:center;gap:10px;position:relative}
   .mzLogo{width:38px;height:38px;border-radius:11px;display:flex;align-items:center;justify-content:center;
     background:linear-gradient(140deg,#f6e3a1,#d4af37 55%,#a67c00);color:#1b1403;font-weight:900;font-size:19px;
@@ -3861,26 +3866,27 @@ var qrcode = function() {
     padding:6px 12px;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap}
   .mzPill:hover{background:rgba(212,175,55,.16)}
   .mzRow2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
-  .mzCard{border:1px solid var(--mz-line);border-radius:16px;padding:14px;
-    background:linear-gradient(160deg,rgba(255,255,255,.06),rgba(255,255,255,.02));box-shadow:0 10px 26px rgba(0,0,0,.28)}
-  .mzCardT{font-size:12.5px;font-weight:800;color:#d9c690;margin-bottom:6px}
-  .mzBig{font-size:30px;font-weight:900;color:#f6e3a1;line-height:1.1;font-variant-numeric:tabular-nums}
-  .mzBig small{font-size:12.5px;color:#c9b783;font-weight:700}
+  .mzCard{border:1px solid rgba(212,175,55,.30);border-radius:16px;padding:14px;
+    background:linear-gradient(165deg,#16283e,#132338 60%,#101d2e);box-shadow:0 10px 26px rgba(0,0,0,.26)}
+  .mzCardT{font-size:12.5px;font-weight:800;color:#a9c0d6;margin-bottom:6px}
+  .mzBig{font-size:31px;font-weight:900;color:#f7d774;line-height:1.1;font-variant-numeric:tabular-nums;text-shadow:0 1px 0 rgba(0,0,0,.35)}
+  .mzBig small{font-size:12.5px;color:#b9c9d9;font-weight:700}
   .mzSubs{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;align-items:center;gap:6px;margin-top:12px}
-  .mzSub{border:1px solid rgba(255,255,255,.10);border-radius:12px;padding:8px;background:rgba(255,255,255,.04);text-align:center}
-  .mzSub b{display:block;font-size:14.5px;color:#eef4f8;font-variant-numeric:tabular-nums}
-  .mzSub span{font-size:10.5px;color:#9fb0ba;font-weight:700}
+  .mzSub{border:1px solid rgba(212,175,55,.22);border-radius:12px;padding:8px;background:#16293f;text-align:center}
+  .mzSub b{display:block;font-size:15px;color:#ffffff;font-variant-numeric:tabular-nums}
+  .mzSub span{font-size:10.5px;color:#9db2c8;font-weight:700}
   .mzPlus{color:#d4af37;font-weight:900;font-size:14px}
   .mzKarats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:12px}
-  .mzK{border:1px solid rgba(212,175,55,.22);border-radius:12px;padding:8px 4px;text-align:center;background:rgba(212,175,55,.06)}
-  .mzK b{display:block;font-size:14.5px;color:#f6e3a1;font-variant-numeric:tabular-nums}
-  .mzK span{font-size:10.5px;color:#c9b783;font-weight:700}
+  .mzK{border:1px solid rgba(212,175,55,.30);border-radius:12px;padding:8px 4px;text-align:center;background:#16293f}
+  .mzK b{display:block;font-size:15px;color:#ffffff;font-variant-numeric:tabular-nums}
+  .mzK span{font-size:10.5px;color:#9db2c8;font-weight:700}
   .mzRow3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-  .mzTblT{font-size:12.5px;font-weight:800;color:#d9c690;margin-bottom:8px}
+  .mzTblT{font-size:12.5px;font-weight:800;color:#a9c0d6;margin-bottom:8px}
   .mzTbl{width:100%;border-collapse:collapse;font-size:12.5px}
-  .mzTbl th{background:rgba(212,175,55,.10);color:#f0dfa4;font-size:11px;font-weight:800;padding:6px 4px;border-bottom:1px solid var(--mz-line);text-align:center}
-  .mzTbl td{padding:6px 4px;text-align:center;color:#e7eef3;border-bottom:1px solid rgba(255,255,255,.06);font-variant-numeric:tabular-nums}
-  .mzTbl tr.mzTot td{font-weight:900;color:#f6e3a1;border-top:1px solid var(--mz-line);border-bottom:0}
+  .mzTbl th{background:linear-gradient(180deg,rgba(212,175,55,.30),rgba(212,175,55,.18));color:#f8ecc4;font-size:11px;font-weight:800;padding:7px 4px;border-bottom:1px solid rgba(212,175,55,.45);text-align:center}
+  .mzTbl td{padding:7px 4px;text-align:center;color:#f2f7fb;border-bottom:1px solid rgba(255,255,255,.07);font-variant-numeric:tabular-nums}
+  .mzTbl tbody tr:nth-child(even){background:rgba(255,255,255,.035)}
+  .mzTbl tr.mzTot td{font-weight:900;color:#f7d774;border-top:1px solid rgba(212,175,55,.45);border-bottom:0;background:rgba(212,175,55,.08)}
   body.mz-light .mzHead{background:linear-gradient(120deg,#fffdf6,#f6efd9 55%,#fdf8ea)}
   body.mz-light .mzName{color:#3a2f10} body.mz-light .mzName small{color:#8a7440}
   body.mz-light .mzBig{color:#8a6408} body.mz-light .mzCardT,body.mz-light .mzTblT{color:#7a6531}
