@@ -3756,6 +3756,7 @@ var qrcode = function() {
     addDmEntry();
     addHrEntry();
     addJvEntry();
+    addRecEntry();
     hookAllNav();
     document.dispatchEvent(new CustomEvent('app:ready',{detail:{shop:APP.shop,profile:APP.profile}}));
     return true;
@@ -5758,6 +5759,132 @@ var qrcode = function() {
   function metalOf(karat) {
     var k = Number(karat);
     return (k >= 600 && k !== 18 && k !== 21 && k !== 22 && k !== 24) ? 'silver' : 'gold';
+  }
+
+  /* ---------- شاشة المطابقة: القيود ضد المستندات ---------- */
+  function recModal() {
+    var m = document.getElementById('recModal');
+    if (m) return m;
+    m = document.createElement('div');
+    m.id = 'recModal'; m.dir = 'rtl';
+    m.style.cssText = 'position:fixed;inset:0;z-index:99996;background:rgba(20,28,33,.55);display:none;align-items:flex-start;justify-content:center;padding:12px;overflow:auto;box-sizing:border-box';
+    m.innerHTML = '<div style="background:#fff;border-radius:14px;width:100%;max-width:900px;padding:16px;box-sizing:border-box;box-shadow:0 18px 50px rgba(0,0,0,.35)">'
+      + '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">'
+      + '<div style="font-size:18px;font-weight:800;color:#1b262c">المطابقة (القيود ضد المستندات)</div>'
+      + '<button id="recClose" type="button" style="border:0;background:#f0f2f4;border-radius:8px;padding:8px 12px;font-weight:700;cursor:pointer">إغلاق</button></div>'
+      + '<div id="recMsg" style="display:none;border-radius:9px;padding:9px 11px;font-size:13px;margin-bottom:10px"></div>'
+      + '<div id="recHead" style="font-size:13px;font-weight:800;margin-bottom:8px"></div>'
+      + '<div id="recBody"></div>'
+      + '<div id="recUnposted" style="margin-top:12px"></div>'
+      + '</div>';
+    document.body.appendChild(m);
+    document.getElementById('recClose').onclick = function () { m.style.display = 'none'; };
+    return m;
+  }
+
+  async function recOpen() {
+    recModal().style.display = 'flex';
+    await recLoad();
+  }
+
+  function recRow(label, ledger, docs, note) {
+    var diff = Math.round((Number(ledger || 0) - Number(docs || 0)) * 100) / 100;
+    var ok = Math.abs(diff) < 0.01;
+    return '<tr>'
+      + '<td style="padding:7px 5px;text-align:right;border-bottom:1px solid #f0f2f4">' + label + (note ? '<div style="font-size:11px;color:#6b7780">' + note + '</div>' : '') + '</td>'
+      + '<td style="padding:7px 5px;text-align:center;border-bottom:1px solid #f0f2f4" dir="ltr">' + money(ledger) + '</td>'
+      + '<td style="padding:7px 5px;text-align:center;border-bottom:1px solid #f0f2f4" dir="ltr">' + money(docs) + '</td>'
+      + '<td style="padding:7px 5px;text-align:center;border-bottom:1px solid #f0f2f4;font-weight:800;color:' + (ok ? '#229655' : '#c82346') + '" dir="ltr">' + (ok ? '0.00' : money(diff)) + '</td>'
+      + '<td style="padding:7px 5px;text-align:center;border-bottom:1px solid #f0f2f4;font-weight:800;color:' + (ok ? '#229655' : '#c82346') + '">' + (ok ? 'مطابق' : 'فرق') + '</td></tr>';
+  }
+
+  async function recLoad() {
+    await loadAccts(true);
+    var accById = {};
+    (ACCTS || []).forEach(function (a) { accById[a.id] = a; });
+    var jl = await SB.from('journal_lines').select('account_id,debit,credit,karat,qty_g').limit(50000);
+    if (jl.error) { document.getElementById('recBody').textContent = jl.error.message; return; }
+    var L = jl.data || [];
+    var byAcct = {};
+    L.forEach(function (x) {
+      var a = accById[x.account_id]; if (!a) return;
+      var r = byAcct[x.account_id] = byAcct[x.account_id] || { role: a.role, karat: a.karat, treasury_id: a.treasury_id, d: 0, c: 0, q: 0 };
+      r.d += Number(x.debit || 0); r.c += Number(x.credit || 0); r.q += Number(x.qty_g || 0);
+    });
+    function ledgerOf(role, karat) {
+      var v = 0;
+      Object.keys(byAcct).forEach(function (k) {
+        var r = byAcct[k];
+        if (r.role !== role) return;
+        if (karat !== undefined && karat !== null && Number(r.karat) !== Number(karat)) return;
+        v += (r.d - r.c);
+      });
+      return Math.round(v * 100) / 100;
+    }
+    function ledgerQty(role, karat) {
+      var v = 0;
+      Object.keys(byAcct).forEach(function (k) {
+        var r = byAcct[k];
+        if (r.role !== role) return;
+        if (karat !== undefined && karat !== null && Number(r.karat) !== Number(karat)) return;
+        v += r.q;
+      });
+      return Math.round(v * 1000) / 1000;
+    }
+    var td = L.reduce(function (a, x) { return a + Number(x.debit || 0); }, 0);
+    var tc = L.reduce(function (a, x) { return a + Number(x.credit || 0); }, 0);
+    var diff = Math.round((td - tc) * 100) / 100;
+    document.getElementById('recHead').innerHTML = 'إجمالي المدين <span dir="ltr">' + money(td) + '</span> — إجمالي الدائن <span dir="ltr">' + money(tc) + '</span> — '
+      + (diff === 0 ? '<span style="color:#229655">القيد متوازن</span>' : '<span style="color:#c82346">فرق ' + money(diff) + '</span>');
+
+    var tre = await SB.from('treasuries').select('id,name,balance').limit(200);
+    var inv = await SB.from('invoices').select('id,due,number').limit(5000);
+    var items = await SB.from('inventory_items').select('karat,metal,weight_g,status').limit(5000);
+    var scrap = await SB.from('scrap_stock').select('karat,weight_g,cost_total').limit(200);
+    var traders = await SB.from('traders').select('gold_g,scrap_g,cash').limit(500);
+
+    var rows = '';
+    rows += recRow('النقدية: القيود ضد أرصدة الخزائن', ledgerOf('cash'), (tre.data || []).reduce(function (a, x) { return a + Number(x.balance || 0); }, 0), 'مجموع حسابات الخزائن في الدفتر ضد جدول الخزائن');
+    rows += recRow('العملاء (مدينون): القيود ضد متبقي الفواتير', ledgerOf('ar'), (inv.data || []).reduce(function (a, x) { return a + Number(x.due || 0); }, 0), 'رصيد حساب العملاء ضد مجموع due في الفواتير');
+    var goldPhys = {}, silverPhys = {};
+    (items.data || []).forEach(function (x) {
+      if (x.status !== 'available' && x.status !== 'reserved') return;
+      var b = (x.metal === 'silver') ? silverPhys : goldPhys;
+      b[x.karat] = (b[x.karat] || 0) + Number(x.weight_g || 0);
+    });
+    var kk;
+    for (kk in goldPhys) {
+      rows += recRow('ذهب عيار ' + kk + ' (جرام)', ledgerQty('gold_inv', kk), goldPhys[kk], 'كمية في الدفتر ضد وزن القطع المتاحة والمحجوزة');
+    }
+    for (kk in silverPhys) {
+      rows += recRow('فضة عيار ' + kk + ' (جرام)', ledgerQty('silver_inv', kk), silverPhys[kk], 'كمية في الدفتر ضد وزن القطع المتاحة والمحجوزة');
+    }
+    (scrap.data || []).forEach(function (x) {
+      rows += recRow('كسر عيار ' + x.karat + ' (جرام)', ledgerQty('scrap_inv', x.karat), Number(x.weight_g || 0), 'كمية في الدفتر ضد مخزون الكسر');
+    });
+    var trCash = (traders.data || []).reduce(function (a, x) { return a + Number(x.cash || 0); }, 0);
+    rows += recRow('التجار (نقدية فقط)', ledgerOf('trader'), trCash, 'رصيد حساب التجار في الدفتر ضد نقدية التجار — فرق الذهب بيظهر في سطور الذهب');
+
+    document.getElementById('recBody').innerHTML = '<div style="border:1px solid #e6e9ec;border-radius:10px;overflow-x:auto"><table style="width:100%;min-width:600px;border-collapse:collapse;font-size:12.5px">'
+      + '<thead><tr>' + ['البند', 'من القيود', 'من المستندات', 'الفرق', 'الحالة'].map(function (h) { return '<th style="background:#f2f4f6;color:#5a666d;padding:7px 5px;font-size:11.5px;border-bottom:1px solid #e6e9ec">' + h + '</th>'; }).join('') + '</tr></thead>'
+      + '<tbody>' + rows + '</tbody></table></div>';
+
+    var ent = await SB.from('journal_entries').select('ref_id,ref_type').not('ref_id', 'is', null).limit(20000);
+    var posted = {};
+    (ent.data || []).forEach(function (e) { posted[e.ref_type + ':' + e.ref_id] = true; });
+    var unpostedInv = (inv.data || []).filter(function (x) { return !posted['sale:' + x.id]; }).length;
+    document.getElementById('recUnposted').innerHTML = '<div style="border:1px solid ' + (unpostedInv ? '#f5c2cd' : '#bfe6ce') + ';background:' + (unpostedInv ? '#fdecef' : '#e9f7ef') + ';border-radius:10px;padding:9px 11px;font-size:12.5px;color:' + (unpostedInv ? '#c82346' : '#1e7d4a') + '">'
+      + (unpostedInv ? ('فواتير من غير قيد: ' + unpostedInv + ' — دي مستندات قديمة اتسجلت قبل تشغيل الدفتر، أو قيود فشلت. الفرق بيظهر هنا ومش بيتخبى.') : 'كل الفواتير ليها قيود في الدفتر.')
+      + '</div>';
+  }
+
+  function addRecEntry() {
+    var nav = document.querySelector('.sidebar nav') || document.querySelector('nav');
+    if (!nav || document.getElementById('recNavBtn')) return;
+    var b = document.createElement('button');
+    b.id = 'recNavBtn'; b.dataset.hooked = '1'; b.type = 'button'; b.className = 'nav-item'; b.textContent = 'المطابقة';
+    b.onclick = recOpen;
+    nav.insertBefore(b, nav.firstChild);
   }
 
   /* ---------- شاشة دفتر اليومية ---------- */
