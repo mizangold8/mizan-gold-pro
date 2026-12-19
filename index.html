@@ -117,6 +117,8 @@
   .pc .v.buy b{color:var(--crimson)}
   .pc .v span{color:#111;font-weight:700}
   .pc.pending b{color:#b9c0c4}
+  /* الضغط على أي سعر بيفتح صفحة أسعار iSagha */
+  .pc, #stripBuy21, #stripSell21, #stripMeta, #priceStrip{cursor:pointer}
   /* جداول بهيدر أسود مثل Nex Code */
   .tbl-scroll th, table th{background:#14181c !important;color:#fff !important}
   /* صورة الصنف تكبر عند الوقوف عليها (تعديل المالك) */
@@ -2980,6 +2982,8 @@ var qrcode = function() {
     return isFinite(v) ? v : 0;
   }
   function round2(n) { return Math.round((n + Number.EPSILON) * 100) / 100; }
+  // fmt2 كانت معرّفة في سكربت تاني (scope منفصل) فـ updateCalc بيقع بـ ReferenceError — لازم تبقى هنا
+  function fmt2(n) { return (Math.round((Number(n) || 0) * 100) / 100).toFixed(2); }
   function todayISO() {
     var d = new Date();
     return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
@@ -3171,8 +3175,9 @@ var qrcode = function() {
     else if (els.entryDate.value > todayISO()) fail("entryDate", "تاريخ الإدخال مينفعش يكون في المستقبل.");
 
     if (!els.place.value) { try { els.place.value = "01"; } catch (e) {} }
-    var bc = currentBarcode();
-    if (bc && items.some(function (it) { return it.barcode === bc; })) {
+    if (!bcGenerated) {
+      fail("barcode", "ولّد الباركود الأول من زرار «توليد باركود» قبل الحفظ.");
+    } else if (items.some(function (it) { return it.barcode === bcGenerated; })) {
       fail("barcode", "الباركود ده اتسجل قبل كده (نفس المكان والتاريخ والوزن).");
     }
 
@@ -3407,7 +3412,8 @@ var qrcode = function() {
   function pad2(n) { return String(n).padStart(2, "0"); }
   function weightCode(w) {
     if (!(w > 0)) return "0000";
-    var digits = (w < 100) ? String(Math.round(w * 100)) : String(Math.round(w));
+    /* أقل من 100 جرام: سنتوجرام (لا يتغير عن الكود الحالي). 100 فأكثر: ديسيجرام لتلافي طيّ خانات الجرام الكاملة. */
+    var digits = (w < 100) ? String(Math.round(w * 100)) : String(Math.round(w * 10));
     digits = digits.replace(/\D/g, "");
     return digits.length >= 4 ? digits.slice(-4) : digits.padStart(4, "0");
   }
@@ -4840,7 +4846,7 @@ var qrcode = function() {
     document.getElementById('admBack').onclick = function () { ADM.view = 'list'; admRender(); };
     var sel = document.getElementById('admShopSel');
     sel.innerHTML = ADM.shops.map(function (s) { return '<option value="' + s.id + '">' + s.name + '</option>'; }).join('') || '<option value="">مفيش محلات</option>';
-    document.getElementById('admShopStart').value = new Date().toISOString().slice(0, 10);
+    document.getElementById('admShopStart').value = GoldMath.localToday();
     var planEl = document.getElementById('admShopPlan');
     planEl.onchange = function () {
       var p = ADM_PLANS[planEl.value] || ADM_PLANS.monthly;
@@ -5003,7 +5009,7 @@ var qrcode = function() {
     };
     document.getElementById('rnLife').onclick = async function () {
       var amt = Number(document.getElementById('rnAmount').value || 0);
-      var r = await SB.rpc('set_shop_subscription', { p_shop: shopId, p_cycle: 'lifetime', p_start: new Date().toISOString().slice(0, 10), p_amount: amt, p_days: null });
+      var r = await SB.rpc('set_shop_subscription', { p_shop: shopId, p_cycle: 'lifetime', p_start: GoldMath.localToday(), p_amount: amt, p_days: null });
       if (r.error) { admMsg('فشل: ' + r.error.message, false); return; }
       m.remove(); admMsg('المحل بقى مدى الحياة.', true); await admLoad();
     };
@@ -5357,9 +5363,18 @@ var qrcode = function() {
       if (tb && tb.scrollIntoView) tb.scrollIntoView({ behavior: 'smooth', block: 'center' });
       return;
     }
+    var __tot = Math.round(sale.items.reduce(function (a, x) { return a + x.line_total; }, 0) * 100) / 100;
+    var __paidIn = Number(document.getElementById('salePaid').value || 0);
+    Array.prototype.forEach.call(document.querySelectorAll('#saleExtraPays [data-payrow]'), function (rw) { __paidIn += Number(rw.querySelector('[data-pm="amount"]').value || 0); });
+    if (Math.round(__paidIn * 100) > Math.round(__tot * 100)) { saleMsg('المدفوع أكبر من إجمالي الفاتورة (' + money(__tot) + ' ج.م) — عدّل مبالغ الدفع قبل الحفظ، مفيش حاجة اتحفظت.', false); return; }
     var btn = document.getElementById('saleSave');
     btn.disabled = true; btn.textContent = 'جارٍ الحفظ...';
     try {
+      var chkItems = await SB.from('inventory_items').select('id,status').in('id', sale.items.map(function (x) { return x.id; }));
+      if (chkItems.data) {
+        var badItems = chkItems.data.filter(function (x) { return x.status !== 'available'; });
+        if (badItems.length) { saleMsg('في قطعة اتباعت أو اتحجزت من جهاز تاني — افتح شاشة البيع من جديد قبل الحفظ.', false); return; }
+      }
       var cust = await SB.from('customers').select('id,name,phone').eq('phone', phone).maybeSingle();
       var customerId = cust.data ? cust.data.id : null;
       if (!customerId) {
@@ -5368,10 +5383,12 @@ var qrcode = function() {
         customerId = ci.data.id;
       }
       var total = Math.round(sale.items.reduce(function (a, x) { return a + x.line_total; }, 0) * 100) / 100;
-      var number = 'INV-' + Date.now().toString().slice(-9);
+      var number = null;
+      try { var nr = await SB.rpc('next_invoice_no'); if (!nr.error && nr.data) number = String(nr.data); } catch (eNo) {}
+      if (!number) number = 'INV-' + Date.now().toString().slice(-6) + Math.floor(Math.random() * 1000);
       var inv = await SB.from('invoices').insert({
         shop_id: APP.shopId, number: number, customer_id: customerId,
-        invoice_date: new Date().toISOString().slice(0, 10), total: total, paid: 0, due: total, status: 'open'
+        invoice_date: GoldMath.localToday(), total: total, paid: 0, due: total, status: 'open'
       }).select('id,number').single();
       if (inv.error) { saleMsg('فشل حفظ الفاتورة: ' + inv.error.message, false); return; }
       var lines = sale.items.map(function (x) {
@@ -5383,7 +5400,7 @@ var qrcode = function() {
       var li = await SB.from('invoice_lines').insert(lines);
       if (li.error) { saleMsg('فشل حفظ بنود الفاتورة: ' + li.error.message, false); return; }
       for (var i = 0; i < sale.items.length; i++) {
-        await SB.from('inventory_items').update({ status: 'sold' }).eq('id', sale.items[i].id);
+        await SB.from('inventory_items').update({ status: 'sold' }).eq('id', sale.items[i].id).eq('status', 'available');
       }
       var pays = [];
       var paid0 = Number(document.getElementById('salePaid').value || 0);
@@ -5396,21 +5413,11 @@ var qrcode = function() {
         if (aa > 0 && tt) pays.push({ method: mm, treasury_id: tt, amount: aa });
       });
       var paid = Math.round(pays.reduce(function (a, x) { return a + x.amount; }, 0) * 100) / 100;
-      if (paid > total) {
-        var over = Math.round((paid - total) * 100) / 100;
-        for (var pz = pays.length - 1; pz >= 0 && over > 0; pz--) {
-          var cut = Math.min(pays[pz].amount, over);
-          pays[pz].amount = Math.round((pays[pz].amount - cut) * 100) / 100;
-          over = Math.round((over - cut) * 100) / 100;
-        }
-        pays = pays.filter(function (x) { return x.amount > 0; });
-        paid = total;
-      }
+      paid = Math.min(paid, total); /* الزيادة اتمنعت قبل أي حفظ — ده أمان أخير فقط */
       if (pays.length) {
         for (var pp = 0; pp < pays.length; pp++) {
           await SB.from('payments').insert({ shop_id: APP.shopId, invoice_id: inv.data.id, treasury_id: pays[pp].treasury_id, method: pays[pp].method, amount: pays[pp].amount });
-          var trr = await SB.from('treasuries').select('balance').eq('id', pays[pp].treasury_id).maybeSingle();
-          if (trr.data) await SB.from('treasuries').update({ balance: Number(trr.data.balance || 0) + pays[pp].amount }).eq('id', pays[pp].treasury_id);
+          /* رصيد الخزنة بيتحدث تلقائيًا بتريجر السيرفر على payments */
         }
         await SB.from('invoices').update({ paid: paid, due: Math.max(0, Math.round((total - paid) * 100) / 100) }).eq('id', inv.data.id);
       }
@@ -5423,7 +5430,8 @@ var qrcode = function() {
           var metal = (x.metal === 'silver') ? 'silver' : 'gold';
           var invAcct = acct(metal === 'silver' ? 'silver_inv' : 'gold_inv', x.karat);
           var cost = Math.round(Number(x.weight || 0) * (await buyPriceOf(metal, x.karat)) * 100) / 100;
-          if (cost <= 0) cost = Number(x.gold_value || 0);
+          if (!(cost > 0) && Number(x.buy_price_at_entry || 0) > 0) cost = Math.round(Number(x.weight || 0) * Number(x.buy_price_at_entry) * 100) / 100;
+          if (!(cost > 0)) cost = Number(x.gold_value || 0);
           invLines.push(jl(invAcct, 0, cost, x.karat, Number(x.weight || 0), 'صرف من المخزن'));
           invLines.push(jl(acct('cogs'), cost, 0, null, null, 'تكلفة مبيعات'));
         }
@@ -5437,17 +5445,14 @@ var qrcode = function() {
           }
           postLines.push(jl(acct('ar'), 0, paid, null, null, 'تحصيل مع الفاتورة'));
         }
-        var pj = await postJE(new Date().toISOString().slice(0, 10), 'sale', inv.data.id, 'فاتورة ' + inv.data.number + ' — ' + name, postLines);
+        var pj = await postJE(GoldMath.localToday(), 'sale', inv.data.id, 'فاتورة ' + inv.data.number + ' — ' + name, postLines);
         if (!pj.ok) {
           try {
             await SB.from('payments').delete().eq('invoice_id', inv.data.id);
             await SB.from('invoice_lines').delete().eq('invoice_id', inv.data.id);
             await SB.from('invoices').delete().eq('id', inv.data.id);
             for (var rb = 0; rb < sale.items.length; rb++) { await SB.from('inventory_items').update({ status: 'available' }).eq('id', sale.items[rb].id); }
-            for (var pr = 0; pr < pays.length; pr++) {
-              var tb = await SB.from('treasuries').select('balance').eq('id', pays[pr].treasury_id).maybeSingle();
-              if (tb.data) await SB.from('treasuries').update({ balance: Number(tb.data.balance || 0) - pays[pr].amount }).eq('id', pays[pr].treasury_id);
-            }
+            /* حذف الدفعات بيرجّع أرصدة الخزن تلقائيًا بتريجر السيرفر */
           } catch (eRb) {}
           saleMsg('قيد الفاتورة فشل — اترجعت الفاتورة كلها ومفيش حاجة اتحفظت: ' + pj.why, false);
           sale.items = []; saleRender();
@@ -5679,10 +5684,9 @@ var qrcode = function() {
       note: note + (ref ? ' — مرجع: ' + ref : '')
     });
     if (ins.error) { show('فشل تسجيل الحركة: ' + ins.error.message, false); return; }
-    var t = await SB.from('treasuries').select('balance').eq('id', treId).maybeSingle();
-    if (t.data) await SB.from('treasuries').update({ balance: Number(t.data.balance || 0) + signed }).eq('id', treId);
+    /* الرصيد بيتحدث تلقائيًا بتريجر payments */
     var accRole = (type === 'out') ? 'expense_general' : 'expense_general';
-    var pj3 = await postJE(new Date().toISOString().slice(0, 10), type === 'out' ? 'expense' : 'income', null, note,
+    var pj3 = await postJE(GoldMath.localToday(), type === 'out' ? 'expense' : 'income', null, note,
       type === 'out'
         ? [jl(acct('expense_general'), amt, 0, null, null, note), jl(acct('cash', null, treId), 0, amt, null, null, 'صرف')]
         : [jl(acct('cash', null, treId), amt, 0, null, null, 'قبض'), jl(acct('expense_general'), 0, amt, null, null, 'قبض/إيراد')]);
@@ -5907,7 +5911,7 @@ var qrcode = function() {
     openPage(dashModal());
     var body = document.getElementById('dashBody');
     body.innerHTML = '<div style="padding:18px;text-align:center;color:#9fb0ba">جارٍ التحميل…</div>';
-    var today = new Date().toISOString().slice(0, 10);
+    var today = GoldMath.localToday();
     var d = new Date();
     var dateTxt = '';
     try { dateTxt = d.toLocaleDateString('ar-EG', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }); } catch (e) { dateTxt = d.getDate() + '/' + (d.getMonth() + 1) + '/' + d.getFullYear(); }
@@ -6103,7 +6107,8 @@ var qrcode = function() {
 
   function applyLook() {
     var st = settingsGet();
-    document.body.classList.toggle('dark', st.theme === 'dark');
+    // مصدر الحقيقة للمظهر هو window.THEME (قاعدة بيانات المحل + localStorage) مش st.theme القديم
+    document.body.classList.toggle('dark', (window.THEME || st.theme || 'dark') === 'dark');
     document.body.classList.toggle('topnav', st.nav === 'top');
   }
 
@@ -6567,7 +6572,7 @@ var qrcode = function() {
     try {
       var code = document.getElementById('purchPlace').value || '01';
       var sourceLabel = document.getElementById('purchSource').value;
-      var today = new Date().toISOString().slice(0, 10);
+      var today = GoldMath.localToday();
       var rows = purch.lines.map(function (x) {
         return { shop_id: APP.shopId, name: x.name, karat: x.karat, weight_g: x.weight, pieces: x.pieces,
           making_per_g: x.making, min_making_per_g: 0,
@@ -6654,7 +6659,7 @@ var qrcode = function() {
       if (rMakingSum > 0) rEntry.push(jl(acct('making_rev'), Math.round(rMakingSum * 100) / 100, 0, null, null, 'مرتجع مصنعية'));
       rEntry = rEntry.concat(rLines);
       if (rCostSum > 0) rEntry.push(jl(acct('cogs'), 0, Math.round(rCostSum * 100) / 100, null, null, 'عكس تكلفة المبيعات'));
-      var pj9 = await postJE(new Date().toISOString().slice(0, 10), 'return', invId, 'مرتجع فاتورة ' + number, rEntry);
+      var pj9 = await postJE(GoldMath.localToday(), 'return', invId, 'مرتجع فاتورة ' + number, rEntry);
       if (!pj9.ok) {
         try {
           for (var rk2 = 0; rk2 < open.length; rk2++) {
@@ -6677,9 +6682,8 @@ var qrcode = function() {
           note: 'رد مرتجع فاتورة ' + number
         });
         if (!pm.error) {
-          await SB.from('treasuries').update({ balance: Number(t.balance || 0) - paid }).eq('id', t.id);
           await SB.from('invoices').update({ refunded: true }).eq('id', invId);
-          await postJE(new Date().toISOString().slice(0, 10), 'refund', invId, 'رد مرتجع ' + number,
+          await postJE(GoldMath.localToday(), 'refund', invId, 'رد مرتجع ' + number,
             [jl(acct('ar'), paid, 0, null, null, 'رد مبلغ'), jl(acct('cash', null, t.id), 0, paid, null, null, 'رد نقدية')]);
           alert('اتعمل المرتجع، واتسجل صرف ' + money(paid) + ' ج.م من «' + t.name + '» كرد للعميل.');
         } else {
@@ -6703,7 +6707,7 @@ var qrcode = function() {
     m.id = 'repModal';
     m.dir = 'rtl';
     m.style.cssText = 'position:fixed;inset:0;z-index:99996;background:rgba(20,28,33,.55);display:none;align-items:flex-start;justify-content:center;padding:12px;overflow:auto;box-sizing:border-box';
-    var today = new Date().toISOString().slice(0, 10);
+    var today = GoldMath.localToday();
     m.innerHTML = '<div style="background:#fff;border-radius:14px;width:100%;max-width:820px;padding:16px;box-sizing:border-box;box-shadow:0 18px 50px rgba(0,0,0,.35">'
       + '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">'
       + '<div style="font-size:18px;font-weight:800;color:#1b262c">التقارير</div>'
@@ -6856,7 +6860,7 @@ var qrcode = function() {
       + '<div style="font-weight:800;color:#2c3f4e;margin-bottom:6px">الشكل</div>'
       + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px" id="setLook">'
       + '<select id="setNav" style="padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px"><option value="sidebar"' + ((st.nav || 'sidebar') === 'sidebar' ? ' selected' : '') + '>قائمة جانبية</option><option value="top"' + (st.nav === 'top' ? ' selected' : '') + '>قائمة علوية</option></select>'
-      + '<select id="setTheme" style="padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px"><option value="light"' + ((st.theme || 'light') === 'light' ? ' selected' : '') + '>فاتح</option><option value="dark"' + (st.theme === 'dark' ? ' selected' : '') + '>غامق</option></select>'
+      + '<select id="setTheme" style="padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px"><option value="light"' + (((window.THEME || st.theme || 'dark') === 'light') ? ' selected' : '') + '>فاتح</option><option value="dark"' + (((window.THEME || st.theme || 'dark') === 'dark') ? ' selected' : '') + '>غامق</option></select>'
       + '</div>'
       + '<button id="setSave" type="button" style="width:100%;padding:12px;border:0;border-radius:10px;background:#229655;color:#fff;font-weight:800;cursor:pointer">حفظ الإعدادات</button>'
       + '<div id="setMsg" style="display:none;margin-top:10px;border-radius:9px;padding:9px 11px;font-size:13px"></div>'
@@ -6902,11 +6906,13 @@ var qrcode = function() {
       o.colsScreen = Array.prototype.map.call(m.querySelectorAll('[data-scr]'), function (el) { return el.getAttribute('data-scr'); }).filter(function (k) { var el = m.querySelector('[data-scr="' + k + '"]'); return el && el.checked; });
       o.colsPrint = Array.prototype.map.call(m.querySelectorAll('[data-prt]'), function (el) { return el.getAttribute('data-prt'); }).filter(function (k) { var el = m.querySelector('[data-prt="' + k + '"]'); return el && el.checked; });
       o.nav = document.getElementById('setNav').value;
-      o.theme = document.getElementById('setTheme').value;
-      settingsSet(o);
       var thSel = document.getElementById('setTheme');
       var thEl = m.querySelector('input[name="setThemeR"]:checked');
-      var thVal = (thSel && thSel.value) ? thSel.value : (thEl ? thEl.value : (window.THEME || 'dark'));
+      // اختيار الراديو (setThemeR) هو الأسبق — كان الـ select بيكسب دايمًا وبيرجّع فاتح بالغلط
+      var thVal = thEl ? thEl.value : (thSel && thSel.value ? thSel.value : (window.THEME || 'dark'));
+      o.theme = thVal;
+      settingsSet(o);
+      if (thSel) thSel.value = thVal;
       window.THEME = thVal;
       try { localStorage.setItem('goldshop_theme_v2', thVal); } catch (e) {}
       if (window.applyTheme) window.applyTheme();
@@ -7244,7 +7250,7 @@ var qrcode = function() {
       var data = r.data || [];
       if (!data.length) { exMsg('مفيش بيانات في القسم ده عشان تتصدر.', false); btn.disabled = false; btn.textContent = 'تصدير الملف'; return; }
       var cols = (cfg.cols && cfg.cols.length) ? cfg.cols : Object.keys(data[0]).filter(function (k) { return k !== 'id' && k !== 'shop_id'; });
-      var stamp = new Date().toISOString().slice(0, 10);
+      var stamp = GoldMath.localToday();
       downloadCsv('gold-shop-' + what + '-' + stamp + '.csv', cols, data);
       exMsg('تم التصدير: ' + data.length + ' سطر — ' + cfg.label + '.', true);
       document.getElementById('exPass').value = '';
@@ -7409,9 +7415,8 @@ var qrcode = function() {
       if (pm.error) { crmMsg('فشل تسجيل الدفعة: ' + pm.error.message, false); btn.disabled = false; btn.textContent = 'تسجيل التحصيل'; return; }
       applied += take; touched++; remaining = Math.round((remaining - take) * 100) / 100;
     }
-    var t = await SB.from('treasuries').select('balance').eq('id', treId).maybeSingle();
-    if (t.data) await SB.from('treasuries').update({ balance: Number(t.data.balance || 0) + applied }).eq('id', treId);
-    var pj2 = await postJE(new Date().toISOString().slice(0, 10), 'receipt', null, 'تحصيل من ' + (cu.name || ''), [jl(acct('cash', null, treId), applied, 0, null, null, 'قبض'), jl(acct('ar'), 0, applied, null, null, 'تحصيل')]);
+    /* أرصدة الخزن اتحدثت تلقائيًا بتريجر payments عند كل إدخال */
+    var pj2 = await postJE(GoldMath.localToday(), 'receipt', null, 'تحصيل من ' + (cu.name || ''), [jl(acct('cash', null, treId), applied, 0, null, null, 'قبض'), jl(acct('ar'), 0, applied, null, null, 'تحصيل')]);
     if (!pj2.ok) crmMsg('اتسجل التحصيل بس القيد فشل: ' + pj2.why, false);
     crmMsg('اتسجل تحصيل ' + money(applied) + ' ج.م على حساب ' + (cu.name || '') + ' — اتوزع على ' + touched + ' فاتورة بالترتيب من الأقدم.', true);
     document.getElementById('crmAmt').value = '';
@@ -7707,7 +7712,7 @@ var qrcode = function() {
   async function dmOpen() {
     openPage(dmModal());
     document.getElementById('dmMsg').style.display = 'none';
-    document.getElementById('dmDate').value = new Date().toISOString().slice(0, 10);
+    document.getElementById('dmDate').value = GoldMath.localToday();
     var it = await SB.from('inventory_items').select('id,name,karat,metal,weight_g,status').in('status', ['available', 'reserved']).limit(300);
     document.getElementById('dmItem').innerHTML = '<option value="">اختار قطعة من المخزن</option>' + (it.data || []).map(function (x) {
       return '<option value="' + x.id + '">' + (x.name || '—') + ' — ' + (x.metal === 'silver' ? 'فضة ' : '') + (x.karat || '') + ' — ' + x.weight_g + ' جم</option>';
@@ -7737,7 +7742,7 @@ var qrcode = function() {
     var itemId = document.getElementById('dmItem').value;
     var val = Number(document.getElementById('dmValue').value || 0);
     var reason = (document.getElementById('dmReason').value || '').trim();
-    var on = document.getElementById('dmDate').value || new Date().toISOString().slice(0, 10);
+    var on = document.getElementById('dmDate').value || GoldMath.localToday();
     if (!itemId) { dmMsg('اختار القطعة.', false); return; }
     var it = await SB.from('inventory_items').select('id,name,karat,weight_g').eq('id', itemId).maybeSingle();
     var label = it.data ? ((it.data.name || '—') + ' — ' + (it.data.karat || '') + ' — ' + fmt2(it.data.weight_g) + ' جم') : '';
@@ -7841,7 +7846,7 @@ var qrcode = function() {
     var opts = hrCache.emps.map(function (x) { return '<option value="' + x.id + '">' + x.name + '</option>'; }).join('') || '<option value="">مفيش موظفين</option>';
     document.getElementById('hrEmpAtt').innerHTML = opts;
     document.getElementById('hrEmpPay').innerHTML = opts;
-    var month = (document.getElementById('hrMonth').value || new Date().toISOString().slice(0, 7));
+    var month = (document.getElementById('hrMonth').value || GoldMath.localToday().slice(0, 7));
     var from = month + '-01', to = month + '-31';
     var att = await SB.from('attendance').select('employee_id,status,work_date').gte('work_date', from).lte('work_date', to).limit(3000);
     var pay = await SB.from('hr_payments').select('employee_id,kind,amount,for_month,paid_on').limit(2000);
@@ -7895,20 +7900,19 @@ var qrcode = function() {
     var empId = document.getElementById('hrEmpPay').value;
     var kind = document.getElementById('hrKind').value;
     var amt = Number(document.getElementById('hrAmount').value || 0);
-    var month = document.getElementById('hrMonth').value || new Date().toISOString().slice(0, 7);
+    var month = document.getElementById('hrMonth').value || GoldMath.localToday().slice(0, 7);
     var treId = document.getElementById('hrTre').value;
     var note = (document.getElementById('hrPayNote').value || '').trim();
     if (!empId) { hrMsg('اختار الموظف.', false); return; }
     if (!(amt > 0)) { hrMsg('اكتب مبلغ أكبر من صفر.', false); return; }
     if (!treId) { hrMsg('اختار الخزينة.', false); return; }
     var emp = hrCache.emps.filter(function (x) { return x.id === empId; })[0];
-    var ins = await SB.from('hr_payments').insert({ shop_id: APP.shopId, employee_id: empId, kind: kind, amount: amt, for_month: month, paid_on: new Date().toISOString().slice(0, 10), treasury_id: treId, note: note });
+    var ins = await SB.from('hr_payments').insert({ shop_id: APP.shopId, employee_id: empId, kind: kind, amount: amt, for_month: month, paid_on: GoldMath.localToday(), treasury_id: treId, note: note });
     if (ins.error) { hrMsg('فشل: ' + ins.error.message, false); return; }
     var pm = await SB.from('payments').insert({ shop_id: APP.shopId, treasury_id: treId, method: 'cash', amount: -amt, note: (kind === 'salary' ? 'راتب ' : 'سلفة ') + (emp ? emp.name : '') + ' — ' + month + (note ? ' — ' + note : '') });
     if (pm.error) { hrMsg('اتسجل السجل بس فشل صرف الخزينة: ' + pm.error.message, false); return; }
-    var t = await SB.from('treasuries').select('balance').eq('id', treId).maybeSingle();
-    if (t.data) await SB.from('treasuries').update({ balance: Number(t.data.balance || 0) - amt }).eq('id', treId);
-    var pj4 = await postJE(new Date().toISOString().slice(0, 10), kind === 'salary' ? 'salary' : 'advance', null, (kind === 'salary' ? 'راتب ' : 'سلفة ') + (emp ? emp.name : '') + ' — ' + month,
+    /* رصيد الخزنة اتحدث تلقائيًا بتريجر payments */
+    var pj4 = await postJE(GoldMath.localToday(), kind === 'salary' ? 'salary' : 'advance', null, (kind === 'salary' ? 'راتب ' : 'سلفة ') + (emp ? emp.name : '') + ' — ' + month,
       [jl(acct('salary_exp'), amt, 0, null, null, (kind === 'salary' ? 'راتب' : 'سلفة')), jl(acct('cash', null, treId), 0, amt, null, null, 'صرف')]);
     hrMsg('اتصرف ' + money(amt) + ' ج.م ' + (kind === 'salary' ? 'راتب' : 'سلفة') + ' لـ' + (emp ? emp.name : '') + ' من الخزينة.' + (pj4.ok ? '' : ' — القيد فشل: ' + pj4.why), true);
     document.getElementById('hrAmount').value = '';
@@ -7931,13 +7935,17 @@ var qrcode = function() {
 
   async function loadAccts(force) {
     if (ACCTS && !force) return ACCTS;
-    var r = await SB.from('accounts').select('id,code,name,type,role,karat,treasury_id,is_postable').order('code');
+    var aq = SB.from('accounts').select('id,code,name,type,role,karat,treasury_id,is_postable');
+    if (window.APP && APP.shopId) aq = aq.eq('shop_id', APP.shopId);
+    var r = await aq.order('code');
     if (r.error) { ACCTS = []; return ACCTS; }
     ACCTS = r.data || [];
     if (!ACCTS.length && window.APP && APP.shopId) {
       try {
         await SB.rpc('seed_chart', { p_shop: APP.shopId });
-        var r2 = await SB.from('accounts').select('id,code,name,type,role,karat,treasury_id,is_postable').order('code');
+        var aq2 = SB.from('accounts').select('id,code,name,type,role,karat,treasury_id,is_postable');
+        if (window.APP && APP.shopId) aq2 = aq2.eq('shop_id', APP.shopId);
+        var r2 = await aq2.order('code');
         ACCTS = r2.data || [];
       } catch (e) {}
     }
@@ -7949,10 +7957,10 @@ var qrcode = function() {
     try {
       var tr = await SB.from('treasuries').select('id,name').eq('shop_id', APP.shopId).limit(200);
       if (tr.error || !tr.data || !tr.data.length) return;
-      var acc = await SB.from('accounts').select('id,treasury_id').eq('role', 'cash').limit(500);
+      var acc = await SB.from('accounts').select('id,treasury_id').eq('role', 'cash').eq('shop_id', APP.shopId).limit(500);
       var have = {};
       (acc.data || []).forEach(function (a) { if (a.treasury_id) have[a.treasury_id] = true; });
-      var parent = await SB.from('accounts').select('id').eq('code', '1010').maybeSingle();
+      var parent = await SB.from('accounts').select('id').eq('code', '1010').eq('shop_id', APP.shopId).maybeSingle();
       var made = 0;
       for (var i = 0; i < tr.data.length; i++) {
         var t = tr.data[i];
@@ -7996,7 +8004,7 @@ var qrcode = function() {
       if (!(unit > 0)) unit = await buyPriceOf(metal, row.karat);
       var cost = Math.round(unit * w * 100) / 100;
       if (!invAcc || !other || !(cost > 0) || !(w > 0)) return;
-      var pji = await postJE(row.entry_date || new Date().toISOString().slice(0, 10), 'item_entry', row.id || null, 'إدخال صنف — ' + (row.name || ''),
+      var pji = await postJE(row.entry_date || GoldMath.localToday(), 'item_entry', row.id || null, 'إدخال صنف — ' + (row.name || ''),
         [jl(invAcc, cost, 0, row.karat, w, 'مخزون جديد'), jl(other, 0, cost, null, null, 'موردون')]);
       if (!pji.ok) { try { window.__itemPostErr = pji.why; } catch (e2) {} }
     } catch (e) {}
@@ -8044,15 +8052,17 @@ var qrcode = function() {
     var d = clean.reduce(function (a, x) { return a + Number(x.debit || 0); }, 0);
     var c = clean.reduce(function (a, x) { return a + Number(x.credit || 0); }, 0);
     if (Math.round(d * 100) !== Math.round(c * 100)) return { ok: false, why: 'القيد مش متوازن: مدين ' + money(d) + ' / دائن ' + money(c) };
-    var r = await SB.rpc('post_entry', { p_date: date || new Date().toISOString().slice(0, 10), p_ref_type: refType, p_ref_id: refId || null, p_memo: memo || '', p_lines: clean });
+    var r = await SB.rpc('post_entry', { p_date: date || GoldMath.localToday(), p_ref_type: refType, p_ref_id: refId || null, p_memo: memo || '', p_lines: clean });
     if (r.error) return { ok: false, why: r.error.message };
     return { ok: true, id: r.data };
   }
 
   async function buyPriceOf(metal, karat) {
-    var key = (metal || 'gold') + ':' + karat;
+    var key = (metal || 'gold') + ':' + karat + ':' + ((window.APP && APP.shopId) || '');
     if (PRICE_CACHE[key] !== undefined) return PRICE_CACHE[key];
-    var r = await SB.from('gold_prices').select('buy_price,created_at').eq('metal', metal || 'gold').eq('karat', parseInt(karat, 10)).eq('approved', true).order('created_at', { ascending: false }).limit(1);
+    var pq = SB.from('gold_prices').select('buy_price,created_at').eq('metal', metal || 'gold').eq('karat', parseInt(karat, 10)).eq('approved', true);
+    if (window.APP && APP.shopId) pq = pq.eq('shop_id', APP.shopId);
+    var r = await pq.order('created_at', { ascending: false }).limit(1);
     var v = (r.data && r.data[0]) ? Number(r.data[0].buy_price) || 0 : 0;
     PRICE_CACHE[key] = v;
     return v;
@@ -8559,7 +8569,7 @@ var qrcode = function() {
       var totalD = oLines.reduce(function (a, x) { return a + x.debit; }, 0);
       if (totalD > 0) {
         oLines.push(jl(acct('opening_equity'), 0, Math.round(totalD * 100) / 100, null, null, 'رصيد افتتاحي'));
-        var pjo = await postJE(new Date().toISOString().slice(0, 10), 'opening', row.id, 'الجرد الافتتاحي', oLines);
+        var pjo = await postJE(GoldMath.localToday(), 'opening', row.id, 'الجرد الافتتاحي', oLines);
         if (!pjo.ok) { window.__osErr = pjo.why; }
       }
     } catch (eO) { window.__osErr = (eO && eO.message ? eO.message : String(eO)); }
@@ -8771,7 +8781,7 @@ var qrcode = function() {
       var scLines = dir === 'in'
         ? [jl(scAcc, cost, 0, karat, w, 'دخول كسر'), jl(scOther, 0, cost, null, null, 'كسر من ' + source)]
         : [jl(scOther, cost, 0, null, null, 'بيع كسر'), jl(scAcc, 0, cost, karat, w, 'خروج كسر')];
-      var pjs = await postJE(new Date().toISOString().slice(0, 10), dir === 'in' ? 'scrap_in' : 'scrap_out', null, (dir === 'in' ? 'دخول كسر ' : 'خروج كسر ') + karat + ' — ' + money(w) + ' جم', scLines);
+      var pjs = await postJE(GoldMath.localToday(), dir === 'in' ? 'scrap_in' : 'scrap_out', null, (dir === 'in' ? 'دخول كسر ' : 'خروج كسر ') + karat + ' — ' + money(w) + ' جم', scLines);
       if (!pjs.ok) scErr = pjs.why;
     }
     scMsg('اتسجلت: ' + (dir === 'in' ? 'دخول' : 'خروج') + ' ' + money(w) + ' جم عيار ' + karat + ' بتكلفة ' + money(cost) + ' ج.م.' + (scErr ? ' — القيد فشل: ' + scErr : ''), !scErr);
@@ -8925,12 +8935,14 @@ var qrcode = function() {
       + '<button id="gpClose" type="button" style="border:0;background:#f0f2f4;border-radius:8px;padding:8px 12px;font-weight:700;cursor:pointer">إغلاق</button></div>'
       + '<div id="gpMsg" style="display:none;border-radius:9px;padding:9px 11px;font-size:13px;margin-bottom:10px"></div>'
       + '<div id="gpBox" style="border:1px solid #e6e9ec;border-radius:10px;padding:10px;font-size:13px;color:#5a666d">جارٍ التحميل…</div>'
+      + '<button id="gpIsagha" type="button" style="margin-top:12px;width:100%;padding:11px;border:1.5px solid #b8860b;border-radius:10px;background:#fffdf4;color:#8a6408;font-weight:800;cursor:pointer">تحديث سعر 21 من iSagha</button>'
       + '<button id="gpSave" type="button" style="margin-top:12px;width:100%;padding:12px;border:0;border-radius:10px;background:#b8860b;color:#fff;font-weight:800;cursor:pointer">حفظ الأسعار</button>'
       + '<div style="margin-top:8px;font-size:12px;color:#6b7780">الأسعار بتتحفظ في القاعدة كسعر معتمد للذهب، وكل بند فاتورة بياخد لقطة منها وقت البيع. آخر حفظ هو اللي بيسري.</div>'
       + '</div>';
     document.body.appendChild(m);
     document.getElementById('gpClose').onclick = function () { m.style.display = 'none'; };
     document.getElementById('gpSave').onclick = gpSave;
+    document.getElementById('gpIsagha').onclick = gpFetchIsagha;
     return m;
   }
 
@@ -8982,8 +8994,8 @@ var qrcode = function() {
       + '<div class="gp-caption" style="margin-top:8px;font-size:13px;font-weight:800">' + (p21 ? ('آخر تحديث: ' + gpFmt(p21.approved_at || p21.created_at) + ' — بواسطة ' + (p21.updated_by || '—')) : 'مفيش سعر محفوظ لسه — اكتب سعر عيار 21 واحفظ.') + '</div>'
       + '<div class="gp-hint" style="margin-top:6px;font-size:12px">بتدخل عيار 21 بس — شراء على اليمين، بيع على الشمال. باقي العيارات بتتحسب بنسبة العيار (18 = 21 × 18 ÷ 21) مش بالنقاء.</div>';
     var b21 = document.getElementById('gpBuy21'), s21 = document.getElementById('gpSell21');
-    if (b21) b21.oninput = gpRecalc;
-    if (s21) s21.oninput = gpRecalc;
+    if (b21) b21.oninput = function () { window.__gpPriceSource = 'manual'; gpRecalc(); };
+    if (s21) s21.oninput = function () { window.__gpPriceSource = 'manual'; gpRecalc(); };
     gpRecalc();
   }
 
@@ -9014,9 +9026,10 @@ var qrcode = function() {
     if (!(buy21 > 0) && !(sell21 > 0)) { say('اكتب سعر عيار 21 الأول (شراء أو بيع).', false); return; }
     var approvedAt = new Date().toISOString();
     var who = gpWho();
-    var rows = [{ shop_id: APP.shopId, karat: 21, buy_price: Math.round(buy21 * 100) / 100, sell_price: Math.round(sell21 * 100) / 100, source: 'manual', approved: true, approved_at: approvedAt, updated_by: who, metal: 'gold' }];
+    var priceSrc = (window.__gpPriceSource === 'isagha') ? 'isagha' : 'manual';
+    var rows = [{ shop_id: APP.shopId, karat: 21, buy_price: Math.round(buy21 * 100) / 100, sell_price: Math.round(sell21 * 100) / 100, source: priceSrc, approved: true, approved_at: approvedAt, updated_by: who, metal: 'gold' }];
     ['24', '22', '18'].forEach(function (k) {
-      rows.push({ shop_id: APP.shopId, karat: parseInt(k, 10), buy_price: gpDerive(buy21, k), sell_price: gpDerive(sell21, k), source: 'manual', approved: true, approved_at: approvedAt, updated_by: who, metal: 'gold' });
+      rows.push({ shop_id: APP.shopId, karat: parseInt(k, 10), buy_price: gpDerive(buy21, k), sell_price: gpDerive(sell21, k), source: priceSrc, approved: true, approved_at: approvedAt, updated_by: who, metal: 'gold' });
     });
     var btn = document.getElementById('gpSave');
     btn.disabled = true; btn.textContent = 'جارٍ الحفظ...';
@@ -9032,36 +9045,108 @@ var qrcode = function() {
     }
   }
 
+  // جلب سعر عيار 21 الحي من iSagha وملء خانتي 21 (لازم تضغط حفظ الأسعار لاعتماده)
+  async function gpFetchIsagha() {
+    var msg = document.getElementById('gpMsg');
+    function say(t, ok) {
+      if (!msg) return;
+      msg.textContent = t; msg.style.display = 'block';
+      msg.style.background = ok ? '#e9f7ef' : '#fdecef';
+      msg.style.color = ok ? '#1e7d4a' : '#c82346';
+      msg.style.border = '1px solid ' + (ok ? '#bfe6ce' : '#f5c2cd');
+      if (window.toast) window.toast(t);
+    }
+    var btn = document.getElementById('gpIsagha');
+    if (btn) { btn.disabled = true; btn.textContent = 'جارٍ جلب السعر من iSagha…'; }
+    try {
+      var o = await fetchIsaghaPrice(true);
+      if (!o || !(Number(o.buy) > 0) || !(Number(o.sell) > 0)) {
+        say('تعذّر جلب سعر iSagha — تحقق من الإنترنت وحاول تاني. السعر اليدوي زي ما هو.', false);
+        return;
+      }
+      var buyStr = (window.GoldMath && o.buyCents) ? window.GoldMath.centsToEgpString(o.buyCents) : String(o.buy);
+      var sellStr = (window.GoldMath && o.sellCents) ? window.GoldMath.centsToEgpString(o.sellCents) : String(o.sell);
+      var bEl = document.getElementById('gpBuy21'), sEl = document.getElementById('gpSell21');
+      if (bEl) bEl.value = buyStr;
+      if (sEl) sEl.value = sellStr;
+      window.__gpPriceSource = 'isagha';
+      gpRecalc();
+      say('اتجاب سعر 21 من iSagha: شراء ' + buyStr + ' — بيع ' + sellStr + ' جنيه/جرام. باقي العيارات اتحسبت من 21. راجع واضغط «حفظ الأسعار» لاعتماده.', true);
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = 'تحديث سعر 21 من iSagha'; }
+    }
+  }
+  window.gpFetchIsagha = gpFetchIsagha;
+
   /* ---------- شريط السعر في الشريط العلوي ---------- */
   /* ---------- سعر الذهب الحيّ من آي صاغة ---------- */
   function livePriceCache() {
-    try { var o = JSON.parse(localStorage.getItem('goldshop_live_price_v1') || 'null'); return (o && o.buy > 0 && o.sell > 0) ? o : null; } catch (e) { return null; }
+    try {
+      var o = JSON.parse(localStorage.getItem('goldshop_live_price_v1') || 'null');
+      if (!o) return null;
+      var ok = (o.buyCents > 0 && o.sellCents > 0) || (o.buy > 0 && o.sell > 0);
+      if (!ok) return null;
+      // كاش قديم بصيغة مبدّلة (شراء > بيع من غير قروش): نصلّح الترتيب بدل ما نعرض غلط
+      if (!(o.buyCents > 0) && o.buy > o.sell) { var tmp = o.buy; o.buy = o.sell; o.sell = tmp; }
+      if (o.buyCents > 0 && !(o.buy > 0)) o.buy = o.buyCents / 100;
+      if (o.sellCents > 0 && !(o.sell > 0)) o.sell = o.sellCents / 100;
+      return o;
+    } catch (e) { return null; }
   }
+  // محلل بلاطات iSagha: الأساسي في gold-math.js، وده خيار احتياطي خفيف لو الملف ماحمّلش
+  function parseIsaghaTiles(t) {
+    if (window.GoldMath && window.GoldMath.parseIsaghaTiles) return window.GoldMath.parseIsaghaTiles(t);
+    var out = {};
+    if (!t) return out;
+    var toC = function (s) { return (window.GoldMath && window.GoldMath.parsePriceToCents) ? window.GoldMath.parsePriceToCents(s) : Math.round(Number(String(s).replace(/,/g, '')) * 100); };
+    var re = /data-unit="([^"]+)"[\s\S]{0,80}?data-testid="prices-tile"/g, m;
+    while ((m = re.exec(t)) !== null) {
+      if (out[m[1]]) continue;
+      var seg = t.slice(re.lastIndex, re.lastIndex + 2500);
+      var figs = [], fr = /data-testid="price-figure"[^>]*>\s*([0-9][0-9,]*(?:\.[0-9]+)?)/g, fm;
+      while ((fm = fr.exec(seg)) !== null && figs.length < 2) figs.push(toC(fm[1]));
+      if (figs.length >= 2 && figs[0] > 0 && figs[1] > 0) out[m[1]] = { buyCents: figs[0], sellCents: figs[1] };
+    }
+    return out;
+  }
+  window.parseIsaghaTiles = parseIsaghaTiles;
   async function fetchIsaghaPrice(force) {
     var cached = livePriceCache();
     var now = Date.now();
-    if (!force && cached && (now - Number(cached.at || 0) < 60000)) { paintStrip(null); return cached; }
+    if (!force && cached && cached.at && (now - Number(cached.at) < 60000)) { paintStrip(null); return cached; }
     try {
       var r = await fetch('https://market.isagha.com/prices?_=' + now, { cache: 'no-store' });
       if (!r.ok) throw new Error('HTTP ' + r.status);
       var t = await r.text();
-      var i = t.indexOf('عيار 21');
-      var seg = i > -1 ? t.slice(i, i + 1800) : '';
-      var nums = [];
-      var re = /price-figure[^>]*>\s*([\d,]+(?:\.\d+)?)\s*</g, m;
-      while ((m = re.exec(seg)) !== null) nums.push(Number(String(m[1]).replace(/,/g, '')));
+      var parsed = parseIsaghaTiles(t);
+      var p21 = parsed['21'];
       var upd = t.match(/آخر تحديث[^0-9]{0,40}([0-9]{1,2}:[0-9]{2})/);
-      if (nums.length >= 2) {
-        var o = { sell: nums[0], buy: nums[1], at: now, src: 'iSagha', siteAt: upd ? upd[1] : '' };
+      if (p21 && p21.buyCents > 0 && p21.sellCents > 0 && p21.buyCents <= p21.sellCents) {
+        var o = { buyCents: p21.buyCents, sellCents: p21.sellCents, buy: p21.buyCents / 100, sell: p21.sellCents / 100, at: now, src: 'iSagha', siteAt: upd ? upd[1] : '', tiles: parsed };
         try { localStorage.setItem('goldshop_live_price_v1', JSON.stringify(o)); } catch (e) {}
         paintStrip(null);
         return o;
       }
-    } catch (e) {}
+      throw new Error('iSagha 21 tile not found');
+    } catch (e) {
+      try { console.warn('iSagha price fetch failed:', e && e.message); } catch (e2) {}
+    }
     paintStrip(null);
     return cached;
   }
   window.fetchIsaghaPrice = fetchIsaghaPrice;
+  // الضغط على السعر (شريط السعر أو كروت الأسعار .pc) بيفتح صفحة iSagha في تاب جديد
+  if (!window.__isaghaClickHooked) {
+    window.__isaghaClickHooked = true;
+    document.addEventListener('click', function (ev) {
+      var el = ev.target;
+      if (!el || typeof el.closest !== 'function') return;
+      if (el.closest('#priceAdoptBtn')) return;
+      if (el.closest('#priceStrip') || el.closest('.pc')) {
+        window.open('https://market.isagha.com/prices', '_blank', 'noopener');
+      }
+    });
+  }
 
   function stripSource() {
     var live = livePriceCache();
@@ -9112,10 +9197,15 @@ var qrcode = function() {
       } catch (eC) {}
     }
     var live = livePriceCache();
-    if (live && (!p || !(Number(p.buy) > 0 || Number(p.sell) > 0))) p = { buy: live.buy, sell: live.sell };
-    var hasBuy = p && Number(p.buy) > 0, hasSell = p && Number(p.sell) > 0;
-    b.textContent = hasBuy ? money(p.buy) : '—';
-    sl.textContent = hasSell ? money(p.sell) : '—';
+    // طلب المالك: الشريط الفسفوري مصدره iSagha الحي دايمًا — مش السعر اليدوي.
+    // سعر المحل المعتمد احتياطي بس لما مفيش سعر حي صالح خالص (القاعدة في GoldMath.stripDisplayPrice).
+    var disp = (window.GoldMath && GoldMath.stripDisplayPrice) ? GoldMath.stripDisplayPrice(live, p)
+      : ((live && Number(live.buy) > 0 && Number(live.sell) > 0) ? { buy: live.buy, sell: live.sell, source: 'live' }
+        : ((p && (Number(p.buy) > 0 || Number(p.sell) > 0)) ? { buy: p.buy, sell: p.sell, source: 'shop' } : null));
+    var usingLive = !!(disp && disp.source === 'live');
+    var hasBuy = disp && Number(disp.buy) > 0, hasSell = disp && Number(disp.sell) > 0;
+    b.textContent = hasBuy ? money(disp.buy) : '—';
+    sl.textContent = hasSell ? money(disp.sell) : '—';
     if (st) {
       var empty = !hasBuy && !hasSell;
       st.style.display = empty ? 'inline-flex' : 'none';
@@ -9124,18 +9214,54 @@ var qrcode = function() {
       var age = lv && lv.at ? Math.max(0, Math.round((Date.now() - Number(lv.at)) / 60000)) : null;
       if (wrap) wrap.title = empty
         ? 'لا يوجد سعر — افتح شاشة «أسعار الذهب»'
-        : ((lv ? 'سعر آي صاغة الحيّ' : 'سعر المحل المعتمد') + (age !== null ? ' — آخر تحديث قبل ' + age + ' دقيقة' : ''));
+        : ((usingLive ? 'سعر آي صاغة الحيّ' : 'سعر المحل المعتمد') + (usingLive && age !== null ? ' — آخر تحديث قبل ' + age + ' دقيقة' : '') + ' — اضغط لفتح صفحة iSagha');
       var meta = document.getElementById('stripMeta');
-      if (meta) meta.textContent = empty ? '' : (lv ? 'آي صاغة' : 'سعر المحل');
+      if (meta) meta.textContent = empty ? '' : (usingLive ? 'آي صاغة ● حي' : 'سعر المحل');
     }
   }
   window.refreshPriceStrip = refreshPriceStrip;
 
+  // اعتماد السعر: بيجيب سعر عيار 21 الحي من iSagha ويحفظه في أسعار الذهب المعتمدة
+  // (شراء وبيع 21 + باقي العيارات محسوبة منه تلقائيًا) — نفس صفوف شاشة «أسعار الذهب» بالظبط.
   async function adoptPrice() {
-    await refreshGoldCache();
-    refreshPriceStrip();
-    if (window.toast) window.toast('اتعتمد سعر الذهب على شاشات البيع والفاتورة.');
-    if (window.loadSilverPrices) window.loadSilverPrices();
+    function say(t, ok) { if (window.toast) window.toast(t, ok); }
+    var shopId = (window.APP && APP.shopId) ? APP.shopId : null;
+    if (!shopId) { say('لازم تسجيل الدخول الأول عشان نعتمد السعر على المحل.', false); return; }
+    var btn = document.getElementById('priceAdoptBtn');
+    if (btn) { btn.disabled = true; btn.textContent = 'جارٍ جلب السعر…'; }
+    try {
+      var live = await fetchIsaghaPrice(true);
+      var fresh = live && live.at && (Date.now() - Number(live.at) <= 5 * 60 * 1000);
+      if (!live || !(Number(live.buy) > 0) || !(Number(live.sell) > 0) || !fresh) {
+        say('السعر الحي من iSagha مش متاح دلوقتي — مفيش اعتماد لسعر قديم. تحقق من النت وحاول تاني.', false);
+        return;
+      }
+      var approvedAt = new Date().toISOString();
+      var who = gpWho();
+      var rows;
+      if (window.GoldMath && GoldMath.buildGoldRowsCents && Number(live.buyCents) > 0 && Number(live.sellCents) > 0) {
+        rows = GoldMath.buildGoldRowsCents(live.buyCents, live.sellCents, [24, 22, 18]).map(function (r) {
+          return { shop_id: shopId, karat: r.karat, buy_price: r.buyCents / 100, sell_price: r.sellCents / 100, source: 'isagha', approved: true, approved_at: approvedAt, updated_by: who, metal: 'gold' };
+        });
+      } else {
+        rows = [{ shop_id: shopId, karat: 21, buy_price: live.buy, sell_price: live.sell, source: 'isagha', approved: true, approved_at: approvedAt, updated_by: who, metal: 'gold' }];
+        [24, 22, 18].forEach(function (k) {
+          rows.push({ shop_id: shopId, karat: k, buy_price: gpDerive(live.buy, k), sell_price: gpDerive(live.sell, k), source: 'isagha', approved: true, approved_at: approvedAt, updated_by: who, metal: 'gold' });
+        });
+      }
+      var r = await SB.from('gold_prices').insert(rows);
+      if (r.error) { say('فشل اعتماد سعر iSagha: ' + r.error.message, false); return; }
+      window.__gpPriceSource = 'isagha';
+      await refreshGoldCache();
+      if (document.getElementById('gpBox')) { try { await gpLoad(); } catch (e) {} }
+      refreshPriceStrip();
+      var bTxt = (window.GoldMath && live.buyCents) ? GoldMath.centsToEgpString(live.buyCents) : String(live.buy);
+      var sTxt = (window.GoldMath && live.sellCents) ? GoldMath.centsToEgpString(live.sellCents) : String(live.sell);
+      say('اتعتمد سعر iSagha: عيار 21 شراء ' + bTxt + ' / بيع ' + sTxt + ' — باقي العيارات اتحسبت واتحفظت، وهتلاقيه في تبويب أسعار الذهب.', true);
+      if (window.loadSilverPrices) window.loadSilverPrices();
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = 'اعتماد السعر'; }
+    }
   }
   window.adoptPrice = adoptPrice;
 
@@ -9524,19 +9650,19 @@ var qrcode = function() {
     var pj6 = { ok: true };
     if (def[2] === 'cash') {
       var cashAcc = acct('cash');
-      pj6 = await postJE(new Date().toISOString().slice(0, 10), 'trader_move', null, def[1] + ' — ' + (t.name || ''),
+      pj6 = await postJE(GoldMath.localToday(), 'trader_move', null, def[1] + ' — ' + (t.name || ''),
         kind === 'cash_out'
           ? [jl(acct('trader'), qty, 0, null, null, def[1]), jl(cashAcc, 0, qty, null, null, 'صرف نقدية')]
           : [jl(cashAcc, qty, 0, null, null, 'قبض نقدية'), jl(acct('trader'), 0, qty, null, null, def[1])]);
     } else if (def[2] === 'scrap') {
       var sv = Math.round(qty * (await buyPriceOf('gold', karat)) * 100) / 100;
-      pj6 = await postJE(new Date().toISOString().slice(0, 10), 'trader_move', null, def[1] + ' — ' + (t.name || ''),
+      pj6 = await postJE(GoldMath.localToday(), 'trader_move', null, def[1] + ' — ' + (t.name || ''),
         kind === 'scrap_out'
           ? [jl(acct('trader'), sv, 0, null, null, def[1]), jl(acct('scrap_inv', karat), 0, sv, karat, qty, 'كسر خارج')]
           : [jl(acct('scrap_inv', karat), sv, 0, karat, qty, 'كسر داخل'), jl(acct('trader'), 0, sv, null, null, def[1])]);
     } else {
       var gv = Math.round(qty * (await buyPriceOf('gold', karat)) * 100) / 100;
-      pj6 = await postJE(new Date().toISOString().slice(0, 10), 'trader_move', null, def[1] + ' — ' + (t.name || ''),
+      pj6 = await postJE(GoldMath.localToday(), 'trader_move', null, def[1] + ' — ' + (t.name || ''),
         kind === 'gold_out'
           ? [jl(acct('trader'), gv, 0, null, null, def[1]), jl(acct('gold_inv', karat), 0, gv, karat, qty, 'ذهب خارج')]
           : [jl(acct('gold_inv', karat), gv, 0, karat, qty, 'ذهب داخل'), jl(acct('trader'), 0, gv, null, null, def[1])]);
