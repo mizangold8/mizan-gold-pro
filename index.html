@@ -3926,8 +3926,8 @@ var qrcode = function() {
     border:1px solid rgba(212,175,55,.25)!important;background:rgba(255,255,255,.06)!important;color:#f2f7fb!important;
     font-size:12.5px!important;font-weight:800!important;cursor:pointer;white-space:nowrap}
   #groupSub button[data-sub]:hover{background:rgba(212,175,55,.18)!important;border-color:rgba(212,175,55,.45)!important;color:#f6e3a1!important}
-  #groupSub #pageBack{margin-top:2px;text-align:center;padding:8px 12px;border-radius:9px;border:1px solid rgba(255,255,255,.14);
-    background:rgba(255,255,255,.03);color:#c9d4db;font-size:12px;font-weight:800;cursor:pointer;width:100%}
+  #groupSub #pageBack{margin-inline-start:auto;text-align:center;padding:8px 14px;border-radius:9px;border:1px solid rgba(255,255,255,.18);
+    background:rgba(255,255,255,.05);color:#dbe6ee;font-size:12px;font-weight:800;cursor:pointer;width:auto!important}
   @keyframes mzDrop{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
   .mzHeadTop{display:flex;align-items:center;justify-content:space-between;gap:10px;position:relative}
   .mzHeadMeta{display:flex;align-items:center;gap:8px;position:relative}
@@ -4438,7 +4438,7 @@ var qrcode = function() {
     sub.style.display = 'flex';
     placeGroupSub();
     Array.prototype.forEach.call(sub.querySelectorAll('[data-sub]'), function (b) {
-      b.onclick = function () { collapseGroupPanel(); clickNav(b.getAttribute('data-sub')); };
+      b.onclick = function () { clickNav(b.getAttribute('data-sub')); };
     });
     var pb = document.getElementById('pageBack');
     if (pb) pb.onclick = function () { closeGroup(); };
@@ -5865,10 +5865,15 @@ var qrcode = function() {
   function applyTheme() {
     var t = window.THEME === 'light' ? 'light' : 'dark';
     try { if (typeof applyLook === 'function') applyLook(); } catch (e) {}
-    document.body.classList.toggle('dark', t === 'dark');
-    document.body.classList.toggle('mz-dark', t === 'dark');
-    document.body.classList.toggle('mz-light', t === 'light');
-    document.documentElement.style.background = t === 'dark' ? '#0e1a2b' : '#fbfaf7';
+    function force() {
+      document.body.classList.toggle('dark', t === 'dark');
+      document.body.classList.toggle('mz-dark', t === 'dark');
+      document.body.classList.toggle('mz-light', t === 'light');
+      document.documentElement.style.background = t === 'dark' ? '#0e1a2b' : '#fbfaf7';
+    }
+    force();
+    setTimeout(force, 0);
+    setTimeout(force, 250);
   }
   window.applyTheme = applyTheme;
   async function loadTheme() {
