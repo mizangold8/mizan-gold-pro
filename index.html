@@ -4697,6 +4697,10 @@ var qrcode = function() {
       + '<thead><tr style="background:#fafafb;color:#5a666d"><th style="padding:8px;text-align:right">الصنف</th><th>العيار</th><th>الوزن</th><th>العدد</th><th>مصنعية/جم</th><th>أجرة/جم</th><th></th></tr></thead>'
       + '<tbody id="purchBody"></tbody></table></div>'
       + '<div id="purchTotals" style="margin-top:10px;font-size:14px;font-weight:800;color:#1b262c"></div>'
+      + '<div style="margin-top:12px;border:1px dashed #c9d2da;border-radius:10px;padding:10px;background:#fafbfc">'
+      + '<div style="font-size:12.5px;font-weight:800;color:#2c3f4e;margin-bottom:6px">مستند الحركة (صورة/PDF) — حسب سياسة المستندات</div>'
+      + '<input id="purchFile" type="file" accept="image/*,application/pdf" style="font-size:12.5px;width:100%" />'
+      + '</div>'
       + '<button id="purchSave" type="button" style="margin-top:12px;width:100%;padding:13px;border:0;border-radius:10px;background:#229655;color:#fff;font-size:16px;font-weight:800;cursor:pointer">حفظ وإضافة المخزن</button>'
       + '</div>';
     document.body.appendChild(m);
@@ -4763,6 +4767,12 @@ var qrcode = function() {
 
   async function purchSave() {
     if (!purch.lines.length) { purchMsg('ضيف صنف واحد على الأقل.', false); return; }
+    var pSrc = document.getElementById('purchSource').value;
+    var pKind = docPolicyKind(pSrc);
+    var pPol = docPolicy(pKind);
+    var pFileEl = document.getElementById('purchFile');
+    var pFile = (pFileEl && pFileEl.files && pFileEl.files[0]) ? pFileEl.files[0] : null;
+    if (!pFile && pPol === 'block') { purchMsg('سياسة المستندات: الحركة دي ممنوعة من غير مستند — ارفع صورة أو PDF الأول.', false); return; }
     var btn = document.getElementById('purchSave');
     btn.disabled = true; btn.textContent = 'جارٍ الحفظ...';
     try {
@@ -4793,7 +4803,15 @@ var qrcode = function() {
         var pj8 = await postJE(today, 'purchase', null, 'شراء ' + sourceLabel + ' — كود ' + code, pLines);
         if (!pj8.ok) purchMsg('اتضاف للمخزن بس القيد فشل: ' + pj8.why, false);
       }
-      purchMsg('اتضاف ' + r.data.length + ' صنف للمخزن.', true);
+      var pNote = '';
+      if (pFile) {
+        var du = await docUpload(pFile, pKind, 'purchase', null);
+        pNote = du.ok ? ' — اتسجل المستند.' : (' — المستند فشل: ' + du.why);
+        if (pFileEl) pFileEl.value = '';
+      } else if (pPol === 'warn') {
+        pNote = ' — اتسجل من غير مستند (السياسة بتنبّه بس).';
+      }
+      purchMsg('اتضاف ' + r.data.length + ' صنف للمخزن.' + pNote, true);
       purch.lines = [];
       purchRender();
     } finally {
@@ -5004,7 +5022,7 @@ var qrcode = function() {
       + '</div>'
       + '<button id="setSave" type="button" style="width:100%;padding:12px;border:0;border-radius:10px;background:#229655;color:#fff;font-weight:800;cursor:pointer">حفظ الإعدادات</button>'
       + '<div id="setMsg" style="display:none;margin-top:10px;border-radius:9px;padding:9px 11px;font-size:13px"></div>'
-      + '<div style="margin-top:10px;font-size:12px;color:#6b7780;line-height:1.6">ملاحظة: سياسة المستندات محفوظة هنا كإعداد، وتطبيقها على الحفظ نفسه هييجي في مرحلة المستندات. مفيش مسح مستندات لحركات العملاء.</div>'
+      + '<div style="margin-top:10px;font-size:12px;color:#6b7780;line-height:1.6">السياسة دي بتتنفذ فعلاً على حفظ المشتريات (مورد/ورشة/أبونيه/كسر) وحركات التجار: «يمنع» = مفيش حفظ من غير مستند، «ينبّه» = بيتحفظ مع تنبيه، «يسمح» = عادي. مفيش مستندات على حركات العملاء.</div>'
       + '</div>';
     document.body.appendChild(m);
     document.getElementById('setClose').onclick = function () { m.style.display = 'none'; };
@@ -6026,6 +6044,32 @@ var qrcode = function() {
     } catch (e) {}
   });
 
+  function docPolicyKind(src) {
+    if (src === 'تاجر') return 'trader';
+    if (src === 'ورشة') return 'supplier';
+    if (src === 'أبونيه') return 'company';
+    if (src === 'شراء كسر') return 'mosawgy';
+    return 'supplier';
+  }
+  function docPolicy(kind) {
+    var st = settingsGet();
+    var sc = st.scan || {};
+    return sc[kind] || 'allow';
+  }
+  async function docUpload(file, kind, refType, refId) {
+    if (!file) return { ok: true, skipped: true };
+    try {
+      var ext = (String(file.name || 'file').split('.').pop() || 'bin').toLowerCase();
+      var path = APP.shopId + '/' + kind + '/' + Date.now() + '-' + Math.random().toString(36).slice(2, 8) + '.' + ext;
+      var up = await SB.storage.from('docs').upload(path, file, { contentType: file.type || 'application/octet-stream', upsert: false });
+      if (up.error) return { ok: false, why: up.error.message };
+      var ins = await SB.from('documents').insert({ shop_id: APP.shopId, kind: kind, ref_type: refType, ref_id: refId || null, file_path: path, file_name: file.name, mime_type: file.type || null, byte_size: file.size || null });
+      if (ins.error) return { ok: false, why: ins.error.message };
+      return { ok: true };
+    } catch (e) { return { ok: false, why: e.message }; }
+  }
+  window.docPolicyKind = docPolicyKind;
+
   async function defaultTreasuryId() {
     var tr = await SB.from('treasuries').select('id').eq('use_in_sales', true).order('created_at').limit(1);
     if (tr.data && tr.data.length) return tr.data[0].id;
@@ -6821,6 +6865,7 @@ var qrcode = function() {
       + '<input id="movNote2" placeholder="ملاحظات" style="padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px" />'
       + '<select id="movItem" style="padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px"><option value="">بدون قطعة (ذهب حر)</option></select>'
       + '</div>'
+      + '<input id="movFile" type="file" accept="image/*,application/pdf" style="margin-top:8px;font-size:12.5px;width:100%" />'
       + '<button id="movPost" type="button" style="width:100%;padding:11px;border:0;border-radius:10px;background:#2c3f4e;color:#fff;font-weight:800;cursor:pointer">تسجيل الحركة</button>'
       + '<button id="trdSettle" type="button" style="width:100%;margin-top:8px;padding:11px;border:1px solid #229655;border-radius:10px;background:#fff;color:#1e7d4a;font-weight:800;cursor:pointer">تسوية الحساب بسعر شراء يوم التسوية</button>'
       + '<div id="trdHistory" style="margin-top:10px;font-size:12.5px;color:#2c3f4e"></div>'
@@ -7073,6 +7118,10 @@ var qrcode = function() {
     var qty = Number(document.getElementById('movQty').value || 0);
     var note = document.getElementById('movNote2').value.trim();
     if (!(qty > 0)) { trdMsg('اكتب كمية أكبر من صفر.', false); return; }
+    var tPol = docPolicy('trader');
+    var tFileEl = document.getElementById('movFile');
+    var tFile = (tFileEl && tFileEl.files && tFileEl.files[0]) ? tFileEl.files[0] : null;
+    if (!tFile && tPol === 'block') { trdMsg('سياسة المستندات: حركات التجار ممنوعة من غير مستند — ارفع صورة أو PDF الأول.', false); return; }
     var def = MOVES.filter(function (m2) { return m2[0] === kind; })[0];
     if (!def) { trdMsg('نوع حركة غير معروف.', false); return; }
     var sign = def[3];
@@ -7085,8 +7134,17 @@ var qrcode = function() {
     if (def[2] === 'gold') { row.gold_g = qty; delta.gold_g = sign * qty; row.price_per_g = pricePerG; }
     else if (def[2] === 'scrap') { row.scrap_g = qty; delta.scrap_g = sign * qty; }
     else { row.cash = qty; delta.cash = sign * qty; }
-    var ins = await SB.from('trader_movements').insert(row);
+    var ins = await SB.from('trader_movements').insert(row).select('id');
     if (ins.error) { trdMsg('فشل: ' + ins.error.message, false); return; }
+    var tMoveId = (ins.data && ins.data[0]) ? ins.data[0].id : null;
+    var tDocNote = '';
+    if (tFile) {
+      var tdu = await docUpload(tFile, 'trader', 'trader_move', tMoveId);
+      tDocNote = tdu.ok ? ' — اتسجل المستند.' : (' — المستند فشل: ' + tdu.why);
+      if (tFileEl) tFileEl.value = '';
+    } else if (tPol === 'warn') {
+      tDocNote = ' — اتسجل من غير مستند (السياسة بتنبّه بس).';
+    }
     var upd = await SB.from('traders').update({
       gold_g: Number(t.gold_g || 0) + delta.gold_g,
       scrap_g: Number(t.scrap_g || 0) + delta.scrap_g,
