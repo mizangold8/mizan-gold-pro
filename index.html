@@ -4819,6 +4819,12 @@ var qrcode = function() {
     return m;
   }
 
+  function fsEsc(v) {
+    return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
   function fsSection(title, rowsHtml, openLabel, openFn) {
     if (!rowsHtml) return '';
     return '<div style="border:1px solid #e6e9ec;border-radius:10px;margin-bottom:10px;overflow:hidden">'
@@ -4861,7 +4867,7 @@ var qrcode = function() {
         return fsRow(['<b>' + (x.name || '—') + '</b>']);
       }).join(''), 'traders', null);
       var total = (cu.data || []).length + (iv.data || []).length + (it.data || []).length + (tr.data || []).length;
-      box.innerHTML = total ? html : '<div style="padding:14px;text-align:center;color:#6b7780;font-size:13px">مفيش نتائج لـ «' + esc(q) + '» في العملاء ولا الفواتير ولا الأصناف ولا التجار.</div>';
+      box.innerHTML = total ? html : '<div style="padding:14px;text-align:center;color:#6b7780;font-size:13px">مفيش نتائج لـ «' + fsEsc(q) + '» في العملاء ولا الفواتير ولا الأصناف ولا التجار.</div>';
       Array.prototype.forEach.call(box.querySelectorAll('[data-open]'), function (b) {
         b.onclick = function () {
           var which = b.getAttribute('data-open');
@@ -5321,7 +5327,8 @@ var qrcode = function() {
     if (!t) { trdMsg('اختار حساب أول.', false); return; }
     settleModal().style.display = 'flex';
     document.getElementById('stWho').textContent = t.name + ' — ذهب ' + money(t.gold_g) + ' جم / كسر ' + money(t.scrap_g) + ' جم / نقدية ' + money(t.cash);
-    document.getElementById('stDate').value = todayISO();
+    var _d = new Date();
+    document.getElementById('stDate').value = _d.getFullYear() + '-' + String(_d.getMonth() + 1).padStart(2, '0') + '-' + String(_d.getDate()).padStart(2, '0');
     document.getElementById('stKarat').value = '21';
     document.getElementById('stMsg').style.display = 'none';
     settleCalc();
