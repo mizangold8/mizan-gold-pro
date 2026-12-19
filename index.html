@@ -3850,6 +3850,18 @@ var qrcode = function() {
   #groupBar>button{padding:0 14px!important;font-size:13px!important}
   #groupBar>button[data-active]{background:linear-gradient(180deg,#f5df8f,#d4af37)!important;color:#241a05!important;border-color:#a8842a!important}
   #logoutTop{background:linear-gradient(180deg,#3a1a1f,#251013)!important;color:#ffc9cf!important;border:1px solid #6a2630!important}
+  /* القائمة الجانبية */
+  body.mz-side #groupBar{position:fixed!important;top:0;right:0;bottom:0;left:auto;width:210px;height:100vh;
+    display:flex;flex-direction:column;align-items:stretch;gap:6px;padding:10px 8px!important;overflow-y:auto;
+    border-bottom:0;border-inline-start:1px solid rgba(212,175,55,.35)}
+  body.mz-side #groupBar>div{flex-direction:column!important;justify-content:flex-start!important;align-items:stretch!important;gap:6px!important}
+  body.mz-side #groupBar>button,body.mz-side #groupBar>div>button{width:100%!important;justify-content:center}
+  body.mz-side #priceStrip{order:-1;width:100%;justify-content:space-between}
+  body.mz-side #connDot{align-self:center;margin:6px 0}
+  body.mz-side #groupSub{position:static!important;width:100%!important;flex-direction:column!important;
+    padding:6px!important;border-radius:10px;border:1px solid rgba(212,175,55,.30)!important}
+  body.mz-side #groupSub button[data-sub]{width:100%!important;text-align:right}
+  body.mz-side .topbar{margin-right:0}
   /* النموذج بعرض الصفحة كامل */
   #itemForm.grid{grid-template-columns:1fr!important}
   #sec-item,#sec-making,#sec-source,#calcCard{grid-column:1/-1!important;grid-row:auto!important}
@@ -4148,6 +4160,7 @@ var qrcode = function() {
       } catch (e) {}
     });
     if (window.loadTheme) window.loadTheme(); else if (window.applyTheme) window.applyTheme();
+    if (window.applyNavLayout) setTimeout(window.applyNavLayout, 120);
     hookSalesNav();
     addCustomersEntry();
     addTreasuryEntry();
@@ -4344,6 +4357,24 @@ var qrcode = function() {
     syncHeaderSpace();
   }
 
+  function applyNavLayout() {
+    var st = {};
+    try { st = JSON.parse(localStorage.getItem('goldshop_settings_v1') || '{}'); } catch (e) {}
+    var side = (st.nav === 'sidebar' || st.nav === 'side');
+    document.body.classList.toggle('mz-side', side);
+    var bar = document.getElementById('groupBar');
+    var sub = document.getElementById('groupSub');
+    if (bar && sub) {
+      if (side) {
+        if (sub.parentNode !== bar) bar.appendChild(sub);
+      } else if (sub.parentNode !== bar.parentNode) {
+        bar.parentNode.insertBefore(sub, bar.nextSibling);
+      }
+    }
+    if (typeof syncHeaderSpace === 'function') syncHeaderSpace();
+  }
+  window.applyNavLayout = applyNavLayout;
+
   function syncHeaderSpace() {
     var bar = document.getElementById('groupBar');
     var sub = document.getElementById('groupSub');
@@ -4351,6 +4382,13 @@ var qrcode = function() {
     var h = bar.offsetHeight || 0;
     var open = sub && sub.getAttribute('data-open') === '1';
     var sh = open ? (sub.offsetHeight || 0) : 0;
+    var side = document.body.classList.contains('mz-side');
+    if (side) {
+      document.body.style.paddingTop = '0px';
+      document.body.style.paddingRight = (bar.offsetWidth || 200) + 'px';
+      return;
+    }
+    document.body.style.paddingRight = '0px';
     if (sub) sub.style.top = h + 'px';
     document.body.style.paddingTop = (h + sh) + 'px';
   }
@@ -5814,8 +5852,11 @@ var qrcode = function() {
   window.THEME = (function () { try { return localStorage.getItem('goldshop_theme_v2') || 'dark'; } catch (e) { return 'dark'; } })();
   function applyTheme() {
     var t = window.THEME === 'light' ? 'light' : 'dark';
+    try { if (typeof applyLook === 'function') applyLook(); } catch (e) {}
+    document.body.classList.toggle('dark', t === 'dark');
     document.body.classList.toggle('mz-dark', t === 'dark');
     document.body.classList.toggle('mz-light', t === 'light');
+    document.documentElement.style.background = t === 'dark' ? '#0e1a2b' : '#fbfaf7';
   }
   window.applyTheme = applyTheme;
   async function loadTheme() {
@@ -6624,6 +6665,7 @@ var qrcode = function() {
         });
       }
       applyLook();
+      if (window.applyNavLayout) window.applyNavLayout();
       var el = document.getElementById('setMsg');
       el.textContent = 'اتحفظت الإعدادات على الجهاز.';
       el.style.display = 'block';
