@@ -5152,6 +5152,7 @@ var qrcode = function() {
       + '<select id="movItem" style="padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px"><option value="">بدون قطعة (ذهب حر)</option></select>'
       + '</div>'
       + '<button id="movPost" type="button" style="width:100%;padding:11px;border:0;border-radius:10px;background:#2c3f4e;color:#fff;font-weight:800;cursor:pointer">تسجيل الحركة</button>'
+      + '<button id="trdSettle" type="button" style="width:100%;margin-top:8px;padding:11px;border:1px solid #229655;border-radius:10px;background:#fff;color:#1e7d4a;font-weight:800;cursor:pointer">تسوية الحساب بسعر شراء يوم التسوية</button>'
       + '<div id="trdHistory" style="margin-top:10px;font-size:12.5px;color:#2c3f4e"></div>'
       + '</div>'
       + '</div>';
@@ -5159,6 +5160,7 @@ var qrcode = function() {
     document.getElementById('trdClose').onclick = function () { m.style.display = 'none'; };
     document.getElementById('trdAdd').onclick = trdAdd;
     document.getElementById('movPost').onclick = trdPost;
+    document.getElementById('trdSettle').onclick = settleOpen;
     document.getElementById('movKind').innerHTML = MOVES.map(function (m2) { return '<option value="' + m2[0] + '">' + m2[1] + '</option>'; }).join('');
     return m;
   }
@@ -5241,6 +5243,7 @@ var qrcode = function() {
     if (r.error) { box.textContent = r.error.message; return; }
     var labels = {};
     MOVES.forEach(function (m2) { labels[m2[0]] = m2[1]; });
+    labels['settle'] = 'تسوية حساب';
     box.innerHTML = '<div style="font-weight:800;margin-bottom:4px">آخر الحركات</div>' + ((r.data || []).map(function (x) {
       var qty = x.gold_g ? money(x.gold_g) + ' جم ذهب' : (x.scrap_g ? money(x.scrap_g) + ' جم كسر' : money(x.cash) + ' ج.م');
       return '<div style="display:flex;justify-content:space-between;border-top:1px solid #eef0f2;padding:5px 0">'
@@ -5267,6 +5270,125 @@ var qrcode = function() {
     trdMsg('رجعت القطعة للمخزن واتسجلت حركة إرجاع.', true);
     await trdLoad();
     trdSelect(m2.trader_id);
+  }
+
+  /* ---------- تسوية حساب التاجر بسعر شراء يوم التسوية ---------- */
+  function settleModal() {
+    var m = document.getElementById('stModal');
+    if (m) return m;
+    m = document.createElement('div');
+    m.id = 'stModal';
+    m.dir = 'rtl';
+    m.style.cssText = 'position:fixed;inset:0;z-index:99997;background:rgba(20,28,33,.55);display:none;align-items:flex-start;justify-content:center;padding:12px;overflow:auto;box-sizing:border-box';
+    m.innerHTML = '<div style="background:#fff;border-radius:14px;width:100%;max-width:560px;padding:16px;box-sizing:border-box;box-shadow:0 18px 50px rgba(0,0,0,.35)">'
+      + '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">'
+      + '<div style="font-size:18px;font-weight:800;color:#1b262c">تسوية الحساب</div>'
+      + '<button id="stClose" type="button" style="border:0;background:#f0f2f4;border-radius:8px;padding:8px 12px;font-weight:700;cursor:pointer">إغلاق</button></div>'
+      + '<div style="font-size:13px;color:#5a666d;margin-bottom:8px" id="stWho"></div>'
+      + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px">'
+      + '<div><label style="font-size:12.5px;font-weight:700;color:#4a575f">يوم التسوية</label>'
+      + '<input id="stDate" type="date" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px" /></div>'
+      + '<div><label style="font-size:12.5px;font-weight:700;color:#4a575f">العيار</label>'
+      + '<select id="stKarat" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px"><option value="21">عيار 21</option><option value="22">عيار 22</option><option value="24">عيار 24</option><option value="18">عيار 18</option></select></div>'
+      + '</div>'
+      + '<div id="stPreview" style="border:1px solid #e6e9ec;border-radius:10px;padding:10px;font-size:13.5px;color:#26333a;margin-bottom:10px"></div>'
+      + '<label style="display:flex;align-items:center;gap:8px;font-size:13px;color:#4a575f;margin-bottom:10px"><input id="stZero" type="checkbox" checked style="width:18px;height:18px" /> تصفير رصيد الذهب والكسر بعد التسوية</label>'
+      + '<div id="stMsg" style="display:none;border-radius:9px;padding:9px 11px;font-size:13px;margin-bottom:10px"></div>'
+      + '<button id="stGo" type="button" style="width:100%;padding:12px;border:0;border-radius:10px;background:#229655;color:#fff;font-weight:800;cursor:pointer">تنفيذ التسوية</button>'
+      + '<div style="margin-top:8px;font-size:12px;color:#6b7780">الذهب والكسر بيتقيّموا بسعر الشراء المعتمد ليوم التسوية نفسه، واللقطة بتتحفظ على الحركة.</div>'
+      + '</div>';
+    document.body.appendChild(m);
+    document.getElementById('stClose').onclick = function () { m.style.display = 'none'; };
+    document.getElementById('stDate').onchange = settleCalc;
+    document.getElementById('stKarat').onchange = settleCalc;
+    document.getElementById('stGo').onclick = settleSave;
+    return m;
+  }
+
+  function stMsg(t, ok) {
+    var el = document.getElementById('stMsg');
+    el.style.display = 'block';
+    el.textContent = t;
+    el.style.background = ok ? '#e9f7ef' : '#fdecef';
+    el.style.color = ok ? '#1e7d4a' : '#c82346';
+    el.style.border = '1px solid ' + (ok ? '#bfe6ce' : '#f5c2cd');
+  }
+
+  var settleCache = { buy: 0, priceAt: null, gold: 0, scrap: 0, goldVal: 0, scrapVal: 0, total: 0, date: null, karat: null };
+
+  function settleOpen() {
+    var t = trdCache.current;
+    if (!t) { trdMsg('اختار حساب أول.', false); return; }
+    settleModal().style.display = 'flex';
+    document.getElementById('stWho').textContent = t.name + ' — ذهب ' + money(t.gold_g) + ' جم / كسر ' + money(t.scrap_g) + ' جم / نقدية ' + money(t.cash);
+    document.getElementById('stDate').value = todayISO();
+    document.getElementById('stKarat').value = '21';
+    document.getElementById('stMsg').style.display = 'none';
+    settleCalc();
+  }
+
+  async function settleCalc() {
+    var t = trdCache.current;
+    var box = document.getElementById('stPreview');
+    if (!t) { box.textContent = 'اختار حساب أول.'; return; }
+    var date = document.getElementById('stDate').value;
+    var k = parseInt(document.getElementById('stKarat').value, 10);
+    if (!date) { box.textContent = 'اختار يوم التسوية.'; return; }
+    box.textContent = 'جارٍ جلب سعر الشراء…';
+    var r = await SB.from('gold_prices').select('karat,buy_price,created_at')
+      .eq('metal', 'gold').eq('karat', k).eq('approved', true)
+      .lte('created_at', date + 'T23:59:59').order('created_at', { ascending: false }).limit(1);
+    if (r.error) { box.textContent = 'تعذر قراءة الأسعار: ' + r.error.message; return; }
+    if (!r.data || !r.data.length) {
+      settleCache.buy = 0;
+      box.innerHTML = '<b style="color:#c82346">مفيش سعر شراء معتمد لعيار ' + k + ' في ' + date + ' أو قبله.</b><div style="color:#6b7780;margin-top:4px">اعتمد سعر اليوم من الشاشة الرئيسية الأول، أو اختار يوم تاني.</div>';
+      return;
+    }
+    var buy = Number(r.data[0].buy_price) || 0;
+    var at = String(r.data[0].created_at).slice(0, 10);
+    var gold = Number(t.gold_g || 0), scrap = Number(t.scrap_g || 0);
+    var goldVal = Math.round(gold * buy * 100) / 100;
+    var scrapVal = Math.round(scrap * buy * 100) / 100;
+    var total = Math.round((goldVal + scrapVal) * 100) / 100;
+    settleCache = { buy: buy, priceAt: at, gold: gold, scrap: scrap, goldVal: goldVal, scrapVal: scrapVal, total: total, date: date, karat: k };
+    var net = Math.round((Number(t.cash || 0) + total) * 100) / 100;
+    var netColor = net > 0 ? '#c82346' : (net < 0 ? '#229655' : '#1b262c');
+    var netLabel = net > 0 ? 'إحنا مدينين له' : (net < 0 ? 'هو مدين لنا' : 'الحساب مصفّي');
+    box.innerHTML = '<div style="display:flex;justify-content:space-between"><span>سعر الشراء المعتمد (عيار ' + k + ')</span><b dir="ltr">' + money(buy) + '</b></div>'
+      + '<div style="font-size:12px;color:#6b7780;margin-bottom:6px">السعر المعتمد بتاريخ ' + at + (at !== date ? ' (آخر سعر قبل يوم التسوية)' : '') + '</div>'
+      + '<div style="display:flex;justify-content:space-between"><span>ذهب ' + money(gold) + ' جم</span><b dir="ltr">' + money(goldVal) + '</b></div>'
+      + '<div style="display:flex;justify-content:space-between"><span>كسر ' + money(scrap) + ' جم</span><b dir="ltr">' + money(scrapVal) + '</b></div>'
+      + '<div style="display:flex;justify-content:space-between;border-top:1px solid #eef0f2;margin-top:6px;padding-top:6px"><b>قيمة التسوية</b><b dir="ltr">' + money(total) + '</b></div>'
+      + '<div style="display:flex;justify-content:space-between;margin-top:4px"><span>النقدية الحالية</span><b dir="ltr">' + money(t.cash) + '</b></div>'
+      + '<div style="display:flex;justify-content:space-between;margin-top:4px"><b>صافي المركز بعد التقييم (' + netLabel + ')</b><b dir="ltr" style="color:' + netColor + '">' + money(Math.abs(net)) + '</b></div>';
+  }
+
+  async function settleSave() {
+    var t = trdCache.current;
+    if (!t) return;
+    if (!(settleCache.buy > 0)) { stMsg('مفيش سعر شراء معتمد ليوم التسوية — مفيش تسوية.', false); return; }
+    var btn = document.getElementById('stGo');
+    btn.disabled = true; btn.textContent = 'جارٍ الحفظ…';
+    var note = 'تسوية يوم ' + settleCache.date + ' بسعر شراء ' + settleCache.buy
+      + ' — ذهب ' + settleCache.gold + ' جم = ' + settleCache.goldVal
+      + ' + كسر ' + settleCache.scrap + ' جم = ' + settleCache.scrapVal
+      + ' — إجمالي ' + settleCache.total;
+    var row = {
+      shop_id: APP.shopId, trader_id: t.id, kind: 'settle', karat: settleCache.karat,
+      gold_g: settleCache.gold, scrap_g: settleCache.scrap, cash: 0,
+      price_per_g: settleCache.buy, note: note
+    };
+    var ins = await SB.from('trader_movements').insert(row);
+    if (ins.error) { stMsg('فشل حفظ التسوية: ' + ins.error.message, false); btn.disabled = false; btn.textContent = 'تنفيذ التسوية'; return; }
+    if (document.getElementById('stZero').checked) {
+      var upd = await SB.from('traders').update({ gold_g: 0, scrap_g: 0 }).eq('id', t.id);
+      if (upd.error) { stMsg('اتسجلت التسوية بس فشل تصفير الرصيد: ' + upd.error.message, false); btn.disabled = false; btn.textContent = 'تنفيذ التسوية'; return; }
+    }
+    stMsg('اتسجلت التسوية: ' + money(settleCache.total) + ' ج.م بسعر شراء ' + money(settleCache.buy) + ' بتاريخ ' + settleCache.date + '.', true);
+    btn.disabled = false; btn.textContent = 'تنفيذ التسوية';
+    await trdLoad();
+    if (trdCache.traders.filter(function (x) { return x.id === t.id; }).length) { trdSelect(t.id); }
+    setTimeout(function () { var m = document.getElementById('stModal'); if (m) m.style.display = 'none'; }, 1600);
   }
 
   async function trdPost() {
