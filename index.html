@@ -3821,6 +3821,31 @@ var qrcode = function() {
   body.mz-light #pageHost .mzCardT,body.mz-light #pageHost .mzTblT{color:#7a6531}
   body.mz-light #pageHost .mzSub b,body.mz-light #pageHost .mzK b{color:#2f2708}
   #pageHost .mzTbl{min-width:0!important;width:100%!important;table-layout:fixed}
+  /* ===== وضوح النصوص والحقول — الوضع الداكن ===== */
+  body.mz-dark label,body.mz-dark .field>label,body.mz-dark .hint,body.mz-dark .page-head p,body.mz-dark small{color:#c2d2e0!important}
+  body.mz-dark .card h2,body.mz-dark .card h3,body.mz-dark .page-head h1{color:#f2f7fb!important}
+  body.mz-dark .karats label{background:#16293f!important;border:1px solid rgba(212,175,55,.38)!important;color:#e9f1f8!important}
+  body.mz-dark .karats input:checked+label{background:linear-gradient(180deg,#f3d97a,#d4af37)!important;border-color:#f3d97a!important;color:#20180a!important;font-weight:900!important}
+  body.mz-dark .karats input:focus-visible+label{box-shadow:0 0 0 3px rgba(212,175,55,.35)!important}
+
+  /* ===== الوضع الفاتح — إعادة بناء ===== */
+  body.mz-light{background:linear-gradient(180deg,#fbfaf7 0%,#f4f2ee 45%,#ffffff 100%)!important;color:#1b2634!important}
+  body.mz-light .main,body.mz-light .content,body.mz-light .app{background:transparent!important}
+  body.mz-light .card,body.mz-light #pageHost>div>div{background:#ffffff!important;border:1px solid #e8e3d6!important;
+    box-shadow:0 8px 24px rgba(16,24,40,.08)!important;border-radius:16px!important}
+  body.mz-light .card h2,body.mz-light .card h3,body.mz-light .page-head h1,body.mz-light h1,body.mz-light h2,body.mz-light h3{color:#16233a!important}
+  body.mz-light label,body.mz-light .field>label{color:#3b4754!important;font-weight:700!important}
+  body.mz-light .hint,body.mz-light .page-head p,body.mz-light small{color:#5b6773!important}
+  body.mz-light input,body.mz-light select,body.mz-light textarea{background:#ffffff!important;color:#0f172a!important;border:1px solid #cbd5e1!important}
+  body.mz-light .karats label{background:#ffffff!important;border:1px solid #cfd8e3!important;color:#1f2a33!important;font-weight:800!important}
+  body.mz-light .karats input:checked+label{background:linear-gradient(180deg,#e8c766,#c9a227)!important;border-color:#c9a227!important;color:#ffffff!important}
+  body.mz-light .karats input:focus-visible+label{box-shadow:0 0 0 3px rgba(201,162,39,.30)!important}
+  body.mz-light table th{background:linear-gradient(180deg,#fbf3dd,#f4e8c8)!important;color:#5a4a1c!important;border-bottom:1px solid #e3d7b4!important}
+  body.mz-light table td{color:#1b2634!important;border-bottom:1px solid #edf1f5!important}
+  body.mz-light tbody tr:hover{background:#fcfaf3!important}
+  body.mz-light #groupBar{background:linear-gradient(180deg,#16263a,#101b2a)!important}
+  body.mz-light #groupSub{background:linear-gradient(180deg,#16263a,#101b2a)!important}
+  body.mz-light .btn-primary,body.mz-light button[type=submit]{background:linear-gradient(180deg,#e0c05c,#c9a227)!important;color:#1b1403!important}
   #pageHost .mzRow3 .mzCard{min-width:0;overflow:hidden}
   #pageHost .mzCard{overflow:hidden}
   #pageHost>div>div{max-width:none!important;width:100%!important}
