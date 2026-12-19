@@ -366,6 +366,14 @@
               <span class="err" id="err-type"></span>
             </div>
 
+            <div class="field" data-field="metal">
+              <label>المعدن</label>
+              <div class="karats" id="metals">
+                <input type="radio" name="metal" id="mGold" value="gold" checked><label for="mGold">ذهب</label>
+                <input type="radio" name="metal" id="mSilver" value="silver"><label for="mSilver">فضة</label>
+              </div>
+            </div>
+
             <div class="field" data-field="karat">
               <label>العيار</label>
               <div class="karats" id="karats">
@@ -373,6 +381,13 @@
                 <input type="radio" name="karat" id="k18" value="18"><label for="k18">عيار 18</label>
                 <input type="radio" name="karat" id="k22" value="22"><label for="k22">عيار 22</label>
                 <input type="radio" name="karat" id="k24" value="24"><label for="k24">عيار 24</label>
+              </div>
+              <div class="karats" id="skarats" style="display:none">
+                <input type="radio" name="skarat" id="s999" value="999"><label for="s999">فضة 999</label>
+                <input type="radio" name="skarat" id="s925" value="925"><label for="s925">فضة 925</label>
+                <input type="radio" name="skarat" id="s900" value="900"><label for="s900">فضة 900</label>
+                <input type="radio" name="skarat" id="s800" value="800"><label for="s800">فضة 800</label>
+                <input type="radio" name="skarat" id="s600" value="600"><label for="s600">فضة 600</label>
               </div>
               <span class="err" id="err-karat"></span>
             </div>
@@ -2962,8 +2977,13 @@ var qrcode = function() {
     var d = new Date();
     return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
   }
+  function metal() {
+    var r = document.querySelector('input[name="metal"]:checked');
+    return r ? r.value : "gold";
+  }
   function karat() {
-    var r = document.querySelector('input[name="karat"]:checked');
+    var n = metal() === "silver" ? "skarat" : "karat";
+    var r = document.querySelector('input[name="' + n + '"]:checked');
     return r ? r.value : "";
   }
   function esc(s) {
@@ -3026,7 +3046,12 @@ var qrcode = function() {
 
   function computeTotals() {
     var k = karat();
-    var gram = (approved && k) ? ISAGHA[k].sell : 0;
+    var isSilver = metal() === "silver";
+    var gram = 0;
+    if (k) {
+      if (isSilver) { gram = (SILVER_P[k] && Number(SILVER_P[k].sell)) || 0; }
+      else if (approved) { gram = ISAGHA[k].sell; }
+    }
     var w = num(els.weight);
     var coverG = round2(num(els.cover) / 1000) ;
     var totalW = round2(w + coverG);
@@ -3037,7 +3062,7 @@ var qrcode = function() {
     var goldValue = round2(gram * totalW);
     var makingValue = round2(totalW * making);
     var total = round2(goldValue + makingValue + dmValue);
-    return { k: k, gram: gram, w: w, coverG: coverG, totalW: totalW, making: making, makingValue: makingValue,
+    return { k: k, isSilver: isSilver, gram: gram, w: w, coverG: coverG, totalW: totalW, making: making, makingValue: makingValue,
              wages: wages, minMaking: minMaking, goldValue: goldValue, dmValue: dmValue, total: total };
   }
 
@@ -3062,9 +3087,11 @@ var qrcode = function() {
 
     var a = calcEls.alert;
     a.className = "alert";
-    if (!approved) {
+    if (metal() === "silver" ? !(t.gram > 0) : !approved) {
       a.classList.add("warn");
-      a.textContent = "السعر لسه مش معتمد — اضغط «اعتماد السعر» فوق عشان الحساب يشتغل.";
+      a.textContent = metal() === "silver"
+        ? "مفيش سعر فضة مسجل للعيار ده — سجّله من شاشة «الفضة» الأول."
+        : "السعر لسه مش معتمد — اضغط «اعتماد السعر» فوق عشان الحساب يشتغل.";
       return;
     }
     if (!t.k || t.w <= 0) {
@@ -3092,7 +3119,9 @@ var qrcode = function() {
       if (!firstBad) firstBad = document.querySelector('[data-field="' + field + '"]');
     }
 
-    if (!approved) fail("karat", "اعتمد سعر iSagha الأول من فوق.");
+    if (metal() === "silver") {
+      if (!SILVER_P[karat()]) fail("karat", "سجّل سعر الفضة للعيار ده من شاشة «الفضة» الأول.");
+    } else if (!approved) fail("karat", "اعتمد سعر iSagha الأول من فوق.");
 
     var name = els.name.value.trim();
     if (!name) fail("name", "اكتب اسم أو وصف الصنف.");
@@ -3307,6 +3336,16 @@ var qrcode = function() {
   document.querySelectorAll('input[name="karat"]').forEach(function (r) {
     r.addEventListener("change", function () { setError("karat", ""); });
   });
+  document.querySelectorAll('input[name="metal"]').forEach(function (r) {
+    r.addEventListener("change", function () {
+      var g = document.getElementById('karats'), sv = document.getElementById('skarats');
+      var isS = metal() === 'silver';
+      if (g) g.style.display = isS ? 'none' : '';
+      if (sv) sv.style.display = isS ? '' : 'none';
+      setError("karat", "");
+      updateCalc();
+    });
+  });
 
   els.image.addEventListener("change", function () {
     var f = els.image.files && els.image.files[0];
@@ -3473,6 +3512,7 @@ var qrcode = function() {
       shop_id: (window.APP && APP.shopId) || null,
       name: savedName,
       karat: parseInt(t.k, 10) || null,
+      metal: metal(),
       weight_g: round2(t.w),
       cover_mils: Math.round(num(els.cover) || 0),
       pieces: Math.floor(num(els.pieces) || 1),
@@ -3692,6 +3732,7 @@ var qrcode = function() {
     } catch (e) {}
     if(APP.profile&&APP.profile.role==='system_admin'){ addAdminEntry(); }
     applyLook();
+    loadSilverPrices();
     hookSalesNav();
     addCustomersEntry();
     addTreasuryEntry();
@@ -3914,13 +3955,13 @@ var qrcode = function() {
     sale.items = [];
     saleRender();
     var r = await SB.from('inventory_items')
-      .select('id,name,karat,weight_g,cover_mils,making_per_g,min_making_per_g,wage_per_g,diamonds_value,barcode,status')
+      .select('id,name,karat,metal,weight_g,cover_mils,making_per_g,min_making_per_g,wage_per_g,diamonds_value,barcode,status')
       .eq('status', 'available').order('created_at', { ascending: false }).limit(200);
     if (r.error) { saleMsg('تعذر تحميل المخزن: ' + r.error.message, false); return; }
     sale.stock = r.data || [];
     var sel = document.getElementById('saleStockSel');
     sel.innerHTML = sale.stock.map(function (x) {
-      return '<option value="' + x.id + '">' + (x.name || 'بدون اسم') + ' — ' + (x.karat || '?') + ' — ' + x.weight_g + ' جم' + (x.barcode ? ' — ' + x.barcode : '') + '</option>';
+      return '<option value="' + x.id + '">' + (x.name || 'بدون اسم') + ' — ' + (x.metal === 'silver' ? 'فضة ' : '') + (x.karat || '?') + ' — ' + x.weight_g + ' جم' + (x.barcode ? ' — ' + x.barcode : '') + '</option>';
     }).join('') || '<option value="">مفيش أصناف متاحة</option>';
     if (!salePrices()) saleMsg('اعتمد سعر الذهب الأول من شاشة إدخال الصنف قبل البيع.', false);
     var tr = await SB.from('treasuries').select('id,name,balance').eq('use_in_sales', true).order('created_at');
@@ -3934,11 +3975,15 @@ var qrcode = function() {
   function saleAddById(id) {
     var it = sale.stock.filter(function (x) { return x.id === id; })[0];
     if (!it) { saleMsg('اختار صنف متاح.', false); return; }
-    var prices = salePrices();
-    if (!prices) { saleMsg('اعتمد سعر الذهب الأول من شاشة إدخال الصنف.', false); return; }
-    var k = String(it.karat || 21);
+    var isSilver = (it.metal === 'silver');
+    var prices = isSilver ? SILVER_P : salePrices();
+    if (!prices || (isSilver && !Object.keys(prices).length)) {
+      saleMsg(isSilver ? 'سجّل أسعار الفضة من شاشة «الفضة» الأول.' : 'اعتمد سعر الذهب الأول من شاشة إدخال الصنف.', false);
+      return;
+    }
+    var k = String(it.karat || (isSilver ? '' : 21));
     var p = prices[k];
-    if (!p) { saleMsg('مفيش سعر معتمد لعيار ' + k + '.', false); return; }
+    if (!p) { saleMsg('مفيش سعر مسجل لعيار ' + (isSilver ? 'فضة ' : '') + k + '.', false); return; }
     var makingPerG = Number(it.making_per_g || 0);
     var wagePerG = Number(it.wage_per_g || 0);
     var minMaking = Number(it.min_making_per_g || 0);
@@ -3949,7 +3994,7 @@ var qrcode = function() {
     var making = totalW * makingPerG;
     var dm = Number(it.diamonds_value || 0);
     sale.items.push({
-      id: it.id, name: it.name || 'بدون اسم', karat: k, weight: totalW,
+      id: it.id, name: it.name || 'بدون اسم', karat: k, metal: it.metal || 'gold', weight: totalW,
       price_per_g: Number(p.sell), making_per_g: makingPerG,
       wage_per_g: wagePerG, wage_value: Math.round(totalW * wagePerG * 100) / 100,
       gold_value: Math.round(gold * 100) / 100, making_value: Math.round(making * 100) / 100,
@@ -3964,7 +4009,7 @@ var qrcode = function() {
     if (!body) return;
     body.innerHTML = sale.items.map(function (x, i) {
       return '<tr style="border-top:1px solid #eef0f2"><td style="padding:8px;text-align:right;font-weight:600">' + x.name + '</td>'
-        + '<td style="text-align:center">' + x.karat + '</td>'
+        + '<td style="text-align:center">' + (x.metal === 'silver' ? 'فضة ' : '') + x.karat + '</td>'
         + '<td style="text-align:center" dir="ltr">' + money(x.weight) + '</td>'
         + '<td style="text-align:center" dir="ltr">' + money(x.price_per_g) + '</td>'
         + '<td style="text-align:center" dir="ltr">' + money(x.gold_value) + '</td>'
@@ -4307,7 +4352,7 @@ var qrcode = function() {
   async function invOpen() {
     invModal().style.display = 'flex';
     document.getElementById('invBody').innerHTML = '<tr><td colspan="7" style="padding:14px;text-align:center;color:#6b7780">جارٍ التحميل…</td></tr>';
-    var r = await SB.from('inventory_items').select('name,karat,weight_g,making_per_g,wage_per_g,status,barcode,entry_date').order('created_at', { ascending: false }).limit(500);
+    var r = await SB.from('inventory_items').select('name,karat,metal,weight_g,making_per_g,wage_per_g,status,barcode,entry_date').order('created_at', { ascending: false }).limit(500);
     if (r.error) { document.getElementById('invBody').innerHTML = '<tr><td colspan="7" style="padding:14px;color:#c82346">' + r.error.message + '</td></tr>'; return; }
     invCache = r.data || [];
     invRender();
@@ -4325,7 +4370,7 @@ var qrcode = function() {
     document.getElementById('invBody').innerHTML = rows.map(function (x) {
       var col = x.status === 'available' ? '#229655' : (x.status === 'sold' ? '#6b7780' : '#c82346');
       return '<tr style="border-top:1px solid #eef0f2"><td style="padding:8px;text-align:right;font-weight:600">' + (x.name || '—') + '</td>'
-        + '<td style="text-align:center">' + (x.karat || '—') + '</td>'
+        + '<td style="text-align:center">' + (x.metal === 'silver' ? 'فضة ' : '') + (x.karat || '—') + '</td>'
         + '<td style="text-align:center" dir="ltr">' + money(x.weight_g) + '</td>'
         + '<td style="text-align:center" dir="ltr">' + money(x.making_per_g) + '</td>'
         + '<td style="text-align:center;font-weight:700;color:' + col + '">' + (labels[x.status] || x.status) + '</td>'
@@ -4523,7 +4568,7 @@ var qrcode = function() {
     var body = document.getElementById('purchBody');
     body.innerHTML = purch.lines.map(function (x, i) {
       return '<tr style="border-top:1px solid #eef0f2"><td style="padding:8px;text-align:right;font-weight:600">' + x.name + '</td>'
-        + '<td style="text-align:center">' + x.karat + '</td>'
+        + '<td style="text-align:center">' + (x.metal === 'silver' ? 'فضة ' : '') + x.karat + '</td>'
         + '<td style="text-align:center" dir="ltr">' + money(x.weight) + '</td>'
         + '<td style="text-align:center">' + x.pieces + '</td>'
         + '<td style="text-align:center" dir="ltr">' + money(x.making) + '</td>'
@@ -4750,6 +4795,19 @@ var qrcode = function() {
 
   /* ---------- الفضة ---------- */
   var SILVER = ['999', '925', '900', '800', '600'];
+  var SILVER_P = {};
+  async function loadSilverPrices() {
+    try {
+      var r = await SB.from('gold_prices').select('karat,sell_price,buy_price,created_at')
+        .eq('metal', 'silver').eq('approved', true).order('created_at', { ascending: false }).limit(100);
+      var m = {};
+      (r.data || []).forEach(function (x) {
+        if (!m[x.karat]) m[x.karat] = { sell: Number(x.sell_price) || 0, buy: Number(x.buy_price) || 0 };
+      });
+      SILVER_P = m;
+    } catch (e) {}
+    try { updateCalc(); } catch (e) {}
+  }
 
   function silverModal() {
     var m = document.getElementById('silverModal');
@@ -4818,6 +4876,7 @@ var qrcode = function() {
       msg.textContent = 'فشل الحفظ: ' + r.error.message;
       msg.style.background = '#fdecef'; msg.style.color = '#c82346'; msg.style.border = '1px solid #f5c2cd';
     } else {
+      await loadSilverPrices();
       msg.textContent = 'اتحفظت أسعار الفضة (' + rows.length + ' عيار) في القاعدة.';
       msg.style.background = '#e9f7ef'; msg.style.color = '#1e7d4a'; msg.style.border = '1px solid #bfe6ce';
     }
