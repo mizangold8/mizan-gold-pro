@@ -4217,7 +4217,7 @@ walk(n.children); }); })(node.children || []);
     <button id="installBtn" type="button" onclick="if(window.gsInstall){window.gsInstall();}return false;"
       style="display:none;width:100%;margin-top:10px;padding:11px;border:1px solid #2a5a3c;border-radius:10px;background:#12301f;color:#bfe6cd;font-size:13.5px;font-weight:800;cursor:pointer">تثبيت البرنامج على الجهاز</button>
     <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px">
-      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-21 01:44</span>
+      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-21 01:48</span>
       <button id="lgHardRefresh" type="button" style="border:1px solid #3a4a55;background:#22303a;color:#c9d3d8;border-radius:9px;padding:7px 10px;font-size:12px;font-weight:800;cursor:pointer">تحديث النسخة</button>
     </div>
   </div>
@@ -4871,7 +4871,7 @@ walk(n.children); }); })(node.children || []);
   });
 
   (function(){
-    var BUILD = '2026-12-21 01:44';
+    var BUILD = '2026-12-21 01:48';
     async function hardRefresh(){
       try { var rs = await navigator.serviceWorker.getRegistrations(); for (var i=0;i<rs.length;i++) await rs[i].unregister(); } catch(e){}
       try { var ks = await caches.keys(); for (var j=0;j<ks.length;j++) await caches.delete(ks[j]); } catch(e){}
@@ -6375,8 +6375,19 @@ walk(n.children); }); })(node.children || []);
     m.style.cssText = 'position:fixed;inset:0;z-index:99997;background:rgba(20,28,33,.55);display:none;align-items:flex-start;justify-content:center;padding:12px;overflow:auto;box-sizing:border-box';
     m.innerHTML = '<div style="background:#fff;border-radius:14px;width:100%;max-width:calc(100vw - 16px);padding:16px;box-sizing:border-box;box-shadow:0 18px 50px rgba(0,0,0,.35">'
       + '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">'
-      + '<div style="font-size:18px;font-weight:800;color:#1b262c">فاتورة بيع جديدة</div>'
+      + '<div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap"><div style="font-size:18px;font-weight:800;color:#1b262c">فاتورة بيع جديدة</div>'
+      + '<label for="saleFromTrader" style="display:flex;align-items:center;gap:7px;font-size:13.5px;font-weight:800;color:#1b262c;cursor:pointer"><input id="saleFromTrader" type="checkbox" style="width:17px;height:17px" /> البيع من تجار</label></div>'
       + '<button id="saleClose" type="button" style="border:0;background:#f0f2f4;border-radius:8px;padding:8px 12px;font-weight:700;cursor:pointer">إغلاق</button></div>'
+      + '<div id="saleTraderBox" style="display:none;border:1px solid #e6e9ec;border-radius:10px;padding:10px;margin-bottom:10px">'
+      + '<label class="sale-pick-lbl" for="saleTraderName">اسم التاجر</label>'
+      + '<input id="saleTraderName" list="saleTraderList" autocomplete="off" placeholder="اكتب اسم التاجر…" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px;margin-bottom:8px" />'
+      + '<datalist id="saleTraderList"></datalist>'
+      + '<div style="display:grid;grid-template-columns:minmax(0,1fr);gap:8px">'
+      + '<input id="saleTrName" type="text" placeholder="اسم القطعة" style="padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px" />'
+      + '<input id="saleTrKarat" type="text" inputmode="numeric" dir="ltr" placeholder="العيار" style="padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px;text-align:center" />'
+      + '<input id="saleTrWeight" type="text" inputmode="decimal" dir="ltr" placeholder="الوزن (جرام)" style="padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px;text-align:center" />'
+      + '<button id="saleTrAdd" type="button" style="padding:11px;border:0;border-radius:9px;background:#229655;color:#fff;font-weight:800;cursor:pointer">إضافة</button>'
+      + '</div></div>'
       + '<div id="salePickCard">'
       + '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end">'
       + '<div style="flex:2 1 240px;min-width:200px"><label class="sale-pick-lbl" for="saleItemSearch">الصنف</label>'
@@ -6468,6 +6479,17 @@ walk(n.children); }); })(node.children || []);
     (function () { var __sp = document.getElementById('salePaid'); if (__sp) __sp.addEventListener('input', function () { var v = enDigits(__sp.value); if (v !== __sp.value) __sp.value = v; }); })();
     document.getElementById('salePaid').addEventListener('input', function () { salePaidAuto = false; saleDueUpdate(saleTotalCents()); });
     document.getElementById('saleExtraPays').addEventListener('input', function (ev) { if (ev.target && ev.target.getAttribute && ev.target.getAttribute('data-pm') === 'amount') { var v2 = enDigits(ev.target.value); if (v2 !== ev.target.value) ev.target.value = v2; } if (salePaidAuto) salePaidSync(saleTotalCents()); else saleDueUpdate(saleTotalCents()); });
+    var __trChk = document.getElementById('saleFromTrader');
+    if (__trChk) __trChk.onchange = function () {
+      sale.fromTrader = !!__trChk.checked;
+      var box = document.getElementById('saleTraderBox');
+      if (box) box.style.display = sale.fromTrader ? 'block' : 'none';
+      var pick = document.getElementById('salePickCard');
+      if (pick) pick.style.display = sale.fromTrader ? 'none' : '';
+      if (sale.fromTrader) saleTradersFill();
+    };
+    var __trAdd = document.getElementById('saleTrAdd');
+    if (__trAdd) __trAdd.onclick = saleTraderAdd;
     document.getElementById('saleAddPay').onclick = function () {
       var box = document.getElementById('saleExtraPays');
       box.insertAdjacentHTML('beforeend', salePayRowHtml());
@@ -6850,6 +6872,43 @@ walk(n.children); }); })(node.children || []);
     return { making: (bestM === null ? null : bestM / 100), min: (bestN === null ? null : bestN / 100) };
   }
 
+  /* ---------- البيع من تجار: الصنف بيتكتب يدوي والتاجر من القايمة ---------- */
+  var __saleTraders = [];
+  async function saleTradersFill() {
+    var dl = document.getElementById('saleTraderList');
+    if (!dl) return;
+    try {
+      var r = await SB.from('traders').select('id,name').eq('shop_id', APP.shopId).order('name').limit(500);
+      __saleTraders = (r && r.data) || [];
+    } catch (e) { __saleTraders = []; }
+    dl.innerHTML = __saleTraders.map(function (t) { return '<option value="' + String(t.name || '').replace(/"/g, '&quot;') + '"></option>'; }).join('');
+  }
+
+  function saleTraderAdd() {
+    var nmEl = document.getElementById('saleTraderName');
+    var tn = (nmEl ? nmEl.value : '').trim();
+    var tr = __saleTraders.filter(function (t) { return String(t.name || '').trim() === tn; })[0];
+    if (!tn) { saleMsg('اكتب اسم التاجر الأول.', false); return; }
+    if (!tr) { saleMsg('التاجر «' + tn + '» مش مسجل — اختار من قايمة التجار.', false); return; }
+    var nEl = document.getElementById('saleTrName'), kEl = document.getElementById('saleTrKarat'), wEl = document.getElementById('saleTrWeight');
+    var n2 = (nEl ? nEl.value : '').trim();
+    var k2 = parseInt(enDigits(String(kEl ? kEl.value : '')).replace(/[^0-9]/g, ''), 10);
+    var w2 = parseFloat(enDigits(String(wEl ? wEl.value : '')).replace(/,/g, ''));
+    if (!n2) { saleMsg('اكتب اسم القطعة.', false); return; }
+    if (!k2) { saleMsg('اكتب عيار صحيح.', false); return; }
+    if (!isFinite(w2) || w2 <= 0) { saleMsg('اكتب وزن صحيح بالجرام.', false); return; }
+    sale.items.push({
+      id: null, name: n2, karat: String(k2), metal: 'gold', weight: Math.round(w2 * 100) / 100,
+      price_per_g: 0, making_per_g: 0, making_value: 0, gold_value: 0, diamonds_value: 0, line_total: 0,
+      wage_per_g: 0, wage_value: 0, min_making_per_g: 0, making_below_min_approved: false,
+      traderLine: true, trader_id: tr.id, trader_name: tr.name
+    });
+    sale.traderId = tr.id; sale.traderName = tr.name;
+    if (nEl) nEl.value = ''; if (kEl) kEl.value = ''; if (wEl) wEl.value = '';
+    saleRender();
+    saleMsg('اتضاف سطر من التاجر: ' + n2 + ' — ' + k2 + ' — ' + w2 + ' جم', true);
+  }
+
   function saleAddById(id) {
     var it = sale.stock.filter(function (x) { return x.id === id; })[0];
     if (!it) { saleMsg('اختار صنف متاح.', false); return; }
@@ -6999,6 +7058,7 @@ walk(n.children); }); })(node.children || []);
     body.innerHTML = sale.items.map(function (x, i) {
       return '<tr>' + scr.map(function (k) {
         var v = invColCell(k, x);
+        if (x.traderLine && (k === 'price' || k === 'making' || k === 'gold')) return '<td class="num" dir="ltr">—</td>';
         if (k === 'price' && !(Number(x.price_per_g) > 0)) return '<td class="num"><input class="lineprice-input" data-lineprice="' + i + '" type="text" inputmode="decimal" step="0.01" min="0" dir="ltr" placeholder="السعر" /></td>';
         if (k === 'making') return '<td class="num"><input class="making-input" data-linemaking="' + i + '" type="text" inputmode="decimal" step="0.01" min="0" dir="ltr" value="' + money(x.making_value) + '" title="المصنعية — قابلة للتعديل قبل حفظ الفاتورة" /></td>';
         if (k === 'name') return '<td class="inv-name">' + v + '</td>';
@@ -7060,7 +7120,7 @@ walk(n.children); }); })(node.children || []);
     var missName = !name, missPhone = phone.length < 8;
     if (missName || missPhone) { saleNeedCustShow(missName, missPhone); return; }
     if (!sale.items.length) { saleMsg('الفاتورة فاضية.', false); return; }
-    var noPriceItems = sale.items.filter(function (x) { return !(Number(x.price_per_g) > 0) || !(Number(x.line_total) > 0); });
+    var noPriceItems = sale.items.filter(function (x) { return !x.traderLine && (!(Number(x.price_per_g) > 0) || !(Number(x.line_total) > 0)); });
     if (noPriceItems.length) {
       var nm = noPriceItems.map(function (x) { return x.name; }).slice(0, 3).join('، ');
       saleMsg('الفاتورة مش هتتحفظ: ' + noPriceItems.length + ' سطر من غير سعر (' + nm + '). اكتب سعر الجرام في خانة «سعر الجرام» على السطر نفسه.', false);
@@ -7069,6 +7129,7 @@ walk(n.children); }); })(node.children || []);
       return;
     }
     var belowMinBad = sale.items.filter(function (x) {
+      if (x.traderLine) return false;
       if (x.making_below_min_approved) return false;
       var gm = window.GoldMath;
       if (!gm || !gm.egpToCentsExact) return false;
@@ -7096,12 +7157,25 @@ walk(n.children); }); })(node.children || []);
     var printWin = openPrintWindow();
     var printDone = false;
     try {
-      var chkItems = await SB.from('inventory_items').select('id,status,shop_id').in('id', sale.items.map(function (x) { return x.id; }));
+      /* البيع من تجار: القطعة بتتسجل في المخزن «مباع» ومربوطة بالتاجر — مفيش أي مبلغ من ناحية البيع */
+      var traderItems = sale.items.filter(function (x) { return x.traderLine && !x.id; });
+      if (traderItems.length) {
+        var trRows = traderItems.map(function (x) {
+          return { shop_id: APP.shopId, name: x.name, karat: parseInt(x.karat, 10) || null, metal: x.metal || 'gold',
+            weight_g: x.weight, pieces: 1, making_per_g: 0, min_making_per_g: 0, status: 'sold',
+            entry_date: GoldMath.localToday(), note: 'بيع من تاجر — ' + (x.trader_name || '') + ' [trader:' + (x.trader_id || '') + ']' };
+        });
+        var tIns = await SB.from('inventory_items').insert(trRows).select('id');
+        if (tIns.error) { saleMsg('فشل تسجيل قطع التاجر: ' + tIns.error.message, false); return; }
+        traderItems.forEach(function (x, i) { if (tIns.data && tIns.data[i]) x.id = tIns.data[i].id; });
+      }
+      var stockLines = sale.items.filter(function (x) { return !x.traderLine; });
+      var chkItems = await SB.from('inventory_items').select('id,status,shop_id').in('id', stockLines.map(function (x) { return x.id; }));
       /* عزل المحلات: العدد لازم يطابق بنود الفاتورة بالظبط، وكل قطعة متاحة وتابعة للمحل الحالي —
          أي نقص معناه قطعة اتباعت/اتحذفت أو من محل تاني، والحفظ بيقف قبل ما يكتب أي حاجة. */
       var chkRows = (chkItems && chkItems.data) || [];
       var badItems = chkRows.filter(function (x) { return x.status !== 'available' || (x.shop_id && APP.shopId && x.shop_id !== APP.shopId); });
-      if (chkItems.error || chkRows.length !== sale.items.length || badItems.length) { saleMsg('في قطعة اتباعت أو اتحجزت من جهاز تاني — افتح شاشة البيع من جديد قبل الحفظ.', false); return; }
+      if (chkItems.error || chkRows.length !== stockLines.length || badItems.length) { saleMsg('في قطعة اتباعت أو اتحجزت من جهاز تاني — افتح شاشة البيع من جديد قبل الحفظ.', false); return; }
       var cust = await SB.from('customers').select('id,name,phone').eq('phone', phone).eq('shop_id', APP.shopId).maybeSingle();
       var customerId = cust.data ? cust.data.id : null;
       if (!customerId) {
@@ -7127,6 +7201,7 @@ walk(n.children); }); })(node.children || []);
       var li = await SB.from('invoice_lines').insert(lines);
       if (li.error) { saleMsg('فشل حفظ بنود الفاتورة: ' + li.error.message, false); return; }
       for (var i = 0; i < sale.items.length; i++) {
+        if (sale.items[i].traderLine) continue;
         await SB.from('inventory_items').update({ status: 'sold' }).eq('id', sale.items[i].id).eq('status', 'available');
       }
       /* تأكيد ظهور البيع: كل قطعة لازم تبقى «مباع» فعلًا —
@@ -7191,7 +7266,7 @@ walk(n.children); }); })(node.children || []);
           }
           postLines.push(jl(acct('ar'), 0, paid, null, null, 'تحصيل مع الفاتورة'));
         }
-        var pj = await postJE(GoldMath.localToday(), 'sale', inv.data.id, 'فاتورة ' + inv.data.number + ' — ' + name, postLines);
+        var pj = (__totC > 0) ? await postJE(GoldMath.localToday(), 'sale', inv.data.id, 'فاتورة ' + inv.data.number + ' — ' + name, postLines) : { ok: true, skipped: true };
         if (!pj.ok) {
           try {
             await SB.from('payments').delete().eq('invoice_id', inv.data.id);
@@ -12893,12 +12968,13 @@ walk(n.children); }); })(node.children || []);
     m.style.cssText = 'position:fixed;inset:0;z-index:99996;background:rgba(20,28,33,.55);display:none;align-items:flex-start;justify-content:center;padding:12px;overflow:auto;box-sizing:border-box';
     m.innerHTML = '<div style="background:#fff;border-radius:14px;width:100%;max-width:840px;padding:16px;box-sizing:border-box;box-shadow:0 18px 50px rgba(0,0,0,.35">'
       + '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">'
-      + '<div style="font-size:18px;font-weight:800;color:#1b262c">التجار والمسواقجي</div>'
+      + '<div style="font-size:18px;font-weight:800;color:#1b262c">التجار</div>'
       + '<button id="trdClose" type="button" style="border:0;background:#f0f2f4;border-radius:8px;padding:8px 12px;font-weight:700;cursor:pointer">إغلاق</button></div>'
       + '<div id="trdMsg" style="display:none;border-radius:9px;padding:9px 11px;font-size:13px;margin-bottom:10px"></div>'
       + '<div class="tbl-scroll" style="border:1px solid #e6e9ec;border-radius:10px"><table style="min-width:600px;width:100%;border-collapse:collapse;font-size:13px">'
       + '<thead><tr style="background:#fafafb;color:#5a666d"><th style="padding:8px;text-align:right">الاسم</th><th>الكود</th><th>النوع</th><th>ذهب (جم)</th><th>كسر (جم)</th><th>نقدية</th><th></th></tr></thead>'
       + '<tbody id="trdBody"></tbody></table></div>'
+      + '<div id="trdItemsBox"></div>'
       + '<div style="border-top:1px solid #e6e9ec;margin:14px 0"></div>'
       + '<div style="font-weight:800;color:#2c3f4e;margin-bottom:6px">حساب جديد</div>'
       + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px" id="trdNewGrid">'
@@ -12940,6 +13016,27 @@ walk(n.children); }); })(node.children || []);
     el.style.border = '1px solid ' + (ok ? '#bfe6ce' : '#f5c2cd');
   }
 
+  /* قطع اتقالعت من التاجر (بيع من تجار): اسم القطعة، تاريخ البيع، الوزن، العيار — من غير أي مبالغ */
+  async function trdItemsShow(traderId) {
+    var box = document.getElementById('trdItemsBox');
+    if (!box) return;
+    if (!traderId) { box.innerHTML = ''; return; }
+    box.innerHTML = '<div style="padding:10px;text-align:center;color:#6b7780">جارٍ التحميل…</div>';
+    var r = await SB.from('inventory_items').select('id,name,karat,weight_g,entry_date,note').eq('shop_id', APP.shopId).ilike('note', '%[trader:' + traderId + ']%').order('entry_date', { ascending: false }).limit(200);
+    if (r.error) { box.innerHTML = '<div style="padding:10px;color:#c82346">' + r.error.message + '</div>'; return; }
+    var rows = r.data || [];
+    box.innerHTML = '<div style="font-weight:800;color:#2c3f4e;margin:10px 0 6px">قطع اتقالعت من التاجر (' + rows.length + ')</div>'
+      + '<div class="tbl-scroll" style="border:1px solid #e6e9ec;border-radius:10px"><table style="min-width:460px;width:100%;border-collapse:collapse;font-size:13px">'
+      + '<thead><tr style="background:#fafafb;color:#5a666d"><th style="padding:8px;text-align:right">الصنف</th><th>العيار</th><th>الوزن</th><th>تاريخ البيع</th></tr></thead><tbody>'
+      + (rows.map(function (x) {
+          return '<tr style="border-top:1px solid #eef0f2"><td style="padding:7px;text-align:right;font-weight:700">' + (x.name || '—') + '</td>'
+            + '<td style="text-align:center" dir="ltr">' + (x.karat || '—') + '</td>'
+            + '<td style="text-align:center" dir="ltr">' + money(x.weight_g) + '</td>'
+            + '<td style="text-align:center" dir="ltr">' + (x.entry_date || '—') + '</td></tr>';
+        }).join('') || '<tr><td colspan="4" style="padding:12px;text-align:center;color:#6b7780">مفيش قطع اتقالعت من التاجر ده</td></tr>')
+      + '</tbody></table></div>';
+  }
+
   async function trdOpen() {
     openPage(trdModal());
     trdLoad();
@@ -12962,7 +13059,7 @@ walk(n.children); }); })(node.children || []);
         + '<td style="text-align:center"><button data-tr="' + x.id + '" type="button" style="border:1px solid #dfe3e6;background:#fff;border-radius:7px;padding:5px 9px;font-size:12px;font-weight:700;cursor:pointer">الحساب</button></td></tr>';
     }).join('') || '<tr><td colspan="6" style="padding:14px;text-align:center;color:#6b7780">مفيش حسابات</td></tr>';
     Array.prototype.forEach.call(body.querySelectorAll('[data-tr]'), function (b) {
-      b.onclick = function () { trdSelect(b.getAttribute('data-tr')); };
+      b.onclick = function () { trdSelect(b.getAttribute('data-tr')); try { trdItemsShow(b.getAttribute('data-tr')); } catch (eTI) {} };
     });
   }
 
