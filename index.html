@@ -4209,7 +4209,7 @@ walk(n.children); }); })(node.children || []);
     <button id="installBtn" type="button" onclick="if(window.gsInstall){window.gsInstall();}return false;"
       style="display:none;width:100%;margin-top:10px;padding:11px;border:1px solid #2a5a3c;border-radius:10px;background:#12301f;color:#bfe6cd;font-size:13.5px;font-weight:800;cursor:pointer">تثبيت البرنامج على الجهاز</button>
     <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px">
-      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-21 00:58</span>
+      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-21 01:12</span>
       <button id="lgHardRefresh" type="button" style="border:1px solid #3a4a55;background:#22303a;color:#c9d3d8;border-radius:9px;padding:7px 10px;font-size:12px;font-weight:800;cursor:pointer">تحديث النسخة</button>
     </div>
   </div>
@@ -4689,6 +4689,8 @@ walk(n.children); }); })(node.children || []);
     #saleModal input,#saleModal select{max-width:100%;box-sizing:border-box}
   }
   #saleModal>div,#custModal>div,#adminModal>div{min-width:0;max-width:100%;overflow:hidden}
+  /* نافذة البيع بتسكرول في #saleModal نفسه، فلو الجريد اتقفل بـoverflow الزرار الملزوق بيتقفل معاه */
+  #saleModal>div{overflow:visible}
   /* وضع ليلي */
   body.dark{background:linear-gradient(180deg,#245f82,#143a52);color:#eaf4fa}
   body.dark .main,body.dark .content{background:transparent}
@@ -4861,7 +4863,7 @@ walk(n.children); }); })(node.children || []);
   });
 
   (function(){
-    var BUILD = '2026-12-21 00:58';
+    var BUILD = '2026-12-21 01:12';
     async function hardRefresh(){
       try { var rs = await navigator.serviceWorker.getRegistrations(); for (var i=0;i<rs.length;i++) await rs[i].unregister(); } catch(e){}
       try { var ks = await caches.keys(); for (var j=0;j<ks.length;j++) await caches.delete(ks[j]); } catch(e){}
@@ -7227,6 +7229,26 @@ walk(n.children); }); })(node.children || []);
     var on = (!v || !v.length) ? rest : rest.filter(function (k) { return v.indexOf(k) > -1; });
     return INV_COLS.map(function (c) { return c[0]; }).filter(function (k) { return fixed.indexOf(k) > -1 || on.indexOf(k) > -1; });
   }
+  /* كل التواريخ اللي بتتعرض بتوقيت مصر (Africa/Cairo) مهما كان توقيت الجهاز — القيم المخزنة UTC زي ما هي */
+  function mzDate(ts) {
+    if (!ts) return '';
+    var d = (ts instanceof Date) ? ts : new Date(ts);
+    if (isNaN(d.getTime())) return String(ts).slice(0, 10);
+    try {
+      var parts = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(d);
+      var g = {}; parts.forEach(function (x) { g[x.type] = x.value; });
+      if (g.year && g.month && g.day) return g.year + '-' + g.month + '-' + g.day;
+    } catch (e) {}
+    return d.toISOString().slice(0, 10);
+  }
+  function mzDateTime(ts) {
+    if (!ts) return '';
+    var d = (ts instanceof Date) ? ts : new Date(ts);
+    if (isNaN(d.getTime())) return String(ts);
+    try { return d.toLocaleString('ar-EG-u-nu-latn', { timeZone: 'Africa/Cairo' }); } catch (e) { return d.toISOString().slice(0, 16).replace('T', ' '); }
+  }
+  window.mzDate = mzDate; window.mzDateTime = mzDateTime;
+
   function invColCell(key, x) {
     var c = INV_COLS.filter(function (z) { return z[0] === key; })[0];
     return c ? c[2](x) : '';
@@ -7288,7 +7310,7 @@ walk(n.children); }); })(node.children || []);
         + '@media print{.no-print{display:none!important}}',
       body: '<div class="no-print" style="text-align:center;margin-bottom:16px"><button onclick="window.print()" style="padding:12px 30px;border:0;border-radius:10px;background:#2c3f4e;color:#fff;font-size:16px;font-weight:800;cursor:pointer;font-family:inherit">طباعة الفاتورة</button></div>'
         + '<h2 style="margin:0 0 4px">' + shop + '</h2>'
-        + '<div style="color:#555;margin-bottom:12px;font-size:14px">فاتورة ' + number + ' — ' + new Date().toLocaleString('ar-EG-u-nu-latn') + '</div>'
+        + '<div style="color:#555;margin-bottom:12px;font-size:14px">فاتورة ' + number + ' — ' + mzDateTime(new Date()) + '</div>'
         + '<div style="margin-bottom:10px;font-size:15px">العميل: <b>' + customer + '</b> — تليفون: <b dir="ltr">' + phone + '</b></div>'
         + '<table><colgroup>' + cols + '</colgroup><thead><tr>' + prHeads + '</tr></thead><tbody>' + rows + '</tbody></table>'
         + '<div class="grand">الإجمالي: <b dir="ltr">' + money(total) + '</b> ج.م</div>'
@@ -8332,7 +8354,7 @@ walk(n.children); }); })(node.children || []);
       + '<div style="border:1px solid #e6e9ec;border-radius:10px;padding:12px;margin-bottom:10px">'
       + '<div style="display:flex;justify-content:space-between;font-size:13px;font-weight:800;color:#1b262c;margin-bottom:4px"><span dir="ltr">' + inv.number + '</span><span dir="ltr">' + (inv.invoice_date || '') + '</span></div>'
       + '<div style="font-size:13px;color:#2c3f4e">العميل: <b>' + (cust.name || '—') + '</b>' + (cust.phone ? ' — <span dir="ltr">' + cust.phone + '</span>' : '') + '</div>'
-      + (canceled ? '<div style="margin-top:6px;font-size:12.5px;color:#c82346;font-weight:800">الفاتورة ملغاة' + (je.canceled_at ? ' — ' + String(je.canceled_at).slice(0, 10) : '') + ' — القيد الأصلي موجود وقيد العكس بجانبه.</div>' : '')
+      + (canceled ? '<div style="margin-top:6px;font-size:12.5px;color:#c82346;font-weight:800">الفاتورة ملغاة' + (je.canceled_at ? ' — ' + mzDate(je.canceled_at) : '') + ' — القيد الأصلي موجود وقيد العكس بجانبه.</div>' : '')
       + '</div>'
       + '<div style="border:1px solid #e6e9ec;border-radius:10px;overflow-x:auto"><table style="width:100%;min-width:620px;border-collapse:collapse;font-size:12.5px">'
       + '<thead><tr>' + ['الصنف', 'العيار', 'الوزن', 'سعر الجرام', 'المصنعية', 'الإجمالي'].map(function (h) {
@@ -10094,7 +10116,7 @@ walk(n.children); }); })(node.children || []);
     });
     crmCache.pay.forEach(function (x) {
       var a = Number(x.amount || 0);
-      rows.push({ at: String(x.paid_at || '').slice(0, 10), label: (a < 0 ? 'رد مبلغ' : 'تحصيل') + (x.note ? ' — ' + x.note : ''), debit: a < 0 ? -a : 0, credit: a > 0 ? a : 0 });
+      rows.push({ at: mzDate(x.paid_at), label: (a < 0 ? 'رد مبلغ' : 'تحصيل') + (x.note ? ' — ' + x.note : ''), debit: a < 0 ? -a : 0, credit: a > 0 ? a : 0 });
     });
     rows.sort(function (a, b) { return String(a.at).localeCompare(String(b.at)); });
     var run = 0;
@@ -10179,7 +10201,7 @@ walk(n.children); }); })(node.children || []);
     var methodLbl = { cash: 'نقدي', wallet: 'محفظة إلكترونية', transfer: 'تحويل بنكي' };
     var prows = pays.map(function (x) {
       return '<tr style="border-top:1px solid #eef0f2">'
-        + '<td style="padding:6px 5px;text-align:center" dir="ltr">' + String(x.paid_at || '').slice(0, 10) + '</td>'
+        + '<td style="padding:6px 5px;text-align:center" dir="ltr">' + mzDate(x.paid_at) + '</td>'
         + '<td style="padding:6px 5px;text-align:center">' + (methodLbl[x.method] || x.method || '—') + '</td>'
         + '<td style="padding:6px 5px;text-align:center">' + (tmap[x.treasury_id] || '—') + '</td>'
         + '<td style="padding:6px 5px;text-align:center;font-weight:800" dir="ltr">' + money(x.amount) + '</td></tr>';
@@ -11475,7 +11497,7 @@ walk(n.children); }); })(node.children || []);
       var ls = byEntry[e.id] || [];
       return '<div style="border:1px solid #e6e9ec;border-radius:10px;padding:8px;margin-bottom:8px">'
         + '<div style="display:flex;justify-content:space-between;align-items:center;font-size:12.5px;font-weight:800;color:#1b262c"><span>#' + e.entry_no + ' — ' + (labels[e.ref_type] || e.ref_type) + ((e.reverses || e.reversal_of) ? ' (عكس قيد)' : '')
-        + (e.status === 'canceled' ? ' <span style="font-size:11px;color:#c82346">— ملغي' + (e.canceled_at ? ' ' + String(e.canceled_at).slice(0, 10) : '') + '</span>' : '') + '</span>'
+        + (e.status === 'canceled' ? ' <span style="font-size:11px;color:#c82346">— ملغي' + (e.canceled_at ? ' ' + mzDate(e.canceled_at) : '') + '</span>' : '') + '</span>'
         + '<span style="display:flex;gap:8px;align-items:center"><span dir="ltr">' + e.entry_date + '</span>'
         + ((e.status !== 'canceled' && !(e.reversal_of) && APP.profile && APP.profile.role === 'shop_owner') ? '<button type="button" data-cancel="' + e.id + '" style="border:1px solid #f5c2cd;background:#fdecef;color:#c82346;border-radius:7px;padding:3px 7px;font-size:11px;font-weight:800;cursor:pointer">إلغاء</button>' : '')
         + '</span></div>'
@@ -11592,7 +11614,7 @@ walk(n.children); }); })(node.children || []);
 
   async function osShowClosed() {
     var st = document.getElementById('osState');
-    st.innerHTML = '<span style="background:#e9f7ef;color:#1e7d4a;border:1px solid #bfe6ce;border-radius:8px;padding:5px 9px;font-weight:800">مقفول</span> <span style="color:#6b7780">— اتقفل بتاريخ ' + String(openCache.row.closed_at || '').slice(0, 10) + '، مينفعش يتعدل غير بباسورد مالك المحل.</span>';
+    st.innerHTML = '<span style="background:#e9f7ef;color:#1e7d4a;border:1px solid #bfe6ce;border-radius:8px;padding:5px 9px;font-weight:800">مقفول</span> <span style="color:#6b7780">— اتقفل بتاريخ ' + mzDate(openCache.row.closed_at) + '، مينفعش يتعدل غير بباسورد مالك المحل.</span>';
     var lr = await SB.from('opening_stock_lines').select('kind,label,karat,weight_g,pieces,cash,gold_g,scrap_g,note').eq('opening_id', openCache.row.id).limit(2000);
     if (lr.error) { document.getElementById('osBody').textContent = lr.error.message; return; }
     var lines = lr.data || [];
@@ -12750,7 +12772,7 @@ walk(n.children); }); })(node.children || []);
       return;
     }
     var buy = Number(r.data[0].buy_price) || 0;
-    var at = String(r.data[0].created_at).slice(0, 10);
+    var at = (window.mzDate ? window.mzDate(r.data[0].created_at) : String(r.data[0].created_at).slice(0,10));
     var gold = Number(t.gold_g || 0), scrap = Number(t.scrap_g || 0);
     var goldVal = Math.round(gold * buy * 100) / 100;
     var scrapVal = Math.round(scrap * buy * 100) / 100;
