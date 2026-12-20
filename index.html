@@ -4194,7 +4194,7 @@ walk(n.children); }); })(node.children || []);
     <button id="installBtn" type="button" onclick="if(window.gsInstall){window.gsInstall();}return false;"
       style="display:none;width:100%;margin-top:10px;padding:11px;border:1px solid #2a5a3c;border-radius:10px;background:#12301f;color:#bfe6cd;font-size:13.5px;font-weight:800;cursor:pointer">تثبيت البرنامج على الجهاز</button>
     <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px">
-      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-20 23:22</span>
+      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-20 23:32</span>
       <button id="lgHardRefresh" type="button" style="border:1px solid #3a4a55;background:#22303a;color:#c9d3d8;border-radius:9px;padding:7px 10px;font-size:12px;font-weight:800;cursor:pointer">تحديث النسخة</button>
     </div>
   </div>
@@ -4835,7 +4835,7 @@ walk(n.children); }); })(node.children || []);
   });
 
   (function(){
-    var BUILD = '2026-12-20 23:22';
+    var BUILD = '2026-12-20 23:32';
     async function hardRefresh(){
       try { var rs = await navigator.serviceWorker.getRegistrations(); for (var i=0;i<rs.length;i++) await rs[i].unregister(); } catch(e){}
       try { var ks = await caches.keys(); for (var j=0;j<ks.length;j++) await caches.delete(ks[j]); } catch(e){}
@@ -5414,11 +5414,22 @@ walk(n.children); }); })(node.children || []);
   async function pingCloud() {
     if (navigator.onLine === false) { __connOk = false; paintConn(false); return; }
     try {
+      var tok = null, uid = null;
+      try { var gs = await sb.auth.getSession(); if (gs && gs.data && gs.data.session) { tok = gs.data.session.access_token; uid = gs.data.session.user ? gs.data.session.user.id : null; } } catch (eS) {}
+      if (!tok) { __connOk = null; paintConn(null); return; }
+      var url = null;
+      if (window.APP && APP.shopId) url = SB_URL + '/rest/v1/shops?select=id&id=eq.' + APP.shopId;
+      else if (uid) url = SB_URL + '/rest/v1/profiles?select=id&id=eq.' + uid;
+      if (!url) { __connOk = null; paintConn(null); return; }
       var ctrl = new AbortController();
       var t = setTimeout(function(){ try{ctrl.abort();}catch(e){} }, 6000);
-      var r = await fetch(SB_URL + '/rest/v1/profiles?select=id&limit=1', { method: 'GET', cache: 'no-store', headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY }, signal: ctrl.signal });
+      var r = await fetch(url, { method: 'GET', cache: 'no-store', headers: { apikey: SB_KEY, Authorization: 'Bearer ' + tok }, signal: ctrl.signal });
       clearTimeout(t);
-      __connOk = (r.status >= 200 && r.status < 400);
+      var rows = null;
+      try { rows = await r.json(); } catch (eJ) {}
+      /* أخضر = جلسة المستخدم وصلت لصف محله/حسابه فعلًا — مش مجرد رد السيرفر بمفتاح عام.
+         من غير جلسة النقطة رمادي (بيتحقق/مش مسجل) ومش أخضر كاذب. */
+      __connOk = (r.status >= 200 && r.status < 400 && Array.isArray(rows) && rows.length > 0);
     } catch (e) { __connOk = false; }
     paintConn(__connOk);
   }
@@ -5443,7 +5454,7 @@ walk(n.children); }); })(node.children || []);
     }).join('');
     bar.innerHTML = '<button id="ownerBtnTop" type="button" style="flex:0 0 auto;padding:9px 14px;border-radius:9px;border:1px solid #b8860b;background:#000;color:#e0b64a;font-size:13.5px;font-weight:800;cursor:pointer;display:none;white-space:nowrap">لوحة المالك</button>'
       + '<div id="groupsBox" style="flex:1;display:flex;gap:8px;justify-content:center;flex-wrap:nowrap;min-width:0">' + groupsHtml + '</div>'
-      + '<span id="connDot" title="متصل بقاعدة البيانات" style="flex:0 0 auto;width:10px;height:10px;border-radius:50%;background:#22c55e;margin-inline-end:6px"></span>'
+      + '<span id="connDot" title="بيتحقق من الاتصال…" style="flex:0 0 auto;width:10px;height:10px;border-radius:50%;background:#9aa5ac;margin-inline-end:6px"></span>'
       + '<button id="logoutTop" type="button" style="flex:0 0 auto;padding:9px 12px;border-radius:9px;border:1px solid #5a2020;background:#2a1414;color:#f0b0b0;font-size:12.5px;font-weight:800;cursor:pointer;white-space:nowrap">خروج</button>';
     topbar.parentNode.insertBefore(bar, topbar.nextSibling);
 
@@ -12742,18 +12753,40 @@ input[type=number]{-moz-appearance:textfield}
       try { window.dispatchEvent(new Event('itemTreeChanged')); } catch(e){}
       if (window.refreshItemTreeOptions) window.refreshItemTreeOptions();
     }
+    /* بذرة السحابة: لو السحابة عمرها ما اتبذرتش (العمود null) وفيه شجرة/قواعد محفوظة
+       على الجهاز ده من قبل مزامنة الشجرة، بنرفعها للمحل دلوقتي — من غير البذرة دي
+       الشجرة القديمة بتفضل محلية على جهاز واحد ومش بتظهر على باقي الأجهزة. */
+    var lTree = Array.isArray(s.itemTree) ? s.itemTree : [];
+    var lRules = Array.isArray(s.makingRules) ? s.makingRules : [];
+    if ((r.data.item_tree === null && lTree.length) || (r.data.making_rules === null && lRules.length)) {
+      if (window.pushShopItemTree) window.pushShopItemTree();
+      return 'seeded';
+    }
     return changed;
   };
   window.pushShopItemTree = function(){
     if (!window.SB || !window.APP || !APP.shopId) return;
     var s = getS();
-    SB.from('shops').update({ item_tree: Array.isArray(s.itemTree) ? s.itemTree : [], making_rules: Array.isArray(s.makingRules) ? s.makingRules : [] }).eq('id', APP.shopId).then(function(r){
+    var sentTree = Array.isArray(s.itemTree) ? s.itemTree : [];
+    var sentRules = Array.isArray(s.makingRules) ? s.makingRules : [];
+    SB.from('shops').update({ item_tree: sentTree, making_rules: sentRules }).eq('id', APP.shopId).select('id,item_tree,making_rules').maybeSingle().then(function(r){
       if (r && r.error) {
         var msg = String(r.error.message || '');
         var code = String(r.error.code || '');
         /* العمود لسه مش موجود في قاعدة البيانات: بنسكت ونكمل بالنسخة المحلية */
         if (code === '42703' || code === 'PGRST204' || msg.indexOf('does not exist') > -1 || msg.indexOf('schema cache') > -1) return;
         if (window.toast) window.toast('التصنيفات اتحفظت على الجهاز بس مش على المحل: ' + msg);
+        return;
+      }
+      /* نجاح بلا صف راجع = التحديث ما مسّش صف المحل أصلًا (0 rows) — ده فشل لازم يظهر، مش نجاح كاذب */
+      if (!r || !r.data) {
+        if (window.toast) window.toast('التصنيفات اتحفظت على الجهاز بس مش على المحل: السيرفر مرجّعش صف المحل.');
+        return;
+      }
+      var backTree = Array.isArray(r.data.item_tree) ? r.data.item_tree.length : 0;
+      var backRules = Array.isArray(r.data.making_rules) ? r.data.making_rules.length : 0;
+      if (backTree !== sentTree.length || backRules !== sentRules.length) {
+        if (window.toast) window.toast('التصنيفات اتحفظت على الجهاز بس مش على المحل: السيرفر حفظ عدد مختلف عما اتبعت.');
       }
     });
   };
