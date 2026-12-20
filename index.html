@@ -471,9 +471,9 @@
           <button type="button" class="grp-head" aria-expanded="true" data-grp-toggle><span class="dot"></span><span class="grp-t">بيانات الصنف</span><span class="grp-x">الاسم من الشجرة</span><span class="chev">▾</span></button>
           <div class="grp-body">
           <div class="fields">
-            <div id="treeEmptyNote" style="display:none;grid-column:1 / -1;border:1px solid #f0c987;background:#fff8ec;border-radius:10px;padding:10px 12px;font-size:12.5px;font-weight:700;color:#7a5a08;line-height:1.8">
-              شجرة الأصناف مش متاحة على الجهاز ده، واسم الصنف بيتكوّن من الشجرة. افتح «الإعدادات ← شجرة الأصناف» وحدّد التصنيفات، وكل الأجهزة هتشوفها بعد كده.
-              <button type="button" id="treeEmptyGo" style="margin-inline-start:8px;padding:6px 10px;border:1px solid #d8b25a;background:#fff;color:#7a5a08;border-radius:8px;font-weight:800;cursor:pointer">افتح شجرة الأصناف</button>
+            <div id="treeEmptyNote" title="اسم الصنف بيتكوّن من الشجرة. افتح «الإعدادات ← شجرة الأصناف» وحدّد التصنيفات، وكل الأجهزة هتشوفها بعد كده." style="display:none;grid-column:1 / -1;align-items:center;gap:8px;border:1px solid #ecd6a8;background:#fffaf0;border-radius:9px;padding:6px 10px;font-size:12px;font-weight:800;color:#7a5a08">
+              <span style="flex:1 1 auto;min-width:0;font-size:11.5px;line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">شجرة الأصناف مش متاحة</span>
+              <button type="button" id="treeEmptyGo" style="flex:0 0 auto;padding:5px 9px;border:1px solid #d8b25a;background:#fff;color:#7a5a08;border-radius:7px;font-size:11.5px;font-weight:800;cursor:pointer;white-space:nowrap">افتح الشجرة</button>
             </div>
             <button type="button" class="tree-mob-btn" id="treeMobBtn" aria-expanded="true" aria-controls="treeMobRow" aria-label="اختيارات التصنيف" title="اختيارات التصنيف"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg></button>
             <div class="tree-mob" id="treeMob">
@@ -3266,7 +3266,7 @@ walk(n.children); }); })(node.children || []);
     if (typeField) typeField.style.display = 'none';
     if (nameField) nameField.style.display = 'none';
     var emptyNote = document.getElementById('treeEmptyNote');
-    if (emptyNote) emptyNote.style.display = treeOn ? 'none' : 'block';
+    if (emptyNote) emptyNote.style.display = treeOn ? 'none' : 'flex';
     if (nameLbl) nameLbl.textContent = 'اسم الصنف';
     if (els.name) els.name.placeholder = 'مثال: خاتم ذهب عيار 21 بحجر عقيق';
     if (treeOn && els.name) els.name.value = '';
@@ -4191,8 +4191,10 @@ walk(n.children); }); })(node.children || []);
 
     <div id="lgErr" style="display:none;background:#fdecef;color:#c82346;border:1px solid #f5c2cd;border-radius:10px;padding:9px 11px;font-size:13px;margin-bottom:12px;line-height:1.5"></div>
     <button id="lgBtn" type="button" style="width:100%;padding:14px;border:1px solid #d4a63a;border-radius:11px;background:linear-gradient(#e0b64a,#b8860b);color:#12181c;font-size:17px;font-weight:900;cursor:pointer;box-shadow:0 3px 0 #7a5a08, inset 0 1px 0 rgba(255,255,255,.5);transition:transform .06s ease, box-shadow .06s ease">دخول</button>
+    <button id="installBtn" type="button" onclick="if(window.gsInstall){window.gsInstall();}return false;"
+      style="display:none;width:100%;margin-top:10px;padding:11px;border:1px solid #2a5a3c;border-radius:10px;background:#12301f;color:#bfe6cd;font-size:13.5px;font-weight:800;cursor:pointer">تثبيت البرنامج على الجهاز</button>
     <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px">
-      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-20 21:50</span>
+      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-20 21:25</span>
       <button id="lgHardRefresh" type="button" style="border:1px solid #3a4a55;background:#22303a;color:#c9d3d8;border-radius:9px;padding:7px 10px;font-size:12px;font-weight:800;cursor:pointer">تحديث النسخة</button>
     </div>
   </div>
@@ -4207,19 +4209,30 @@ walk(n.children); }); })(node.children || []);
   #groupSub{border-radius:0;position:sticky;top:0;z-index:1100}
   /* أزرار التنقل على الموبايل: بتلف على سطور ومفيش تراكب ولا خروج عن الشاشة */
   @media (max-width:700px){
-    #groupBar{flex-wrap:wrap!important;row-gap:4px!important;padding:6px!important;height:auto!important;overflow:visible!important;align-items:center!important}
-    #groupBar > div{flex:1 1 100%!important;flex-wrap:wrap!important;justify-content:flex-start!important;gap:4px!important;order:1;min-width:0!important}
-    #groupBar > div button{flex:0 1 auto!important;min-width:max-content!important;padding:6px 7px!important;font-size:11.5px!important;min-height:32px!important}
-    #groupBar #ownerBtnTop{order:0;padding:7px 10px!important;font-size:12px!important}
-    #groupBar #connDot{order:2;margin-inline-end:0!important}
-    #groupBar #priceStrip{order:3;flex:1 1 100%!important;max-width:100%!important}
-    #groupBar #logoutTop{order:4;padding:7px 10px!important;font-size:12px!important;min-height:34px!important}
+    /* سطرين بس: سطر التابات، وسطر تحته فيه الأسعار و«اعتماد السعر» و«خروج» و«رجوع» على الشمال */
+    #groupBar{flex-wrap:wrap!important;row-gap:6px!important;column-gap:5px!important;padding:6px!important;height:auto!important;overflow:visible!important;align-items:center!important}
+    #groupBar #ownerBtnTop{order:1;padding:6px 8px!important;font-size:11px!important;min-height:30px!important;flex:0 0 auto!important}
+    #groupBar #groupsBox{order:2;flex:1 1 auto!important;flex-wrap:nowrap!important;justify-content:flex-start!important;gap:4px!important;min-width:0!important;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+    #groupBar #groupsBox::-webkit-scrollbar{display:none}
+    #groupBar #groupsBox button{flex:0 0 auto!important;padding:6px 7px!important;font-size:11.5px!important;min-height:30px!important;white-space:nowrap!important}
+    #groupBar #connDot{order:3;margin:0!important;flex:0 0 auto!important}
+    #groupBar::after{content:'';flex:0 0 100%;height:0;order:4}
+    #groupBar #priceStrip{order:5;flex:0 0 auto!important;max-width:max-content!important;height:34px}
+    #groupBar #priceStrip b{font-size:13.5px!important}
+    #groupBar #priceStrip span{font-size:9.5px!important}
+    #groupBar #priceStrip #priceAdoptBtn{font-size:11px!important;padding:0 9px!important}
+    #groupBar #logoutTop{order:6;padding:6px 10px!important;font-size:12px!important;min-height:34px!important}
+    #groupBar [data-topback]{order:7;position:static!important;margin:0!important;margin-inline-start:auto!important;padding:6px 11px!important;font-size:12px!important;min-height:34px!important}
     #groupSub{flex-wrap:wrap!important;row-gap:4px!important}
     #groupSub button{padding:6px 9px!important;font-size:12px!important;min-height:32px!important}
     #groupSub #pageBack{margin-inline-start:auto!important}
     #saleCameraBtn{display:inline-flex!important}
-    #groupBar [data-topback]{position:absolute!important;left:6px!important;top:6px!important;margin:0!important;z-index:3}
-    #groupBar > div{padding-left:54px!important}
+  }
+  @media (max-width:395px){
+    #groupBar #ownerBtnTop{padding:5px 6px!important;font-size:10px!important}
+    #groupBar #groupsBox button{padding:5px 6px!important;font-size:11px!important;min-height:28px!important}
+    #groupBar #groupsBox{min-width:150px!important}
+    #groupBar{gap:4px!important}
   }
   /* سفاري على الآيفون بيعمل زوم لوحده لأي خانة خطها أصغر من 16px وده بيلخبط الشاشة */
   @media (max-width:700px){
@@ -4774,7 +4787,7 @@ walk(n.children); }); })(node.children || []);
   });
 
   (function(){
-    var BUILD = '2026-12-20 21:50';
+    var BUILD = '2026-12-20 21:25';
     async function hardRefresh(){
       try { var rs = await navigator.serviceWorker.getRegistrations(); for (var i=0;i<rs.length;i++) await rs[i].unregister(); } catch(e){}
       try { var ks = await caches.keys(); for (var j=0;j<ks.length;j++) await caches.delete(ks[j]); } catch(e){}
@@ -5381,9 +5394,8 @@ walk(n.children); }); })(node.children || []);
       return '<button type="button" data-group="' + g.key + '" style="flex:0 0 auto;padding:9px 14px;border-radius:9px;border:1px solid #2a3a44;background:#1b262c;color:#dbe4e8;font-size:13.5px;font-weight:800;cursor:pointer;white-space:nowrap">' + g.label + '</button>';
     }).join('');
     bar.innerHTML = '<button id="ownerBtnTop" type="button" style="flex:0 0 auto;padding:9px 14px;border-radius:9px;border:1px solid #b8860b;background:#000;color:#e0b64a;font-size:13.5px;font-weight:800;cursor:pointer;display:none;white-space:nowrap">لوحة المالك</button>'
-      + '<div style="flex:1;display:flex;gap:8px;justify-content:center;flex-wrap:nowrap;min-width:0">' + groupsHtml + '</div>'
+      + '<div id="groupsBox" style="flex:1;display:flex;gap:8px;justify-content:center;flex-wrap:nowrap;min-width:0">' + groupsHtml + '</div>'
       + '<span id="connDot" title="متصل بقاعدة البيانات" style="flex:0 0 auto;width:10px;height:10px;border-radius:50%;background:#22c55e;margin-inline-end:6px"></span>'
-      + '<button id="installBtn" type="button" onclick="if(window.gsInstall){window.gsInstall();}return false;" style="display:none;flex:0 0 auto;padding:9px 12px;border-radius:9px;border:1px solid #2a5a3c;background:#12301f;color:#bfe6cd;font-size:12.5px;font-weight:800;cursor:pointer;white-space:nowrap">تثبيت</button>'
       + '<button id="logoutTop" type="button" style="flex:0 0 auto;padding:9px 12px;border-radius:9px;border:1px solid #5a2020;background:#2a1414;color:#f0b0b0;font-size:12.5px;font-weight:800;cursor:pointer;white-space:nowrap">خروج</button>';
     topbar.parentNode.insertBefore(bar, topbar.nextSibling);
 
@@ -5422,6 +5434,37 @@ walk(n.children); }); })(node.children || []);
 
   var OPEN_GROUP = null;
 
+  /* رجوع في السطر التاني من الشريط على الشمال (الموبايل) */
+  function barBack() {
+    var bar = document.getElementById('groupBar');
+    if (!bar) return null;
+    var b = document.getElementById('pageBack');
+    if (!b) { b = document.createElement('button'); b.id = 'pageBack'; b.type = 'button'; b.textContent = 'رجوع'; }
+    b.setAttribute('data-topback', '1');
+    if (b.parentNode !== bar) bar.appendChild(b);
+    return b;
+  }
+  function dropBarBack() {
+    var b = document.getElementById('pageBack');
+    if (b && b.parentNode && b.parentNode.id === 'groupBar') b.parentNode.removeChild(b);
+  }
+  function wireBarBack() {
+    var b = barBack();
+    if (!b) return null;
+    b.onclick = function () {
+      var h = document.getElementById('pageHost');
+      if (h && h.style.display !== 'none') {
+        closePage();
+        if (OPEN_GROUP) { b.onclick = function () { closeGroup(); }; }
+        else { dropBarBack(); }
+        return;
+      }
+      closeGroup();
+    };
+    return b;
+  }
+  window.wireBarBack = wireBarBack;
+
   function closeGroup() {
     var bar = document.getElementById('groupBar');
     var sub = document.getElementById('groupSub');
@@ -5430,6 +5473,7 @@ walk(n.children); }); })(node.children || []);
     OPEN_GROUP = null;
     syncHeaderSpace();
     closePage();
+    dropBarBack();
   }
 
   function collapseGroupPanel() {
@@ -5527,17 +5571,21 @@ walk(n.children); }); })(node.children || []);
       if (b.getAttribute('data-group') === key) { b.setAttribute('data-active', '1'); } else { b.removeAttribute('data-active'); }
     });
     var avail = g.items.filter(function (l) { return !!navItemByLabel(l); });
+    var phone = window.innerWidth <= 700;
     sub.innerHTML = avail.map(function (l) {
       return '<button type="button" data-sub="' + l + '">' + l + '</button>';
-    }).join('') + '<button id="pageBack" type="button">رجوع</button>';
+    }).join('') + (phone ? '' : '<button id="pageBack" type="button">رجوع</button>');
     sub.setAttribute('data-open', '1');
     sub.style.display = 'flex';
     placeGroupSub();
     Array.prototype.forEach.call(sub.querySelectorAll('[data-sub]'), function (b) {
       b.onclick = function () { clickNav(b.getAttribute('data-sub')); };
     });
-    var pb = document.getElementById('pageBack');
-    if (pb) pb.onclick = function () { closeGroup(); };
+    if (phone) { wireBarBack(); }
+    else {
+      var pb = document.getElementById('pageBack');
+      if (pb) pb.onclick = function () { closeGroup(); };
+    }
     if (avail.length) clickNav(avail[0]);
   }
 
@@ -5584,16 +5632,17 @@ walk(n.children); }); })(node.children || []);
       if (phone && barEl) {
         back.style.cssText = 'flex:0 0 auto;margin-inline-start:auto;padding:6px 10px;border-radius:8px;border:1px solid rgba(212,175,55,.45);background:#132338;color:#f2dfa6;font-size:12px;font-weight:800;cursor:pointer;min-height:32px';
         back.setAttribute('data-topback', '1');
-        var grow = barEl.querySelector('[data-group]');
-        var groupsBox = grow ? grow.parentNode : null;
-        if (groupsBox) groupsBox.appendChild(back); else barEl.insertBefore(back, barEl.firstChild);
+        barEl.appendChild(back);
       } else {
         var subEl = document.getElementById('groupSub');
         if (subEl && getComputedStyle(subEl).display !== 'none') { subEl.appendChild(back); }
         else { back.style.cssText = 'display:block;width:max-content;margin:6px 0;margin-inline-start:auto;padding:7px 11px;border-radius:8px;border:1px solid rgba(212,175,55,.40);background:#132338;color:#f2dfa6;font-weight:800;cursor:pointer'; h.insertBefore(back, h.firstChild); }
       }
     }
-    back.onclick = closePage;
+    back.onclick = function () {
+      closePage();
+      if (OPEN_GROUP) { if (window.wireBarBack) window.wireBarBack(); } else { dropBarBack(); }
+    };
   }
 
   window.openPage = openPage;
