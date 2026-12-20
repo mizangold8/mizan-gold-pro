@@ -21,7 +21,7 @@
     --primary:#229655;
     --primary-dark:#1c7f48;
     --crimson:#c82346;
-    --bg:#eff1f4;
+    --bg:#e8f1fb;
     --card:#ffffff;
     --line:#e8e8ec;
     --ink:#1f2a30;
@@ -3243,25 +3243,25 @@ walk(n.children); }); })(node.children || []);
     if (els.name) els.name.placeholder = 'مثال: خاتم ذهب عيار 21 بحجر عقيق';
     if (treeOn && els.name) els.name.value = '';
     if (!treeOn) { refreshComposedItemNamePreview(); return; }
-    treeFillSelect(els.treeRoot, roots, '— اختار الجد —');
+    treeFillSelect(els.treeRoot, roots, '— اختار التصنيف —');
     var rootNode = els.treeRoot && els.treeRoot.value ? treeFindNode(els.treeRoot.value) : null;
-    treeFillSelect(els.treeParent, rootNode ? itemTreeActiveKids(rootNode) : [], '— اختار الأب —');
+    treeFillSelect(els.treeParent, rootNode ? itemTreeActiveKids(rootNode) : [], '— اختار التصنيف الفرعي —');
     var parNode = els.treeParent && els.treeParent.value ? treeFindNode(els.treeParent.value) : null;
-    treeFillSelect(els.treeChild, parNode ? itemTreeActiveKids(parNode) : [], '— اختار الابن —');
+    treeFillSelect(els.treeChild, parNode ? itemTreeActiveKids(parNode) : [], '— اختار التصنيف الأدق —');
     refreshComposedItemNamePreview();
   }
   window.refreshItemTreeOptions = refreshItemTreeOptions;
   window.addEventListener('itemTreeChanged', function () { refreshItemTreeOptions(); });
   if (els.treeRoot) els.treeRoot.addEventListener('change', function () {
     var n = treeFindNode(els.treeRoot.value);
-    treeFillSelect(els.treeParent, n ? itemTreeActiveKids(n) : [], '— اختار الأب —');
-    treeFillSelect(els.treeChild, [], '— اختار الابن —');
+    treeFillSelect(els.treeParent, n ? itemTreeActiveKids(n) : [], '— اختار التصنيف الفرعي —');
+    treeFillSelect(els.treeChild, [], '— اختار التصنيف الأدق —');
     applyTreeMakingRule();
     refreshComposedItemNamePreview();
   });
   if (els.treeParent) els.treeParent.addEventListener('change', function () {
     var n = treeFindNode(els.treeParent.value);
-    treeFillSelect(els.treeChild, n ? itemTreeActiveKids(n) : [], '— اختار الابن —');
+    treeFillSelect(els.treeChild, n ? itemTreeActiveKids(n) : [], '— اختار التصنيف الأدق —');
     applyTreeMakingRule();
     refreshComposedItemNamePreview();
   });
@@ -3815,13 +3815,14 @@ walk(n.children); }); })(node.children || []);
     return mfrCode() + p + dateCode(els.entryDate.value) + weightCode(w);
   }
   var bcGenerated = "";
+  var bcManual = false; /* باركود عشوائي اتولّد بتأكيد، مش مكوّن من المصنّع/المكان/الوزن */
   function updateBarcode() {
     var code = currentBarcode();
     var p = els.place.value;
     $("bcPlace").textContent = p || "—";
     $("bcDate").textContent = els.entryDate.value ? dateCode(els.entryDate.value) : "—";
     $("bcWeight").textContent = num(els.weight) > 0 ? weightCode(num(els.weight)) : "—";
-    if (bcGenerated && bcGenerated !== code) bcGenerated = "";
+    if (!bcManual && bcGenerated && bcGenerated !== code) bcGenerated = "";
     var box = $("qrBox");
     if (!bcGenerated) {
       $("bcCode").textContent = "—";
@@ -3886,11 +3887,29 @@ walk(n.children); }); })(node.children || []);
     toast("اتضاف مكان الشراء " + code + " — " + name);
   }
 
+  /* باركود عشوائي: 13 رقم بيبدأ بـ 9 عشان ما يتلخبطش مع الباركود المكوّن من المصنّع/المكان/التاريخ/الوزن */
+  function randomBarcode() {
+    var s = "9";
+    for (var i = 0; i < 12; i++) s += String(Math.floor(Math.random() * 10));
+    return s;
+  }
   $("genBcBtn").addEventListener("click", function () {
-    if (!mfrCode()) { toast("اختار المصنّع الأول — أول حرفين في الباركود هما كود المصنّع."); return; }
     var code = currentBarcode();
-    if (!code) { toast("اختار مكان الشراء وادخل الوزن الأول."); return; }
+    if (!code) {
+      var missing = [];
+      if (!mfrCode()) missing.push("المصنّع");
+      if (!els.place.value) missing.push("مكان الشراء");
+      if (!(num(els.weight) > 0)) missing.push("الوزن");
+      var msg = "لسه ما اخترتش " + missing.join(" و") + "، فمكوّنات الباركود ناقصة.\nلو كمّلت هيتولّد باركود عشوائي بدل المكوّن. تحب نولّده؟";
+      if (!window.confirm(msg)) return;
+      bcGenerated = randomBarcode();
+      bcManual = true;
+      updateBarcode();
+      toast("اتولّد باركود عشوائي: " + bcGenerated);
+      return;
+    }
     bcGenerated = code;
+    bcManual = false;
     updateBarcode();
     toast("اتولّد الباركود: " + code);
   });
@@ -4021,6 +4040,7 @@ walk(n.children); }); })(node.children || []);
     clearErrors();
     diamonds = [];
     bcGenerated = "";
+    bcManual = false;
     renderDiamonds();
     updateBarcode();
     updateCalc();
@@ -4111,7 +4131,7 @@ walk(n.children); }); })(node.children || []);
     <div id="lgErr" style="display:none;background:#fdecef;color:#c82346;border:1px solid #f5c2cd;border-radius:10px;padding:9px 11px;font-size:13px;margin-bottom:12px;line-height:1.5"></div>
     <button id="lgBtn" type="button" style="width:100%;padding:14px;border:1px solid #d4a63a;border-radius:11px;background:linear-gradient(#e0b64a,#b8860b);color:#12181c;font-size:17px;font-weight:900;cursor:pointer;box-shadow:0 3px 0 #7a5a08, inset 0 1px 0 rgba(255,255,255,.5);transition:transform .06s ease, box-shadow .06s ease">دخول</button>
     <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px">
-      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-20 18:30</span>
+      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-20 20:35</span>
       <button id="lgHardRefresh" type="button" style="border:1px solid #3a4a55;background:#22303a;color:#c9d3d8;border-radius:9px;padding:7px 10px;font-size:12px;font-weight:800;cursor:pointer">تحديث النسخة</button>
     </div>
   </div>
@@ -4163,10 +4183,10 @@ walk(n.children); }); })(node.children || []);
   :root{
     --g1:#e6c15c; --g2:#b8860b; --g3:#7a5a08;
     --c1:#12181c; --c2:#1b262c; --c3:#2c3f4e;
-    --bg:#e6eaee; --card:#ffffff; --line:#e2e7ea; --text:#16202a; --muted:#6b7780;
+    --bg:#e3eefb; --card:#ffffff; --line:#e2e7ea; --text:#16202a; --muted:#6b7780;
     --r:12px; --sh:0 6px 18px rgba(18,24,28,.10), 0 1px 2px rgba(18,24,28,.06);
   }
-  body{background:linear-gradient(180deg,#e8ecef,#dfe4e9 60%,#e8ecef)!important;color:var(--text)}
+  body{background:linear-gradient(180deg,#eaf3fd,#dcebf9 60%,#eaf3fd)!important;color:var(--text)}
   #groupBar{background:linear-gradient(180deg,#122437,#0d1a28)!important;border-bottom:1px solid rgba(212,175,55,.35);box-shadow:0 2px 12px rgba(0,0,0,.4)}
   #groupSub{background:linear-gradient(180deg,#122437,#0d1a28)!important}
   #pageHost > div > div[style*="background:#fff"], #pageHost > div > div[style*="background:#fbfbfa"]{
@@ -4662,7 +4682,7 @@ walk(n.children); }); })(node.children || []);
   });
 
   (function(){
-    var BUILD = '2026-12-20 18:30';
+    var BUILD = '2026-12-20 20:35';
     async function hardRefresh(){
       try { var rs = await navigator.serviceWorker.getRegistrations(); for (var i=0;i<rs.length;i++) await rs[i].unregister(); } catch(e){}
       try { var ks = await caches.keys(); for (var j=0;j<ks.length;j++) await caches.delete(ks[j]); } catch(e){}
@@ -8436,7 +8456,7 @@ walk(n.children); }); })(node.children || []);
           + '</div>'
           + '<div id="setTreeMsg" style="display:none;border-radius:9px;padding:8px 10px;font-size:12.5px;margin-bottom:8px"></div>'
           + '<div id="treeList" style="border:1px solid #e6e9ec;border-radius:10px;padding:8px;font-size:13px;color:#5a666d">جارٍ التحميل…</div>'
-          + '<div style="font-size:11.5px;color:#6b7780;margin-top:6px">الشجرة دي هي اللي بتظهر في «إدخال صنف» وفي فواتير البيع والشراء: اختار الجد ثم الأب ثم الابن، ووصف الصنف اختياري في الآخر. الحذف بيمسح العقدة وكل اللي تحتها، والإيقاف بيخفيها من الاختيارات.</div>'
+          + '<div style="font-size:11.5px;color:#6b7780;margin-top:6px">الشجرة دي هي اللي بتظهر في «إدخال صنف» وفي فواتير البيع والشراء: اختار التصنيف الأول ثم الفرعي ثم الأدق، ووصف الصنف اختياري في الآخر. الحذف بيمسح العقدة وكل اللي تحتها، والإيقاف بيخفيها من الاختيارات.</div>'
           + '</div>'
           + '<div style="font-weight:800;color:#2c3f4e;margin-bottom:6px">مصنعية ثابتة حسب النوع والعيار</div>'
           + '<div style="border:1px solid #e6e9ec;border-radius:10px;padding:8px;margin-bottom:14px">'
@@ -8449,7 +8469,7 @@ walk(n.children); }); })(node.children || []);
           + '</div>'
           + '<div id="setRuleMsg" style="display:none;border-radius:9px;padding:8px 10px;font-size:12.5px;margin-bottom:8px"></div>'
           + '<div id="ruleList" style="border:1px solid #e6e9ec;border-radius:10px;padding:8px;font-size:13px;color:#5a666d">جارٍ التحميل…</div>'
-          + '<div style="font-size:11.5px;color:#6b7780;margin-top:6px">المصنعية والحد الأدنى بيتعبوا تلقائيًا عند اختيار الفرع والعيار؛ البائع يقدر يعدّل المصنعية فقط. قاعدة الابن بتكسب على الأب والجد، والعيار المحدد بيكسب «أي عيار».</div>'
+          + '<div style="font-size:11.5px;color:#6b7780;margin-top:6px">المصنعية والحد الأدنى بيتعبوا تلقائيًا عند اختيار الفرع والعيار؛ البائع يقدر يعدّل المصنعية فقط. قاعدة التصنيف الأدق بتكسب على الأعلى، والعيار المحدد بيكسب «أي عيار».</div>'
           + '</div>'
           + '<div style="font-weight:800;color:#c82346;margin-bottom:6px">تفريغ بيانات المحل</div>'
           + '<div style="border:1px solid #f2c4cb;border-radius:10px;padding:10px;margin-bottom:14px;background:#fff7f8">'
@@ -8697,7 +8717,7 @@ walk(n.children); }); })(node.children || []);
         if (ps) ps.value = b.getAttribute('data-treeaddchild');
         var ni = document.getElementById('setTreeName');
         if (ni) ni.focus();
-        treeSay('اكتب اسم الـ' + 'ابن/الأب الجديد واضغط إضافة.', true);
+        treeSay('اكتب اسم التصنيف الجديد واضغط إضافة.', true);
         return;
       }
       var id = b.getAttribute('data-treetoggle') || b.getAttribute('data-treedelete');
