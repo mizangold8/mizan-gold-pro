@@ -62,9 +62,29 @@ begin
       and c.column_name = 'shop_id'
       and c.table_name not in ('shops', 'profiles')
     order by case c.table_name
-      when 'accounts' then 1
-      when 'treasuries' then 2
-      else 3
+      when 'invoice_lines' then 1
+      when 'journal_lines' then 1
+      when 'opening_stock_lines' then 1
+      when 'attendance' then 2
+      when 'damages' then 2
+      when 'hr_payments' then 2
+      when 'payments' then 2
+      when 'reservations' then 2
+      when 'trader_movements' then 2
+      when 'accounts' then 3
+      when 'employees' then 3
+      when 'inventory_items' then 3
+      when 'invoices' then 3
+      when 'customers' then 4
+      when 'branches' then 4
+      when 'item_types' then 4
+      when 'karats' then 4
+      when 'purchase_places' then 4
+      when 'traders' then 4
+      when 'treasuries' then 5
+      when 'journal_entries' then 5
+      when 'opening_stock' then 5
+      else 6
     end, c.table_name
   loop
     execute format('delete from public.%I where shop_id = $1', v_table) using v_shop;
