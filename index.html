@@ -4197,7 +4197,7 @@ walk(n.children); }); })(node.children || []);
     <button id="installBtn" type="button" onclick="if(window.gsInstall){window.gsInstall();}return false;"
       style="display:none;width:100%;margin-top:10px;padding:11px;border:1px solid #2a5a3c;border-radius:10px;background:#12301f;color:#bfe6cd;font-size:13.5px;font-weight:800;cursor:pointer">تثبيت البرنامج على الجهاز</button>
     <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px">
-      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-20 23:42</span>
+      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-21 00:15</span>
       <button id="lgHardRefresh" type="button" style="border:1px solid #3a4a55;background:#22303a;color:#c9d3d8;border-radius:9px;padding:7px 10px;font-size:12px;font-weight:800;cursor:pointer">تحديث النسخة</button>
     </div>
   </div>
@@ -4838,7 +4838,7 @@ walk(n.children); }); })(node.children || []);
   });
 
   (function(){
-    var BUILD = '2026-12-20 23:42';
+    var BUILD = '2026-12-21 00:15';
     async function hardRefresh(){
       try { var rs = await navigator.serviceWorker.getRegistrations(); for (var i=0;i<rs.length;i++) await rs[i].unregister(); } catch(e){}
       try { var ks = await caches.keys(); for (var j=0;j<ks.length;j++) await caches.delete(ks[j]); } catch(e){}
@@ -8708,6 +8708,159 @@ walk(n.children); }); })(node.children || []);
     }).join('');
   }
 
+  /* ── شل الإعدادات: قائمة أزرار بارزة على اليمين + لوحة القسم على الشمال ──
+     بياخد HTML الشاشة القديم زي ما هو، ويقسّمه على الأقسام من غير ما يغيّر أي عنصر:
+     نفس الـids ونفس الهاندلرز. لو أي حاجة اتغيّرت وما اتعرّفناهاش، بترجع الشاشة القديمة. */
+  function mizanSettingsShell(html) {
+    try {
+      var CARD = '<div style="background:#fff;border-radius:14px;width:100%;max-width:calc(100vw - 32px);padding:16px;box-sizing:border-box;box-shadow:0 18px 50px rgba(0,0,0,.35)">';
+      var body = html;
+      if (body.indexOf(CARD) === 0) body = body.slice(CARD.length);
+      if (body.slice(-6) === '</div>') body = body.slice(0, -6);
+      var HEAD = '<div style="font-weight:800;color:#2c3f4e;margin-bottom:6px">وضع الشاشة</div>';
+      var hi = body.indexOf(HEAD);
+      if (hi < 0) return html;
+      var header = body.slice(0, hi);
+      var parts = body.slice(hi).split(/(?=<div style="font-weight:800;color:#2c3f4e;margin-bottom:6px">|<div style="font-weight:800;color:#c82346;margin-bottom:6px">)/);
+      var titleOf = function (p) { var m = p.match(/^<div style="font-weight:[^"]*">([^<]+)<\/div>/); return m ? m[1] : ''; };
+      var last = parts.length - 1, tail = '';
+      var si = parts[last].indexOf('<button id="setSave"');
+      if (si > 0) { tail = parts[last].slice(si); parts[last] = parts[last].slice(0, si); }
+      var FOOT = '<div style="margin-top:10px;font-size:12px;color:#6b7780;line-height:1.6">';
+      var foot = '', fi = tail.indexOf(FOOT);
+      if (fi > -1) { foot = tail.slice(fi); tail = tail.slice(0, fi); }
+      var MAP = {
+        'وضع الشاشة': 1, 'الشكل': 1,
+        'سياسة المستندات لكل نوع حركة': 2,
+        'المصنّعين (كود المصنّع = أول حرفين في الباركود)': 3,
+        'التصنيفات (رئيسي ← فرعي ← أدق)': 4,
+        'المصنعية والأجور': 5, 'مصنعية ثابتة حسب النوع والعيار': 5,
+        'أعمدة الفاتورة — الشاشة والطباعة كل واحدة لوحدها': 6,
+        'نشاط المحل': 8,
+        'نسبة خصم شراء الكسر من الزبون (%)': 9,
+        'احتساب مكسب فرق سعر الذهب': 10,
+        'خزن المحل': 11,
+        'تفريغ بيانات المحل': 12
+      };
+      var b = { 1: '', 2: '', 3: '', 4: '', 5: '', 6: '', 8: '', 9: '', 10: '', 11: '', 12: '' };
+      var unknown = '';
+      parts.forEach(function (p) {
+        if (!p) return;
+        var k = MAP[titleOf(p)];
+        if (!k) { unknown += p; return; }
+        b[k] += p;
+      });
+      b[2] += foot;
+      /* أرقام البرنامج — تفضيل عرض بيتحفظ على الجهاز، من غير أي تغيير في الأرقام نفسها */
+      var digits = ''
+        + '<div style="font-weight:800;color:#2c3f4e;margin:14px 0 6px">أرقام البرنامج</div>'
+        + '<div style="display:flex;gap:8px;margin-bottom:6px" id="setDigits">'
+        + ['ar:لغة عربية (١٢٣)', 'en:لغة إنجليزية (123)'].map(function (x) {
+          var v = x.split(':')[0], lb = x.split(':')[1], on = ((window.DIGITS || 'ar') === v);
+          return '<label style="flex:1;display:flex;align-items:center;justify-content:center;gap:6px;padding:11px;border:1px solid ' + (on ? '#1f3a5f' : '#d8dde2') + ';border-radius:9px;font-size:14px;font-weight:800;cursor:pointer;background:' + (on ? '#eaf0f6' : '#fff') + '">'
+            + '<input type="radio" name="setDigitsR" value="' + v + '"' + (on ? ' checked' : '') + ' style="width:16px;height:16px" /> ' + lb + '</label>';
+        }).join('')
+        + '</div>'
+        + '<div style="font-size:11.5px;color:#6b7780;margin-bottom:14px">تفضيل عرض بيتحفظ على الجهاز. الأرقام المخزّنة والحسابات والطباعة والتصدير ما بتتغيّرش، ونصوص البرنامج تفضل زي ما هي.</div>';
+      var SHAKL = '<div style="font-weight:800;color:#2c3f4e;margin-bottom:6px">الشكل</div>';
+      b[1] = b[1].indexOf(SHAKL) > -1 ? b[1].replace(SHAKL, digits + SHAKL) : b[1] + digits;
+      /* كود الأبونيه — خانة تصميم مقفولة، بدون زرار وبدون أي ربط */
+      b[3] += ''
+        + '<div style="font-weight:800;color:#2c3f4e;margin:16px 0 6px">كود الأبونيه <span style="display:inline-block;font-size:10px;font-weight:800;border-radius:20px;padding:2px 8px;background:#eef2f6;color:#43566b;border:1px solid #d3dde6;margin-inline-start:6px">تصميم مبدئي — غير مفعّل</span></div>'
+        + '<div style="border:1px solid #e6e9ec;border-radius:10px;padding:10px;margin-bottom:14px;opacity:.62">'
+        + '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px">'
+        + '<input type="text" placeholder="اسم جهة الأبونيه" disabled style="flex:1 1 170px;padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:14px" />'
+        + '<input type="text" placeholder="كود" maxlength="2" dir="ltr" disabled style="width:90px;padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:14px;text-align:center" />'
+        + '</div>'
+        + '<div style="font-size:11.5px;color:#6b7780">مكان الخانة بس. مفيش كود شغّال، ومفيش أي ربط بباركود ولا بفاتورة بيع ولا شراء.</div>'
+        + '</div>';
+      var ITEMS = [
+        [1, 'تنسيق شكل البرنامج'], [2, 'سياسة المستندات'], [3, 'كود المصنع والأبونيه'],
+        [4, 'التصنيفات'], [5, 'احتساب المصنعية'], [6, 'ظهور الأعمدة'],
+        [8, 'نشاط المحل'], [9, 'خصم شراء الكسر'], [10, 'مكسب فرق السعر'],
+        [11, 'خزن المحل'], [12, 'تفريغ البيانات']
+      ];
+      var rail = ITEMS.map(function (x) {
+        return '<button type="button" class="rail-item' + (x[0] === 1 ? ' on' : '') + '" data-go="' + x[0] + '"><span class="dot"></span>' + x[1] + '</button>';
+      }).join('')
+        + '<button type="button" class="rail-item" data-go="7" disabled title="مش جزء من المرحلة دي"><span class="dot"></span>ربط الموبايلات بالكمبيوتر<span class="lock">🔒</span></button>';
+      var secs = '';
+      [1, 2, 3, 4, 5, 6, 8, 9, 10, 11, 12].forEach(function (n) {
+        secs += '<section class="mz-set-sec' + (n === 1 ? ' on' : '') + '" data-sec="' + n + '">' + (b[n] || '') + '</section>';
+      });
+      secs += '<section class="mz-set-sec" data-sec="7"></section>';
+      mizanSettingsShellCss();
+      mizanSettingsShellBind();
+      return ''
+        + '<div class="mz-set-shell">'
+        + '<nav class="mz-set-rail"><div class="mz-set-railtop">الإعدادات</div>' + rail + '</nav>'
+        + '<div class="mz-set-pane"><div class="mz-set-top">' + header + '</div>'
+        + '<div class="mz-set-body">' + secs
+        + (unknown ? '<div class="mz-set-unknown">' + unknown + '</div>' : '')
+        + '<div class="mz-set-tail">' + tail + '</div>'
+        + '</div></div></div>';
+    } catch (e) {
+      try { if (window.console) console.warn('settings shell fallback', e); } catch (e2) {}
+      return html;
+    }
+  }
+  function mizanSettingsShellCss() {
+    if (document.getElementById('mzSetShellCss')) return;
+    var st = document.createElement('style');
+    st.id = 'mzSetShellCss';
+    st.textContent = ''
+      + '#settingsModal .mz-set-shell{display:flex!important;border-radius:14px;width:100%;max-width:calc(100vw - 32px);height:calc(100vh - 24px);overflow:hidden;box-shadow:0 18px 50px rgba(0,0,0,.35)}'
+      + '#settingsModal .mz-set-rail{width:214px;flex:0 0 214px;background:rgba(0,0,0,.03);border-left:1px solid #e6e9ec;display:flex;flex-direction:column;padding:8px 8px 10px;overflow-y:auto;overflow-x:hidden}'
+      + '#settingsModal .mz-set-railtop{padding:4px 6px 10px;font-size:12.5px;font-weight:800;opacity:.75}'
+      + '#settingsModal .mz-set-rail .rail-item{flex:0 0 auto;display:flex!important;align-items:center;gap:8px;padding:9px 11px;font-size:12.5px;font-weight:700!important;color:#41525c!important;cursor:pointer;background:#fff!important;border:1px solid #e3e8eb!important;border-radius:10px!important;box-shadow:0 1px 2px rgba(20,28,33,.07);text-align:right;width:100%;font-family:inherit;margin-bottom:6px}'
+      + '#settingsModal .mz-set-rail .rail-item:hover{border-color:#c3ced8!important;box-shadow:0 2px 6px rgba(20,28,33,.12)}'
+      + '#settingsModal .mz-set-rail .rail-item.on{background:#1f3a5f!important;border-color:#1f3a5f!important;color:#fff!important;font-weight:800!important;box-shadow:0 3px 10px rgba(31,58,95,.28)}'
+      + '#settingsModal .mz-set-rail .rail-item[disabled]{background:#f7f9fa!important;border-color:#e9eef1!important;color:#8f9ba3!important;cursor:not-allowed;opacity:.95}'
+      + '#settingsModal .mz-set-rail .rail-item .dot{width:7px;height:7px;border-radius:50%;background:#c6ced4;flex:0 0 7px}'
+      + '#settingsModal .mz-set-rail .rail-item.on .dot{background:#fff!important}'
+      + '#settingsModal .mz-set-rail .rail-item .lock{font-size:12px;opacity:.75;margin-inline-start:2px}'
+      + '#settingsModal .mz-set-pane{flex:1;min-width:0;display:flex;flex-direction:column}'
+      + '#settingsModal .mz-set-top{display:flex;align-items:center;justify-content:space-between;padding:11px 16px;border-bottom:1px solid rgba(0,0,0,.10)}'
+      + '#settingsModal .mz-set-top>div:first-child{margin-bottom:0!important}'
+      + '#settingsModal .mz-set-body{flex:1;overflow:auto;padding:16px 18px 24px}'
+      + '#settingsModal .mz-set-sec{display:none}#settingsModal .mz-set-sec.on{display:block}'
+      + '#settingsModal .mz-set-tail{border-top:1px solid #e6e9ec;padding-top:12px;margin-top:8px}'
+      + '#settingsModal .mz-set-unknown{margin-top:16px;border-top:1px dashed #d8dde2;padding-top:12px}';
+    document.head.appendChild(st);
+  }
+  function mizanSettingsShellBind() {
+    if (window.__mzShellBound) return;
+    window.__mzShellBound = true;
+    document.addEventListener('click', function (ev) {
+      var btn = ev.target && ev.target.closest ? ev.target.closest('#settingsModal .mz-set-rail .rail-item') : null;
+      if (!btn || btn.hasAttribute('disabled')) return;
+      var go = btn.getAttribute('data-go');
+      var root = document.getElementById('settingsModal');
+      if (!root) return;
+      Array.prototype.forEach.call(root.querySelectorAll('.mz-set-rail .rail-item'), function (x) { x.classList.remove('on'); });
+      Array.prototype.forEach.call(root.querySelectorAll('.mz-set-sec'), function (s) { s.classList.remove('on'); });
+      btn.classList.add('on');
+      var sec = root.querySelector('.mz-set-sec[data-sec="' + go + '"]');
+      if (sec) sec.classList.add('on');
+      var t = root.querySelector('.mz-set-top>div:first-child');
+      if (t) t.textContent = btn.textContent.replace('🔒', '').trim();
+      var bodyEl = root.querySelector('.mz-set-body');
+      if (bodyEl) bodyEl.scrollTop = 0;
+    }, true);
+    document.addEventListener('change', function (ev) {
+      var r = ev.target;
+      if (!r || !r.name || r.name !== 'setDigitsR' || !r.value) return;
+      try { localStorage.setItem('goldshop_digits_v1', r.value); window.DIGITS = r.value; } catch (e) {}
+      var box = document.getElementById('setDigits');
+      if (!box) return;
+      Array.prototype.forEach.call(box.querySelectorAll('label'), function (lab) {
+        var on = lab.querySelector('input') && lab.querySelector('input').checked;
+        lab.style.borderColor = on ? '#1f3a5f' : '#d8dde2';
+        lab.style.background = on ? '#eaf0f6' : '#fff';
+      });
+    }, true);
+  }
+
   function settingsModal() {
     var m = document.getElementById('settingsModal');
     if (m) return m;
@@ -8725,7 +8878,7 @@ walk(n.children); }); })(node.children || []);
         + '<td style="text-align:center"><select data-scan="' + t[0] + '" style="padding:8px;border:1px solid #d8dde2;border-radius:8px;font-size:13.5px">'
         + sel('block', 'يمنع الحفظ') + sel('warn', 'ينبّه') + sel('allow', 'يسمح') + '</select></td></tr>';
     }).join('');
-    m.innerHTML = '<div style="background:#fff;border-radius:14px;width:100%;max-width:calc(100vw - 32px);padding:16px;box-sizing:border-box;box-shadow:0 18px 50px rgba(0,0,0,.35)">'
+    m.innerHTML = mizanSettingsShell('<div style="background:#fff;border-radius:14px;width:100%;max-width:calc(100vw - 32px);padding:16px;box-sizing:border-box;box-shadow:0 18px 50px rgba(0,0,0,.35)">'
       + '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">'
       + '<div style="font-size:18px;font-weight:800;color:#1b262c">الإعدادات</div>'
       + '<button id="setClose" type="button" style="border:0;background:#f0f2f4;border-radius:8px;padding:8px 12px;font-weight:700;cursor:pointer">إغلاق</button></div>'
@@ -8833,7 +8986,7 @@ walk(n.children); }); })(node.children || []);
       + '<button id="setSave" type="button" style="width:100%;padding:12px;border:0;border-radius:10px;background:#229655;color:#fff;font-weight:800;cursor:pointer">حفظ الإعدادات</button>'
       + '<div id="setMsg" style="display:none;margin-top:10px;border-radius:9px;padding:9px 11px;font-size:13px"></div>'
       + '<div style="margin-top:10px;font-size:12px;color:#6b7780;line-height:1.6">السياسة دي بتتنفذ فعلاً على حفظ المشتريات (مورد/ورشة/أبونيه/كسر) وحركات التجار: «يمنع» = مفيش حفظ من غير مستند، «ينبّه» = بيتحفظ مع تنبيه، «يسمح» = عادي. مفيش مستندات على حركات العملاء.</div>'
-      + '</div>';
+      + '</div>');
     document.body.appendChild(m);
     document.getElementById('setClose').onclick = function () { m.style.display = 'none'; };
     /* مزامنة اختيار الثيم: الراديوهات والـ select بيعكسوا بعض لحظيًا — كان تغيير واحد منهم بيتلغي عند الحفظ */
