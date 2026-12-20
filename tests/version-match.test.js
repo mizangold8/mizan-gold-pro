@@ -7,6 +7,7 @@ const path = require("path");
 const root = path.join(__dirname, "..");
 const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
 const ver = JSON.parse(fs.readFileSync(path.join(root, "version.json"), "utf8"));
+const serviceWorker = fs.readFileSync(path.join(root, "sw.js"), "utf8");
 
 describe("تطابق رقم البناء - مفيش «تحديث جديد» وهمي", () => {
   it("الثابت BUILD داخل الصفحة يساوي build في version.json", () => {
@@ -18,5 +19,10 @@ describe("تطابق رقم البناء - مفيش «تحديث جديد» وه
     const m = html.match(/id="buildTag"[^>]*>build ([^<]+)</);
     assert.ok(m, "buildTag مش موجود في index.html");
     assert.equal(m[1].trim(), ver.build);
+  });
+  it("ذاكرة الخدمة تستخدم رقم الإصدار نفسه لإزالة الملفات القديمة", () => {
+    const m = serviceWorker.match(/const CACHE = 'goldshop-shell-(v\d+)'/);
+    assert.ok(m, "رقم ذاكرة الخدمة مش موجود في sw.js");
+    assert.equal(m[1], ver.version);
   });
 });
