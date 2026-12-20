@@ -473,7 +473,7 @@
           <div class="fields">
             <div id="treeEmptyNote" title="اسم الصنف بيتكوّن من الشجرة. افتح «الإعدادات ← شجرة الأصناف» وحدّد التصنيفات، وكل الأجهزة هتشوفها بعد كده." style="display:none;grid-column:1 / -1;align-items:center;gap:8px;border:1px solid #ecd6a8;background:#fffaf0;border-radius:9px;padding:6px 10px;font-size:12px;font-weight:800;color:#7a5a08">
               <span style="flex:1 1 auto;min-width:0;font-size:11.5px;line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">شجرة الأصناف مش متاحة</span>
-              <button type="button" id="treeEmptyGo" style="flex:0 0 auto;padding:5px 9px;border:1px solid #d8b25a;background:#fff;color:#7a5a08;border-radius:7px;font-size:11.5px;font-weight:800;cursor:pointer;white-space:nowrap">افتح الشجرة</button>
+              <button type="button" id="treeEmptyGo" class="tree-empty-go" style="flex:0 0 auto;padding:5px 9px;border:1px solid #d8b25a;background:#fff;color:#7a5a08;border-radius:7px;font-size:11.5px;font-weight:800;cursor:pointer;white-space:nowrap">افتح الشجرة</button>
             </div>
             <button type="button" class="tree-mob-btn" id="treeMobBtn" aria-expanded="true" aria-controls="treeMobRow" aria-label="اختيارات التصنيف" title="اختيارات التصنيف"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg></button>
             <div class="tree-mob" id="treeMob">
@@ -4194,7 +4194,7 @@ walk(n.children); }); })(node.children || []);
     <button id="installBtn" type="button" onclick="if(window.gsInstall){window.gsInstall();}return false;"
       style="display:none;width:100%;margin-top:10px;padding:11px;border:1px solid #2a5a3c;border-radius:10px;background:#12301f;color:#bfe6cd;font-size:13.5px;font-weight:800;cursor:pointer">تثبيت البرنامج على الجهاز</button>
     <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px">
-      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-20 22:15</span>
+      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-20 22:20</span>
       <button id="lgHardRefresh" type="button" style="border:1px solid #3a4a55;background:#22303a;color:#c9d3d8;border-radius:9px;padding:7px 10px;font-size:12px;font-weight:800;cursor:pointer">تحديث النسخة</button>
     </div>
   </div>
@@ -4244,6 +4244,10 @@ walk(n.children); }); })(node.children || []);
     #groupBar #priceStrip span{font-size:9px!important}
     #groupBar #priceStrip #priceAdoptBtn{padding:0 7px!important;font-size:10.5px!important}
     #groupBar #logoutTop{padding:5px 8px!important;font-size:11px!important}
+  }
+  @media (max-width:760px){
+    /* على الموبايل: السطر يفضل كلام بس — مفيش زرار «افتح الشجرة» */
+    #treeEmptyGo{display:none!important}
   }
   @media (max-width:395px){
     /* سطر إجراءات الصفحة يفضل كامل جوه الشاشة عند 360: تصغير بسيط بدل أي قص */
@@ -4459,7 +4463,13 @@ walk(n.children); }); })(node.children || []);
     border-bottom:0;border-inline-start:1px solid rgba(212,175,55,.35)}
   body.mz-side #groupBar>div{flex-direction:column!important;justify-content:flex-start!important;align-items:stretch!important;gap:6px!important}
   body.mz-side #groupBar>button,body.mz-side #groupBar>div>button{width:100%!important;justify-content:center}
-  body.mz-side #priceStrip{position:fixed!important;top:8px;left:12px;z-index:1250;width:auto;justify-content:flex-start}
+  /* القائمة الجانبية: الأسعار بتترص جوه الشريط نفسه، مش طايرة فوق المحتوى */
+  body.mz-side #groupBar{overflow-y:auto!important}
+  body.mz-side #groupBar #priceStrip{position:static!important;top:auto!important;left:auto!important;z-index:auto!important;
+    width:100%!important;max-width:100%!important;height:auto!important;margin:8px 0 0!important;flex-direction:column!important;align-items:stretch!important;border-radius:10px!important}
+  body.mz-side #groupBar #priceStrip>div{width:100%!important;padding:6px 8px!important;box-sizing:border-box!important}
+  body.mz-side #groupBar #priceStrip>div[style*="width:1px"]{display:none!important}
+  body.mz-side #groupBar #priceStrip #priceAdoptBtn{width:100%!important;padding:9px 0!important;border-inline-start:0!important;border-top:1px solid #2f4a3c!important}
   body.mz-side #connDot{position:fixed;top:12px;left:0;right:0;margin:0 auto;z-index:1250}
   body.mz-side #connDot{align-self:center;margin:6px 0}
   body.mz-side #groupSub{position:static!important;width:100%!important;flex-direction:column!important;
@@ -4820,7 +4830,7 @@ walk(n.children); }); })(node.children || []);
   });
 
   (function(){
-    var BUILD = '2026-12-20 22:15';
+    var BUILD = '2026-12-20 22:20';
     async function hardRefresh(){
       try { var rs = await navigator.serviceWorker.getRegistrations(); for (var i=0;i<rs.length;i++) await rs[i].unregister(); } catch(e){}
       try { var ks = await caches.keys(); for (var j=0;j<ks.length;j++) await caches.delete(ks[j]); } catch(e){}
@@ -6327,9 +6337,9 @@ walk(n.children); }); })(node.children || []);
       + '<button id="saleAddBtn" type="button" style="padding:10px 16px;border:0;border-radius:9px;background:#229655;color:#fff;font-weight:800;cursor:pointer">إضافة</button>'
       + '</div>'
       + '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:8px" id="saleTreeGrid">'
-      + '<select id="saleTreeRoot" style="padding:8px;border:1px solid #d8dde2;border-radius:8px;font-size:13px"><option value="">كل الشجرة</option></select>'
-      + '<select id="saleTreeParent" style="padding:8px;border:1px solid #d8dde2;border-radius:8px;font-size:13px"><option value="">كل الشجرة</option></select>'
-      + '<select id="saleTreeChild" style="padding:8px;border:1px solid #d8dde2;border-radius:8px;font-size:13px"><option value="">كل الشجرة</option></select>'
+      + '<select id="saleTreeRoot" style="padding:8px;border:1px solid #d8dde2;border-radius:8px;font-size:13px"><option value="">كل الأصناف</option></select>'
+      + '<select id="saleTreeParent" style="padding:8px;border:1px solid #d8dde2;border-radius:8px;font-size:13px"><option value="">كل الأصناف</option></select>'
+      + '<select id="saleTreeChild" style="padding:8px;border:1px solid #d8dde2;border-radius:8px;font-size:13px"><option value="">كل الأصناف</option></select>'
       + '</div>'
       + '<div class="tbl-scroll" style="border:1px solid #e6e9ec;border-radius:10px"><table class="sale-inv-table" id="saleInvTable">'
       + '<thead><tr id="saleHeadRow"></tr></thead>'
@@ -6353,7 +6363,12 @@ walk(n.children); }); })(node.children || []);
       salePickClear(true);
     };
     var saleSearchEl = document.getElementById('saleItemSearch');
-    saleSearchEl.oninput = function () { salePickedId = null; salePickMeta(null); saleSearchRender(); };
+    var __saleSearchT = null;
+    saleSearchEl.oninput = function () {
+      salePickedId = null; salePickMeta(null);
+      if (__saleSearchT) clearTimeout(__saleSearchT);
+      __saleSearchT = setTimeout(function () { __saleSearchT = null; saleSearchRender(); }, 110);
+    };
     saleSearchEl.onfocus = function () { saleSearchRender(); };
     saleSearchEl.onkeydown = function (ev) {
       var hits = saleSearchMatches(saleSearchEl.value);
@@ -6446,7 +6461,7 @@ walk(n.children); }); })(node.children || []);
     var words = q.split(/\s+/);
     return stock.filter(function (x) {
       if (!saleTreeCatOk(x)) return false;
-      var hay = ((x.name || '') + ' ' + (x.barcode || '') + ' ' + (x.karat || '') + ' ' + fmt2(x.weight_g) + ' ' + (x.metal === 'silver' ? 'فضة' : 'ذهب')).toLowerCase();
+      var hay = ((x.name || '') + ' ' + (x.item_code || '') + ' ' + (x.barcode || '') + ' ' + (x.karat || '') + ' ' + fmt2(x.weight_g) + ' ' + (x.metal === 'silver' ? 'فضة' : 'ذهب')).toLowerCase();
       return words.every(function (w) { return hay.indexOf(w) > -1; });
     }).slice(0, 12);
   }
@@ -6650,7 +6665,7 @@ walk(n.children); }); })(node.children || []);
     sale.items = [];
     saleRender();
     var r = await SB.from('inventory_items')
-      .select('id,name,karat,metal,weight_g,cover_mils,making_per_g,min_making_per_g,wage_per_g,diamonds_value,barcode,status,buy_price_at_entry')
+      .select('id,name,item_code,karat,metal,weight_g,cover_mils,making_per_g,min_making_per_g,wage_per_g,diamonds_value,barcode,status,buy_price_at_entry')
       .eq('status', 'available').order('created_at', { ascending: false }).limit(200);
     if (r.error) { saleMsg('تعذر تحميل المخزن: ' + r.error.message, false); return; }
     sale.stock = r.data || [];
