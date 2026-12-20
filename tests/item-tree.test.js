@@ -117,11 +117,30 @@ describe("نموذج إدخال الصنف: اختيار جد/أب/ابن ووص
     }
     assert.ok(html.includes("data-field=\"treeRoot\""), "خانة الجد لازم مربوطة بالتحقق");
   });
-  it("الوصف اختياري: في وضع الشجرة الاسم بيتركب من المسار + الوصف لو اتكتب", () => {
+  it("اسم الصنف من الشجرة بس: مفيش اسم بيتكتب بالإيد لما الشجرة شغالة", () => {
     assert.ok(html.includes("function composedItemName("), "لازم دالة تركيب اسم الصنف من مسار الشجرة");
-    assert.ok(html.includes("وصف إضافي (اختياري)"), "خانة الوصف لازم تكون اختيارية");
+    const c = seg("function composedItemName() {", "function refreshComposedItemNamePreview()");
+    assert.ok(c.includes("return treePathNames().join(' - ')"), "الاسم لازم ييجي من مسار الشجرة");
+    assert.ok(!c.includes("— ' + d"), "مفيش وصف بيتضاف للاسم بالإيد");
+    const r = seg("function refreshItemTreeOptions() {", "window.refreshItemTreeOptions");
+    assert.ok(r.includes("nameField.style.display = treeOn ? 'none' : ''"), "خانة الاسم لازم تختفي لما الشجرة شغالة");
     const v = seg("function validate() {", "function statusLabel(");
     assert.ok(v.includes("composedItemName"), "التحقق لازم يستخدم الاسم المركب");
+  });
+  it("شاشة إدخال الصنف مجموعات بتتفتح وتتقفل في شاشة واحدة", () => {
+    for (const id of ["sec-item", "sec-making", "sec-source", "calcCard", "diamondsBlock", "listCard"]) {
+      assert.ok(html.includes('id="' + id + '"'), id + " ناقصة");
+    }
+    assert.equal((html.match(/class="grp-head"/g) || []).length, 6, "كل مجموعة لازم يكون ليها عنوان بيفتحها");
+    assert.ok(html.includes("data-open=\"0\""), "لازم توجد مجموعات مقفولة افتراضيًا");
+    assert.ok(html.includes('[data-grp-toggle]'), "سكربت فتح وقفل المجموعات ناقص");
+  });
+  it("حذف عقدة الشجرة بيشيل علاقتها: قواعد المصنعية وأصناف المخزن المرتبطة", () => {
+    const s = seg("if (treeBox) treeBox.onclick", "var setTreeAddBtn");
+    assert.ok(s.includes("treePathNamesOf"), "لازم حساب مسار العقدة قبل الحذف");
+    assert.ok(s.includes("inventory_items"), "لازم معرفة الأصناف المرتبطة بالعقدة");
+    assert.ok(s.includes("confirm("), "الحذف لازم يتأكد قبل ما يشيل العلاقة");
+    assert.ok(s.includes("makingRules"), "قواعد المصنعية المرتبطة لازم تتشال مع العقدة");
   });
   it("اسم الصنف الناتج من الشجرة ظاهر ويتحدث مع الاختيار والوصف", () => {
     assert.ok(html.includes('id="treeNamePreview"'), "معاينة الاسم الناتج من الشجرة ناقصة");
