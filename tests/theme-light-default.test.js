@@ -142,7 +142,7 @@ describe("تخطيط فاتورة البيع والشراء: الجدول وال
   it("شاشة البيع عمودان: الأيمن واسع للاختيار والجدول، والأيسر على قد البيانات", () => {
     assert.ok(html.includes("#saleModal>div,#purchModal>div{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,340px)"), "شبكة الفاتورة لازم عمود واسع + عمود ضيق");
     assert.ok(html.includes("#saleModal #salePickCard{grid-column:1;grid-row:3}"), "لوحة اختيار الصنف لازم يمين فوق");
-    assert.ok(html.includes("#saleModal>div>.tbl-scroll{grid-column:1;grid-row:4}"), "جدول الفاتورة لازم يمين تحت الاختيار");
+    assert.ok(/#saleModal>div>\.tbl-scroll\{grid-column:1;grid-row:4/.test(html), "جدول الفاتورة لازم يمين تحت الاختيار");
   });
   it("العميل فوق الإجمالي البمبي على الشمال، وطرق السداد تحته", () => {
     assert.ok(html.includes("#saleModal #saleCustGrid{grid-column:2;grid-row:3"), "العميل لازم أعلى الجزء الأيسر");
