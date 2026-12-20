@@ -449,7 +449,7 @@
       </div>
     </header>
 
-    <div class="pricebar" id="priceBar">
+    <div class="pricebar" id="priceBar"><button id="pbGoldBtn" type="button" onclick="if(window.gpOpen){window.gpOpen();}return false;" title="أسعار الذهب" style="flex:0 0 auto;align-self:center;background:#111;color:#f6d36b;border:1.5px solid #b8860b;border-radius:10px;padding:9px 13px;font-weight:900;font-size:12.5px;cursor:pointer;font-family:inherit;white-space:nowrap">أسعار الذهب</button>
       <div class="pc pending" data-k="21"><div class="k">عيار 21</div><div class="v sell"><span>بيع</span><b dir="ltr">—</b></div><div class="v buy"><span>شراء</span><b dir="ltr">—</b></div></div>
       <div class="pc pending" data-k="24"><div class="k">عيار 24</div><div class="v sell"><span>بيع</span><b dir="ltr">—</b></div><div class="v buy"><span>شراء</span><b dir="ltr">—</b></div></div>
       <div class="pc pending" data-k="22"><div class="k">عيار 22</div><div class="v sell"><span>بيع</span><b dir="ltr">—</b></div><div class="v buy"><span>شراء</span><b dir="ltr">—</b></div></div>
@@ -4209,7 +4209,7 @@ walk(n.children); }); })(node.children || []);
     <button id="installBtn" type="button" onclick="if(window.gsInstall){window.gsInstall();}return false;"
       style="display:none;width:100%;margin-top:10px;padding:11px;border:1px solid #2a5a3c;border-radius:10px;background:#12301f;color:#bfe6cd;font-size:13.5px;font-weight:800;cursor:pointer">تثبيت البرنامج على الجهاز</button>
     <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px">
-      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-21 00:45</span>
+      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-21 00:58</span>
       <button id="lgHardRefresh" type="button" style="border:1px solid #3a4a55;background:#22303a;color:#c9d3d8;border-radius:9px;padding:7px 10px;font-size:12px;font-weight:800;cursor:pointer">تحديث النسخة</button>
     </div>
   </div>
@@ -4781,16 +4781,27 @@ walk(n.children); }); })(node.children || []);
   /* ===== تخطيط فاتورة البيع والشراء: الجدول والإدخال يمينًا (الأغلبية)، والطرف والإجمالي البمبي والسداد يسارًا على قد البيانات ===== */
   #saleModal>div,#purchModal>div{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,340px);gap:12px;align-items:start}
   #saleModal>div>div:first-child,#saleMsg,#saleSave{grid-column:1/-1}
+  /* العمود الشمال كله غلاف واحد: اسم العميل ثم الإجمالي ثم الدفع، بمسافات صغيرة،
+     وبيسكرول جوّاه لو طرق الدفع كترت — فزرار الحفظ بيفضل ظاهر تحت ومش بيتغطى */
+  #saleModal #saleSide{grid-column:2;grid-row:3/span 6;display:flex;flex-direction:column;gap:8px;min-width:0;max-height:calc(100vh - 210px);overflow:auto;padding-inline-end:2px}
+  #saleModal #saleSide #saleCustGrid{grid-column:auto;grid-row:auto}
+  #saleModal #saleSide #saleTotals,#saleModal #saleSide #salePayGrid,#saleModal #saleSide #saleDueLine,#saleModal #saleSide #saleExtraPays,#saleModal #saleSide #saleAddPay{grid-column:auto;grid-row:auto;margin-top:0!important}
   #saleModal #salePickCard{grid-column:1;grid-row:3}
-  #saleModal #saleCustGrid{grid-column:2;grid-row:3;grid-template-columns:minmax(0,1fr)!important}
-  #saleModal>div>.tbl-scroll{grid-column:1;grid-row:4}
+  /* العمود الشمال مضغوط: اسم العميل والتليفون، وبعدهم الإجمالي على طول من غير فراغ —
+     والمساحة اللي تتوفر تروح لطرق الدفع، وزرار الحفظ يفضل ظاهر تحت */
+  #saleModal #saleCustGrid{grid-column:2;grid-row:3;grid-template-columns:minmax(0,1fr)!important;margin-bottom:0!important;gap:6px!important}
   #saleModal #saleTotals{grid-column:2;grid-row:4;margin-top:0!important}
+  #saleModal>div>.tbl-scroll{grid-column:1;grid-row:4;max-height:calc(100vh - 210px);overflow:auto}
   #saleModal #saleTotals .inv-grand{width:100%;box-sizing:border-box;justify-content:center;flex-wrap:wrap}
   #saleModal #salePayGrid{grid-column:2;grid-row:5;grid-template-columns:minmax(0,1fr)!important;margin-top:0!important}
   #saleModal #saleDueLine{grid-column:2;grid-row:6}
-  #saleModal #saleExtraPays{grid-column:2;grid-row:7}
-  #saleModal #saleAddPay{grid-column:2;grid-row:8}
-  #saleModal #saleSave{grid-row:9}
+  /* طرق الدفع مضغوطة وبتكبر في مساحتها هي بس (سكرول داخلي) — زرار الحفظ بيفضل ظاهر وملزوق تحت */
+  #saleModal #saleExtraPays{grid-column:2;grid-row:7;max-height:30vh;overflow:auto;margin-top:6px!important}
+  #saleModal #saleExtraPays [data-payrow]{margin-bottom:4px!important}
+  #saleModal #saleDueLine{margin-top:6px!important}
+  #saleModal #saleAddPay{grid-column:2;grid-row:8;margin-top:4px!important}
+  #saleModal #saleSave{grid-row:9;position:sticky;bottom:0;z-index:6;box-shadow:0 -6px 14px rgba(27,38,44,.12)}
+  #saleModal #saleTotals .inv-grand{padding:9px 12px!important;font-size:17px!important}
   #purchModal>div>div:first-child,#purchMsg,#purchSave{grid-column:1/-1}
   #purchModal #purchLine{grid-column:1;grid-row:3}
   #purchModal #purchHead{grid-column:2;grid-row:3;grid-template-columns:minmax(0,1fr)!important}
@@ -4850,7 +4861,7 @@ walk(n.children); }); })(node.children || []);
   });
 
   (function(){
-    var BUILD = '2026-12-21 00:45';
+    var BUILD = '2026-12-21 00:58';
     async function hardRefresh(){
       try { var rs = await navigator.serviceWorker.getRegistrations(); for (var i=0;i<rs.length;i++) await rs[i].unregister(); } catch(e){}
       try { var ks = await caches.keys(); for (var j=0;j<ks.length;j++) await caches.delete(ks[j]); } catch(e){}
@@ -6352,10 +6363,6 @@ walk(n.children); }); })(node.children || []);
       + '<div style="font-size:18px;font-weight:800;color:#1b262c">فاتورة بيع جديدة</div>'
       + '<button id="saleClose" type="button" style="border:0;background:#f0f2f4;border-radius:8px;padding:8px 12px;font-weight:700;cursor:pointer">إغلاق</button></div>'
       + '<div id="saleMsg" style="display:none;border-radius:9px;padding:9px 11px;font-size:13px;margin-bottom:10px"></div>'
-      + '<div id="saleCustGrid" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px">'
-      + '<div style="position:relative"><input id="saleCName" autocomplete="off" placeholder="اسم العميل (إلزامي)" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px" /><div id="saleCustNameResults" class="sale-cust-results" style="display:none"></div></div>'
-      + '<div style="position:relative"><input id="saleCPhone" type="tel" inputmode="tel" dir="ltr" autocomplete="off" placeholder="رقم التليفون (إلزامي)" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px;text-align:center" /><div id="saleCustPhoneResults" class="sale-cust-results" style="display:none"></div></div>'
-      + '</div>'
       + '<div id="salePickCard">'
       + '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end">'
       + '<div style="flex:2 1 240px;min-width:200px"><label class="sale-pick-lbl" for="saleItemSearch">الصنف</label>'
@@ -6378,7 +6385,12 @@ walk(n.children); }); })(node.children || []);
       + '<div class="tbl-scroll" style="border:1px solid #e6e9ec;border-radius:10px"><table class="sale-inv-table" id="saleInvTable">'
       + '<thead><tr id="saleHeadRow"></tr></thead>'
       + '<tbody id="saleBody"></tbody></table></div>'
-      + '<div id="saleTotals" style="margin-top:12px"></div>'
+      + '<div id="saleSide">'
+      + '<div id="saleCustGrid" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px">'
+      + '<div style="position:relative"><input id="saleCName" autocomplete="off" placeholder="اسم العميل (إلزامي)" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px" /><div id="saleCustNameResults" class="sale-cust-results" style="display:none"></div></div>'
+      + '<div style="position:relative"><input id="saleCPhone" type="tel" inputmode="tel" dir="ltr" autocomplete="off" placeholder="رقم التليفون (إلزامي)" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px;text-align:center" /><div id="saleCustPhoneResults" class="sale-cust-results" style="display:none"></div></div>'
+      + '</div>'
+      + '<div id="saleTotals" style="margin-top:0"></div>'
       + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px" id="salePayGrid">'
       + '<input id="salePaid" type="text" inputmode="decimal" step="0.01" min="0" dir="ltr" placeholder="الدفع النقدي" style="padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px;text-align:center" />'
       + '<select id="saleTreasury" style="padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px"></select>'
@@ -6386,6 +6398,7 @@ walk(n.children); }); })(node.children || []);
       + '<div id="saleDueLine" style="display:none;border-radius:9px;padding:9px 11px;font-size:14px;font-weight:800;margin-top:8px;text-align:center"></div>'
       + '<div id="saleExtraPays" style="margin-top:8px"></div>'
       + '<button id="saleAddPay" type="button" style="margin-top:4px;width:100%;padding:9px;border:1px dashed #c9d2da;border-radius:9px;background:#fafbfc;color:#2c3f4e;font-weight:700;cursor:pointer">+ طريقة دفع تانية</button>'
+      + '</div>'
       + '<button id="saleSave" type="button" style="margin-top:12px;width:100%;padding:13px;border:0;border-radius:10px;background:#229655;color:#fff;font-size:16px;font-weight:800;cursor:pointer">حفظ الفاتورة وطباعتها</button>'
       + '</div>';
     document.body.appendChild(m);
@@ -7043,6 +7056,9 @@ walk(n.children); }); })(node.children || []);
     if (badPayRow) { saleMsg('في دفعة إضافية من غير حساب وجهة جاهز (بنك/محفظة) — افتح شاشة البيع من جديد لتجهيز حسابات الدفع أو امسح الدفعة، مفيش حاجة اتحفظت.', false); return; }
     var btn = document.getElementById('saleSave');
     btn.disabled = true; btn.textContent = 'جارٍ الحفظ...';
+    /* النافذة بتتفتح هنا ولسه إحنا جوّ ضغطة المستخدم — أي await قبلها بيلغي سماح المتصفح بالنوافذ */
+    var printWin = openPrintWindow();
+    var printDone = false;
     try {
       var chkItems = await SB.from('inventory_items').select('id,status,shop_id').in('id', sale.items.map(function (x) { return x.id; }));
       /* عزل المحلات: العدد لازم يطابق بنود الفاتورة بالظبط، وكل قطعة متاحة وتابعة للمحل الحالي —
@@ -7173,7 +7189,12 @@ walk(n.children); }); })(node.children || []);
       /* الفاتورة اتحفظت واتقيدت خلاص: الزر بيرجع شغال فورًا —
          الطباعة وإعادة تحميل المخزن بيحصلوا بعد كده من غير ما يجمّدوا الواجهة */
       btn.disabled = false; btn.textContent = 'حفظ الفاتورة وطباعتها';
-      try { salePrint(inv.data.number, name, phone, total, paid); } catch (ePr) { saleMsg('اتحفظت الفاتورة ' + inv.data.number + ' — تعذر فتح نافذة الطباعة، اطبعها من شاشة الفواتير.', true); }
+      var printMode = 'none';
+      try { printMode = salePrint(inv.data.number, name, phone, total, paid, printWin); } catch (ePr) {}
+      printDone = true;
+      if (printMode === 'inline') {
+        saleMsg('اتحفظت الفاتورة ' + inv.data.number + ' — الإجمالي ' + money(total) + ' ج.م. المتصفح مانع النوافذ المنبثقة، فالطباعة اتعرضت جوّه الشاشة. اسمح بالنوافذ المنبثقة من إعدادات المتصفح لو عايز نافذة طباعة مستقلة.', true);
+      }
       sale.items = [];
       saleRender();
       document.getElementById('saleCName').value = '';
@@ -7183,6 +7204,8 @@ walk(n.children); }); })(node.children || []);
       var exp = document.getElementById('saleExtraPays'); if (exp) exp.innerHTML = '';
       saleOpen().catch(function (eRo) { saleMsg('اتحفظت الفاتورة لكن إعادة تحميل شاشة البيع اتأخرت — اقفل وافتح الشاشة من جديد لو المخزن مش محدّث.', false); });
     } finally {
+      /* الحفظ فشل أو اترجع → نقفل نافذة الطباعة اللي اتفتحت فاضلة */
+      if (!printDone) closePrintWindow(printWin);
       btn.disabled = false; btn.textContent = 'حفظ الفاتورة وطباعتها';
     }
   }
@@ -7209,6 +7232,22 @@ walk(n.children); }); })(node.children || []);
     return c ? c[2](x) : '';
   }
 
+  /* ── الطباعة: نافذة منبثقة بتتفتح من ضغطة المستخدم نفسها (قبل أي انتظار) + منطقة طباعة جوّه الصفحة كاحتياطي ──
+     المتصفح بيسمح بالنافذة بس خلال ثوانٍ من الضغطة، وأي await قبل window.open بيلغي السماح. */
+  function openPrintWindow() {
+    try {
+      var w = window.open('', '_blank');
+      if (!w || w.closed) return null;
+      try {
+        w.document.write('<html dir="rtl"><head><meta charset="utf-8"><title>جارٍ الطباعة…</title></head>'
+          + '<body style="font-family:sans-serif;padding:24px;text-align:center">جارٍ تجهيز الفاتورة للطباعة…</body></html>');
+        w.document.close();
+      } catch (eW) {}
+      return w;
+    } catch (e) { return null; }
+  }
+  function closePrintWindow(w) { try { if (w && !w.closed) w.close(); } catch (e) {} }
+
   /* طباعة تلقائية آمنة: تستنى نافذة المستند تحمل كامل الأول وبعدين تطبع مرة واحدة —
      الطباعة على نافذة لسه محملتش هي اللي كانت بتعلّق البرنامج بصمت. */
   function autoPrintWindow(w) {
@@ -7219,9 +7258,7 @@ walk(n.children); }); })(node.children || []);
     setTimeout(go, 1600);
   }
 
-  function salePrint(number, customer, phone, total, paid) {
-    var w = window.open('', '_blank');
-    if (!w) { saleMsg('المتصفح منع نافذة الطباعة — اسمح بالنوافذ المنبثقة.', false); return; }
+  function salePrintParts(number, customer, phone, total, paid) {
     var prc = invCols('print');
     var colW = prc.length ? (100 / prc.length) : 100;
     var cols = prc.map(function () { return '<col style="width:' + colW.toFixed(3) + '%" />'; }).join('');
@@ -7238,26 +7275,76 @@ walk(n.children); }); })(node.children || []);
     var payLine = paidN > 0
       ? 'المدفوع: <b dir="ltr">' + money(paidN) + '</b> ج.م' + (dueN > 0 ? ' — المتبقي على العميل: <b dir="ltr">' + money(dueN) + '</b> ج.م' : ' — الفاتورة مسددة بالكامل')
       : 'غير مدفوع — المتبقي على العميل: <b dir="ltr">' + money(total) + '</b> ج.م';
-    w.document.write('<html dir="rtl"><head><meta charset="utf-8"><title>' + number + '</title><style>'
-      + 'table{table-layout:fixed;border-collapse:collapse;width:100%;font-size:15px;border:2px solid #8a97a3}'
-      + 'th,td{border:1px solid #c9d2da;padding:10px 8px;text-align:center;vertical-align:middle}'
-      + 'th{background:#2c3f4e;color:#fff;font-weight:800;font-size:14px;-webkit-print-color-adjust:exact;print-color-adjust: exact}'
-      + 'td.num{font-size:16px;font-weight:700}'
-      + 'td.tot{font-size:17px;font-weight:900}'
-      + 'tbody tr:nth-child(even) td{background:#fafbfc}'
-      + '.grand{margin-top:14px;background:#fde7f1;border:3px solid #c9a227;box-shadow:inset 0 0 0 2px #111;border-radius:12px;padding:13px 16px;font-size:20px;font-weight:900;text-align:center;-webkit-print-color-adjust:exact;print-color-adjust: exact}'
-      + '.grand b{font-size:24px}'
-      + '@media print{.no-print{display:none!important}}'
-      + '</style></head><body style="font-family:sans-serif;padding:18px">'
-      + '<div class="no-print" style="text-align:center;margin-bottom:16px"><button onclick="window.print()" style="padding:12px 30px;border:0;border-radius:10px;background:#2c3f4e;color:#fff;font-size:16px;font-weight:800;cursor:pointer;font-family:inherit">طباعة الفاتورة</button></div>'
-      + '<h2 style="margin:0 0 4px">' + shop + '</h2>'
-      + '<div style="color:#555;margin-bottom:12px;font-size:14px">فاتورة ' + number + ' — ' + new Date().toLocaleString('ar-EG-u-nu-latn') + '</div>'
-      + '<div style="margin-bottom:10px;font-size:15px">العميل: <b>' + customer + '</b> — تليفون: <b dir="ltr">' + phone + '</b></div>'
-      + '<table><colgroup>' + cols + '</colgroup><thead><tr>' + prHeads + '</tr></thead><tbody>' + rows + '</tbody></table>'
-      + '<div class="grand">الإجمالي: <b dir="ltr">' + money(total) + '</b> ج.م</div>'
-      + '<div style="margin-top:10px;font-size:15px;font-weight:700;text-align:center">' + payLine + '</div></body></html>');
-    w.document.close();
-    autoPrintWindow(w);
+    return {
+      title: number,
+      css: 'table{table-layout:fixed;border-collapse:collapse;width:100%;font-size:15px;border:2px solid #8a97a3}'
+        + 'th,td{border:1px solid #c9d2da;padding:10px 8px;text-align:center;vertical-align:middle}'
+        + 'th{background:#2c3f4e;color:#fff;font-weight:800;font-size:14px;-webkit-print-color-adjust:exact;print-color-adjust: exact}'
+        + 'td.num{font-size:16px;font-weight:700}'
+        + 'td.tot{font-size:17px;font-weight:900}'
+        + 'tbody tr:nth-child(even) td{background:#fafbfc}'
+        + '.grand{margin-top:14px;background:#fde7f1;border:3px solid #c9a227;box-shadow:inset 0 0 0 2px #111;border-radius:12px;padding:13px 16px;font-size:20px;font-weight:900;text-align:center;-webkit-print-color-adjust:exact;print-color-adjust: exact}'
+        + '.grand b{font-size:24px}'
+        + '@media print{.no-print{display:none!important}}',
+      body: '<div class="no-print" style="text-align:center;margin-bottom:16px"><button onclick="window.print()" style="padding:12px 30px;border:0;border-radius:10px;background:#2c3f4e;color:#fff;font-size:16px;font-weight:800;cursor:pointer;font-family:inherit">طباعة الفاتورة</button></div>'
+        + '<h2 style="margin:0 0 4px">' + shop + '</h2>'
+        + '<div style="color:#555;margin-bottom:12px;font-size:14px">فاتورة ' + number + ' — ' + new Date().toLocaleString('ar-EG-u-nu-latn') + '</div>'
+        + '<div style="margin-bottom:10px;font-size:15px">العميل: <b>' + customer + '</b> — تليفون: <b dir="ltr">' + phone + '</b></div>'
+        + '<table><colgroup>' + cols + '</colgroup><thead><tr>' + prHeads + '</tr></thead><tbody>' + rows + '</tbody></table>'
+        + '<div class="grand">الإجمالي: <b dir="ltr">' + money(total) + '</b> ج.م</div>'
+        + '<div style="margin-top:10px;font-size:15px;font-weight:700;text-align:center">' + payLine + '</div>'
+    };
+  }
+
+  function salePrintDoc(parts) {
+    return '<html dir="rtl"><head><meta charset="utf-8"><title>' + parts.title + '</title><style>' + parts.css + '</style></head>'
+      + '<body style="font-family:sans-serif;padding:18px">' + parts.body + '</body></html>';
+  }
+
+  /* الحل الاحتياطي لما المتصفح يمنع النافذة: نفس الفاتورة بتترسم جوّه الصفحة وwindow.print()
+     بيطبعها هي بس (قاعدة @media print بتخفي كل حاجة تانية) — مش بيتأثر بمنع النوافذ المنبثقة. */
+  function salePrintInPage(parts) {
+    var area = document.getElementById('mzPrintArea');
+    if (!area) {
+      area = document.createElement('div');
+      area.id = 'mzPrintArea';
+      area.dir = 'rtl';
+      area.style.cssText = 'display:none;background:#fff;color:#111';
+      document.body.appendChild(area);
+    }
+    var css = document.getElementById('mzPrintCss');
+    if (!css) {
+      css = document.createElement('style');
+      css.id = 'mzPrintCss';
+      document.head.appendChild(css);
+    }
+    css.textContent = '@media print{body.mz-printing>*{display:none!important}'
+      + 'body.mz-printing #mzPrintArea{display:block!important;position:static!important;width:100%!important;margin:0!important;padding:0!important;background:#fff!important}}'
+      + parts.css;
+    area.innerHTML = parts.body;
+    var cleanup = function () { try { document.body.classList.remove('mz-printing'); } catch (e) {} };
+    try { window.addEventListener('afterprint', cleanup, { once: true }); } catch (e) {}
+    document.body.classList.add('mz-printing');
+    setTimeout(function () {
+      try { window.print(); } catch (e) {}
+      setTimeout(cleanup, 800);
+    }, 120);
+  }
+
+  /* win: نافذة اتفتحت من ضغطة المستخدم قبل الحفظ. لو مش موجودة أو اتقفلت → الطباعة جوّه الصفحة */
+  function salePrint(number, customer, phone, total, paid, win) {
+    var parts = salePrintParts(number, customer, phone, total, paid);
+    if (win && !win.closed) {
+      try {
+        win.document.open();
+        win.document.write(salePrintDoc(parts));
+        win.document.close();
+        autoPrintWindow(win);
+        return 'window';
+      } catch (e) {}
+    }
+    salePrintInPage(parts);
+    return 'inline';
   }
 
   function hookSalesNav() {
@@ -12064,7 +12151,7 @@ walk(n.children); }); })(node.children || []);
       return (pr && (pr.full_name || pr.username)) || (pr && pr.role) || '—';
     } catch (e) { return '—'; }
   }
-  window.gpWho = gpWho;
+  window.gpWho = gpWho;  window.gpOpen = gpOpen;
 
   async function gpLoad() {
     var box = document.getElementById('gpBox');
