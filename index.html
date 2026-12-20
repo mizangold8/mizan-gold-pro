@@ -445,8 +445,9 @@
       </div>
       <div class="tb-price">
         <span class="tb-label">سعر iSagha — عيار 21</span>
-        <span class="tb-pair"><span class="lbl">بيع</span> <strong class="tb-value num money-in" dir="ltr">5,810.00</strong></span>
+        <button type="button" id="tbGoldBtn" onclick="if(window.gpOpen){window.gpOpen();}return false;" title="أسعار الذهب" style="flex:0 0 auto;align-self:center;background:#f6d36b;color:#111;border:1.5px solid #b8860b;border-radius:9px;padding:6px 12px;font-size:12.5px;font-weight:900;cursor:pointer">أسعار الذهب</button>
         <span class="tb-pair"><span class="lbl">شراء</span> <strong class="tb-value num money-out" dir="ltr">5,760.00</strong></span>
+        <span class="tb-pair"><span class="lbl">بيع</span> <strong class="tb-value num money-in" dir="ltr">5,810.00</strong></span>
         <span class="tb-cur">ج.م</span>
         <span class="tb-upd">آخر تحديث 00:35</span>
         <button type="button" class="btn-approve" id="approveBtn">اعتماد السعر</button>
@@ -4216,7 +4217,7 @@ walk(n.children); }); })(node.children || []);
     <button id="installBtn" type="button" onclick="if(window.gsInstall){window.gsInstall();}return false;"
       style="display:none;width:100%;margin-top:10px;padding:11px;border:1px solid #2a5a3c;border-radius:10px;background:#12301f;color:#bfe6cd;font-size:13.5px;font-weight:800;cursor:pointer">تثبيت البرنامج على الجهاز</button>
     <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px">
-      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-21 01:33</span>
+      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-21 01:38</span>
       <button id="lgHardRefresh" type="button" style="border:1px solid #3a4a55;background:#22303a;color:#c9d3d8;border-radius:9px;padding:7px 10px;font-size:12px;font-weight:800;cursor:pointer">تحديث النسخة</button>
     </div>
   </div>
@@ -4870,7 +4871,7 @@ walk(n.children); }); })(node.children || []);
   });
 
   (function(){
-    var BUILD = '2026-12-21 01:33';
+    var BUILD = '2026-12-21 01:38';
     async function hardRefresh(){
       try { var rs = await navigator.serviceWorker.getRegistrations(); for (var i=0;i<rs.length;i++) await rs[i].unregister(); } catch(e){}
       try { var ks = await caches.keys(); for (var j=0;j<ks.length;j++) await caches.delete(ks[j]); } catch(e){}
@@ -7877,6 +7878,71 @@ walk(n.children); }); })(node.children || []);
     stockRender();
   }
 
+
+  /* تعديل مصنعية صنف موجود: القيمة الافتراضية من الشجرة، والتعديل بيتحفظ على الصنف ده بس */
+  function itemEditOpen(id) {
+    var it = (stkCache || []).filter(function (x) { return x.id === id; })[0];
+    if (!it) return;
+    var m = document.getElementById('itemEditModal');
+    if (!m) {
+      m = document.createElement('div');
+      m.id = 'itemEditModal'; m.dir = 'rtl';
+      m.style.cssText = 'position:fixed;inset:0;z-index:99995;background:rgba(20,28,33,.55);display:none;align-items:flex-start;justify-content:center;padding:12px;overflow:auto;box-sizing:border-box';
+      m.innerHTML = '<div style="background:#fff;border-radius:14px;width:100%;max-width:420px;padding:16px;box-sizing:border-box;box-shadow:0 18px 50px rgba(0,0,0,.35)">'
+        + '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">'
+        + '<div style="font-size:16px;font-weight:800;color:#1b262c">تعديل الصنف</div>'
+        + '<button id="itemEditClose" type="button" style="border:0;background:#f0f2f4;border-radius:8px;padding:8px 12px;font-weight:700;cursor:pointer">إغلاق</button></div>'
+        + '<div id="itemEditName" style="font-size:13px;font-weight:800;color:#2c3f4e;margin-bottom:10px"></div>'
+        + '<label class="sale-pick-lbl" for="itemEditMaking">المصنعية/جرام</label>'
+        + '<input id="itemEditMaking" type="text" inputmode="decimal" dir="ltr" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px;text-align:center;margin-bottom:8px" />'
+        + '<label class="sale-pick-lbl" for="itemEditMin">الحد الأدنى للمصنعية</label>'
+        + '<input id="itemEditMin" type="text" inputmode="decimal" dir="ltr" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px;text-align:center;margin-bottom:6px" />'
+        + '<div id="itemEditRef" style="font-size:11.5px;color:#6b7780;margin-bottom:10px"></div>'
+        + '<div id="itemEditMsg" style="display:none;border-radius:9px;padding:9px 11px;font-size:12.5px;margin-bottom:8px"></div>'
+        + '<button id="itemEditSave" type="button" style="width:100%;padding:12px;border:0;border-radius:10px;background:#229655;color:#fff;font-weight:800;cursor:pointer">حفظ التعديل</button></div>';
+      document.body.appendChild(m);
+      document.getElementById('itemEditClose').onclick = function () { m.style.display = 'none'; };
+      document.getElementById('itemEditSave').onclick = itemEditSave;
+    }
+    m.setAttribute('data-item', it.id);
+    document.getElementById('itemEditName').textContent = (it.name || '—') + (it.karat ? ' — عيار ' + it.karat : '');
+    document.getElementById('itemEditMaking').value = money(it.making_per_g);
+    document.getElementById('itemEditMin').value = money(it.min_making_per_g);
+    var tm = treeMakingByKarat(it.karat);
+    var ref = document.getElementById('itemEditRef');
+    if (ref) ref.textContent = (tm && tm.making !== null) ? ('قيمة الشجرة للعيار: ' + money(tm.making) + ' — تعدلها للصنف ده بس') : 'مفيش قيمة للعيار في الشجرة';
+    var msg = document.getElementById('itemEditMsg'); if (msg) msg.style.display = 'none';
+    m.style.display = 'flex';
+  }
+
+  async function itemEditSave() {
+    var m = document.getElementById('itemEditModal');
+    if (!m) return;
+    var id = m.getAttribute('data-item');
+    var mk = parseFloat(String(document.getElementById('itemEditMaking').value || '').replace(/,/g, ''));
+    var mn = parseFloat(String(document.getElementById('itemEditMin').value || '').replace(/,/g, ''));
+    if (!isFinite(mk) || mk < 0) { itemEditSay('اكتب مصنعية صحيحة (صفر أو أكبر).', false); return; }
+    if (!isFinite(mn) || mn < 0) { itemEditSay('اكتب حد أدنى صحيح (صفر أو أكبر).', false); return; }
+    var go = document.getElementById('itemEditSave');
+    if (go) go.disabled = true;
+    var r = await SB.from('inventory_items').update({ making_per_g: Math.round(mk * 100) / 100, min_making_per_g: Math.round(mn * 100) / 100 }).eq('id', id).eq('shop_id', APP.shopId).select('id');
+    if (go) go.disabled = false;
+    if (r.error) { itemEditSay('التعديل فشل: ' + r.error.message, false); return; }
+    (stkCache || []).forEach(function (x) { if (x.id === id) { x.making_per_g = Math.round(mk * 100) / 100; x.min_making_per_g = Math.round(mn * 100) / 100; } });
+    itemEditSay('اتحفظ على الصنف ده بس — الشجرة زي ما هي.', true);
+    try { stockRender(); } catch (e) {}
+    setTimeout(function () { m.style.display = 'none'; }, 1200);
+  }
+
+  function itemEditSay(t, ok) {
+    var el = document.getElementById('itemEditMsg');
+    if (!el) return;
+    el.textContent = t; el.style.display = 'block';
+    el.style.background = ok ? '#e9f7ef' : '#fdecef';
+    el.style.color = ok ? '#1e7d4a' : '#c82346';
+    el.style.border = '1px solid ' + (ok ? '#bfe6ce' : '#f5c2cd');
+  }
+
   function stockRender() {
     var q = (typeof enDigits === 'function' ? enDigits(document.getElementById('stkSearch').value || '') : (document.getElementById('stkSearch').value || '')).trim();
     var st = document.getElementById('stkStatus').value;
@@ -7893,7 +7959,7 @@ walk(n.children); }); })(node.children || []);
     document.getElementById('stkBody').innerHTML = rows.map(function (x) {
       var col = x.status === 'available' ? '#229655' : (x.status === 'sold' ? '#6b7780' : '#c82346');
       var photo = stkPhoto[x.id] ? '<img class="stkThumb" src="' + stkEsc(stkPhoto[x.id]) + '" alt="" onerror="this.remove()" style="width:38px;height:38px;object-fit:cover;border-radius:7px;vertical-align:middle;margin-inline-end:7px;border:1px solid #d8dde2" title="صورة الصنف"> ' : '';
-      return '<tr style="border-top:1px solid #eef0f2"><td style="padding:8px;text-align:right;font-weight:600">' + photo + stkEsc(x.name || '—') + '</td>'
+      return '<tr style="border-top:1px solid #eef0f2"><td style="padding:8px;text-align:right;font-weight:600">' + photo + stkEsc(x.name || '—') + ' <button type="button" data-stkedit="' + (x.id || '') + '" title="تعديل المصنعية" style="border:1px solid #d8dde2;background:#f7f9fa;border-radius:7px;padding:2px 7px;font-size:11px;font-weight:800;cursor:pointer">تعديل</button>' + '</td>'
         + '<td style="text-align:center">' + (x.metal === 'silver' ? 'فضة ' : '') + (x.karat || '—') + '</td>'
         + '<td style="text-align:center" dir="ltr">' + money(x.weight_g) + '</td>'
         + '<td style="text-align:center" dir="ltr">' + money(x.making_per_g) + '</td>'
@@ -7908,6 +7974,9 @@ walk(n.children); }); })(node.children || []);
     var availS = avail.filter(function (x) { return x.metal === 'silver'; });
     var w = availG.reduce(function (a, x) { return a + Number(x.weight_g || 0); }, 0);
     var ws = availS.reduce(function (a, x) { return a + Number(x.weight_g || 0); }, 0);
+    Array.prototype.forEach.call(document.querySelectorAll('[data-stkedit]'), function (b) {
+      b.onclick = function () { itemEditOpen(b.getAttribute('data-stkedit')); };
+    });
     document.getElementById('stkTotals').innerHTML = 'الأصناف: ' + rows.length + ' — المتاح: ' + avail.length + ' قطعة — ذهب <span dir="ltr" style="color:#229655">' + money(w) + '</span> جم'
       + (availS.length ? ' — فضة <span dir="ltr" style="color:#2c3f4e">' + money(ws) + '</span> جم' : '');
   }
@@ -8144,7 +8213,10 @@ walk(n.children); }); })(node.children || []);
     if (!APP.shopId) { applyTheme(); return; }
     try {
       var r = await SB.from('shops').select('theme').eq('id', APP.shopId).maybeSingle();
-      if (r && r.data && r.data.theme) { window.THEME = r.data.theme; try { localStorage.setItem('goldshop_theme_v2', window.THEME); } catch (e) {} }
+      /* اختيار الجهاز ده هو الأسبق — القيمة اللي في المحل بتُستخدم بس لو مفيش اختيار محفوظ على الجهاز
+         (كان بيقلب الثيم بعد كل refresh لو الحفظ على المحل اتأخر أو اتمنع) */
+      var __localTheme = null; try { __localTheme = localStorage.getItem('goldshop_theme_v2'); } catch (e) { __localTheme = null; }
+      if (r && r.data && r.data.theme && !__localTheme) { window.THEME = r.data.theme; try { localStorage.setItem('goldshop_theme_v2', window.THEME); } catch (e) {} }
     } catch (e) {}
     applyTheme();
   }
@@ -9208,7 +9280,17 @@ walk(n.children); }); })(node.children || []);
       + '#settingsModal .mz-set-body{flex:1;overflow:auto;padding:16px 18px 24px}'
       + '#settingsModal .mz-set-sec{display:none}#settingsModal .mz-set-sec.on{display:block}'
       + '#settingsModal .mz-set-tail{border-top:1px solid #e6e9ec;padding-top:12px;margin-top:8px}'
-      + '#settingsModal .mz-set-unknown{margin-top:16px;border-top:1px dashed #d8dde2;padding-top:12px}';
+      + '#settingsModal .mz-set-unknown{margin-top:16px;border-top:1px dashed #d8dde2;padding-top:12px}'
+      /* الموبايل: القائمة الجانبية بتبقى شريط فوق واللوحة بعرض الشاشة كامل — مفيش تراكب ولا زراير برّه */
+      + '@media (max-width:700px){'
+      + '#settingsModal .mz-set-shell{flex-direction:column!important;height:calc(100vh - 16px)!important;max-width:calc(100vw - 16px)!important}'
+      + '#settingsModal .mz-set-rail{width:100%!important;flex:0 0 auto!important;flex-direction:row!important;overflow-x:auto!important;overflow-y:hidden!important;border-left:0!important;border-bottom:1px solid #e6e9ec!important;padding:8px!important;gap:6px!important}'
+      + '#settingsModal .mz-set-railtop{display:none!important}'
+      + '#settingsModal .mz-set-rail .rail-item{flex:0 0 auto!important;white-space:nowrap!important;font-size:12px!important;padding:8px 10px!important}'
+      + '#settingsModal .mz-set-pane{flex:1 1 auto!important;min-height:0!important;width:100%!important}'
+      + '#settingsModal .mz-set-body{padding:12px 12px 22px!important}'
+      + '#settingsModal .mz-set-top{padding:9px 12px!important;flex-wrap:wrap!important;gap:6px!important}'
+      + '}';
     document.head.appendChild(st);
   }
   function mizanSettingsShellBind() {
