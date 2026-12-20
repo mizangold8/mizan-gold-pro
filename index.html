@@ -3081,6 +3081,12 @@ var qrcode = function() {
 <script>
 (function () {
   "use strict";
+  /* شجرة الأصناف بتتعرض هنا، وشاشات الفاتورة (بيع/شراء) في سكريبت تاني بتناديها —
+     من غير التعريض ده الشاشة بتفشل عند أول فتح وكل أزرارها بتفضل من غير هاندلر. */
+  window.fillTreeSelects = fillTreeSelects;
+  window.saleTreeCatOk = saleTreeCatOk;
+  window.purchComposedName = purchComposedName;
+  window.updateCalc = updateCalc;
 
   /* أسعار iSagha بعد الاعتماد — بيع وشراء لكل عيار */
   var ISAGHA = {
@@ -3215,16 +3221,22 @@ var qrcode = function() {
     var parNode = parentSel.value ? treeFindNode(parentSel.value) : null;
     treeFillSelect(childSel, parNode ? itemTreeActiveKids(parNode) : [], 'كل');
   }
+  /* فلتر التصنيف بيطابق الاسم بس: صفوف المخزن في القاعدة مفيش فيها عمود type
+     (شاشة إدخال الصنف بتحفظ المسار في الاسم نفسه)، فالاعتماد على x.type كان بيخفي كل حاجة. */
   function saleTreeCatOk(x) {
-    var ids = [document.getElementById('saleTreeRoot'), document.getElementById('saleTreeParent'), document.getElementById('saleTreeChild')]
-      .map(function (s) { return s && s.value ? s.value : ''; }).filter(Boolean);
+    var ids = ['saleTreeRoot', 'saleTreeParent', 'saleTreeChild']
+      .map(function (id) { var el = document.getElementById(id); return el && el.value ? el.value : ''; }).filter(Boolean);
     if (!ids.length) return true;
-    var node = treeFindNode(ids[ids.length - 1]);
-    if (!node) return true;
     var names = [];
-    (function walk(ns) { (ns || []).forEach(function (n) { if (n && n.name) names.push(String(n.name)); walk(n.children); }); })(node.children || []);
-    if (node.name) names.push(String(node.name));
-    return names.indexOf(String(x.type || '')) > -1 || String(x.name || '').indexOf(String(node.name)) > -1;
+    ids.forEach(function (id) {
+      var n = treeFindNode(id);
+      if (!n) return;
+      if (n.name) names.push(String(n.name));
+      (function walk(ns) { (ns || []).forEach(function (c) { if (c && c.name) names.push(String(c.name)); walk(c.children); }); })(n.children || []);
+    });
+    if (!names.length) return true;
+    var nm = String(x.name || '');
+    return names.some(function (n) { return n && nm.indexOf(n) > -1; });
   }
   function purchTreeIds() {
     return ['purchTreeRoot', 'purchTreeParent', 'purchTreeChild'].map(function (id) {
@@ -4197,7 +4209,7 @@ walk(n.children); }); })(node.children || []);
     <button id="installBtn" type="button" onclick="if(window.gsInstall){window.gsInstall();}return false;"
       style="display:none;width:100%;margin-top:10px;padding:11px;border:1px solid #2a5a3c;border-radius:10px;background:#12301f;color:#bfe6cd;font-size:13.5px;font-weight:800;cursor:pointer">تثبيت البرنامج على الجهاز</button>
     <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px">
-      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-21 00:15</span>
+      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-21 00:35</span>
       <button id="lgHardRefresh" type="button" style="border:1px solid #3a4a55;background:#22303a;color:#c9d3d8;border-radius:9px;padding:7px 10px;font-size:12px;font-weight:800;cursor:pointer">تحديث النسخة</button>
     </div>
   </div>
@@ -4838,7 +4850,7 @@ walk(n.children); }); })(node.children || []);
   });
 
   (function(){
-    var BUILD = '2026-12-21 00:15';
+    var BUILD = '2026-12-21 00:35';
     async function hardRefresh(){
       try { var rs = await navigator.serviceWorker.getRegistrations(); for (var i=0;i<rs.length;i++) await rs[i].unregister(); } catch(e){}
       try { var ks = await caches.keys(); for (var j=0;j<ks.length;j++) await caches.delete(ks[j]); } catch(e){}
@@ -6360,6 +6372,9 @@ walk(n.children); }); })(node.children || []);
       + '<select id="saleTreeParent" style="padding:8px;border:1px solid #d8dde2;border-radius:8px;font-size:13px"><option value="">كل الأصناف</option></select>'
       + '<select id="saleTreeChild" style="padding:8px;border:1px solid #d8dde2;border-radius:8px;font-size:13px"><option value="">كل الأصناف</option></select>'
       + '</div>'
+      /* كارت اختيار الصنف يقفل هنا: من غير القفلة دي الجدول والإجمالي وطرق الدفع كانوا جوّاه،
+         فالتخطيط بعمودين ما كانش بيطبق عليهم والإجمالي كان بينزل تحت الجدول بدل الشمال. */
+      + '</div>'
       + '<div class="tbl-scroll" style="border:1px solid #e6e9ec;border-radius:10px"><table class="sale-inv-table" id="saleInvTable">'
       + '<thead><tr id="saleHeadRow"></tr></thead>'
       + '<tbody id="saleBody"></tbody></table></div>'
@@ -6386,7 +6401,8 @@ walk(n.children); }); })(node.children || []);
     saleSearchEl.oninput = function () {
       salePickedId = null; salePickMeta(null);
       if (__saleSearchT) clearTimeout(__saleSearchT);
-      __saleSearchT = setTimeout(function () { __saleSearchT = null; saleSearchRender(); }, 110);
+      var qNow = saleSearchEl.value;
+      __saleSearchT = setTimeout(function () { __saleSearchT = null; saleSearchQuery(qNow); }, 160);
     };
     saleSearchEl.onfocus = function () { saleSearchRender(); };
     saleSearchEl.onkeydown = function (ev) {
@@ -6438,10 +6454,12 @@ walk(n.children); }); })(node.children || []);
       var del = last.querySelector('[data-paydel]');
       if (del) del.onclick = function () { last.parentNode.removeChild(last); if (salePaidAuto) salePaidSync(saleTotalCents()); else saleDueUpdate(saleTotalCents()); };
     };
-    document.getElementById('saleScanBtn').onclick = function () {
+    document.getElementById('saleScanBtn').onclick = async function () {
       var code = document.getElementById('saleBarcode').value.trim();
       if (!code) { saleMsg('اكتب أو امسح الباركود الأول.', false); return; }
       var hit = sale.stock.filter(function (x) { return (x.barcode || '') === code; })[0];
+      /* القطعة ممكن تكون خارج الصفحة المحمّلة — بنجيبها من السيرفر بالباركود */
+      if (!hit) hit = await saleBarcodeLookup(code);
       if (!hit) { saleMsg('مفيش قطعة متاحة بالباركود ده في محلك.', false); return; }
       document.getElementById('saleBarcode').value = '';
       saleAddById(hit.id);
@@ -6491,14 +6509,17 @@ walk(n.children); }); })(node.children || []);
     var box = document.getElementById('saleItemResults');
     if (!box) return;
     if (!hits.length) {
-      box.innerHTML = '<div style="padding:10px 12px;color:#c82346;font-size:13.5px;text-align:center">مفيش صنف موجود بالمخزن بالاسم ده</div>';
+      var catOn = ['saleTreeRoot', 'saleTreeParent', 'saleTreeChild'].some(function (id) { var el = document.getElementById(id); return !!(el && el.value); });
+      box.innerHTML = '<div style="padding:10px 12px;color:#c82346;font-size:13.5px;text-align:center">'
+        + (catOn ? 'مفيش صنف في التصنيف المختار — اختار «كل» في القوائم اللي فوق وجرّب تاني' : 'مفيش صنف موجود بالمخزن بالاسم ده')
+        + '</div>';
       box.style.display = 'block';
       return;
     }
     box.innerHTML = hits.map(function (x, i) {
       return '<div class="sale-hit' + (i === saleSearchIdx ? ' hit-on' : '') + '" data-hit="' + x.id + '">'
         + '<span class="hit-name">' + (x.name || 'بدون اسم') + '</span>'
-        + '<span class="hit-meta">' + (x.metal === 'silver' ? 'فضة ' : 'ذهب ') + (x.karat || '?') + ' — ' + fmt2(x.weight_g) + ' جم' + (x.barcode ? ' — ' + x.barcode : '') + '</span></div>';
+        + '<span class="hit-meta">' + (x.metal === 'silver' ? 'فضة ' : 'ذهب ') + (x.karat || '?') + ' — ' + fmt2(x.weight_g) + ' جم' + (x.barcode ? ' — ' + x.barcode : '') + (x.status === 'reserved' ? ' — محجوز' : '') + '</span></div>';
     }).join('');
     box.style.display = 'block';
     Array.prototype.forEach.call(box.querySelectorAll('[data-hit]'), function (el) {
@@ -6679,15 +6700,83 @@ walk(n.children); }); })(node.children || []);
     m.style.display = 'flex';
   }
 
+  /* ── مخزن فاتورة البيع: أصناف المحل الحالي بس (زي شاشة الأصناف والمخزن)، المتاح والمحجوز.
+     أول صفحة بتيجي مع فتح الشاشة، والباقي بيتجاب من السيرفر وقت الكتابة في خانة الصنف —
+     فالفاتورة بتوصل لأي قطعة في المحل مهما كان عددها، مش آخر ٢٠٠ بس. ── */
+  var SALE_STOCK_COLS = 'id,name,item_code,karat,metal,weight_g,cover_mils,making_per_g,min_making_per_g,wage_per_g,diamonds_value,barcode,status,buy_price_at_entry';
+  var SALE_STOCK_PAGE = 500;
+
+  async function saleStockLoad() {
+    var sq = SB.from('inventory_items')
+      .select(SALE_STOCK_COLS)
+      .in('status', ['available', 'reserved'])
+      .order('created_at', { ascending: false })
+      .limit(SALE_STOCK_PAGE);
+    /* عزل المحل: نفس قاعدة شاشة المخزن — الفاتورة متقراش أصناف محل تاني */
+    if (window.APP && APP.shopId) sq = sq.eq('shop_id', APP.shopId);
+    var r = await sq;
+    if (r.error) return { error: r.error, rows: [] };
+    return { error: null, rows: r.data || [] };
+  }
+
+  /* أي صف راجع من السيرفر بيتضاف لمخزن الشاشة بالـid (من غير تكرار) عشان الاختيار والإضافة يشتغلوا عليه */
+  function saleStockMerge(rows) {
+    var have = {};
+    sale.stock.forEach(function (x) { if (x && x.id) have[x.id] = 1; });
+    (rows || []).forEach(function (x) { if (x && x.id && !have[x.id]) { sale.stock.push(x); have[x.id] = 1; } });
+  }
+
+  /* بحث الصنف على السيرفر في كل صفوف مخزن المحل (اسم أو باركود) — زي stockServerSearch بالظبط */
+  var __saleSearchSeq = 0;
+  async function saleServerSearch(rawQ) {
+    var seq = ++__saleSearchSeq;
+    var q = (typeof enDigits === 'function' ? enDigits(String(rawQ || '')) : String(rawQ || '')).replace(/[%_(),]/g, '').trim();
+    if (!q) return [];
+    var like = '%' + q + '%';
+    var sq = SB.from('inventory_items')
+      .select(SALE_STOCK_COLS)
+      .in('status', ['available', 'reserved'])
+      .or('name.ilike.' + like + ',barcode.ilike.' + like)
+      .order('created_at', { ascending: false }).limit(50);
+    if (window.APP && APP.shopId) sq = sq.eq('shop_id', APP.shopId);
+    var r = await sq;
+    if (seq !== __saleSearchSeq) return null; /* نتيجة قديمة اتأخرت — نتجاهلها */
+    if (r.error) { saleMsg('تعذر البحث في المخزن: ' + r.error.message, false); return []; }
+    saleStockMerge(r.data || []);
+    return r.data || [];
+  }
+
+  /* الكتابة: نتايج المحمّل بتظهر فورًا، وبعدها نتايج السيرفر بتتضاف وتتعاد الرسمة */
+  async function saleSearchQuery(q) {
+    saleSearchPaint(saleSearchMatches(q));
+    var got = await saleServerSearch(q);
+    if (got === null) return;
+    var inp = document.getElementById('saleItemSearch');
+    if (inp && String(inp.value || '').trim() !== String(q || '').trim()) return;
+    saleSearchPaint(saleSearchMatches(q));
+  }
+
+  /* باركود مش في الصفحة المحمّلة: بنجيب القطعة من السيرفر بالباركود جوّه محلّه */
+  async function saleBarcodeLookup(code) {
+    var sq = SB.from('inventory_items').select(SALE_STOCK_COLS)
+      .in('status', ['available', 'reserved']).eq('barcode', code).limit(1);
+    if (window.APP && APP.shopId) sq = sq.eq('shop_id', APP.shopId);
+    var r = await sq;
+    if (r.error || !r.data || !r.data.length) return null;
+    saleStockMerge(r.data);
+    return r.data[0];
+  }
+
   async function saleOpen() {
     openPage(saleModal());
     sale.items = [];
     saleRender();
-    var r = await SB.from('inventory_items')
-      .select('id,name,item_code,karat,metal,weight_g,cover_mils,making_per_g,min_making_per_g,wage_per_g,diamonds_value,barcode,status,buy_price_at_entry')
-      .eq('status', 'available').order('created_at', { ascending: false }).limit(200);
-    if (r.error) { saleMsg('تعذر تحميل المخزن: ' + r.error.message, false); return; }
-    sale.stock = r.data || [];
+    /* فلتر التصنيف بيتصفّر مع كل فتحة: اختيار قديم بيفضل معلّق في القوائم وكان بيخفي أصناف موجودة في المخزن */
+    ['saleTreeRoot', 'saleTreeParent', 'saleTreeChild'].forEach(function (id) { var el = document.getElementById(id); if (el) el.value = ''; });
+    fillTreeSelects(document.getElementById('saleTreeRoot'), document.getElementById('saleTreeParent'), document.getElementById('saleTreeChild'));
+    var stk = await saleStockLoad();
+    if (stk.error) { saleMsg('تعذر تحميل المخزن: ' + stk.error.message, false); return; }
+    sale.stock = stk.rows || [];
     salePickClear(false);
     var custR = await SB.from('customers').select('id,name,phone').eq('shop_id', APP.shopId).order('name').limit(1000);
     sale.customers = (custR && custR.data) || [];
@@ -6720,6 +6809,8 @@ walk(n.children); }); })(node.children || []);
   function saleAddById(id) {
     var it = sale.stock.filter(function (x) { return x.id === id; })[0];
     if (!it) { saleMsg('اختار صنف متاح.', false); return; }
+    /* المحجوز بيبان في البحث (زي شاشة المخزن) لكن مينفعش يتبيع وهو محجوز */
+    if (it.status && it.status !== 'available') { saleMsg('القطعة دي محجوزة — فك الحجز الأول قبل ما تتبيع.', false); return; }
     var isSilver = (it.metal === 'silver');
     var prices = isSilver ? (window.SILVER_P || {}) : salePrices();
     var k = String(it.karat || (isSilver ? '' : 21));
@@ -6854,7 +6945,7 @@ walk(n.children); }); })(node.children || []);
       headRow.innerHTML = scr.map(function (k) {
         var c = INV_COLS.filter(function (z) { return z[0] === k; })[0];
         return '<th' + (k === 'name' ? ' style="text-align:right"' : '') + '>' + (c ? c[1] : '') + '</th>';
-      }).join('') + '<th></th>';
+      }).join('') + '<th>حذف</th>';
     }
     body.innerHTML = sale.items.map(function (x, i) {
       return '<tr>' + scr.map(function (k) {
