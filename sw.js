@@ -1,8 +1,9 @@
-const CACHE = 'goldshop-shell-v71';
+const CACHE = 'goldshop-shell-v73';
 const SHELL = ['./', './index.html', './gold-math.js', './jsqr.min.js', './version.json', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-192-maskable.png', './icon-512-maskable.png'];
 
 self.addEventListener('install', function (e) {
-  e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(SHELL); }).then(function () { return self.skipWaiting(); }));
+  /* من غير skipWaiting: النسخة الجديدة بتستنى لحد ما المستخدم يحدّث أو يقفل ويفتح */
+  e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(SHELL); }));
 });
 
 self.addEventListener('activate', function (e) {

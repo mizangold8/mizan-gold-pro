@@ -4217,7 +4217,7 @@ walk(n.children); }); })(node.children || []);
     <button id="installBtn" type="button" onclick="if(window.gsInstall){window.gsInstall();}return false;"
       style="display:none;width:100%;margin-top:10px;padding:11px;border:1px solid #2a5a3c;border-radius:10px;background:#12301f;color:#bfe6cd;font-size:13.5px;font-weight:800;cursor:pointer">تثبيت البرنامج على الجهاز</button>
     <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px">
-      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-21 01:38</span>
+      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-21 01:44</span>
       <button id="lgHardRefresh" type="button" style="border:1px solid #3a4a55;background:#22303a;color:#c9d3d8;border-radius:9px;padding:7px 10px;font-size:12px;font-weight:800;cursor:pointer">تحديث النسخة</button>
     </div>
   </div>
@@ -4871,7 +4871,7 @@ walk(n.children); }); })(node.children || []);
   });
 
   (function(){
-    var BUILD = '2026-12-21 01:38';
+    var BUILD = '2026-12-21 01:44';
     async function hardRefresh(){
       try { var rs = await navigator.serviceWorker.getRegistrations(); for (var i=0;i<rs.length;i++) await rs[i].unregister(); } catch(e){}
       try { var ks = await caches.keys(); for (var j=0;j<ks.length;j++) await caches.delete(ks[j]); } catch(e){}
@@ -4884,14 +4884,12 @@ walk(n.children); }); })(node.children || []);
         if (!r.ok) return;
         var j = await r.json();
         if (j && j.build && j.build !== BUILD) {
-          /* العميل واقف على نسخة قديمة: نمسح الكاش والـ SW ونعمل ريفرش تلقائي مرة واحدة في الجلسة */
-          var tried = '';
-          try { tried = sessionStorage.getItem('gsAutoFix') || ''; } catch(e) {}
-          if (tried !== j.build) {
-            try { sessionStorage.setItem('gsAutoFix', j.build); } catch(e) {}
-            hardRefresh();
-            return;
-          }
+          /* مفيش ريفرش تلقائي في نص الشغل: النسخة الجديدة بتظهر كزرار والمستخدم هو اللي يضغط،
+             أو تتطبّق لما يقفل ويفتح البرنامج. (الريفريش التلقائي كان بيلخبط الشغل المفتوح) */
+          var seen = '';
+          try { seen = sessionStorage.getItem('gsUpdateSeen') || ''; } catch(e) {}
+          if (seen === j.build) return;
+          try { sessionStorage.setItem('gsUpdateSeen', j.build); } catch(e) {}
           var b = document.createElement('button');
           b.type = 'button';
           b.textContent = 'فيه تحديث جديد للبرنامج — اضغط للتحديث';
@@ -9315,6 +9313,8 @@ walk(n.children); }); })(node.children || []);
   }
 
   function settingsModal() {
+    /* القايمة المنسدلة بتتقفل أول ما الشاشة تتفتح — كانت بتفضل مفتوحة وتغطي الإعدادات على الموبايل */
+    try { if (window.ddClose) window.ddClose(); } catch (eDD) {}
     var m = document.getElementById('settingsModal');
     if (m) return m;
     var st = settingsGet();
