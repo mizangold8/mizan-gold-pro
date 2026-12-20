@@ -4034,7 +4034,7 @@ walk(n.children); }); })(node.children || []);
     <div id="lgErr" style="display:none;background:#fdecef;color:#c82346;border:1px solid #f5c2cd;border-radius:10px;padding:9px 11px;font-size:13px;margin-bottom:12px;line-height:1.5"></div>
     <button id="lgBtn" type="button" style="width:100%;padding:14px;border:1px solid #d4a63a;border-radius:11px;background:linear-gradient(#e0b64a,#b8860b);color:#12181c;font-size:17px;font-weight:900;cursor:pointer;box-shadow:0 3px 0 #7a5a08, inset 0 1px 0 rgba(255,255,255,.5);transition:transform .06s ease, box-shadow .06s ease">دخول</button>
     <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px">
-      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-20 14:47</span>
+      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-20 15:05</span>
       <button id="lgHardRefresh" type="button" style="border:1px solid #3a4a55;background:#22303a;color:#c9d3d8;border-radius:9px;padding:7px 10px;font-size:12px;font-weight:800;cursor:pointer">تحديث النسخة</button>
     </div>
   </div>
@@ -4567,7 +4567,7 @@ walk(n.children); }); })(node.children || []);
   });
 
   (function(){
-    var BUILD = '2026-12-20 14:47';
+    var BUILD = '2026-12-20 15:05';
     async function hardRefresh(){
       try { var rs = await navigator.serviceWorker.getRegistrations(); for (var i=0;i<rs.length;i++) await rs[i].unregister(); } catch(e){}
       try { var ks = await caches.keys(); for (var j=0;j<ks.length;j++) await caches.delete(ks[j]); } catch(e){}
@@ -8735,55 +8735,12 @@ walk(n.children); }); })(node.children || []);
       resetBtn.disabled = true; resetBtn.textContent = 'جارٍ التفريغ...';
       var shopId = APP.shopId;
       var errors = [];
-      async function del(table, filter) {
-        try {
-          var q = SB.from(table).delete();
-          q = filter ? filter(q) : q.eq('shop_id', shopId);
-          var r = await q;
-          if (r && r.error) errors.push(table + ': ' + r.error.message);
-        } catch (e) { errors.push(table + ': ' + (e && e.message ? e.message : String(e))); }
-      }
-      var childDefs = [
-        ['invoice_lines', 'invoice_id', 'invoices'],
-        ['journal_lines', 'entry_id', 'journal_entries'],
-        ['opening_stock_lines', 'opening_id', 'opening_stock']
-      ];
-      for (var c = 0; c < childDefs.length; c++) {
-        var ct = childDefs[c][0], fk = childDefs[c][1], pt = childDefs[c][2];
-        try {
-          var pr = await SB.from(pt).select('id').eq('shop_id', shopId);
-          if (pr.error) { errors.push(ct + ': ' + pr.error.message); continue; }
-          var ids = (pr.data || []).map(function (x) { return x.id; });
-          if (ids.length) await del(ct, function (q) { return q.in(fk, ids); });
-        } catch (e) { errors.push(ct + ': ' + (e && e.message ? e.message : String(e))); }
-      }
-      var shopTables = ['inventory_items', 'invoices', 'payments', 'customers', 'traders', 'trader_movements', 'manufacturers', 'journal_entries', 'reservations', 'repairs', 'damages', 'employees', 'attendance', 'hr_payments', 'scrap_stock', 'scrap_movements', 'opening_stock'];
-      for (var i = 0; i < shopTables.length; i++) await del(shopTables[i]);
-      /* إعادة المحل لحالة تأسيس جديدة: حسابات محاسبية وخزائن افتراضية خالية */
-      await del('accounts');
-      await del('treasuries');
-      await del('gold_prices', function (q) { return q.eq('shop_id', shopId); });
-      try {
-        var shopReset = await SB.from('shops').update({
-          scrap_discount: null,
-          gold_gain_enabled: false,
-          theme: 'light',
-          activity: 'both'
-        }).eq('id', shopId);
-        if (shopReset && shopReset.error) errors.push('shops: ' + shopReset.error.message);
-      } catch (eShop) { errors.push('shops: ' + (eShop && eShop.message ? eShop.message : String(eShop))); }
-      try {
-        await loadAccts(true);
-        await ensureSaleTreasury();
-        await ensureCashAccounts();
-      } catch (eDefault) { errors.push('إعادة الإعدادات الافتراضية: ' + (eDefault && eDefault.message ? eDefault.message : String(eDefault))); }
-      /* تحقق نهائي من الجداول التشغيلية قبل إعلان نجاح التفريغ */
-      var verifyTables = ['inventory_items','invoices','payments','customers','traders','trader_movements','journal_entries','reservations','repairs','damages','employees','attendance','hr_payments','scrap_stock','scrap_movements','opening_stock'];
-      for (var v = 0; v < verifyTables.length; v++) {
-        try {
-          var vr = await SB.from(verifyTables[v]).select('id',{count:'exact',head:true}).eq('shop_id',shopId);
-          if (!vr.error && typeof vr.count === 'number' && vr.count > 0) errors.push(verifyTables[v] + ': بقيت بيانات (' + vr.count + ')');
-        } catch (eV) { errors.push(verifyTables[v] + ': تعذر التحقق'); }
+      var resetRpc = await SB.rpc('reset_shop_complete', { p_password: String(ownerPassword) });
+      if (resetRpc.error) {
+        errors.push(resetRpc.error.message || 'فشل RPC التفريغ الكامل');
+        resetBtn.disabled = false; resetBtn.textContent = 'تفريغ نسخة المحل من جميع البيانات';
+        resetSay('تعذر التفريغ الخادمي. لم تُنفذ عملية حذف متتابعة لتجنب بيانات ناقصة: ' + errors.join(' | '), false);
+        return;
       }
       try {
         var keys = [];

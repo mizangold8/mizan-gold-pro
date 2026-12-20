@@ -77,12 +77,9 @@ describe("تفريغ الخزائن والقيود", () => {
     const end = html.indexOf("document.getElementById('setSave').onclick", start);
     assert.ok(start > -1 && end > start, "بلوك التفريغ ناقص");
     const block = html.slice(start, end);
-    assert.ok(block.includes("await del('accounts')"), "حذف دليل الحسابات ناقص");
-    assert.ok(block.includes("await del('treasuries')"), "حذف الخزائن القديمة ناقص");
-    assert.ok(block.includes("await ensureSaleTreasury()"), "إعادة إنشاء الخزينة الرئيسية ناقصة");
-    assert.ok(block.includes("await ensureCashAccounts()"), "إعادة إنشاء حسابات النقد ناقصة");
-    assert.ok(block.includes("['journal_lines', 'entry_id', 'journal_entries']"), "حذف سطور القيود ناقص");
-    assert.ok(block.includes("'journal_entries'"), "حذف قيود اليومية ناقص");
+    assert.ok(block.includes("SB.rpc('reset_shop_complete'"), "التفريغ لازم يستدعي RPC خادمي كامل");
+    assert.ok(block.includes("verify_shop_owner_password"), "التفريغ لازم يتحقق من باسورد المالك");
+    assert.ok(!block.includes("var shopTables ="), "لازم شيل الحذف المتتابع غير الموثوق");
   });
 });
 
