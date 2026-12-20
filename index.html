@@ -384,8 +384,19 @@
     #itemForm #sec-item .field[data-field="treeNamePreview"]{justify-content:flex-end!important}
     #itemForm #sec-item .field[data-field="karat"]{grid-column:auto!important}
   }
+  /* التصنيف من الشجرة على الموبايل: زرار صغير يفتح ويقفل، والتلاتة في صف واحد مضغوط */
+  .tree-mob-btn{display:none}
+  .tree-mob,.tree-mob-row{display:contents}
   @media (max-width:560px){
     .fields{grid-template-columns:1fr}
+    .tree-mob-btn{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;padding:9px 11px;font-size:12.5px;font-weight:800;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);cursor:pointer}
+    .tree-mob-btn .chev{font-size:12px;opacity:.7}
+    .tree-mob{display:block;grid-column:1 / -1;min-width:0}
+    .tree-mob-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;min-width:0}
+    .tree-mob-row .field{min-width:0;grid-column:auto!important}
+    .tree-mob-row .field select{width:100%;padding:8px 4px!important;font-size:12px!important;min-height:38px}
+    .tree-mob-row .field .err{font-size:11px}
+    .tree-mob.collapsed .tree-mob-row{display:none}
     .karats label{flex:1 1 20%!important}
     .page-head h1{font-size:17px}
     .card{padding:14px}
@@ -457,6 +468,9 @@
           <button type="button" class="grp-head" aria-expanded="true" data-grp-toggle><span class="dot"></span><span class="grp-t">بيانات الصنف</span><span class="grp-x">الاسم من الشجرة</span><span class="chev">▾</span></button>
           <div class="grp-body">
           <div class="fields">
+            <button type="button" class="tree-mob-btn" id="treeMobBtn" aria-expanded="true" aria-controls="treeMobRow"><span>التصنيف من الشجرة</span><span class="chev" aria-hidden="true">▴</span></button>
+            <div class="tree-mob" id="treeMob">
+            <div class="tree-mob-row" id="treeMobRow">
             <div class="field" data-field="treeRoot" id="treeRootField">
               <select id="treeRoot" aria-label="التصنيف"><option value="">— اختار —</option></select>
               <span class="err" id="err-treeRoot"></span>
@@ -468,6 +482,8 @@
             <div class="field" data-field="treeChild" id="treeChildField">
               <select id="treeChild" aria-label="تصنيف فرعي"><option value="">— اختار —</option></select>
               <span class="err" id="err-treeChild"></span>
+            </div>
+            </div>
             </div>
 
             <div class="field" data-field="treeNamePreview" id="treeNamePreviewField" style="display:none">
@@ -3267,6 +3283,17 @@ walk(n.children); }); })(node.children || []);
   });
   if (els.treeChild) els.treeChild.addEventListener('change', function () { applyTreeMakingRule(); refreshComposedItemNamePreview(); });
   if (els.name) els.name.addEventListener('input', refreshComposedItemNamePreview);
+  /* زرار فتح/قفل اختيارات الشجرة على الموبايل */
+  (function () {
+    var btn = document.getElementById("treeMobBtn"), wrap = document.getElementById("treeMob");
+    if (!btn || !wrap) return;
+    btn.addEventListener("click", function () {
+      var collapsed = wrap.classList.toggle("collapsed");
+      btn.setAttribute("aria-expanded", collapsed ? "false" : "true");
+      var ch = btn.querySelector(".chev");
+      if (ch) ch.textContent = collapsed ? "▾" : "▴";
+    });
+  })();
   /* تغيير العيار/المعدن بيستدعي المصنعية الثابتة المناسبة من جديد (والبائع يقدر يعدّلها بعد كده) */
   var itemFormEl = $("itemForm");
   if (itemFormEl) itemFormEl.addEventListener('change', function (e) {
@@ -4131,7 +4158,7 @@ walk(n.children); }); })(node.children || []);
     <div id="lgErr" style="display:none;background:#fdecef;color:#c82346;border:1px solid #f5c2cd;border-radius:10px;padding:9px 11px;font-size:13px;margin-bottom:12px;line-height:1.5"></div>
     <button id="lgBtn" type="button" style="width:100%;padding:14px;border:1px solid #d4a63a;border-radius:11px;background:linear-gradient(#e0b64a,#b8860b);color:#12181c;font-size:17px;font-weight:900;cursor:pointer;box-shadow:0 3px 0 #7a5a08, inset 0 1px 0 rgba(255,255,255,.5);transition:transform .06s ease, box-shadow .06s ease">دخول</button>
     <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px">
-      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-20 20:35</span>
+      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-20 20:50</span>
       <button id="lgHardRefresh" type="button" style="border:1px solid #3a4a55;background:#22303a;color:#c9d3d8;border-radius:9px;padding:7px 10px;font-size:12px;font-weight:800;cursor:pointer">تحديث النسخة</button>
     </div>
   </div>
@@ -4144,6 +4171,24 @@ walk(n.children); }); })(node.children || []);
   .pricebar{margin-top:0!important}
   #groupBar{border-radius:0;position:fixed!important;top:0;left:0;right:0;z-index:1200}
   #groupSub{border-radius:0;position:sticky;top:0;z-index:1100}
+  /* أزرار التنقل على الموبايل: بتلف على سطور ومفيش تراكب ولا خروج عن الشاشة */
+  @media (max-width:700px){
+    #groupBar{flex-wrap:wrap!important;row-gap:4px!important;padding:6px!important;height:auto!important;overflow:visible!important;align-items:center!important}
+    #groupBar > div{flex:1 1 100%!important;flex-wrap:wrap!important;justify-content:flex-start!important;gap:4px!important;order:1;min-width:0!important}
+    #groupBar > div button{flex:0 1 auto!important;min-width:max-content!important;padding:7px 10px!important;font-size:12px!important;min-height:34px!important}
+    #groupBar #ownerBtnTop{order:0;padding:7px 10px!important;font-size:12px!important}
+    #groupBar #connDot{order:2;margin-inline-end:0!important}
+    #groupBar #priceStrip{order:3;flex:1 1 100%!important;max-width:100%!important}
+    #groupBar #logoutTop{order:4;padding:7px 10px!important;font-size:12px!important;min-height:34px!important}
+    #groupSub{flex-wrap:wrap!important;row-gap:4px!important}
+    #groupSub button{padding:6px 9px!important;font-size:12px!important;min-height:32px!important}
+    #groupSub #pageBack{margin-inline-start:auto!important}
+  }
+  /* سفاري على الآيفون بيعمل زوم لوحده لأي خانة خطها أصغر من 16px وده بيلخبط الشاشة */
+  @media (max-width:700px){
+    input,select,textarea,#pageHost input,#pageHost select,#pageHost textarea{font-size:16px!important}
+    .karats label{font-size:14px!important}
+  }
   .main{overflow:visible!important}
   html,body{overflow-y:auto!important}
   #pageHost,#pageHost input,#pageHost select,#pageHost textarea{scroll-margin-top:96px}
@@ -4183,10 +4228,10 @@ walk(n.children); }); })(node.children || []);
   :root{
     --g1:#e6c15c; --g2:#b8860b; --g3:#7a5a08;
     --c1:#12181c; --c2:#1b262c; --c3:#2c3f4e;
-    --bg:#e3eefb; --card:#ffffff; --line:#e2e7ea; --text:#16202a; --muted:#6b7780;
+    --bg:#e3eefb; --card:#eef6ff; --line:#e2e7ea; --text:#16202a; --muted:#6b7780;
     --r:12px; --sh:0 6px 18px rgba(18,24,28,.10), 0 1px 2px rgba(18,24,28,.06);
   }
-  body{background:linear-gradient(180deg,#eaf3fd,#dcebf9 60%,#eaf3fd)!important;color:var(--text)}
+  body{background:linear-gradient(180deg,#c9dcf2,#bdd3ea 60%,#c9dcf2)!important;color:var(--text)}
   #groupBar{background:linear-gradient(180deg,#122437,#0d1a28)!important;border-bottom:1px solid rgba(212,175,55,.35);box-shadow:0 2px 12px rgba(0,0,0,.4)}
   #groupSub{background:linear-gradient(180deg,#122437,#0d1a28)!important}
   #pageHost > div > div[style*="background:#fff"], #pageHost > div > div[style*="background:#fbfbfa"]{
@@ -4301,6 +4346,9 @@ walk(n.children); }); })(node.children || []);
     background:linear-gradient(180deg,#2b6ea3,#1d5a8a)!important;
     box-shadow:0 1px 0 rgba(255,255,255,.18) inset,0 2px 6px rgba(16,58,86,.28);
     transition:filter .12s,transform .06s,box-shadow .12s;white-space:nowrap}
+  /* زرار «التصنيف من الشجرة» بتاع الموبايل بس */
+  .content .tree-mob-btn{display:none!important}
+  @media (max-width:560px){.content .tree-mob-btn{display:flex!important}}
   #pageHost button:hover,#groupBar button:hover,#groupSub button:hover,.card button:hover,.content button:hover{filter:brightness(1.12)}
   #pageHost button:active,#groupBar button:active,#groupSub button:active,.card button:active,.content button:active{
     transform:translateY(1px);box-shadow:0 2px 8px rgba(0,0,0,.35) inset;filter:brightness(.95)}
@@ -4362,6 +4410,13 @@ walk(n.children); }); })(node.children || []);
     #itemForm #sec-item .field[data-field="treeChild"],
     #itemForm #sec-item .field[data-field="treeNamePreview"],
     #itemForm #sec-item .field[data-field="karat"]{grid-column:1 / -1!important}
+  }
+  /* التصنيف من الشجرة على الموبايل: التلاتة في صف واحد مضغوط (أولوية أعلى من قاعدة العرض الكامل) */
+  @media (max-width:560px){
+    #itemForm #sec-item #treeMobRow{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px!important;width:100%!important}
+    #itemForm #sec-item #treeMobRow > .field{grid-column:auto!important;min-width:0!important;width:auto!important}
+    #itemForm #sec-item #treeMobRow > .field select{width:100%!important;max-width:100%!important;padding:8px 4px!important;font-size:12px!important;min-height:38px!important}
+    #itemForm #sec-item .tree-mob.collapsed #treeMobRow{display:none!important}
   }
   .karats{display:flex!important;flex-wrap:wrap!important;gap:6px!important;width:100%}
   .karats label{flex:0 1 auto;min-width:0;max-width:100%;white-space:nowrap}
@@ -4682,7 +4737,7 @@ walk(n.children); }); })(node.children || []);
   });
 
   (function(){
-    var BUILD = '2026-12-20 20:35';
+    var BUILD = '2026-12-20 20:50';
     async function hardRefresh(){
       try { var rs = await navigator.serviceWorker.getRegistrations(); for (var i=0;i<rs.length;i++) await rs[i].unregister(); } catch(e){}
       try { var ks = await caches.keys(); for (var j=0;j<ks.length;j++) await caches.delete(ks[j]); } catch(e){}
@@ -5357,6 +5412,30 @@ walk(n.children); }); })(node.children || []);
   }
   window.applyNavLayout = applyNavLayout;
 
+  /* على الموبايل: أي جدول أعرض من الشاشة بيتحط جوه حاوية بتتسحب أفقي عشان ما يتقصش */
+  function fixWideTables() {
+    if (window.innerWidth > 700) return;
+    var cw = document.documentElement.clientWidth;
+    var tables = document.querySelectorAll("table");
+    for (var i = 0; i < tables.length; i++) {
+      var t = tables[i];
+      if (t.getBoundingClientRect().width <= cw + 1) continue;
+      var p = t.parentElement, guard = 0, ok = false;
+      while (p && p !== document.body && guard++ < 8) {
+        var cs = getComputedStyle(p);
+        if (cs.overflowX === "auto" || cs.overflowX === "scroll") { ok = true; break; }
+        p = p.parentElement;
+      }
+      if (ok) continue;
+      var holder = t.parentElement;
+      if (holder) { holder.style.overflowX = "auto"; holder.style.maxWidth = "100%"; holder.style.webkitOverflowScrolling = "touch"; }
+    }
+  }
+  window.fixWideTables = fixWideTables;
+  window.addEventListener("resize", fixWideTables);
+  document.addEventListener("click", function () { setTimeout(fixWideTables, 350); }, true);
+  if (document.readyState !== "loading") setTimeout(fixWideTables, 600); else document.addEventListener("DOMContentLoaded", function () { setTimeout(fixWideTables, 600); });
+
   function syncHeaderSpace() {
     var bar = document.getElementById('groupBar');
     var sub = document.getElementById('groupSub');
@@ -5455,7 +5534,7 @@ walk(n.children); }); })(node.children || []);
       back.style.cssText = 'margin-inline-start:auto;padding:7px 11px;border-radius:8px;border:1px solid #3a4d59;background:#22303a;color:#dbe4e8;font-size:12.5px;font-weight:800;cursor:pointer';
       var subEl = document.getElementById('groupSub');
       if (subEl && getComputedStyle(subEl).display !== 'none') { subEl.appendChild(back); }
-      else { back.style.cssText = 'margin:6px 0;padding:7px 11px;border-radius:8px;border:1px solid rgba(212,175,55,.40);background:#132338;color:#f2dfa6;font-weight:800;cursor:pointer'; h.insertBefore(back, h.firstChild); }
+      else { back.style.cssText = 'display:block;width:max-content;margin:6px 0;margin-inline-start:auto;padding:7px 11px;border-radius:8px;border:1px solid rgba(212,175,55,.40);background:#132338;color:#f2dfa6;font-weight:800;cursor:pointer'; h.insertBefore(back, h.firstChild); }
     }
     back.onclick = closePage;
   }
@@ -5651,7 +5730,7 @@ walk(n.children); }); })(node.children || []);
   var ADM_PLANS = { monthly: { label: 'شهري', days: 30, amount: 300 }, half_yearly: { label: 'نصف سنوي', days: 180, amount: 1650 }, yearly: { label: 'سنوي', days: 365, amount: 3000 }, lifetime: { label: 'مدى الحياة', days: 0, amount: 0 } };
 
   function admBack() {
-    return '<button id="admBack" type="button" style="padding:9px 13px;border:1px solid #d8dde2;background:#fff;border-radius:9px;font-weight:800;cursor:pointer;margin-bottom:10px">رجوع للقائمة</button>';
+    return '<button id="admBack" type="button" style="display:block;width:max-content;margin-inline-start:auto;padding:9px 13px;border:1px solid #d8dde2;background:#fff;border-radius:9px;font-weight:800;cursor:pointer;margin-bottom:10px">رجوع للقائمة</button>';
   }
 
   function admRenderAdd(box) {
@@ -7819,11 +7898,13 @@ walk(n.children); }); })(node.children || []);
     }).join('') || '<tr><td colspan="6" style="padding:14px;text-align:center;color:#6b7780">مفيش بنود</td></tr>';
     var cust = cu.data || {};
     box.innerHTML = '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px">'
-      + '<button id="invBack" type="button" style="border:1px solid #d8dde2;background:#f7f9fa;border-radius:8px;padding:7px 11px;font-weight:800;cursor:pointer">رجوع للقائمة</button>'
+      + ''
       + '<div style="display:flex;gap:8px">'
       + '<button id="invPrint" type="button" style="border:1px solid #d8dde2;background:#f7f9fa;border-radius:8px;padding:7px 11px;font-weight:800;cursor:pointer">طباعة</button>'
       + ((APP.profile && APP.profile.role === 'shop_owner' && je && !canceled) ? '<button id="invCancelBtn" type="button" style="border:1px solid #f5c2cd;background:#fdecef;color:#c82346;border-radius:8px;padding:7px 11px;font-weight:800;cursor:pointer">إلغاء الفاتورة</button>' : '')
-      + '</div></div>'
+      + '</div>'
+      + '<button id="invBack" type="button" style="margin-inline-start:auto;border:1px solid #d8dde2;background:#f7f9fa;border-radius:8px;padding:7px 11px;font-weight:800;cursor:pointer">رجوع للقائمة</button>'
+      + '</div>'
       + '<div style="border:1px solid #e6e9ec;border-radius:10px;padding:12px;margin-bottom:10px">'
       + '<div style="display:flex;justify-content:space-between;font-size:13px;font-weight:800;color:#1b262c;margin-bottom:4px"><span dir="ltr">' + inv.number + '</span><span dir="ltr">' + (inv.invoice_date || '') + '</span></div>'
       + '<div style="font-size:13px;color:#2c3f4e">العميل: <b>' + (cust.name || '—') + '</b>' + (cust.phone ? ' — <span dir="ltr">' + cust.phone + '</span>' : '') + '</div>'
