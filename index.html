@@ -4218,7 +4218,7 @@ walk(n.children); }); })(node.children || []);
     <button id="installBtn" type="button" onclick="if(window.gsInstall){window.gsInstall();}return false;"
       style="display:none;width:100%;margin-top:10px;padding:11px;border:1px solid #2a5a3c;border-radius:10px;background:#12301f;color:#bfe6cd;font-size:13.5px;font-weight:800;cursor:pointer">تثبيت البرنامج على الجهاز</button>
     <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px">
-      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-21 01:55</span>
+      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-21 01:56</span>
       <button id="lgHardRefresh" type="button" style="border:1px solid #3a4a55;background:#22303a;color:#c9d3d8;border-radius:9px;padding:7px 10px;font-size:12px;font-weight:800;cursor:pointer">تحديث النسخة</button>
     </div>
   </div>
@@ -4872,7 +4872,7 @@ walk(n.children); }); })(node.children || []);
   });
 
   (function(){
-    var BUILD = '2026-12-21 01:55';
+    var BUILD = '2026-12-21 01:56';
     async function hardRefresh(){
       try { var rs = await navigator.serviceWorker.getRegistrations(); for (var i=0;i<rs.length;i++) await rs[i].unregister(); } catch(e){}
       try { var ks = await caches.keys(); for (var j=0;j<ks.length;j++) await caches.delete(ks[j]); } catch(e){}
@@ -5022,6 +5022,7 @@ walk(n.children); }); })(node.children || []);
     if (window.applyNavLayout) setTimeout(window.applyNavLayout, 120);
     hookSalesNav();
     addCustomersEntry();
+    addPartyEntries();
     addTreasuryEntry();
     if (window.APP && APP.profile && APP.profile.role === 'shop_owner' && window.addEmpEntry) window.addEmpEntry();
     hookInventoryNav();
@@ -5412,7 +5413,7 @@ walk(n.children); }); })(node.children || []);
   var NAV_GROUPS = [
     { key: 'stock', label: 'المخزن', items: ['إدخال صنف', 'أسعار الذهب', 'الأصناف والمخزن', 'الجرد الافتتاحي', 'مخزون الكسر'] },
     { key: 'sell', label: 'البيع', items: ['فواتير المبيعات', 'فواتير المشتريات', 'استعلام عن الفواتير', 'الحجوزات', 'المرمات'] },
-    { key: 'parties', label: 'الأطراف', items: ['العملاء', 'التجار', 'الفضة'] },
+    { key: 'parties', label: 'الأطراف', items: ['العملاء', 'التجار', 'الأبونيه', 'المسوقجيه', 'الفضة'] },
     { key: 'acc', label: 'المحاسبة', items: ['دفتر اليومية', 'المطابقة', 'الخزينة', 'التقارير', 'تصدير Excel'] },
     { key: 'admin', label: 'الإدارة', items: ['الموظفين', 'حسابات الموظفين', 'الهوالك', 'الإعدادات', 'البحث الحر', 'حسابي'] }
   ];
@@ -7558,6 +7559,37 @@ walk(n.children); }); })(node.children || []);
     if (!id) return;
     crmCache.current = { id: id };
     await crmOpen();
+  }
+
+  /* الأبونيه والمسوقجيه: مداخل بس — الشغل عليهم لسه تحت التنفيذ */
+  function partySoonModal(label) {
+    var m = document.getElementById('partySoonModal');
+    if (!m) {
+      m = document.createElement('div');
+      m.id = 'partySoonModal'; m.dir = 'rtl';
+      m.style.cssText = 'position:fixed;inset:0;z-index:99995;background:rgba(20,28,33,.55);display:none;align-items:flex-start;justify-content:center;padding:12px;overflow:auto;box-sizing:border-box';
+      m.innerHTML = '<div style="background:#fff;border-radius:14px;width:100%;max-width:380px;padding:18px;box-sizing:border-box;text-align:center;box-shadow:0 18px 50px rgba(0,0,0,.35)">'
+        + '<div id="partySoonTitle" style="font-size:17px;font-weight:800;color:#1b262c;margin-bottom:8px"></div>'
+        + '<div style="font-size:13.5px;color:#6b7780;margin-bottom:14px">تحت التنفيذ — هيتفتح قريب</div>'
+        + '<button id="partySoonClose" type="button" style="width:100%;padding:11px;border:0;border-radius:10px;background:#2c3f4e;color:#fff;font-weight:800;cursor:pointer">تمام</button></div>';
+      document.body.appendChild(m);
+      document.getElementById('partySoonClose').onclick = function () { m.style.display = 'none'; };
+    }
+    document.getElementById('partySoonTitle').textContent = label;
+    m.style.display = 'flex';
+  }
+
+  function addPartyEntries() {
+    var nav = document.querySelector('.sidebar nav') || document.querySelector('nav');
+    if (!nav) return;
+    [['الأبونيه', 'aboNavBtn'], ['المسوقجيه', 'msqNavBtn']].forEach(function (x) {
+      if (document.getElementById(x[1])) return;
+      var b = document.createElement('button');
+      b.id = x[1]; b.type = 'button'; b.className = 'nav-item'; b.dataset.hooked = '1';
+      b.textContent = x[0];
+      b.onclick = function () { partySoonModal(x[0]); };
+      nav.insertBefore(b, nav.firstChild);
+    });
   }
 
   function addCustomersEntry() {
