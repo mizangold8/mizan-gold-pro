@@ -21,7 +21,7 @@
     --primary:#229655;
     --primary-dark:#1c7f48;
     --crimson:#c82346;
-    --bg:#f7f7f9;
+    --bg:#eff1f4;
     --card:#ffffff;
     --line:#e8e8ec;
     --ink:#1f2a30;
@@ -140,11 +140,19 @@
     background:#fff;border:1px solid var(--line);color:var(--muted);
   }
   .grid{display:grid;grid-template-columns:minmax(0,1.42fr) minmax(0,1fr);gap:16px;align-items:start}
-  #sec-item{grid-column:1;grid-row:1}
+  #itemForm.grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:12px}
+  #sec-item{grid-column:1 / -1;grid-row:1}
   #sec-making{grid-column:1;grid-row:2}
-  #sec-source{grid-column:1;grid-row:3}
-  #calcCard{grid-column:2;grid-row:1 / span 3}
-  .actions{grid-column:1;grid-row:4}
+  #calcCard{grid-column:2;grid-row:2}
+  #sec-source{grid-column:3;grid-row:2}
+  .actions{grid-column:1 / -1;grid-row:3;flex-direction:row!important;flex-wrap:wrap;align-items:center;gap:10px}
+  body.calc-off #itemForm.grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  body.calc-off #sec-making{grid-column:1}
+  body.calc-off #sec-source{grid-column:2}
+  body.calc-off .actions{grid-column:1 / -1}
+  .actions .actions-row{flex:0 0 auto}
+  .actions .btn-primary{width:auto;min-width:220px}
+  .actions .save-note{text-align:start;margin-inline-start:auto}
   .card{
     background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
     box-shadow:var(--shadow);padding:16px 16px 18px;
@@ -154,12 +162,40 @@
     padding-bottom:10px;border-bottom:1px solid var(--line);font-weight:700;
   }
   .card h2 .dot{width:6px;height:6px;border-radius:50%;background:var(--primary);flex:0 0 auto}
+
+  /* ===== مجموعات بتتفتح وتتقفل (شاشة إدخال الصنف) ===== */
+  .card.grp{padding:0;overflow:hidden}
+  .grp > .grp-head{
+    display:flex;align-items:center;gap:8px;width:100%;background:none!important;background-image:none!important;
+    border:0;border-bottom:1px solid var(--line);box-shadow:none!important;text-shadow:none!important;
+    padding:11px 14px;font:inherit;font-size:14.5px;font-weight:800;color:var(--ink)!important;cursor:pointer;text-align:start;
+  }
+  .grp > .grp-head .dot{width:6px;height:6px;border-radius:50%;background:var(--primary);flex:0 0 auto}
+  .grp > .grp-head .grp-t{font-weight:800}
+  .grp > .grp-head .grp-x{margin-inline-start:auto;font-size:11.5px;font-weight:600;color:var(--muted);font-family:inherit}
+  .grp > .grp-head .chev{font-size:11px;color:var(--muted);transition:transform .18s ease;line-height:1}
+  .grp > .grp-head:hover{background:#f7fafb}
+  .grp[data-open="0"] > .grp-head{border-bottom-color:transparent}
+  .grp[data-open="0"] > .grp-head .chev{transform:rotate(-90deg)}
+  .grp[data-open="0"] > *:not(.grp-head){display:none!important}
+  .grp > .grp-body{padding:12px 14px 14px}
+  .grp.grp-sub{margin:14px 0 0;border:0;border-top:1px solid var(--line);border-radius:0;background:transparent;box-shadow:none}
+  .grp.grp-sub > .grp-head{padding:11px 0 9px;font-size:13px}
+  .grp.grp-sub > .grp-body{padding:0}
+  body.mz-dark .grp > .grp-head{color:#f2f7fb}
+  body.mz-dark .grp > .grp-head:hover{background:#16293f}
+  body.mz-dark .grp > .grp-head .grp-x{color:#b3c5d4}
+  body.mz-light .grp > .grp-head{color:#16233a}
+  body.mz-light .grp > .grp-head:hover{background:#f7f5ee}
+  /* معدنه واحد (ذهب بس أو فضة بس): مفيش داعي لاختيار المعدن */
+  body.act-gold #itemForm .field[data-field="metal"],
+  body.act-silver #itemForm .field[data-field="metal"]{display:none!important}
   .fields{display:grid;grid-template-columns:1fr 1fr;gap:12px 14px}
   .field{display:flex;flex-direction:column;gap:5px;min-width:0}
   .field.wide{grid-column:1 / -1}
   .item-name-preview{
-    min-height:44px;padding:10px 13px;border:1px dashed #b9c5cc;border-radius:9px;
-    background:#f7fafb;color:#263740;font-weight:700;overflow-wrap:anywhere;
+    min-height:44px;display:flex;align-items:center;padding:9px 12px;border:1px solid #e3d6a8;border-radius:9px;
+    background:#fffdf3;color:#4a3c10;font-weight:800;font-size:13.5px;line-height:1.4;overflow-wrap:anywhere;
   }
   label{font-size:12.5px;color:#3b474e;font-weight:600}
   label .opt{color:var(--muted);font-weight:400;font-size:11px}
@@ -330,13 +366,27 @@
     .content{padding:14px}
     .grid{grid-template-columns:1fr}
     #sec-item,#sec-making,#sec-source,#calcCard,.actions{grid-column:1;grid-row:auto}
+    #itemForm.grid{grid-template-columns:1fr!important}
+    .content{width:100%!important}
+    #sec-item,#sec-making,#sec-source,#calcCard{grid-column:1!important;grid-row:auto!important}
+    .actions{grid-column:1!important;grid-row:auto!important}
   }
   @media (min-width:981px){
     #sec-item .fields{grid-template-columns:repeat(3,minmax(0,1fr))}
     #sec-item .field.wide{grid-column:1 / -1}
   }
+  @media (min-width:1200px){
+    #itemForm #sec-item .fields{grid-template-columns:repeat(5,minmax(0,1fr))!important}
+    #itemForm #sec-item .field[data-field="treeNamePreview"]{grid-column:span 2!important}
+    #itemForm #sec-item .field[data-field="treeRoot"],
+    #itemForm #sec-item .field[data-field="treeParent"],
+    #itemForm #sec-item .field[data-field="treeChild"],
+    #itemForm #sec-item .field[data-field="treeNamePreview"]{justify-content:flex-end!important}
+    #itemForm #sec-item .field[data-field="karat"]{grid-column:auto!important}
+  }
   @media (max-width:560px){
     .fields{grid-template-columns:1fr}
+    .karats label{flex:1 1 20%!important}
     .page-head h1{font-size:17px}
     .card{padding:14px}
     .calc-rows .total span:last-child{font-size:18px}
@@ -403,26 +453,24 @@
 
       <form id="itemForm" class="grid" novalidate autocomplete="off">
 
-        <section class="card" id="sec-item">
-          <h2><span class="dot"></span>بيانات الصنف</h2>
+        <section class="card grp" id="sec-item" data-open="1">
+          <button type="button" class="grp-head" aria-expanded="true" data-grp-toggle><span class="dot"></span><span class="grp-t">بيانات الصنف</span><span class="grp-x">الاسم من الشجرة</span><span class="chev">▾</span></button>
+          <div class="grp-body">
           <div class="fields">
             <div class="field" data-field="treeRoot" id="treeRootField">
-              <label for="treeRoot">الجد (النوع الرئيسي)</label>
-              <select id="treeRoot"><option value="">— اختار —</option></select>
+              <select id="treeRoot" aria-label="التصنيف"><option value="">— اختار —</option></select>
               <span class="err" id="err-treeRoot"></span>
             </div>
             <div class="field" data-field="treeParent" id="treeParentField">
-              <label for="treeParent">الأب</label>
-              <select id="treeParent"><option value="">— اختار —</option></select>
+              <select id="treeParent" aria-label="تصنيف فرعي"><option value="">— اختار —</option></select>
               <span class="err" id="err-treeParent"></span>
             </div>
             <div class="field" data-field="treeChild" id="treeChildField">
-              <label for="treeChild">الابن (نوعه)</label>
-              <select id="treeChild"><option value="">— اختار —</option></select>
+              <select id="treeChild" aria-label="تصنيف فرعي"><option value="">— اختار —</option></select>
               <span class="err" id="err-treeChild"></span>
             </div>
 
-            <div class="field wide" data-field="treeNamePreview" id="treeNamePreviewField" style="display:none">
+            <div class="field" data-field="treeNamePreview" id="treeNamePreviewField" style="display:none">
               <label for="treeNamePreview">اسم الصنف الناتج من الشجرة</label>
               <output id="treeNamePreview" class="item-name-preview" aria-live="polite">اختار النوع من الشجرة ليظهر الاسم</output>
             </div>
@@ -459,17 +507,17 @@
             <div class="field" data-field="karat">
               <label>العيار</label>
               <div class="karats" id="karats">
-                <input type="radio" name="karat" id="k21" value="21" data-metal="gold"><label for="k21" data-metal="gold">عيار 21</label>
-                <input type="radio" name="karat" id="k18" value="18" data-metal="gold"><label for="k18" data-metal="gold">عيار 18</label>
-                <input type="radio" name="karat" id="k22" value="22" data-metal="gold"><label for="k22" data-metal="gold">عيار 22</label>
-                <input type="radio" name="karat" id="k24" value="24" data-metal="gold"><label for="k24" data-metal="gold">عيار 24</label>
+                <input type="radio" name="karat" id="k21" value="21" data-metal="gold"><label for="k21" data-metal="gold">21</label>
+                <input type="radio" name="karat" id="k18" value="18" data-metal="gold"><label for="k18" data-metal="gold">18</label>
+                <input type="radio" name="karat" id="k22" value="22" data-metal="gold"><label for="k22" data-metal="gold">22</label>
+                <input type="radio" name="karat" id="k24" value="24" data-metal="gold"><label for="k24" data-metal="gold">24</label>
               </div>
               <div class="karats" id="skarats" style="display:none">
-                <input type="radio" name="skarat" id="s999" value="999" data-metal="silver"><label for="s999" data-metal="silver">فضة 999</label>
-                <input type="radio" name="skarat" id="s925" value="925" data-metal="silver"><label for="s925" data-metal="silver">فضة 925</label>
-                <input type="radio" name="skarat" id="s900" value="900" data-metal="silver"><label for="s900" data-metal="silver">فضة 900</label>
-                <input type="radio" name="skarat" id="s800" value="800" data-metal="silver"><label for="s800" data-metal="silver">فضة 800</label>
-                <input type="radio" name="skarat" id="s600" value="600" data-metal="silver"><label for="s600" data-metal="silver">فضة 600</label>
+                <input type="radio" name="skarat" id="s999" value="999" data-metal="silver"><label for="s999" data-metal="silver">999</label>
+                <input type="radio" name="skarat" id="s925" value="925" data-metal="silver"><label for="s925" data-metal="silver">925</label>
+                <input type="radio" name="skarat" id="s900" value="900" data-metal="silver"><label for="s900" data-metal="silver">900</label>
+                <input type="radio" name="skarat" id="s800" value="800" data-metal="silver"><label for="s800" data-metal="silver">800</label>
+                <input type="radio" name="skarat" id="s600" value="600" data-metal="silver"><label for="s600" data-metal="silver">600</label>
               </div>
               <span class="err" id="err-karat"></span>
             </div>
@@ -504,7 +552,9 @@
             </div>
           </div>
 
-          <div class="diamonds" id="diamondsBlock">
+          <div class="diamonds grp grp-sub" id="diamondsBlock" data-open="0">
+            <button type="button" class="grp-head" aria-expanded="false" data-grp-toggle><span class="dot"></span><span class="grp-t">فصوص الألماظ</span><span class="grp-x">حتى 5 فصوص — سعر الفص يدوي</span><span class="chev">▾</span></button>
+            <div class="grp-body">
             <div class="dm-head">
               <span>فصوص الألماظ <span class="opt">(حتى 5 فصوص — سعر الفص يدوي)</span></span>
               <button type="button" class="btn btn-ghost" id="addDiamond" style="padding:6px 12px;font-size:12px">+ إضافة فص</button>
@@ -516,11 +566,14 @@
               </table>
             </div>
             <div class="dm-total"><span>إجمالي قيمة الفصوص</span><b dir="ltr" id="dmTotal">0.00</b></div>
+            </div>
+          </div>
           </div>
         </section>
 
-        <section class="card" id="sec-making">
-          <h2><span class="dot"></span>الأجور والمصنعية</h2>
+        <section class="card grp" id="sec-making" data-open="0">
+          <button type="button" class="grp-head" aria-expanded="false" data-grp-toggle><span class="dot"></span><span class="grp-t">الأجور والمصنعية</span><span class="grp-x">تتعبى من الشجرة تلقائيًا</span><span class="chev">▾</span></button>
+          <div class="grp-body">
           <div class="fields">
             <div class="field" data-field="wages">
               <label for="wages">الأجور المدفوعة <span class="opt">(ج.م)</span></label>
@@ -540,10 +593,12 @@
               <span class="err" id="err-minMaking"></span>
             </div>
           </div>
+          </div>
         </section>
 
-        <aside class="card calc" id="calcCard" aria-live="polite">
-          <h2><span class="dot"></span>حساب سعر البيع المتوقع</h2>
+        <aside class="card calc grp" id="calcCard" aria-live="polite" data-open="1">
+          <button type="button" class="grp-head" aria-expanded="true" data-grp-toggle><span class="dot"></span><span class="grp-t">حساب سعر البيع المتوقع</span><span class="grp-x" id="calcHint">بيتحسب من السعر المعتمد</span><span class="chev">▾</span></button>
+          <div class="grp-body">
           <p class="calc-note">سعر الجرام بييجي من السعر المعتمد بعد «اعتماد السعر». مفيش في الشاشة أي خانة لسعر بيع أو شراء الذهب.</p>
 
           <div class="price-line">
@@ -583,10 +638,12 @@
             الحساب هنا بيستخدم <b>سعر البيع</b> للعيار؛ سعر الشراء بيستخدم في شراء الكسر والتقييم والجرد.<br>
             السعر النهائي للعميل بيتحدد بالسعر المعتمد وقت البيع الفعلي.
           </p>
+          </div>
         </aside>
 
-        <section class="card" id="sec-source">
-          <h2><span class="dot"></span>المصدر وبيانات إضافية</h2>
+        <section class="card grp" id="sec-source" data-open="0">
+          <button type="button" class="grp-head" aria-expanded="false" data-grp-toggle><span class="dot"></span><span class="grp-t">المصدر وبيانات إضافية</span><span class="grp-x">مصدر · باركود · صورة · ملاحظات</span><span class="chev">▾</span></button>
+          <div class="grp-body">
           <div class="fields">
             <div class="field" data-field="source">
               <label for="source">مصدر الصنف</label>
@@ -662,6 +719,7 @@
               <span class="err" id="err-notes"></span>
             </div>
           </div>
+          </div>
         </section>
 
         <div class="actions">
@@ -673,11 +731,9 @@
         </div>
       </form>
 
-      <section class="card list" id="listCard">
-        <div class="list-head">
-          <h2><span class="dot"></span>أصناف اتضافت في الجلسة</h2>
-          <span class="hint" id="listCount">0 صنف</span>
-        </div>
+      <section class="card list grp" id="listCard" data-open="0">
+        <button type="button" class="grp-head" aria-expanded="false" data-grp-toggle><span class="dot"></span><span class="grp-t">أصناف اتضافت في الجلسة</span><span class="grp-x" id="listCount">0 صنف</span><span class="chev">▾</span></button>
+        <div class="grp-body">
         <div class="table-wrap">
           <table id="itemsTable">
             <thead>
@@ -691,6 +747,7 @@
         </div>
         <div class="empty" id="emptyState">لسه مفيش أصناف. املأ الشاشة فوق واضغط «حفظ الصنف في المخزن».</div>
         <div class="totals" id="totals"></div>
+        </div>
       </section>
     </main>
   </div>
@@ -3082,11 +3139,8 @@ var qrcode = function() {
     return !last || itemTreeActiveKids(last).length === 0;
   }
   function composedItemName() {
-    if (treeModeNow()) {
-      var p = treePathNames().join(' - ');
-      var d = (els.name && els.name.value || '').trim();
-      return d ? (p ? p + ' — ' + d : d) : p;
-    }
+    /* الاسم من الشجرة بس (جد - أب - ابن) — مفيش اسم بيتكتب بالإيد */
+    if (treeModeNow()) return treePathNames().join(' - ');
     return (els.name && els.name.value || '').trim();
   }
   function refreshComposedItemNamePreview() {
@@ -3182,9 +3236,12 @@ walk(n.children); }); })(node.children || []);
     var typeField = document.querySelector('[data-field="type"]');
     var nameLbl = document.querySelector('label[for="name"]');
     fields.forEach(function (f) { if (f) f.style.display = treeOn ? '' : 'none'; });
+    var nameField = document.querySelector('[data-field="name"]');
     if (typeField) typeField.style.display = treeOn ? 'none' : '';
-    if (nameLbl) nameLbl.textContent = treeOn ? 'وصف إضافي (اختياري)' : 'اسم الصنف';
-    if (els.name) els.name.placeholder = treeOn ? 'تفصيل اختياري — مثال: طول ٥٠، حجر عقيق' : 'مثال: خاتم ذهب عيار 21 بحجر عقيق';
+    if (nameField) nameField.style.display = treeOn ? 'none' : '';
+    if (nameLbl) nameLbl.textContent = 'اسم الصنف';
+    if (els.name) els.name.placeholder = 'مثال: خاتم ذهب عيار 21 بحجر عقيق';
+    if (treeOn && els.name) els.name.value = '';
     if (!treeOn) { refreshComposedItemNamePreview(); return; }
     treeFillSelect(els.treeRoot, roots, '— اختار الجد —');
     var rootNode = els.treeRoot && els.treeRoot.value ? treeFindNode(els.treeRoot.value) : null;
@@ -3410,10 +3467,10 @@ walk(n.children); }); })(node.children || []);
 
     var name = composedItemName();
     if (treeModeNow()) {
-      if (!treePathIds().length) fail("treeRoot", "اختار الجد من شجرة الأصناف.");
+      if (!treePathIds().length) fail("treeRoot", "اختار التصنيف من شجرة الأصناف.");
       else if (!treePathComplete()) {
         var __missLvl = treePathIds().length === 1 ? "treeParent" : "treeChild";
-        fail(__missLvl, __missLvl === "treeParent" ? "اختار الأب من الشجرة." : "اختار الابن من الشجرة.");
+        fail(__missLvl, "اختار التصنيف الفرعي من الشجرة.");
       }
     } else {
       if (!name) fail("name", "اكتب اسم أو وصف الصنف.");
@@ -4054,7 +4111,7 @@ walk(n.children); }); })(node.children || []);
     <div id="lgErr" style="display:none;background:#fdecef;color:#c82346;border:1px solid #f5c2cd;border-radius:10px;padding:9px 11px;font-size:13px;margin-bottom:12px;line-height:1.5"></div>
     <button id="lgBtn" type="button" style="width:100%;padding:14px;border:1px solid #d4a63a;border-radius:11px;background:linear-gradient(#e0b64a,#b8860b);color:#12181c;font-size:17px;font-weight:900;cursor:pointer;box-shadow:0 3px 0 #7a5a08, inset 0 1px 0 rgba(255,255,255,.5);transition:transform .06s ease, box-shadow .06s ease">دخول</button>
     <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px">
-      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-20 15:44</span>
+      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-20 18:30</span>
       <button id="lgHardRefresh" type="button" style="border:1px solid #3a4a55;background:#22303a;color:#c9d3d8;border-radius:9px;padding:7px 10px;font-size:12px;font-weight:800;cursor:pointer">تحديث النسخة</button>
     </div>
   </div>
@@ -4106,10 +4163,10 @@ walk(n.children); }); })(node.children || []);
   :root{
     --g1:#e6c15c; --g2:#b8860b; --g3:#7a5a08;
     --c1:#12181c; --c2:#1b262c; --c3:#2c3f4e;
-    --bg:#eef1f4; --card:#ffffff; --line:#e2e7ea; --text:#16202a; --muted:#6b7780;
+    --bg:#e6eaee; --card:#ffffff; --line:#e2e7ea; --text:#16202a; --muted:#6b7780;
     --r:12px; --sh:0 6px 18px rgba(18,24,28,.10), 0 1px 2px rgba(18,24,28,.06);
   }
-  body{background:linear-gradient(180deg,#eef1f4,#e7ebef 60%,#eef1f4)!important;color:var(--text)}
+  body{background:linear-gradient(180deg,#e8ecef,#dfe4e9 60%,#e8ecef)!important;color:var(--text)}
   #groupBar{background:linear-gradient(180deg,#122437,#0d1a28)!important;border-bottom:1px solid rgba(212,175,55,.35);box-shadow:0 2px 12px rgba(0,0,0,.4)}
   #groupSub{background:linear-gradient(180deg,#122437,#0d1a28)!important}
   #pageHost > div > div[style*="background:#fff"], #pageHost > div > div[style*="background:#fbfbfa"]{
@@ -4267,11 +4324,28 @@ walk(n.children); }); })(node.children || []);
   body.mz-side #connDot{order:98;margin-top:auto!important;align-self:center!important}
   body.mz-side #groupBar{padding-bottom:14px!important}
   #itemForm .field.wide{grid-column:1/-1!important}
-  #itemForm #sec-item .fields{grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr))!important;align-items:start}
+  #itemForm #sec-item .fields{grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr))!important;align-items:start;gap:10px 12px}
   #itemForm #sec-item .field[data-field="karat"],#itemForm #sec-item .field[data-field="metal"]{grid-column:auto!important}
-  .karats{display:flex!important;flex-wrap:wrap!important;gap:8px!important;width:100%}
+  @media (min-width:1200px){
+    #itemForm #sec-item .fields{grid-template-columns:repeat(5,minmax(0,1fr))!important}
+    #itemForm #sec-item .field[data-field="karat"]{grid-column:auto!important}
+    #itemForm #sec-item .field[data-field="treeNamePreview"]{grid-column:span 2!important}
+    #itemForm #sec-item .field[data-field="treeRoot"],
+    #itemForm #sec-item .field[data-field="treeParent"],
+    #itemForm #sec-item .field[data-field="treeChild"],
+    #itemForm #sec-item .field[data-field="treeNamePreview"]{justify-content:flex-end!important}
+  }
+  @media (max-width:560px){
+    #itemForm #sec-item .fields{grid-template-columns:1fr 1fr!important}
+    #itemForm #sec-item .field[data-field="treeRoot"],
+    #itemForm #sec-item .field[data-field="treeParent"],
+    #itemForm #sec-item .field[data-field="treeChild"],
+    #itemForm #sec-item .field[data-field="treeNamePreview"],
+    #itemForm #sec-item .field[data-field="karat"]{grid-column:1 / -1!important}
+  }
+  .karats{display:flex!important;flex-wrap:wrap!important;gap:6px!important;width:100%}
   .karats label{flex:0 1 auto;min-width:0;max-width:100%;white-space:nowrap}
-  @media(max-width:520px){.karats label{flex:1 1 44%;min-width:0}}
+  @media(max-width:520px){.karats label{flex:1 1 20%;min-width:0;padding:8px 6px!important}}
   #pageHost button[style*="background:#f0f2f4"],#pageHost button[style*="background:#fff"]{
     background:linear-gradient(180deg,#20344a,#16283e)!important;color:#e6eef6!important;border:1px solid rgba(212,175,55,.25)!important}
   /* ===== وضوح النصوص والحقول — الوضع الداكن ===== */
@@ -4284,7 +4358,7 @@ walk(n.children); }); })(node.children || []);
   body.mz-dark .karats input:focus-visible+label{box-shadow:0 0 0 3px rgba(212,175,55,.35)!important}
 
   /* ===== الوضع الفاتح — إعادة بناء ===== */
-  body.mz-light{background:linear-gradient(180deg,#fbfaf7 0%,#f4f2ee 45%,#ffffff 100%)!important;color:#1b2634!important}
+  body.mz-light{background:linear-gradient(180deg,#f5f3ed 0%,#e9e6de 45%,#f8f6f1 100%)!important;color:#1b2634!important}
   body.mz-light .main,body.mz-light .content,body.mz-light .app{background:transparent!important}
   body.mz-light .card,body.mz-light #pageHost>div>div{background:#ffffff!important;border:1px solid #e8e3d6!important;
     box-shadow:0 8px 24px rgba(16,24,40,.08)!important;border-radius:16px!important}
@@ -4588,7 +4662,7 @@ walk(n.children); }); })(node.children || []);
   });
 
   (function(){
-    var BUILD = '2026-12-20 15:44';
+    var BUILD = '2026-12-20 18:30';
     async function hardRefresh(){
       try { var rs = await navigator.serviceWorker.getRegistrations(); for (var i=0;i<rs.length;i++) await rs[i].unregister(); } catch(e){}
       try { var ks = await caches.keys(); for (var j=0;j<ks.length;j++) await caches.delete(ks[j]); } catch(e){}
@@ -7500,6 +7574,7 @@ walk(n.children); }); })(node.children || []);
     var a = window.ACT || 'both';
     document.body.classList.toggle('act-gold', a === 'gold');
     document.body.classList.toggle('act-silver', a === 'silver');
+    document.body.classList.toggle('act-silver', a === 'silver');
     var s = document.getElementById('mSilver'), g = document.getElementById('mGold');
     if (s && a === 'silver' && !s.checked) { s.checked = true; s.dispatchEvent(new Event('change', { bubbles: true })); }
     if (g && a === 'gold' && !g.checked) { g.checked = true; g.dispatchEvent(new Event('change', { bubbles: true })); }
@@ -7523,6 +7598,7 @@ walk(n.children); }); })(node.children || []);
     var pb = document.getElementById('priceBar'); if (pb) pb.style.display = on ? 'flex' : 'none';
     var tb = document.querySelector('.tb-price'); if (tb) tb.style.display = on ? '' : 'none';
     var cc = document.getElementById('calcCard'); if (cc) cc.style.display = on ? 'block' : 'none';
+    try { document.body.classList.toggle('calc-off', !on); } catch (eCO) {}
     var __if = document.getElementById('itemForm'); if (__if) __if.classList.toggle('no-calc', !on);
   }
 
@@ -8516,6 +8592,17 @@ walk(n.children); }); })(node.children || []);
       try { window.dispatchEvent(new Event('itemTreeChanged')); } catch (e) {}
     }
     function treeNewId() { return 'n' + Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36); }
+    function treePathNamesOf(list, id) {
+      var out = [];
+      (function walk(nodes, acc) {
+        (nodes || []).forEach(function (n) {
+          var p = acc.concat([String(n.name || '')]);
+          if (String(n.id) === String(id)) { out = p; return; }
+          walk(n.children, p);
+        });
+      })(list, []);
+      return out;
+    }
     function treeFindIn(list, id) {
       var found = null;
       (function walk(nodes) {
@@ -8601,7 +8688,7 @@ walk(n.children); }); })(node.children || []);
       rulesRenderNodeOptions();
     }
     var treeBox = document.getElementById('treeList');
-    if (treeBox) treeBox.onclick = function (e) {
+    if (treeBox) treeBox.onclick = async function (e) {
       var b = e.target.closest ? e.target.closest('[data-treetoggle],[data-treedelete],[data-treeaddchild]') : null;
       if (!b) return;
       var list = treeAll();
@@ -8621,6 +8708,21 @@ walk(n.children); }); })(node.children || []);
         treeSaveAll(list); treeRender();
         treeSay((node.is_active ? 'اتنشّطت العقدة: ' : 'اتوقفت العقدة: ') + node.name, true);
       } else {
+        /* الحذف بيشيل العقدة وكل اللي تحتها وعلاقتها: قواعد المصنعية + ارتباط الأصناف بالشجرة */
+        var pathNames2 = treePathNamesOf(list, id);
+        var prefix2 = pathNames2.join(' - ');
+        var linked = null;
+        try {
+          if (window.SB && window.APP && window.APP.shopId && prefix2) {
+            var ql = await window.SB.from('inventory_items').select('id', { count: 'exact', head: true })
+              .eq('shop_id', window.APP.shopId).ilike('name', prefix2 + '%');
+            if (!ql.error) linked = ql.count || 0;
+          }
+        } catch (eQ) {}
+        var msg2 = 'حذف «' + node.name + '» وكل اللي تحتها؟';
+        if (linked) msg2 += '\n\nمرتبط بالعقدة دي ' + linked + ' صنف في المخزن — الأصناف نفسها هتفضل زي ما هي، بس علاقتها بالشجرة هتتشال وهتخرج من الشجرة.';
+        else if (linked === 0) msg2 += '\n\nمفيش أصناف مرتبطة بيها في المخزن.';
+        if (!confirm(msg2)) return;
         var nm2 = node.name;
         var deadIds = {};
         (function collect(nn) { deadIds[String(nn.id)] = 1; (nn.children || []).forEach(collect); })(node);
@@ -12222,6 +12324,21 @@ walk(n.children); }); })(node.children || []);
   window.addEventListener('online', flush);
   window.addEventListener('focus', flush);
   document.addEventListener('app:ready', function(){ mount(); flush(); });
+})();
+</script>
+<script>
+/* مجموعات شاشة إدخال الصنف: كل جزء بيتفتح ويتقفل من العنوان بتاعه */
+(function () {
+  document.addEventListener('click', function (e) {
+    var b = e.target && e.target.closest ? e.target.closest('[data-grp-toggle]') : null;
+    if (!b) return;
+    var g = b.closest('.grp');
+    if (!g) return;
+    e.preventDefault();
+    var isOpen = g.getAttribute('data-open') !== '0';
+    g.setAttribute('data-open', isOpen ? '0' : '1');
+    b.setAttribute('aria-expanded', isOpen ? 'false' : 'true');
+  });
 })();
 </script>
 <script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}</script>
