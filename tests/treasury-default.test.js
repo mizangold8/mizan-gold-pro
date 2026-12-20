@@ -70,3 +70,18 @@ describe("إدارة خزن المحل في الإعدادات (لصاحب ال�
     assert.ok(html.includes("update({ use_in_sales: cb.checked })"), "حفظ التبديل ناقص");
   });
 });
+
+describe("تفريغ الخزائن والقيود", () => {
+  it("تفريغ كامل يعيد الخزائن والحسابات لحالة المحل الجديد ويحذف القيود وسطورها", () => {
+    const start = html.indexOf("var resetBtn = document.getElementById('setResetData')");
+    const end = html.indexOf("document.getElementById('setSave').onclick", start);
+    assert.ok(start > -1 && end > start, "بلوك التفريغ ناقص");
+    const block = html.slice(start, end);
+    assert.ok(block.includes("await del('accounts')"), "حذف دليل الحسابات ناقص");
+    assert.ok(block.includes("await del('treasuries')"), "حذف الخزائن القديمة ناقص");
+    assert.ok(block.includes("await ensureSaleTreasury()"), "إعادة إنشاء الخزينة الرئيسية ناقصة");
+    assert.ok(block.includes("await ensureCashAccounts()"), "إعادة إنشاء حسابات النقد ناقصة");
+    assert.ok(block.includes("['journal_lines', 'entry_id', 'journal_entries']"), "حذف سطور القيود ناقص");
+    assert.ok(block.includes("'journal_entries'"), "حذف قيود اليومية ناقص");
+  });
+});

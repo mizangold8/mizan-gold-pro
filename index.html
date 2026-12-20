@@ -4034,7 +4034,7 @@ walk(n.children); }); })(node.children || []);
     <div id="lgErr" style="display:none;background:#fdecef;color:#c82346;border:1px solid #f5c2cd;border-radius:10px;padding:9px 11px;font-size:13px;margin-bottom:12px;line-height:1.5"></div>
     <button id="lgBtn" type="button" style="width:100%;padding:14px;border:1px solid #d4a63a;border-radius:11px;background:linear-gradient(#e0b64a,#b8860b);color:#12181c;font-size:17px;font-weight:900;cursor:pointer;box-shadow:0 3px 0 #7a5a08, inset 0 1px 0 rgba(255,255,255,.5);transition:transform .06s ease, box-shadow .06s ease">دخول</button>
     <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px">
-      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-20 14:24</span>
+      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-20 14:33</span>
       <button id="lgHardRefresh" type="button" style="border:1px solid #3a4a55;background:#22303a;color:#c9d3d8;border-radius:9px;padding:7px 10px;font-size:12px;font-weight:800;cursor:pointer">تحديث النسخة</button>
     </div>
   </div>
@@ -4567,7 +4567,7 @@ walk(n.children); }); })(node.children || []);
   });
 
   (function(){
-    var BUILD = '2026-12-20 14:24';
+    var BUILD = '2026-12-20 14:33';
     async function hardRefresh(){
       try { var rs = await navigator.serviceWorker.getRegistrations(); for (var i=0;i<rs.length;i++) await rs[i].unregister(); } catch(e){}
       try { var ks = await caches.keys(); for (var j=0;j<ks.length;j++) await caches.delete(ks[j]); } catch(e){}
@@ -8745,14 +8745,31 @@ walk(n.children); }); })(node.children || []);
           if (ids.length) await del(ct, function (q) { return q.in(fk, ids); });
         } catch (e) { errors.push(ct + ': ' + (e && e.message ? e.message : String(e))); }
       }
-      var shopTables = ['inventory_items', 'invoices', 'payments', 'customers', 'traders', 'trader_movements', 'treasuries', 'manufacturers', 'accounts', 'journal_entries', 'reservations', 'repairs', 'damages', 'employees', 'attendance', 'hr_payments', 'scrap_stock', 'scrap_movements', 'opening_stock'];
+      var shopTables = ['inventory_items', 'invoices', 'payments', 'customers', 'traders', 'trader_movements', 'manufacturers', 'journal_entries', 'reservations', 'repairs', 'damages', 'employees', 'attendance', 'hr_payments', 'scrap_stock', 'scrap_movements', 'opening_stock'];
       for (var i = 0; i < shopTables.length; i++) await del(shopTables[i]);
+      /* إعادة المحل لحالة تأسيس جديدة: حسابات محاسبية وخزائن افتراضية خالية */
+      await del('accounts');
+      await del('treasuries');
+      await del('gold_prices', function (q) { return q.eq('shop_id', shopId); });
+      try {
+        var shopReset = await SB.from('shops').update({
+          scrap_discount: null,
+          gold_gain_enabled: false,
+          theme: 'light',
+          activity: 'both'
+        }).eq('id', shopId);
+        if (shopReset && shopReset.error) errors.push('shops: ' + shopReset.error.message);
+      } catch (eShop) { errors.push('shops: ' + (eShop && eShop.message ? eShop.message : String(eShop))); }
+      try {
+        await loadAccts(true);
+        await ensureSaleTreasury();
+        await ensureCashAccounts();
+      } catch (eDefault) { errors.push('إعادة الإعدادات الافتراضية: ' + (eDefault && eDefault.message ? eDefault.message : String(eDefault))); }
       try {
         var keys = [];
         for (var k = 0; k < localStorage.length; k++) keys.push(localStorage.key(k));
         keys.forEach(function (key) {
           if (!key) return;
-          if (key === 'goldshop_theme_v2' || key === 'goldshop_activity_v1') return;
           if (key.indexOf('goldshop_') === 0 || key.indexOf('goldshop_photo_') === 0 || key.indexOf('goldshop_doc_') === 0 || key.indexOf('mizan-') === 0) {
             var preserveAuth = key.indexOf('sb-') === 0 || key.indexOf('supabase') === 0;
             if (!preserveAuth) localStorage.removeItem(key);
