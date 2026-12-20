@@ -4209,7 +4209,7 @@ walk(n.children); }); })(node.children || []);
     <button id="installBtn" type="button" onclick="if(window.gsInstall){window.gsInstall();}return false;"
       style="display:none;width:100%;margin-top:10px;padding:11px;border:1px solid #2a5a3c;border-radius:10px;background:#12301f;color:#bfe6cd;font-size:13.5px;font-weight:800;cursor:pointer">تثبيت البرنامج على الجهاز</button>
     <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px">
-      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-21 00:55</span>
+      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-21 00:58</span>
       <button id="lgHardRefresh" type="button" style="border:1px solid #3a4a55;background:#22303a;color:#c9d3d8;border-radius:9px;padding:7px 10px;font-size:12px;font-weight:800;cursor:pointer">تحديث النسخة</button>
     </div>
   </div>
@@ -4863,7 +4863,7 @@ walk(n.children); }); })(node.children || []);
   });
 
   (function(){
-    var BUILD = '2026-12-21 00:55';
+    var BUILD = '2026-12-21 00:58';
     async function hardRefresh(){
       try { var rs = await navigator.serviceWorker.getRegistrations(); for (var i=0;i<rs.length;i++) await rs[i].unregister(); } catch(e){}
       try { var ks = await caches.keys(); for (var j=0;j<ks.length;j++) await caches.delete(ks[j]); } catch(e){}
@@ -5402,28 +5402,6 @@ walk(n.children); }); })(node.children || []);
     return Math.ceil((new Date(sh.subscription_end + 'T23:59:59').getTime() - Date.now()) / 86400000);
   }
 
-  /* ---------- صف مالك البرنامج في لوحة إدارة المحلات ----------
-   * طلب عادل (21/12): صف محله يبان فيه «مالك البرنامج» بدل اسم المالك العادي، ومن غير مدة اشتراك
-   * ومن غير زرار إيقاف/تجديد — يبان دايمًا شغال. باقي المحلات زي ما هي.
-   * السبب: العمود كان بيدور على role='shop_owner' بس، وحساب المالك role='system_admin' فكان بيطلع «—».
-   */
-  function admProgramOwnerProfile() {
-    var p = (window.APP && APP.profile) || null;
-    if (!p) return null;
-    return (p.role === 'system_admin' || p.is_program_owner === true) ? p : null;
-  }
-
-  function admMarkOwnerShop(shops) {
-    var list = shops || [];
-    var p = admProgramOwnerProfile();
-    if (!p) return list;
-    list.forEach(function (s) {
-      var mine = !!((p.shop_id && s.id === p.shop_id) || (p.id && s.owner_id && s.owner_id === p.id));
-      if (mine) { s.ownerShop = true; s.owner_name = 'مالك البرنامج'; }
-    });
-    return list;
-  }
-
 
   /* ---------- الشريط العلوي بالمجموعات ---------- */
   var NAV_GROUPS = [
@@ -5879,16 +5857,16 @@ walk(n.children); }); })(node.children || []);
         (sq.data || []).forEach(function (x) { map[x.id] = x; });
         shops = base.map(function (b) {
           var m = map[b.id] || {};
-          var own = profs.filter(function (p) { return p.shop_id === b.id && (p.role === 'shop_owner' || p.role === 'system_admin' || p.is_program_owner === true); })[0] || {};
+          var own = profs.filter(function (p) { return p.shop_id === b.id && p.role === 'shop_owner'; })[0] || {};
           var cnt = profs.filter(function (p) { return p.shop_id === b.id; }).length;
           return { id: b.id, name: b.name, subscription_cycle: m.subscription_cycle, subscription_start: m.subscription_start,
             subscription_end: m.subscription_end, subscription_amount: m.subscription_amount, interaction_on: m.interaction_on,
             edition: m.edition, members_allowed: m.members_allowed, last_seen_at: m.last_seen_at,
-            members: cnt, owner_name: own.full_name, owner_username: own.username, owner_id: own.id, owner_role: own.role, owner_is_program: own.is_program_owner };
+            members: cnt, owner_name: own.full_name, owner_username: own.username };
         });
       } catch (e) { admMsg('فشل تحميل المحلات: ' + (r.error ? r.error.message : e.message), false); }
     }
-    ADM.shops = admMarkOwnerShop(shops || []);
+    ADM.shops = shops || [];
     try {
       var pr = await SB.from('program_settings').select('key,value');
       var map = {};
@@ -5908,8 +5886,7 @@ walk(n.children); }); })(node.children || []);
     var active = 0, week = 0, expired = 0, soon = 0, lastSeen = null;
     shops.forEach(function (s) {
       var d = admDays(s);
-      if (s.ownerShop) { active++; }
-      else if (s.subscription_cycle === 'lifetime') { active++; }
+      if (s.subscription_cycle === 'lifetime') { active++; }
       else if (d === null || d < 0) expired++;
       else if (d <= 7) { week++; soon++; }
       else active++;
@@ -5942,8 +5919,7 @@ walk(n.children); }); })(node.children || []);
     var trs = rows.map(function (s) {
       var d = admDays(s);
       var statusTxt, statusCol;
-      if (s.ownerShop) { statusTxt = 'شغال دايمًا'; statusCol = '#229655'; }
-      else if (s.subscription_cycle === 'lifetime') { statusTxt = 'مدى الحياة'; statusCol = '#229655'; }
+      if (s.subscription_cycle === 'lifetime') { statusTxt = 'مدى الحياة'; statusCol = '#229655'; }
       else if (d === null) { statusTxt = 'مفيش اشتراك'; statusCol = '#c82346'; }
       else if (d < 0) { statusTxt = 'منتهي — متبقي ' + d + ' يوم'; statusCol = '#c82346'; }
       else if (d <= 7) { statusTxt = 'تنتهي خلال ' + d + ' يوم'; statusCol = '#b8860b'; }
@@ -5952,21 +5928,21 @@ walk(n.children); }); })(node.children || []);
       return '<tr data-shop="' + s.id + '" style="border-top:1px solid #eef0f2">'
         + '<td style="padding:7px 5px;text-align:right;font-weight:800;color:#1b262c">' + (s.name || '') + '<div style="font-size:11px;color:#6b7780">' + plan + '</div></td>'
         + '<td style="padding:7px 5px;text-align:center;font-size:11.5px" dir="ltr">' + (s.owner_username || '—') + '</td>'
-        + '<td style="padding:7px 5px;text-align:center' + (s.ownerShop ? ';font-weight:800;color:#b8860b' : '') + '">' + (s.ownerShop ? 'مالك البرنامج' : (s.owner_name || '—')) + '</td>'
+        + '<td style="padding:7px 5px;text-align:center">' + (s.owner_name || '—') + '</td>'
         + '<td style="padding:7px 5px;text-align:center" dir="ltr">' + (s.members || 0) + '/' + (s.members_allowed || 1) + '</td>'
-        + '<td style="padding:7px 5px;text-align:center;font-size:11.5px" dir="ltr">' + (s.ownerShop ? '—' : (s.subscription_start || '—')) + '</td>'
-        + '<td style="padding:7px 5px;text-align:center;font-size:11.5px" dir="ltr">' + (s.ownerShop ? 'دايمًا' : (s.subscription_cycle === 'lifetime' ? 'مدى الحياة' : (s.subscription_end || '—'))) + '</td>'
+        + '<td style="padding:7px 5px;text-align:center;font-size:11.5px" dir="ltr">' + (s.subscription_start || '—') + '</td>'
+        + '<td style="padding:7px 5px;text-align:center;font-size:11.5px" dir="ltr">' + (s.subscription_cycle === 'lifetime' ? 'مدى الحياة' : (s.subscription_end || '—')) + '</td>'
         + '<td style="padding:7px 5px;text-align:center;font-size:11.5px;font-weight:800;color:' + statusCol + '">' + statusTxt + '</td>'
         + '<td style="padding:7px 5px;text-align:center"><button type="button" data-ed="' + s.id + '" style="border:0;border-radius:7px;background:#2c3f4e;color:#fff;padding:6px 9px;font-size:11px;font-weight:800;cursor:pointer">' + (s.edition || 'كامل') + '</button></td>'
         + '<td style="padding:7px 5px;text-align:center;font-size:11px" dir="ltr">' + (s.last_seen_at ? String(s.last_seen_at).slice(0, 16).replace('T', ' ') : '—') + '</td>'
         + '<td style="padding:7px 5px;text-align:center"><button type="button" data-ben="' + s.id + '" style="border:0;border-radius:7px;background:#229655;color:#fff;padding:6px 9px;font-size:11px;font-weight:800;cursor:pointer">المزايا</button></td>'
         + '<td style="padding:7px 5px;text-align:center;white-space:nowrap">'
-        + (s.ownerShop ? '' : '<button type="button" data-renew2="' + s.id + '" style="border:0;border-radius:7px;background:#b8860b;color:#fff;padding:5px 7px;font-size:10.5px;font-weight:800;cursor:pointer">تمديد</button> ')
+        + '<button type="button" data-renew2="' + s.id + '" style="border:0;border-radius:7px;background:#b8860b;color:#fff;padding:5px 7px;font-size:10.5px;font-weight:800;cursor:pointer">تمديد</button> '
         + '<button type="button" data-msg="' + s.id + '" style="border:0;border-radius:7px;background:#2c6fb0;color:#fff;padding:5px 7px;font-size:10.5px;font-weight:800;cursor:pointer">رسالة</button> '
-        + (s.ownerShop ? '' : '<button type="button" data-int="' + s.id + '" data-on="' + (s.interaction_on === false ? '0' : '1') + '" style="border:0;border-radius:7px;background:' + (s.interaction_on === false ? '#229655' : '#c82346') + ';color:#fff;padding:5px 7px;font-size:10.5px;font-weight:800;cursor:pointer">' + (s.interaction_on === false ? 'تفعيل التفاعل' : 'إيقاف التفاعل') + '</button>')
+        + '<button type="button" data-int="' + s.id + '" data-on="' + (s.interaction_on === false ? '0' : '1') + '" style="border:0;border-radius:7px;background:' + (s.interaction_on === false ? '#229655' : '#c82346') + ';color:#fff;padding:5px 7px;font-size:10.5px;font-weight:800;cursor:pointer">' + (s.interaction_on === false ? 'تفعيل التفاعل' : 'إيقاف التفاعل') + '</button>'
         + '</td></tr>';
     }).join('') || '<tr><td colspan="11" style="padding:14px;text-align:center;color:#6b7780">مفيش محلات لسه — اضغط «إضافة محل جديد»</td></tr>';
-    var expiredLines = shops.filter(function (s) { if (s.ownerShop || s.subscription_cycle === 'lifetime') return false; var d = admDays(s); return d === null || d < 0; }).map(function (s) {
+    var expiredLines = shops.filter(function (s) { if (s.subscription_cycle === 'lifetime') return false; var d = admDays(s); return d === null || d < 0; }).map(function (s) {
       return '<div style="color:#c82346;font-size:12.5px;margin-top:4px">محل <b>' + (s.name || '') + '</b> انتهى اشتراكه بتاريخ <span dir="ltr">' + (s.subscription_end || '—') + '</span> — <a href="#" data-renew="' + s.id + '" style="color:#2c6fb0;font-weight:800">حدّثه</a></div>';
     }).join('');
     box.innerHTML = stats + btns + search
@@ -7979,7 +7955,7 @@ walk(n.children); }); })(node.children || []);
         SB.from('scrap_movements').select('direction,karat,weight_g,cost_total,created_at').gte('created_at', today + 'T00:00:00').limit(500),
         SB.from('payments').select('amount,method,note,created_at').order('created_at', { ascending: false }).limit(6),
         SB.from('scrap_stock').select('karat,weight_g').limit(200),
-        SB.from('invoices').select('number,invoice_date,total,due').order('invoice_date', { ascending: false }).limit(6)
+        SB.from('invoices').select('number,invoice_date,total,due').neq('status', 'canceled').order('invoice_date', { ascending: false }).limit(6)
       ]);
       var tre = batch[0], items = batch[1], invs = batch[2], scr = batch[3], pay = batch[4], scrStock = batch[5], lastInv = batch[6];
       var lines = [];
@@ -8297,6 +8273,10 @@ walk(n.children); }); })(node.children || []);
       (enr[0].data || []).forEach(function (x) { cmap[x.id] = x; });
       (enr[1].data || []).forEach(function (x) { jmap[x.ref_id] = x; });
     }
+    /* الفواتير الملغاة بتختفي من القايمة والجمع — الأثر باقي في دفتر اليومية */
+    var __invAll = invs.length;
+    invs = invs.filter(function (x) { var jj = jmap[x.id]; return !((jj && jj.status === 'canceled') || String(x.status || '') === 'canceled'); });
+    var __invCanceledHidden = __invAll - invs.length;
     var sumT = 0, sumD = 0;
     invs.forEach(function (x) { sumT += Number(x.total || 0); sumD += Number(x.due || 0); });
     var invRangeTxt = hasDates ? ('من ' + (from || '…') + ' إلى ' + (to || '…')) : '';
@@ -8305,7 +8285,8 @@ walk(n.children); }); })(node.children || []);
            : hasDates ? '<span>فواتير ' + invRangeTxt + ': <span dir="ltr">' + invs.length + '</span> فاتورة</span>'
            : '<span>عدد الفواتير: <span dir="ltr">' + invs.length + '</span></span>')
       + '<span>' + ((q || hasDates) ? 'إجمالي النتائج' : 'إجمالي البيع') + ': <span dir="ltr">' + money(sumT) + '</span> ج.م</span>'
-      + '<span>' + ((q || hasDates) ? 'متبقي النتائج' : 'إجمالي المتبقي') + ': <span dir="ltr" style="color:' + (sumD > 0 ? '#229655' : '#1b262c') + '">' + money(sumD) + '</span> ج.م</span></div>';
+      + '<span>' + ((q || hasDates) ? 'متبقي النتائج' : 'إجمالي المتبقي') + ': <span dir="ltr" style="color:' + (sumD > 0 ? '#229655' : '#1b262c') + '">' + money(sumD) + '</span> ج.م</span>'
+      + (__invCanceledHidden > 0 ? '<span style="color:#c82346">فيه <span dir="ltr">' + __invCanceledHidden + '</span> فاتورة ملغاة مش ظاهرة</span>' : '') + '</div>';
     var rows = invs.map(function (x) {
       var cu = cmap[x.customer_id] || {};
       var jj = jmap[x.id];
@@ -8354,7 +8335,7 @@ walk(n.children); }); })(node.children || []);
     }
     var jr = await SB.from('journal_entries').select('id,entry_no,status,canceled_at').eq('ref_type', 'sale').eq('ref_id', id).maybeSingle();
     var je = jr.data;
-    var canceled = je && je.status === 'canceled';
+    var canceled = (je && je.status === 'canceled') || String(inv.status || '') === 'canceled';
     var lrows = lines.map(function (x) {
       var it2 = imap[x.item_id] || {};
       var nm = it2.name || it2.kind || '—';
@@ -8371,7 +8352,7 @@ walk(n.children); }); })(node.children || []);
       + ''
       + '<div style="display:flex;gap:8px">'
       + '<button id="invPrint" type="button" style="border:1px solid #d8dde2;background:#f7f9fa;border-radius:8px;padding:7px 11px;font-weight:800;cursor:pointer">طباعة</button>'
-      + ((APP.profile && APP.profile.role === 'shop_owner' && je && !canceled) ? '<button id="invCancelBtn" type="button" style="border:1px solid #f5c2cd;background:#fdecef;color:#c82346;border-radius:8px;padding:7px 11px;font-weight:800;cursor:pointer">إلغاء الفاتورة</button>' : '')
+      + ((APP.profile && (APP.profile.role === 'shop_owner' || APP.profile.role === 'system_admin') && je && !canceled) ? '<button id="invCancelBtn" type="button" style="border:1px solid #f5c2cd;background:#fdecef;color:#c82346;border-radius:8px;padding:7px 11px;font-weight:800;cursor:pointer">إلغاء الفاتورة</button>' : '')
       + '</div>'
       + '<button id="invBack" type="button" style="margin-inline-start:auto;border:1px solid #d8dde2;background:#f7f9fa;border-radius:8px;padding:7px 11px;font-weight:800;cursor:pointer">رجوع للقائمة</button>'
       + '</div>'
@@ -8391,30 +8372,156 @@ walk(n.children); }); })(node.children || []);
     document.getElementById('invBack').onclick = function () { var __is = document.getElementById('invSearch'); if (__is) __is.value = ''; var __f3 = document.getElementById('invFrom'); if (__f3) __f3.value = ''; var __t3 = document.getElementById('invTo'); if (__t3) __t3.value = ''; invList(''); };
     document.getElementById('invPrint').onclick = function () { invPrint(inv, lines, imap, cust, canceled); };
     var cb = document.getElementById('invCancelBtn');
-    if (cb) cb.onclick = function () {
-      window.__afterCancel = function () { invView(id); };
-      jvCancel(je.id);
-    };
+    if (cb) cb.onclick = function () { invCancelFlow(inv, lines, je, id); };
+  }
+
+  /* ---------- إلغاء فاتورة بيع: قيد عكسي + دفعة عكسية + رجوع القطع للمخزون ---------- */
+  function invCancelFlow(inv, lines, je, invId) {
+    var m = document.getElementById('invCancelModal');
+    if (!m) {
+      m = document.createElement('div');
+      m.id = 'invCancelModal'; m.dir = 'rtl';
+      m.style.cssText = 'position:fixed;inset:0;z-index:99998;background:rgba(20,28,33,.55);display:flex;align-items:flex-start;justify-content:center;padding:12px;overflow:auto;box-sizing:border-box';
+      m.innerHTML = '<div style="background:#fff;border-radius:14px;width:100%;max-width:440px;padding:16px;box-sizing:border-box">'
+        + '<div style="font-size:16px;font-weight:800;color:#1b262c;margin-bottom:6px">إلغاء الفاتورة <span dir="ltr" id="invCancelNo"></span></div>'
+        + '<div style="font-size:12.5px;color:#2c3f4e;line-height:1.9;margin-bottom:10px">اللي هيحصل عند التأكيد:'
+        + '<br>• قيد عكسي بجانب القيد الأصلي — الأصل بيفضل زي ما هو في الدفتر.'
+        + '<br>• دفعة عكسية سالبة على نفس الخزينة اللي اتدفع منها.'
+        + '<br>• كل قطعة في الفاتورة ترجع «متاح» في المخزن.'
+        + '<br>• الفاتورة تتعلّم «ملغاة» وتختفي من القايمة.</div>'
+        + '<div style="font-size:12.5px;font-weight:800;margin-bottom:4px">سبب الإلغاء (إلزامي)</div>'
+        + '<input id="invCancelWhy" type="text" placeholder="مثال: اتحسبت بالغلط" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:14px;margin-bottom:8px" />'
+        + '<div style="font-size:12.5px;font-weight:800;margin-bottom:4px">باسورد مالك المحل</div>'
+        + '<input id="invCancelPass" type="password" dir="ltr" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px;margin-bottom:8px;text-align:left;direction:ltr" />'
+        + '<div id="invCancelMsg" style="display:none;border-radius:9px;padding:8px 10px;font-size:12.5px;margin-bottom:8px"></div>'
+        + '<div style="display:flex;gap:8px"><button id="invCancelGo" type="button" style="flex:1;padding:11px;border:0;border-radius:10px;background:#c82346;color:#fff;font-weight:800;cursor:pointer">تأكيد الإلغاء</button>'
+        + '<button id="invCancelClose" type="button" style="flex:1;padding:11px;border:0;border-radius:10px;background:#f0f2f4;color:#1b262c;font-weight:800;cursor:pointer">رجوع</button></div></div>';
+      document.body.appendChild(m);
+      document.getElementById('invCancelClose').onclick = function () { m.style.display = 'none'; };
+      document.getElementById('invCancelGo').onclick = invCancelDo;
+    }
+    m.setAttribute('data-inv', invId);
+    m.setAttribute('data-je', (je && je.id) || '');
+    document.getElementById('invCancelNo').textContent = (inv && inv.number) || '';
+    document.getElementById('invCancelWhy').value = '';
+    document.getElementById('invCancelPass').value = '';
+    var mm = document.getElementById('invCancelMsg'); if (mm) mm.style.display = 'none';
+    m.style.display = 'flex';
+    setTimeout(function () { var f = document.getElementById('invCancelWhy'); if (f) f.focus(); }, 150);
+  }
+
+  async function invCancelDo() {
+    var m = document.getElementById('invCancelModal');
+    if (!m) return;
+    var invId = m.getAttribute('data-inv');
+    var jeId = m.getAttribute('data-je');
+    var why = (document.getElementById('invCancelWhy').value || '').trim();
+    var pass = document.getElementById('invCancelPass').value || '';
+    var msg = document.getElementById('invCancelMsg');
+    function say(t, ok) { msg.textContent = t; msg.style.display = 'block'; msg.style.background = ok ? '#e9f7ef' : '#fdecef'; msg.style.color = ok ? '#1e7d4a' : '#c82346'; }
+    var go = document.getElementById('invCancelGo');
+    if (!why) { say('اكتب سبب الإلغاء الأول.', false); return; }
+    if (!pass) { say('اكتب باسورد مالك المحل.', false); return; }
+    go.disabled = true;
+    try {
+      var invR = await SB.from('invoices').select('*').eq('id', invId).maybeSingle();
+      if (invR.error || !invR.data) { say('تعذر تحميل الفاتورة: ' + ((invR.error && invR.error.message) || 'مش موجودة'), false); go.disabled = false; return; }
+      var inv = invR.data;
+      if (String(inv.status || '') === 'canceled') { say('الفاتورة دي ملغاة بالفعل.', false); go.disabled = false; return; }
+      var lR = await SB.from('invoice_lines').select('*').eq('invoice_id', invId);
+      var lines = lR.data || [];
+      var itemIds = [];
+      lines.forEach(function (x) { if (x.item_id && itemIds.indexOf(x.item_id) < 0) itemIds.push(x.item_id); });
+      if (itemIds.length) {
+        var itR = await SB.from('inventory_items').select('id,status').in('id', itemIds);
+        var bad = (itR.data || []).filter(function (x) { return x.status !== 'sold'; });
+        if (bad.length) { say('مينفعش إلغاء: فيه قطعة في الفاتورة مش «مباع» دلوقتي (اتغيّرت حالتها) — اعمل مرتجع بدل الإلغاء.', false); go.disabled = false; return; }
+      }
+      if (jeId) {
+        var ce = await SB.rpc('cancel_entry', { p_entry: jeId, p_password: pass });
+        if (ce.error) { say('القيد العكسي فشل: ' + ce.error.message, false); go.disabled = false; return; }
+      }
+      var pR = await SB.from('payments').select('id,method,amount,treasury_id,paid_at').eq('invoice_id', invId);
+      var pays = pR.data || [];
+      var tag = 'عكس إلغاء فاتورة ' + (inv.number || '');
+      var existR = await SB.from('payments').select('id').eq('invoice_id', invId).ilike('note', tag + '%');
+      var already = (existR.data || []).length > 0;
+      var payErr = null;
+      if (!already) {
+        for (var i = 0; i < pays.length; i++) {
+          var p = pays[i];
+          var amt = Number(p.amount || 0);
+          if (!amt) continue;
+          var ins = await SB.from('payments').insert({
+            shop_id: APP.shopId, treasury_id: p.treasury_id, method: p.method || 'cash', amount: -amt,
+            invoice_id: invId, note: tag + ' — ' + why
+          });
+          if (ins.error) { payErr = ins.error.message; break; }
+        }
+      }
+      if (itemIds.length) {
+        await SB.from('inventory_items').update({ status: 'available' }).in('id', itemIds).eq('status', 'sold');
+      }
+      var up = await SB.from('invoices').update({ status: 'canceled', due: 0 }).eq('id', invId);
+      if (up.error) { say('اتعمل القيد العكسي بس تعليم الفاتورة فشل: ' + up.error.message, false); go.disabled = false; return; }
+      say('اتلغت الفاتورة ' + (inv.number || '') + ' — قيد عكسي ودفعة عكسية والقطع رجعت المخزن.' + (payErr ? ' تنبيه: الدفعة العكسية فشلت: ' + payErr : ''), !payErr);
+      setTimeout(function () {
+        m.style.display = 'none';
+        try { if (document.getElementById('invBody')) invList(''); } catch (e1) {}
+      }, 1500);
+    } catch (e) {
+      say('خطأ غير متوقع: ' + String(e && e.message ? e.message : e), false);
+    }
+    go.disabled = false;
+  }
+
+  /* باني طباعة واحد لفاتورة البيع — مستخدم من شاشة الاستعلامات ومن كشف حساب العميل */
+  function invPrintHtml(inv, lines, imap, cust, canceled) {
+    var shop = (APP.shop && APP.shop.name) ? APP.shop.name : '';
+    var rows = (lines || []).map(function (x) {
+      var it2 = (imap || {})[x.item_id] || {};
+      return '<tr><td class="nm">' + (it2.name || it2.kind || '—') + '</td>'
+        + '<td class="num">' + ((it2.metal === 'silver' ? 'فضة ' : '') + (x.karat || '—')) + '</td>'
+        + '<td class="num" dir="ltr">' + money(x.weight_g) + '</td>'
+        + '<td class="num" dir="ltr">' + money(x.price_per_g) + '</td>'
+        + '<td class="num" dir="ltr">' + money(x.making_value) + '</td>'
+        + '<td class="num strong" dir="ltr">' + money(x.line_total) + '</td></tr>';
+    }).join('') || '<tr><td colspan="6">مفيش بنود</td></tr>';
+    var c = cust || {};
+    return '<!doctype html><html dir="rtl" lang="ar"><head><meta charset="utf-8">'
+      + '<meta name="viewport" content="width=device-width,initial-scale=1">'
+      + '<title>' + (inv.number || '') + '</title><style>'
+      + 'body{font-family:Tahoma,Arial,sans-serif;padding:14px;color:#111;font-weight:700}'
+      + 'h2{margin:0 0 4px;font-size:20px;font-weight:900;color:#111}'
+      + '.meta{color:#111;margin-bottom:10px;font-size:15px;font-weight:800}'
+      + '.meta b{font-weight:900}'
+      + 'table{table-layout:fixed;border-collapse:collapse;width:100%;font-size:15px;border:2px solid #6b7780;background:#fff}'
+      + 'th,td{border:1px solid #9aa5ac;padding:9px 6px;text-align:center;vertical-align:middle;color:#111}'
+      + 'th{background:#2c3f4e;color:#fff;font-weight:900;font-size:14px;-webkit-print-color-adjust:exact;print-color-adjust:exact}'
+      + 'tbody tr:nth-child(even) td{background:#f2f5f8}'
+      + 'td.nm{text-align:right;font-weight:800}'
+      + 'td.num{font-weight:800;font-variant-numeric:tabular-nums}'
+      + 'td.strong{font-weight:900;font-size:16px}'
+      + '.grand{margin-top:14px;background:#fde7f1;border:3px solid #c9a227;box-shadow:inset 0 0 0 2px #111;border-radius:12px;padding:13px 16px;font-size:19px;font-weight:900;text-align:center;color:#111}'
+      + '.grand b{font-weight:900}'
+      + '.cn{color:#c82346;font-weight:900;margin-top:10px;font-size:15px}'
+      + '@media print{.no-print{display:none!important}body{padding:0}}'
+      + '</style></head><body>'
+      + '<div class="no-print" style="text-align:center;margin-bottom:14px"><button onclick="window.print()" style="padding:12px 30px;border:0;border-radius:10px;background:#2c3f4e;color:#fff;font-size:16px;font-weight:800;cursor:pointer;font-family:inherit">طباعة الفاتورة</button></div>'
+      + '<h2>' + shop + '</h2>'
+      + '<div class="meta">فاتورة بيع رقم <b dir="ltr">' + (inv.number || '') + '</b> — التاريخ <b dir="ltr">' + (inv.invoice_date || '') + '</b></div>'
+      + '<div class="meta">العميل: <b>' + (c.name || '—') + '</b>' + (c.phone ? ' — تليفون: <b dir="ltr">' + c.phone + '</b>' : '') + '</div>'
+      + (canceled ? '<div class="cn">فاتورة ملغاة — القيد الأصلي موجود وقيد العكس بجانبه.</div>' : '')
+      + '<table><colgroup><col style="width:32%"><col style="width:12%"><col style="width:13%"><col style="width:15%"><col style="width:13%"><col style="width:15%"></colgroup>'
+      + '<thead><tr><th style="text-align:right">الصنف</th><th>العيار</th><th>الوزن</th><th>سعر الجرام</th><th>المصنعية</th><th>الإجمالي</th></tr></thead><tbody>' + rows + '</tbody></table>'
+      + '<div class="grand">الإجمالي: <b dir="ltr">' + money(inv.total) + '</b> ج.م — المدفوع: <b dir="ltr">' + money(inv.paid) + '</b> ج.م — المتبقي: <b dir="ltr">' + money(inv.due) + '</b> ج.م</div>'
+      + '</body></html>';
   }
 
   function invPrint(inv, lines, imap, cust, canceled) {
     var w = window.open('', '_blank');
     if (!w) { invSay('المتصفح منع نافذة الطباعة — افتح البرنامج في تاب عادي وجرب تاني.', false); return; }
-    var shop = (APP.shop && APP.shop.name) || '';
-    var rows = lines.map(function (x) {
-      var it2 = imap[x.item_id] || {};
-      return '<tr><td>' + (it2.name || it2.kind || '—') + '</td><td>' + (x.karat || '—') + '</td><td>' + money(x.weight_g) + '</td><td>' + money(x.price_per_g) + '</td><td>' + money(x.making_value) + '</td><td><b>' + money(x.line_total) + '</b></td></tr>';
-    }).join('');
-    var html = '<!doctype html><html dir="rtl" lang="ar"><head><meta charset="utf-8"><title>' + inv.number + '</title>'
-      + '<style>body{font-family:Tahoma,Arial,sans-serif;padding:18px;color:#1b262c}h1{font-size:18px;margin:0 0 4px}table{table-layout:fixed;width:100%;border-collapse:collapse;margin-top:12px;font-size:13px;border:2px solid #8a97a3}th,td{border:1px solid #c9d2da;padding:7px;text-align:center}th{background:#2c3f4e;color:#fff;-webkit-print-color-adjust:exact;print-color-adjust: exact}td:first-child{text-align:right}@media print{.no-print{display:none!important}}.meta{font-size:13px;margin-top:6px}.tot{margin-top:10px;font-size:14px;font-weight:800;text-align:left}.cn{color:#c82346;font-weight:800;margin-top:8px}</style></head><body>'
-      + '<div class="no-print" style="text-align:center;margin-bottom:16px"><button onclick="window.print()" style="padding:12px 30px;border:0;border-radius:10px;background:#2c3f4e;color:#fff;font-size:16px;font-weight:800;cursor:pointer;font-family:inherit">طباعة الفاتورة</button></div>'
-      + '<h1>' + shop + '</h1><div class="meta">فاتورة بيع رقم <b>' + inv.number + '</b> — التاريخ ' + (inv.invoice_date || '') + '</div>'
-      + '<div class="meta">العميل: <b>' + (cust.name || '—') + '</b>' + (cust.phone ? ' — ' + cust.phone : '') + '</div>'
-      + (canceled ? '<div class="cn">فاتورة ملغاة — القيد الأصلي موجود وقيد العكس بجانبه.</div>' : '')
-      + '<table><colgroup><col style="width:16.667%" /><col style="width:16.667%" /><col style="width:16.667%" /><col style="width:16.667%" /><col style="width:16.667%" /><col style="width:16.667%" /></colgroup><thead><tr><th>الصنف</th><th>العيار</th><th>الوزن (جم)</th><th>سعر الجرام</th><th>المصنعية</th><th>الإجمالي</th></tr></thead><tbody>' + rows + '</tbody></table>'
-      + '<div class="tot">الإجمالي: ' + money(inv.total) + ' — المدفوع: ' + money(inv.paid) + ' — المتبقي: ' + money(inv.due) + '</div>'
-      + '</body></html>';
-    w.document.write(html);
+    w.document.write(invPrintHtml(inv, lines, imap, cust, canceled));
     w.document.close();
     autoPrintWindow(w);
   }
@@ -8710,11 +8817,13 @@ walk(n.children); }); })(node.children || []);
       var code = document.getElementById('purchPlace').value || '01';
       var sourceLabel = document.getElementById('purchSource').value;
       var today = GoldMath.localToday();
+      /* معرّف الحركة: بيربط قيد الشراء بالأصناف اللي دخلت وبحركة التاجر — عشان الإلغاء يعرف يرجّع كل حاجة */
+      var purchId = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : ('p' + Date.now() + Math.floor(Math.random() * 1000));
       var rows = purch.lines.map(function (x) {
         return { shop_id: APP.shopId, name: x.name, karat: x.karat, weight_g: x.weight, pieces: x.pieces,
           making_per_g: x.making, min_making_per_g: 0,
           wage_per_g: x.wages, wages_paid: ((window.GoldMath && GoldMath.weightRateCents && GoldMath.gramsToMils) ? GoldMath.weightRateCents(GoldMath.gramsToMils(x.weight), x.wages) : Math.round(x.wages * x.weight * 100)) / 100,
-          status: 'available', entry_date: today, note: 'شراء من ' + sourceLabel + (partyName ? ' — ' + partyName + partyTag : '') + ' — كود ' + code };
+          status: 'available', entry_date: today, note: 'شراء من ' + sourceLabel + (partyName ? ' — ' + partyName + partyTag : '') + ' — كود ' + code + ' [purch:' + purchId + ']' };
       });
       var r = await SB.from('inventory_items').insert(rows).select('id');
       if (r.error) { purchMsg('فشل الحفظ: ' + r.error.message, false); return; }
@@ -8735,7 +8844,7 @@ walk(n.children); }); })(node.children || []);
         var apAcc = null;
         if (pSrc !== 'شراء كسر' && partyName) apAcc = await ensurePartyAccount(partyName);
         pLines.push(jl(apAcc || acct('ap'), 0, pTot, null, null, 'شراء من ' + (partyName || sourceLabel) + partyTag));
-        var pj8 = await postJE(today, 'purchase', null, 'شراء ' + sourceLabel + (partyName ? ' — ' + partyName + partyTag : '') + ' — كود ' + code, pLines);
+        var pj8 = await postJE(today, 'purchase', purchId, 'شراء ' + sourceLabel + (partyName ? ' — ' + partyName + partyTag : '') + ' — كود ' + code, pLines);
         if (!pj8.ok) {
           try { var pids = (r.data || []).map(function (z) { return z.id; }); if (pids.length) await SB.from('inventory_items').delete().in('id', pids); } catch (eDel) {}
           purchMsg('القيد فشل (' + pj8.why + ') — اتحذفت الأصناف المضافة ومفيش حاجة اتسجلت.', false); return;
@@ -8745,7 +8854,7 @@ walk(n.children); }); })(node.children || []);
           if (trRow.data) {
             var trCashC = ((window.GoldMath && GoldMath.egpToCentsExact) ? GoldMath.egpToCentsExact(Number(trRow.data.cash || 0)) : Math.round(Number(trRow.data.cash || 0) * 100)) - pTotC;
             await SB.from('traders').update({ cash: trCashC / 100 }).eq('id', trRow.data.id).eq('shop_id', APP.shopId);
-            await SB.from('trader_movements').insert({ shop_id: APP.shopId, trader_id: trRow.data.id, kind: 'cash', cash: -pTot, note: 'شراء أصناف' + partyTag + ' — كود ' + code });
+            await SB.from('trader_movements').insert({ shop_id: APP.shopId, trader_id: trRow.data.id, kind: 'cash', cash: -pTot, note: 'شراء أصناف' + partyTag + ' — كود ' + code + ' [purch:' + purchId + ']' });
           }
         }
       } else {
@@ -8883,7 +8992,7 @@ walk(n.children); }); })(node.children || []);
     var to = document.getElementById('repTo').value;
     var body = document.getElementById('repBody');
     body.innerHTML = '<tr><td colspan="5" style="padding:14px;text-align:center;color:#6b7780">جارٍ التحميل…</td></tr>';
-    var q = SB.from('invoices').select('id,number,invoice_date,total,paid,due,status').gte('invoice_date', from).lte('invoice_date', to).order('invoice_date', { ascending: false }).limit(500);
+    var q = SB.from('invoices').select('id,number,invoice_date,total,paid,due,status').gte('invoice_date', from).lte('invoice_date', to).neq('status', 'canceled').order('invoice_date', { ascending: false }).limit(500);
     var r = await q;
     if (r.error) { body.innerHTML = '<tr><td colspan="5" style="padding:14px;color:#c82346">' + r.error.message + '</td></tr>'; return; }
     var rows = r.data || [];
@@ -10251,27 +10360,7 @@ walk(n.children); }); })(node.children || []);
     var d = crmInvData; if (!d) return;
     var w = window.open('', '_blank');
     if (!w) return;
-    var inv = d.inv;
-    var shop = (APP.shop && APP.shop.name) ? APP.shop.name : '';
-    var rows = d.lines.map(function (x) {
-      var it2 = d.imap[x.item_id] || {};
-      return '<tr><td style="text-align:right">' + (it2.name || it2.kind || '—') + '</td><td>' + ((it2.metal === 'silver' ? 'فضة ' : '') + (x.karat || '—')) + '</td><td dir="ltr">' + money(x.weight_g) + '</td><td dir="ltr">' + money(x.price_per_g) + '</td><td dir="ltr">' + money(x.making_value) + '</td><td dir="ltr"><b>' + money(x.line_total) + '</b></td></tr>';
-    }).join('');
-    w.document.write('<html dir="rtl"><head><meta charset="utf-8"><title>' + (inv.number || '') + '</title><style>'
-      + 'table{table-layout:fixed;border-collapse:collapse;width:100%;font-size:15px;border:2px solid #8a97a3}'
-      + 'th,td{border:1px solid #c9d2da;padding:10px 8px;text-align:center;vertical-align:middle}'
-      + 'th{background:#2c3f4e;color:#fff;font-weight:800;font-size:14px;-webkit-print-color-adjust:exact;print-color-adjust: exact}'
-      + 'tbody tr:nth-child(even) td{background:#fafbfc}'
-      + '@media print{.no-print{display:none!important}}'
-      + '.grand{margin-top:14px;background:#fde7f1;border:3px solid #c9a227;box-shadow:inset 0 0 0 2px #111;border-radius:12px;padding:13px 16px;font-size:19px;font-weight:900;text-align:center}'
-      + '</style></head><body style="font-family:sans-serif;padding:18px">'
-      + '<div class="no-print" style="text-align:center;margin-bottom:16px"><button onclick="window.print()" style="padding:12px 30px;border:0;border-radius:10px;background:#2c3f4e;color:#fff;font-size:16px;font-weight:800;cursor:pointer;font-family:inherit">طباعة الفاتورة</button></div>'
-      + '<h2 style="margin:0 0 4px">' + shop + '</h2>'
-      + '<div style="color:#555;margin-bottom:12px;font-size:14px">فاتورة ' + (inv.number || '') + ' — ' + (inv.invoice_date || '') + '</div>'
-      + '<div style="margin-bottom:10px;font-size:15px">العميل: <b>' + (d.cust.name || '—') + '</b>' + (d.cust.phone ? ' — تليفون: <b dir="ltr">' + d.cust.phone + '</b>' : '') + '</div>'
-      + '<table><colgroup><col style="width:16.667%" /><col style="width:16.667%" /><col style="width:16.667%" /><col style="width:16.667%" /><col style="width:16.667%" /><col style="width:16.667%" /></colgroup><thead><tr><th style="text-align:right">الصنف</th><th>العيار</th><th>الوزن</th><th>سعر الجرام</th><th>المصنعية</th><th>الإجمالي</th></tr></thead><tbody>' + rows + '</tbody></table>'
-      + '<div class="grand">الإجمالي: <b dir="ltr">' + money(inv.total) + '</b> ج.م — المدفوع: <b dir="ltr">' + money(inv.paid) + '</b> ج.م — المتبقي: <b dir="ltr">' + money(inv.due) + '</b> ج.م</div>'
-      + '</body></html>');
+    w.document.write(invPrintHtml(d.inv, d.lines, d.imap, d.cust, String(d.inv.status || '') === 'canceled'));
     w.document.close();
     autoPrintWindow(w);
   }
@@ -11510,7 +11599,7 @@ walk(n.children); }); })(node.children || []);
           + '<td style="padding:6px 5px;text-align:center;border-bottom:1px solid #f0f2f4;font-weight:800;color:' + (x.type === 'revenue' ? '#229655' : (x.type === 'expense' ? '#c82346' : (bal >= 0 ? '#1b262c' : '#c82346'))) + '" dir="ltr">' + money(bal) + '</td></tr>';
       }).join('') || '<tr><td colspan="6" style="padding:12px;text-align:center;color:#6b7780">مفيش قيود لسه</td></tr>')
       + '</tbody></table></div>';
-    var ents = await SB.from('journal_entries').select('id,entry_no,entry_date,ref_type,memo,reverses,reversal_of,status,canceled_at').order('created_at', { ascending: false }).limit(30);
+    var ents = await SB.from('journal_entries').select('id,entry_no,entry_date,ref_type,ref_id,memo,reverses,reversal_of,status,canceled_at').order('created_at', { ascending: false }).limit(30);
     var ids = (ents.data || []).map(function (e) { return e.id; });
     var ln = { data: [] };
     if (ids.length) ln = await SB.from('journal_lines').select('entry_id,account_id,debit,credit,memo').in('entry_id', ids).limit(3000);
@@ -11523,7 +11612,7 @@ walk(n.children); }); })(node.children || []);
         + '<div style="display:flex;justify-content:space-between;align-items:center;font-size:12.5px;font-weight:800;color:#1b262c"><span>#' + e.entry_no + ' — ' + (labels[e.ref_type] || e.ref_type) + ((e.reverses || e.reversal_of) ? ' (عكس قيد)' : '')
         + (e.status === 'canceled' ? ' <span style="font-size:11px;color:#c82346">— ملغي' + (e.canceled_at ? ' ' + mzDate(e.canceled_at) : '') + '</span>' : '') + '</span>'
         + '<span style="display:flex;gap:8px;align-items:center"><span dir="ltr">' + e.entry_date + '</span>'
-        + ((e.status !== 'canceled' && !(e.reversal_of) && APP.profile && APP.profile.role === 'shop_owner') ? '<button type="button" data-cancel="' + e.id + '" style="border:1px solid #f5c2cd;background:#fdecef;color:#c82346;border-radius:7px;padding:3px 7px;font-size:11px;font-weight:800;cursor:pointer">إلغاء</button>' : '')
+        + ((e.status !== 'canceled' && !(e.reversal_of) && APP.profile && (APP.profile.role === 'shop_owner' || APP.profile.role === 'system_admin')) ? '<button type="button" data-cancel="' + e.id + '" data-reftype="' + (e.ref_type || '') + '" data-ref="' + (e.ref_id || '') + '" style="border:1px solid #f5c2cd;background:#fdecef;color:#c82346;border-radius:7px;padding:3px 7px;font-size:11px;font-weight:800;cursor:pointer">' + (e.ref_type === 'purchase' ? 'إلغاء الشراء' : 'إلغاء') + '</button>' : '')
         + '</span></div>'
         + '<div style="font-size:12px;color:#6b7780;margin:2px 0 4px">' + (e.memo || '') + '</div>'
         + ls.map(function (x) {
@@ -11534,8 +11623,96 @@ walk(n.children); }); })(node.children || []);
         + '</div>';
     }).join('') || '<div style="padding:12px;text-align:center;color:#6b7780">مفيش قيود</div>');
     Array.prototype.forEach.call(document.querySelectorAll('[data-cancel]'), function (b) {
-      b.onclick = function () { jvCancel(b.getAttribute('data-cancel')); };
+      b.onclick = function () {
+        if (b.getAttribute('data-reftype') === 'purchase') purchCancelEntry(b.getAttribute('data-cancel'), b.getAttribute('data-ref'));
+        else jvCancel(b.getAttribute('data-cancel'));
+      };
     });
+  }
+
+  /* ---------- إلغاء عملية شراء: عكس القيد + شيل الأصناف من المخزن + عكس حركة التاجر ---------- */
+  function purchCancelEntry(entryId, purchId) {
+    var m = document.getElementById('purchCancelModal');
+    if (!m) {
+      m = document.createElement('div');
+      m.id = 'purchCancelModal'; m.dir = 'rtl';
+      m.style.cssText = 'position:fixed;inset:0;z-index:99998;background:rgba(20,28,33,.55);display:flex;align-items:flex-start;justify-content:center;padding:12px;overflow:auto;box-sizing:border-box';
+      m.innerHTML = '<div style="background:#fff;border-radius:14px;width:100%;max-width:440px;padding:16px;box-sizing:border-box">'
+        + '<div style="font-size:16px;font-weight:800;color:#1b262c;margin-bottom:6px">إلغاء عملية شراء</div>'
+        + '<div style="font-size:12.5px;color:#2c3f4e;line-height:1.9;margin-bottom:10px">اللي هيحصل:'
+        + '<br>• قيد عكسي بجانب قيد الشراء الأصلي.'
+        + '<br>• الأصناف اللي دخلت من الحركة دي تتشال من المخزن (لو لسه متاحة).'
+        + '<br>• حركة التاجر تتعكس وفلوسه ترجع لحسابه.</div>'
+        + '<div style="font-size:12.5px;font-weight:800;margin-bottom:4px">سبب الإلغاء (إلزامي)</div>'
+        + '<input id="purchCancelWhy" type="text" placeholder="مثال: شراء مسجل بالغلط" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:14px;margin-bottom:8px" />'
+        + '<div style="font-size:12.5px;font-weight:800;margin-bottom:4px">باسورد مالك المحل</div>'
+        + '<input id="purchCancelPass" type="password" dir="ltr" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px;margin-bottom:8px;text-align:left;direction:ltr" />'
+        + '<div id="purchCancelMsg" style="display:none;border-radius:9px;padding:8px 10px;font-size:12.5px;margin-bottom:8px"></div>'
+        + '<div style="display:flex;gap:8px"><button id="purchCancelGo" type="button" style="flex:1;padding:11px;border:0;border-radius:10px;background:#c82346;color:#fff;font-weight:800;cursor:pointer">تأكيد الإلغاء</button>'
+        + '<button id="purchCancelClose" type="button" style="flex:1;padding:11px;border:0;border-radius:10px;background:#f0f2f4;color:#1b262c;font-weight:800;cursor:pointer">رجوع</button></div></div>';
+      document.body.appendChild(m);
+      document.getElementById('purchCancelClose').onclick = function () { m.style.display = 'none'; };
+      document.getElementById('purchCancelGo').onclick = purchCancelDo;
+    }
+    m.setAttribute('data-entry', entryId || '');
+    m.setAttribute('data-purch', purchId || '');
+    document.getElementById('purchCancelWhy').value = '';
+    document.getElementById('purchCancelPass').value = '';
+    var mm = document.getElementById('purchCancelMsg'); if (mm) mm.style.display = 'none';
+    m.style.display = 'flex';
+    setTimeout(function () { var f = document.getElementById('purchCancelWhy'); if (f) f.focus(); }, 150);
+  }
+
+  async function purchCancelDo() {
+    var m = document.getElementById('purchCancelModal');
+    if (!m) return;
+    var entryId = m.getAttribute('data-entry');
+    var purchId = m.getAttribute('data-purch');
+    var why = (document.getElementById('purchCancelWhy').value || '').trim();
+    var pass = document.getElementById('purchCancelPass').value || '';
+    var msg = document.getElementById('purchCancelMsg');
+    function say(t, ok) { msg.textContent = t; msg.style.display = 'block'; msg.style.background = ok ? '#e9f7ef' : '#fdecef'; msg.style.color = ok ? '#1e7d4a' : '#c82346'; }
+    var go = document.getElementById('purchCancelGo');
+    if (!why) { say('اكتب سبب الإلغاء الأول.', false); return; }
+    if (!pass) { say('اكتب باسورد مالك المحل.', false); return; }
+    go.disabled = true;
+    try {
+      var items = [], movs = [];
+      if (purchId) {
+        var itR = await SB.from('inventory_items').select('id,name,status').ilike('note', '%[purch:' + purchId + ']%');
+        items = itR.data || [];
+        var busy = items.filter(function (x) { return x.status !== 'available'; });
+        if (busy.length) { say('مينفعش إلغاء: فيه ' + busy.length + ' قطعة من الشراء ده اتباعت أو اتحجزت — اعمل مرتجع بدل الإلغاء.', false); go.disabled = false; return; }
+        var mvR = await SB.from('trader_movements').select('id,trader_id,cash,note').ilike('note', '%[purch:' + purchId + ']%');
+        movs = mvR.data || [];
+      }
+      var ce = await SB.rpc('cancel_entry', { p_entry: entryId, p_password: pass });
+      if (ce.error) { say('القيد العكسي فشل: ' + ce.error.message, false); go.disabled = false; return; }
+      if (items.length) {
+        await SB.from('inventory_items').delete().in('id', items.map(function (x) { return x.id; }));
+      }
+      var movErr = null;
+      for (var i = 0; i < movs.length; i++) {
+        var mv = movs[i];
+        var cash = Number(mv.cash || 0);
+        if (!cash) continue;
+        var ins = await SB.from('trader_movements').insert({
+          shop_id: APP.shopId, trader_id: mv.trader_id, kind: 'cash', cash: -cash,
+          note: 'عكس شراء (إلغاء قيد) — ' + why + ' [purch:' + purchId + ']'
+        });
+        if (ins.error) { movErr = ins.error.message; break; }
+        var trR = await SB.from('traders').select('id,cash').eq('id', mv.trader_id).maybeSingle();
+        if (trR.data) {
+          var newCash = Math.round((Number(trR.data.cash || 0) - cash) * 100) / 100;
+          await SB.from('traders').update({ cash: newCash }).eq('id', mv.trader_id).eq('shop_id', APP.shopId);
+        }
+      }
+      say('اتلغى الشراء — قيد عكسي' + (items.length ? '، و' + items.length + ' قطعة اتشالت من المخزن' : '') + (movs.length ? '، وحركة التاجر اتعكست' : '') + '.' + (movErr ? ' تنبيه: حركة التاجر فشلت: ' + movErr : ''), !movErr);
+      setTimeout(function () { m.style.display = 'none'; try { jvLoad(); } catch (e1) {} }, 1500);
+    } catch (e) {
+      say('خطأ غير متوقع: ' + String(e && e.message ? e.message : e), false);
+    }
+    go.disabled = false;
   }
 
   function jvCancel(entryId) {
