@@ -3701,15 +3701,18 @@ walk(n.children); }); })(node.children || []);
   window.__savePhotoLocal = savePhotoLocal;
 
   async function dbInsert(row) {
-    if (!window.SB) return { ok: false, why: "offline" };
+    /* أي فشل (نت قاطع/جلسة لسه ما اتحددتش/خطأ سيرفر) = الصنف يدخل طابور الرفع
+       ويتحاول يترفع لوحده عند رجوع النت أو الدخول — مش يضيع على الجهاز بس. */
+    function queueIt(why) {
+      try { if (window.Queue) window.Queue.push("inventory_items", row, why); } catch (eQ) {}
+      return { ok: false, why: why, queued: !!(window.Queue) };
+    }
+    if (!window.SB) return queueIt("offline");
     var sid = await window.ensureShopId();
-    if (!sid) return { ok: false, why: "offline" };
+    if (!sid) return queueIt("offline");
     row.shop_id = sid;
     var r = await SB.from("inventory_items").insert(row).select("id").single();
-    if (r.error) {
-      try { if (window.Queue) window.Queue.push("inventory_items", row, r.error.message); } catch (eQ) {}
-      return { ok: false, why: r.error.message, queued: !!(window.Queue) };
-    }
+    if (r.error) return queueIt(r.error.message);
     return { ok: true, id: r.data.id };
   }
 
@@ -4194,7 +4197,7 @@ walk(n.children); }); })(node.children || []);
     <button id="installBtn" type="button" onclick="if(window.gsInstall){window.gsInstall();}return false;"
       style="display:none;width:100%;margin-top:10px;padding:11px;border:1px solid #2a5a3c;border-radius:10px;background:#12301f;color:#bfe6cd;font-size:13.5px;font-weight:800;cursor:pointer">تثبيت البرنامج على الجهاز</button>
     <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px">
-      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-20 23:32</span>
+      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-20 23:42</span>
       <button id="lgHardRefresh" type="button" style="border:1px solid #3a4a55;background:#22303a;color:#c9d3d8;border-radius:9px;padding:7px 10px;font-size:12px;font-weight:800;cursor:pointer">تحديث النسخة</button>
     </div>
   </div>
@@ -4835,7 +4838,7 @@ walk(n.children); }); })(node.children || []);
   });
 
   (function(){
-    var BUILD = '2026-12-20 23:32';
+    var BUILD = '2026-12-20 23:42';
     async function hardRefresh(){
       try { var rs = await navigator.serviceWorker.getRegistrations(); for (var i=0;i<rs.length;i++) await rs[i].unregister(); } catch(e){}
       try { var ks = await caches.keys(); for (var j=0;j<ks.length;j++) await caches.delete(ks[j]); } catch(e){}
@@ -9203,9 +9206,10 @@ walk(n.children); }); })(node.children || []);
       if (!window.confirm('تأكيد نهائي: سيتم حذف جميع بيانات المخزن والفواتير والقيود والحركات والعملاء للمحل الحالي. هل تريد المتابعة؟')) return;
       if (!window.confirm('التأكيد الثاني: لا يمكن استرجاع البيانات بعد الحذف. تأكيد التفريغ؟')) return;
       var ownerPassword = window.prompt('اكتب كلمة مرور مالك المحل لتأكيد التفريغ الكامل:');
+      ownerPassword = ownerPassword ? String(ownerPassword).trim() : ownerPassword;
       if (!ownerPassword) { resetSay('اتلغى التفريغ — كلمة مرور المالك مطلوبة.', false); return; }
       var ownerVerify = await SB.rpc('verify_shop_owner_password', { p_password: String(ownerPassword) });
-      if (ownerVerify.error || ownerVerify.data !== true) { resetSay('كلمة مرور المالك غير صحيحة — لم يتم تفريغ أي بيانات.', false); return; }
+      if (ownerVerify.error || ownerVerify.data !== true) { resetSay('كلمة مرور المالك غير صحيحة — لم يتم تفريغ أي بيانات.', false); if (window.toast) window.toast('كلمة مرور المالك غير صحيحة — لم يتم تفريغ أي بيانات.'); return; }
       resetBtn.disabled = true; resetBtn.textContent = 'جارٍ التفريغ...';
       var shopId = APP.shopId;
       var errors = [];
@@ -9214,6 +9218,29 @@ walk(n.children); }); })(node.children || []);
         errors.push(resetRpc.error.message || 'فشل RPC التفريغ الكامل');
         resetBtn.disabled = false; resetBtn.textContent = 'تفريغ نسخة المحل من جميع البيانات';
         resetSay('تعذر التفريغ الخادمي. لم تُنفذ عملية حذف متتابعة لتجنب بيانات ناقصة: ' + errors.join(' | '), false);
+        if (window.toast) window.toast('تعذر التفريغ الخادمي: ' + errors.join(' | '));
+        return;
+      }
+      /* تحقق فعلي بعد التفريغ: السيرفر قال نجاح؟ نتأكد إن القيود والدفعات وأرصدة الخزن
+         صفر فعلًا على السحابة قبل ما نمسح المحلي ونعلن النجاح للمستخدم. */
+      var remain = [];
+      try {
+        var vc1 = await SB.from('journal_entries').select('id', { count: 'exact', head: true }).eq('shop_id', shopId);
+        if (!vc1.error && vc1.count > 0) remain.push('قيود بعدد ' + vc1.count);
+        var vc2 = await SB.from('payments').select('id', { count: 'exact', head: true }).eq('shop_id', shopId);
+        if (!vc2.error && vc2.count > 0) remain.push('دفعات بعدد ' + vc2.count);
+        var vc3 = await SB.from('treasuries').select('balance').eq('shop_id', shopId);
+        if (!vc3.error && vc3.data) {
+          var tsumC = 0;
+          vc3.data.forEach(function (t2) { tsumC += (window.GoldMath && GoldMath.egpToCentsExact) ? GoldMath.egpToCentsExact(t2.balance || 0) : Math.round(Number(t2.balance || 0) * 100); });
+          if (tsumC !== 0) remain.push('أرصدة خزن');
+        }
+      } catch (eV) {}
+      if (remain.length) {
+        resetBtn.disabled = false; resetBtn.textContent = 'تفريغ نسخة المحل من جميع البيانات';
+        var failMsg = 'التفريغ الخادمي رجع نجاح بس لسه باقي على السحابة: ' + remain.join(' + ') + ' — لم تُمسح البيانات المحلية.';
+        resetSay(failMsg, false);
+        if (window.toast) window.toast(failMsg);
         return;
       }
       try {
@@ -12613,27 +12640,73 @@ walk(n.children); }); })(node.children || []);
     el.style.cssText = 'flex:0 0 auto;display:inline-flex;align-items:center;padding:6px 10px;border-radius:9px;border:1px solid #1f7a45;background:#12351f;color:#8ef0b0;font-size:11.5px;font-weight:900;white-space:nowrap;cursor:default';
     var lo = document.getElementById('logoutTop');
     if (lo && lo.parentNode === bar) bar.insertBefore(el, lo); else bar.appendChild(el);
+    el.addEventListener('click', function () {
+      var qq = load();
+      if (window.toast) {
+        if (!qq.length) window.toast('الطابور فاضي — كل حاجة مرفوعة على السحابة.');
+        else window.toast('في طابور الرفع ' + qq.length + ' عنصر — آخر خطأ: ' + (lastErr || qq[0].err || 'لسه بيتحاول يترفع...'));
+      }
+      paint();
+    });
     paint();
+  }
+  var __flushing = false;
+  var __qSeq = 0;
+  function keyOf(it){
+    if (it && it.qid) return 'id:' + it.qid;
+    var r0 = (it && it.row) || {};
+    return 'fb:' + (it && it.ts) + '|' + (it && it.table) + '|' + (r0.barcode || '') + '|' + (r0.name || '');
+  }
+  /* أي تعديل على الطابور بيقرأ النسخة الحالية من التخزين ويعدّلها — ممنوع الحفظ من لقطة
+     قديمة، عشان عنصر اتحط في الطابور أثناء التفريغ ما يضيعش، وتفريغان متوازيان ما يكرروش. */
+  function storageUpdate(mutator){
+    var cur = load();
+    var next = mutator(cur) || cur;
+    saveAll(next);
   }
   async function flush(){
+    if (__flushing) return;
+    if (!window.SB) { paint(); return; }
     var q = load();
-    if (!q.length || !window.SB) { paint(); return; }
-    var left = [];
-    for (var i = 0; i < q.length; i++) {
-      var it = q[i];
-      try {
-        if (window.APP && APP.shopId && it.row && typeof it.row === 'object') it.row.shop_id = APP.shopId;
-        var r = await window.SB.from(it.table).insert(it.row).select('id').single();
-        if (r.error) { it.err = r.error.message; lastErr = r.error.message; left.push(it); }
-      } catch (e) { it.err = String(e && e.message || e); lastErr = it.err; left.push(it); }
-      saveAll(left.concat(q.slice(i + 1)));
-    }
-    saveAll(left);
-    if (!left.length) lastErr = '';
-    paint();
+    if (!q.length) { paint(); return; }
+    __flushing = true;
+    try {
+      for (var i = 0; i < q.length; i++) {
+        var it = q[i];
+        if (!it || !it.table || !it.row) {
+          storageUpdate(function (cur) { return cur.filter(function (x) { return keyOf(x) !== keyOf(it); }); });
+          continue;
+        }
+        try {
+          if (window.APP && APP.shopId && typeof it.row === 'object') it.row.shop_id = APP.shopId;
+          /* لو الصنف وصل السيرفر فعلًا والرد ضاع في الشبكة، إعادة الإدخال هتكرره —
+             الباركود موجود من قبل = اترفع خلاص، نشيله من الطابور من غير إدخال تاني. */
+          var bc = it.row.barcode;
+          if (bc && window.APP && APP.shopId && it.table === 'inventory_items') {
+            var ex = await window.SB.from(it.table).select('id').eq('shop_id', APP.shopId).eq('barcode', bc).limit(1);
+            if (!ex.error && ex.data && ex.data.length) {
+              storageUpdate(function (cur) { return cur.filter(function (x) { return keyOf(x) !== keyOf(it); }); });
+              continue;
+            }
+          }
+          var r = await window.SB.from(it.table).insert(it.row).select('id').single();
+          if (r.error) {
+            it.err = r.error.message; lastErr = r.error.message;
+            storageUpdate(function (cur) { return cur.map(function (x) { if (keyOf(x) === keyOf(it)) x.err = it.err; return x; }); });
+          } else {
+            storageUpdate(function (cur) { return cur.filter(function (x) { return keyOf(x) !== keyOf(it); }); });
+          }
+        } catch (e) {
+          it.err = String(e && e.message || e); lastErr = it.err;
+          storageUpdate(function (cur) { return cur.map(function (x) { if (keyOf(x) === keyOf(it)) x.err = it.err; return x; }); });
+        }
+      }
+      if (!load().length) lastErr = '';
+      paint();
+    } finally { __flushing = false; }
   }
   window.Queue = {
-    push: function(table, row, err){ var q = load(); q.push({ table: table, row: row, err: err || '', ts: Date.now() }); saveAll(q); lastErr = err || ''; paint(); setTimeout(flush, 800); },
+    push: function(table, row, err){ var q = load(); q.push({ table: table, row: row, err: err || '', ts: Date.now(), qid: 'q' + Date.now().toString(36) + '-' + (++__qSeq) + '-' + Math.floor(Math.random() * 1e6).toString(36) }); saveAll(q); lastErr = err || ''; paint(); setTimeout(flush, 800); },
     flush: flush,
     count: function(){ return load().length; },
     lastError: function(){ return lastErr; }
@@ -12642,6 +12715,7 @@ walk(n.children); }); })(node.children || []);
   setInterval(function(){ mount(); flush(); }, FLUSH_MS);
   window.addEventListener('online', flush);
   window.addEventListener('focus', flush);
+  document.addEventListener('visibilitychange', function(){ if (!document.hidden) { mount(); flush(); } });
   document.addEventListener('app:ready', function(){ mount(); flush(); });
 })();
 </script>
