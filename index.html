@@ -420,11 +420,11 @@
       <a class="nav-item" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>لوحة التحكم</a>
       <a class="nav-item active" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v18M5 8h14M6 8l-3 6h6L6 8zM18 8l-3 6h6l-3-6z"/></svg>إدخال صنف</a>
       <a class="nav-item" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/></svg>الأصناف والمخزن</a>
-      <a class="nav-item" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h16l-1.5 12h-13z"/><path d="M9 6V4h6v2"/></svg>المبيعات</a>
-      <a class="nav-item" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>المشتريات</a>
+      <a class="nav-item" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h16l-1.5 12h-13z"/><path d="M9 6V4h6v2"/></svg>فواتير المبيعات</a>
+      <a class="nav-item" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>فواتير المشتريات</a>
       <a class="nav-item" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>التقارير</a>
       <a class="nav-item" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2 2 2 0 1 1-4 0 1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3 15a2 2 0 1 1 0-4 1.7 1.7 0 0 0 1.2-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 10 4a2 2 0 1 1 4 0 1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1A1.7 1.7 0 0 0 21 11a2 2 0 1 1 0 4z"/></svg>الإعدادات</a>
-      <a class="nav-item" data-inv-hooked="1" href="#" onclick="if(window.invOpen){window.invOpen();}return false;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 2h9l5 5v15H6z"/><path d="M15 2v5h5"/><path d="M9 12h7M9 16h7"/></svg>الفواتير</a>
+      <a class="nav-item" data-inv-hooked="1" href="#" onclick="if(window.invOpen){window.invOpen();}return false;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 2h9l5 5v15H6z"/><path d="M15 2v5h5"/><path d="M9 12h7M9 16h7"/></svg>استعلام عن الفواتير</a>
     </nav>
     <div class="sb-foot">
       <a class="nav-item danger" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 4h5v16h-5"/><path d="M9 8l-4 4 4 4M5 12h9"/></svg>تسجيل الخروج</a>
@@ -4209,7 +4209,7 @@ walk(n.children); }); })(node.children || []);
     <button id="installBtn" type="button" onclick="if(window.gsInstall){window.gsInstall();}return false;"
       style="display:none;width:100%;margin-top:10px;padding:11px;border:1px solid #2a5a3c;border-radius:10px;background:#12301f;color:#bfe6cd;font-size:13.5px;font-weight:800;cursor:pointer">تثبيت البرنامج على الجهاز</button>
     <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px">
-      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-21 00:35</span>
+      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-21 00:45</span>
       <button id="lgHardRefresh" type="button" style="border:1px solid #3a4a55;background:#22303a;color:#c9d3d8;border-radius:9px;padding:7px 10px;font-size:12px;font-weight:800;cursor:pointer">تحديث النسخة</button>
     </div>
   </div>
@@ -4850,7 +4850,7 @@ walk(n.children); }); })(node.children || []);
   });
 
   (function(){
-    var BUILD = '2026-12-21 00:35';
+    var BUILD = '2026-12-21 00:45';
     async function hardRefresh(){
       try { var rs = await navigator.serviceWorker.getRegistrations(); for (var i=0;i<rs.length;i++) await rs[i].unregister(); } catch(e){}
       try { var ks = await caches.keys(); for (var j=0;j<ks.length;j++) await caches.delete(ks[j]); } catch(e){}
@@ -5005,7 +5005,7 @@ walk(n.children); }); })(node.children || []);
     addTreasuryEntry();
     if (window.APP && APP.profile && APP.profile.role === 'shop_owner' && window.addEmpEntry) window.addEmpEntry();
     hookInventoryNav();
-    var pl = Array.prototype.slice.call(document.querySelectorAll('.nav-item')).filter(function(a){return a.textContent.trim()==='المشتريات'})[0];
+    var pl = Array.prototype.slice.call(document.querySelectorAll('.nav-item')).filter(function(a){return a.textContent.trim()==='فواتير المشتريات' || a.textContent.trim()==='المشتريات'})[0];
     if (pl && !pl.dataset.purchHooked) { pl.dataset.purchHooked = '1'; pl.addEventListener('click', function(e){ e.preventDefault(); purchOpen(); }); }
     var rp = Array.prototype.slice.call(document.querySelectorAll('.nav-item')).filter(function(a){return a.textContent.trim()==='التقارير'})[0];
     if (rp && !rp.dataset.repHooked) { rp.dataset.repHooked = '1'; rp.addEventListener('click', function(e){ e.preventDefault(); repOpen(); }); }
@@ -5393,7 +5393,7 @@ walk(n.children); }); })(node.children || []);
   /* ---------- الشريط العلوي بالمجموعات ---------- */
   var NAV_GROUPS = [
     { key: 'stock', label: 'المخزن', items: ['إدخال صنف', 'أسعار الذهب', 'الأصناف والمخزن', 'الجرد الافتتاحي', 'مخزون الكسر'] },
-    { key: 'sell', label: 'البيع', items: ['الفواتير', 'المبيعات', 'المباع', 'المشتريات', 'الحجوزات', 'المرمات'] },
+    { key: 'sell', label: 'البيع', items: ['فواتير المبيعات', 'فواتير المشتريات', 'استعلام عن الفواتير', 'المباع', 'الحجوزات', 'المرمات'] },
     { key: 'parties', label: 'الأطراف', items: ['العملاء', 'التجار', 'الفضة', 'كشف حساب عميل'] },
     { key: 'acc', label: 'المحاسبة', items: ['دفتر اليومية', 'المطابقة', 'الخزينة', 'التقارير', 'تصدير Excel'] },
     { key: 'admin', label: 'الإدارة', items: ['الموظفين', 'حسابات الموظفين', 'الهوالك', 'الإعدادات', 'البحث الحر', 'حسابي'] }
@@ -7263,7 +7263,7 @@ walk(n.children); }); })(node.children || []);
   function hookSalesNav() {
     var links = Array.prototype.slice.call(document.querySelectorAll('.nav-item'));
     links.forEach(function (a) {
-      if (a.textContent.trim() === 'المبيعات' && !a.dataset.saleHooked) {
+      if ((a.textContent.trim() === 'فواتير المبيعات' || a.textContent.trim() === 'المبيعات') && !a.dataset.saleHooked) {
         a.dataset.saleHooked = '1';
         a.addEventListener('click', function (e) { e.preventDefault(); saleOpen(); });
       }
@@ -7895,7 +7895,7 @@ walk(n.children); }); })(node.children || []);
         + '<div class="mzHeadMeta"><span class="mzDate">' + mzIcon('cal') + ' ' + dateTxt + '</span>'
         + '<button type="button" id="dashBell" class="mzBell" title="التنبيهات">' + mzIcon('bell') + '</button></div>'
         + '</div>'
-        + '<div class="mzPills">' + ['المبيعات', 'المشتريات', 'مشتريات الكسر', 'الأصناف والمخزن', 'المطابقة', 'التقارير', 'الإعدادات'].map(function (l) {
+        + '<div class="mzPills">' + ['فواتير المبيعات', 'فواتير المشتريات', 'مشتريات الكسر', 'الأصناف والمخزن', 'المطابقة', 'التقارير', 'الإعدادات'].map(function (l) {
             return '<button type="button" class="mzPill" data-dashnav="' + l + '">' + l + '</button>';
           }).join('') + '</div>'
         + '</div>'
@@ -8842,19 +8842,7 @@ walk(n.children); }); })(node.children || []);
         b[k] += p;
       });
       b[2] += foot;
-      /* أرقام البرنامج — تفضيل عرض بيتحفظ على الجهاز، من غير أي تغيير في الأرقام نفسها */
-      var digits = ''
-        + '<div style="font-weight:800;color:#2c3f4e;margin:14px 0 6px">أرقام البرنامج</div>'
-        + '<div style="display:flex;gap:8px;margin-bottom:6px" id="setDigits">'
-        + ['ar:لغة عربية (١٢٣)', 'en:لغة إنجليزية (123)'].map(function (x) {
-          var v = x.split(':')[0], lb = x.split(':')[1], on = ((window.DIGITS || 'ar') === v);
-          return '<label style="flex:1;display:flex;align-items:center;justify-content:center;gap:6px;padding:11px;border:1px solid ' + (on ? '#1f3a5f' : '#d8dde2') + ';border-radius:9px;font-size:14px;font-weight:800;cursor:pointer;background:' + (on ? '#eaf0f6' : '#fff') + '">'
-            + '<input type="radio" name="setDigitsR" value="' + v + '"' + (on ? ' checked' : '') + ' style="width:16px;height:16px" /> ' + lb + '</label>';
-        }).join('')
-        + '</div>'
-        + '<div style="font-size:11.5px;color:#6b7780;margin-bottom:14px">تفضيل عرض بيتحفظ على الجهاز. الأرقام المخزّنة والحسابات والطباعة والتصدير ما بتتغيّرش، ونصوص البرنامج تفضل زي ما هي.</div>';
-      var SHAKL = '<div style="font-weight:800;color:#2c3f4e;margin-bottom:6px">الشكل</div>';
-      b[1] = b[1].indexOf(SHAKL) > -1 ? b[1].replace(SHAKL, digits + SHAKL) : b[1] + digits;
+      /* «أرقام البرنامج» اتشال بقرار المالك: منظر بس ومالوش وظيفة — وكل الأرقام إنجليزي في كل الشاشات */
       /* كود الأبونيه — خانة تصميم مقفولة، بدون زرار وبدون أي ربط */
       b[3] += ''
         + '<div style="font-weight:800;color:#2c3f4e;margin:16px 0 6px">كود الأبونيه <span style="display:inline-block;font-size:10px;font-weight:800;border-radius:20px;padding:2px 8px;background:#eef2f6;color:#43566b;border:1px solid #d3dde6;margin-inline-start:6px">تصميم مبدئي — غير مفعّل</span></div>'
@@ -8937,18 +8925,6 @@ walk(n.children); }); })(node.children || []);
       if (t) t.textContent = btn.textContent.replace('🔒', '').trim();
       var bodyEl = root.querySelector('.mz-set-body');
       if (bodyEl) bodyEl.scrollTop = 0;
-    }, true);
-    document.addEventListener('change', function (ev) {
-      var r = ev.target;
-      if (!r || !r.name || r.name !== 'setDigitsR' || !r.value) return;
-      try { localStorage.setItem('goldshop_digits_v1', r.value); window.DIGITS = r.value; } catch (e) {}
-      var box = document.getElementById('setDigits');
-      if (!box) return;
-      Array.prototype.forEach.call(box.querySelectorAll('label'), function (lab) {
-        var on = lab.querySelector('input') && lab.querySelector('input').checked;
-        lab.style.borderColor = on ? '#1f3a5f' : '#d8dde2';
-        lab.style.background = on ? '#eaf0f6' : '#fff';
-      });
     }, true);
   }
 
