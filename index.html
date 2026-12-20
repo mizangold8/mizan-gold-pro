@@ -3811,7 +3811,7 @@ var qrcode = function() {
     <div id="lgErr" style="display:none;background:#fdecef;color:#c82346;border:1px solid #f5c2cd;border-radius:10px;padding:9px 11px;font-size:13px;margin-bottom:12px;line-height:1.5"></div>
     <button id="lgBtn" type="button" style="width:100%;padding:14px;border:1px solid #d4a63a;border-radius:11px;background:linear-gradient(#e0b64a,#b8860b);color:#12181c;font-size:17px;font-weight:900;cursor:pointer;box-shadow:0 3px 0 #7a5a08, inset 0 1px 0 rgba(255,255,255,.5);transition:transform .06s ease, box-shadow .06s ease">دخول</button>
     <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px">
-      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-20 12:38</span>
+      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-20 12:47</span>
       <button id="lgHardRefresh" type="button" style="border:1px solid #3a4a55;background:#22303a;color:#c9d3d8;border-radius:9px;padding:7px 10px;font-size:12px;font-weight:800;cursor:pointer">تحديث النسخة</button>
     </div>
   </div>
@@ -4344,7 +4344,7 @@ var qrcode = function() {
   });
 
   (function(){
-    var BUILD = '2026-12-20 12:38';
+    var BUILD = '2026-12-20 12:47';
     async function hardRefresh(){
       try { var rs = await navigator.serviceWorker.getRegistrations(); for (var i=0;i<rs.length;i++) await rs[i].unregister(); } catch(e){}
       try { var ks = await caches.keys(); for (var j=0;j<ks.length;j++) await caches.delete(ks[j]); } catch(e){}
@@ -6839,7 +6839,7 @@ var qrcode = function() {
     document.body.appendChild(m);
     document.getElementById('stkClose').onclick = function () { m.style.display = 'none'; };
     document.getElementById('stkAdd').onclick = function () { m.style.display = 'none'; if (window.openItemModal) { window.openItemModal(); } else if (window.toast) { window.toast('افتح «إدخال صنف» من القائمة.'); } };
-    document.getElementById('stkSearch').oninput = stockRender;
+    document.getElementById('stkSearch').oninput = function () { clearTimeout(__stkSearchTmr); __stkSearchTmr = setTimeout(function () { stockServerSearch(document.getElementById('stkSearch').value); }, 300); };
     document.getElementById('stkStatus').onchange = stockRender;
     Array.prototype.forEach.call(document.querySelectorAll('[data-stktab]'), function (b) {
       b.onclick = function () {
@@ -6879,30 +6879,35 @@ var qrcode = function() {
         if (du) stkPhoto[x.id] = du;
       } catch (e) {}
     });
-    try {
-      var mzDirs2 = await mzEnsureDirs({ silent: true });
-      if (mzDirs2) {
+    /* القائمة بتظهر فورًا؛ صور فولدر الحفظ بتتحمل في الخلفية على دفعات متوازية وبعدين القائمة بتتحدث */
+    stockRender();
+    mzWarnNoFolder(false);
+    (async function () {
+      try {
+        var mzDirs2 = await mzEnsureDirs({ silent: true });
+        if (!mzDirs2) return;
         __mzObjUrls.forEach(function (u) { try { URL.revokeObjectURL(u); } catch (e) {} });
         __mzObjUrls = [];
-        for (var mi = 0; mi < stkCache.length; mi++) {
-          var mx = stkCache[mi];
-          if (stkPhoto[mx.id]) continue;
-          var cands = mzPhotoNames(mx);
-          for (var ci = 0; ci < cands.length; ci++) {
-            try {
-              var fh2 = await mzDirs2.photos.getFileHandle(cands[ci]);
-              var fl2 = await fh2.getFile();
-              var ou = URL.createObjectURL(fl2);
-              __mzObjUrls.push(ou);
-              stkPhoto[mx.id] = ou;
-              break;
-            } catch (e2) {}
-          }
+        var todo = stkCache.filter(function (x) { return !stkPhoto[x.id]; });
+        for (var ci0 = 0; ci0 < todo.length; ci0 += 8) {
+          var chunk = todo.slice(ci0, ci0 + 8);
+          await Promise.all(chunk.map(async function (mx) {
+            var cands = mzPhotoNames(mx);
+            for (var ci = 0; ci < cands.length; ci++) {
+              try {
+                var fh2 = await mzDirs2.photos.getFileHandle(cands[ci]);
+                var fl2 = await fh2.getFile();
+                var ou = URL.createObjectURL(fl2);
+                __mzObjUrls.push(ou);
+                stkPhoto[mx.id] = ou;
+                break;
+              } catch (e2) {}
+            }
+          }));
         }
-      }
-    } catch (e) {}
-    mzWarnNoFolder(false);
-    stockRender();
+        stockRender();
+      } catch (e) {}
+    })();
   }
 
   window.invStockOpen = stockOpen;
@@ -6913,8 +6918,49 @@ var qrcode = function() {
     });
   }
 
+  var __stkSearchSeq = 0, __stkSearchTmr = null;
+
+  async function stockLoadDefault() {
+    var sq = SB.from('inventory_items').select('id,name,karat,metal,weight_g,making_per_g,wage_per_g,status,barcode,entry_date,note').in('status', ['available', 'reserved']).order('created_at', { ascending: false }).limit(500);
+    if (window.APP && APP.shopId) sq = sq.eq('shop_id', APP.shopId);
+    var r = await sq;
+    if (r.error) { document.getElementById('stkBody').innerHTML = '<tr><td colspan="7" style="padding:14px;color:#c82346">' + r.error.message + '</td></tr>'; return; }
+    stkCache = r.data || [];
+    stkCache.forEach(function (x) {
+      try {
+        var du = localStorage.getItem('goldshop_photo_' + x.id);
+        if (!du && x.barcode) du = localStorage.getItem('goldshop_photo_bc:' + x.barcode);
+        if (du) stkPhoto[x.id] = du;
+      } catch (e) {}
+    });
+    stockRender();
+  }
+
+  /* بحث الأصناف في السيرفر على كل صفوف المخزن (مش آخر ٥٠٠ متحمّلين بس) — بالاسم أو الباركود،
+     والأرقام العربية المشرقية بتتحول لإنجليزية عشان الباركود يتلاقى زي ما هو متخزن. */
+  async function stockServerSearch(rawQ) {
+    var seq = ++__stkSearchSeq;
+    var q = (typeof enDigits === 'function' ? enDigits(String(rawQ || '')) : String(rawQ || '')).replace(/[%_(),]/g, '').trim();
+    if (!q) { await stockLoadDefault(); return; }
+    var like = '%' + q + '%';
+    var sq = SB.from('inventory_items').select('id,name,karat,metal,weight_g,making_per_g,wage_per_g,status,barcode,entry_date,note').in('status', ['available', 'reserved']).or('name.ilike.' + like + ',barcode.ilike.' + like).order('created_at', { ascending: false }).limit(500);
+    if (window.APP && APP.shopId) sq = sq.eq('shop_id', APP.shopId);
+    var r = await sq;
+    if (seq !== __stkSearchSeq) return;
+    if (r.error) { document.getElementById('stkBody').innerHTML = '<tr><td colspan="7" style="padding:14px;color:#c82346">' + r.error.message + '</td></tr>'; return; }
+    stkCache = r.data || [];
+    stkCache.forEach(function (x) {
+      try {
+        var du = localStorage.getItem('goldshop_photo_' + x.id);
+        if (!du && x.barcode) du = localStorage.getItem('goldshop_photo_bc:' + x.barcode);
+        if (du) stkPhoto[x.id] = du;
+      } catch (e) {}
+    });
+    stockRender();
+  }
+
   function stockRender() {
-    var q = (document.getElementById('stkSearch').value || '').trim();
+    var q = (typeof enDigits === 'function' ? enDigits(document.getElementById('stkSearch').value || '') : (document.getElementById('stkSearch').value || '')).trim();
     var st = document.getElementById('stkStatus').value;
     var kind = window.__stkKind || 'all';
     var rows = stkCache.filter(function (x) {
@@ -7268,16 +7314,18 @@ var qrcode = function() {
       + '<div style="font-size:18px;font-weight:800;color:#1b262c">الفواتير</div>'
       + '<button id="invClose" type="button" style="border:0;background:#f0f2f4;border-radius:8px;padding:8px 12px;font-weight:700;cursor:pointer">إغلاق</button></div>'
       + '<div id="invMsg" style="display:none;border-radius:9px;padding:9px 11px;font-size:13px;margin-bottom:10px"></div>'
-      + '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px"><input id="invSearch" type="text" placeholder="بحث حر: رقم الفاتورة أو اسم العميل أو رقم التليفون…" style="padding:10px 12px;border:1px solid #d8dde2;border-radius:9px;font-size:14px" /><button id="invSearchClear" type="button" style="border:1px solid #d8dde2;background:#f7f9fa;border-radius:8px;padding:9px 14px;font-weight:800;cursor:pointer">مسح البحث</button></div>'
+      + '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px"><input id="invSearch" type="text" placeholder="بحث حر: رقم الفاتورة أو اسم العميل أو رقم التليفون…" style="padding:10px 12px;border:1px solid #d8dde2;border-radius:9px;font-size:14px" /><label style="font-size:12.5px;font-weight:800;color:#2c3f4e">من</label><input id="invFrom" type="date" style="padding:9px 10px;border:1px solid #d8dde2;border-radius:9px;font-size:14px" /><label style="font-size:12.5px;font-weight:800;color:#2c3f4e">إلى</label><input id="invTo" type="date" style="padding:9px 10px;border:1px solid #d8dde2;border-radius:9px;font-size:14px" /><button id="invSearchClear" type="button" style="border:1px solid #d8dde2;background:#f7f9fa;border-radius:8px;padding:9px 14px;font-weight:800;cursor:pointer">مسح البحث</button></div>'
       + '<div id="invBody"></div>'
       + '</div>';
     document.body.appendChild(m);
     document.getElementById('invClose').onclick = function () { m.style.display = 'none'; };
     var invSearchEl = document.getElementById('invSearch');
     var invSearchTmr = null;
-    if (invSearchEl) invSearchEl.addEventListener('input', function () { clearTimeout(invSearchTmr); invSearchTmr = setTimeout(function () { invList(invSearchEl.value); }, 300); });
+    function invListFromUI() { var f = document.getElementById('invFrom'), t = document.getElementById('invTo'); invList(invSearchEl ? invSearchEl.value : '', f ? f.value : '', t ? t.value : ''); }
+    if (invSearchEl) invSearchEl.addEventListener('input', function () { clearTimeout(invSearchTmr); invSearchTmr = setTimeout(function () { invListFromUI(); }, 300); });
+    ['invFrom', 'invTo'].forEach(function (id) { var el = document.getElementById(id); if (el) el.addEventListener('change', function () { invListFromUI(); }); });
     var invSearchClearBtn = document.getElementById('invSearchClear');
-    if (invSearchClearBtn) invSearchClearBtn.onclick = function () { if (invSearchEl) { invSearchEl.value = ''; invSearchEl.focus(); } invList(''); };
+    if (invSearchClearBtn) invSearchClearBtn.onclick = function () { if (invSearchEl) { invSearchEl.value = ''; } var f2 = document.getElementById('invFrom'), t2 = document.getElementById('invTo'); if (f2) f2.value = ''; if (t2) t2.value = ''; invList(''); if (invSearchEl) invSearchEl.focus(); };
     return m;
   }
 
@@ -7294,25 +7342,36 @@ var qrcode = function() {
     el.style.color = ok ? '#1e7d4a' : '#c82346';
   }
 
-  async function invList(q) {
+  async function invList(q, from, to) {
     var box = document.getElementById('invBody');
     box.innerHTML = '<div style="padding:16px;text-align:center;color:#6b7780">جارٍ التحميل...</div>';
-    /* بحث حر حيّ: الاستعلام بيتبعت للسيرفر (رقم الفاتورة أو اسم/تليفون العميل) فبيجيب أي فاتورة مهما كانت قديمة،
+    /* بحث حر حيّ وفترة من/إلى: الاستعلام بيتبعت للسيرفر (رقم الفاتورة أو اسم/تليفون العميل،
+       وفلتر تاريخ على invoice_date) فبيجيب أي فاتورة في كل الصفوف مهما كانت قديمة،
        والأرقام العربية المشرقية بتتحول لإنجليزية قبل البحث عشان تطابق الرقم المتخزن */
     q = (typeof enDigits === 'function' ? enDigits(String(q || '')) : String(q || '')).replace(/[%_(),]/g, '').trim();
+    function invDateOk(v) { return /^\d{4}-\d{2}-\d{2}$/.test(String(v || '')); }
+    from = invDateOk(from) ? String(from) : '';
+    to = invDateOk(to) ? String(to) : '';
+    if (from && to && from > to) { var __dt = from; from = to; to = __dt; }
+    var hasDates = !!(from || to);
+    function invDateFilter(qy) { if (from) qy = qy.gte('invoice_date', from); if (to) qy = qy.lte('invoice_date', to); return qy; }
     var invs = null;
     if (q) {
       var like = '%' + q + '%';
-      var byNum = await SB.from('invoices').select('id,number,invoice_date,total,paid,due,status,customer_id').ilike('number', like).order('invoice_date', { ascending: false }).limit(200);
+      var byNum = await invDateFilter(SB.from('invoices').select('id,number,invoice_date,total,paid,due,status,customer_id').ilike('number', like)).order('invoice_date', { ascending: false }).limit(500);
       if (byNum.error) { box.innerHTML = '<div style="padding:12px;color:#c82346">' + byNum.error.message + '</div>'; return; }
       invs = byNum.data || [];
       var cusQ = await SB.from('customers').select('id').or('name.ilike.' + like + ',phone.ilike.' + like).limit(200);
       var custIds = (cusQ.data || []).map(function (x) { return x.id; });
       if (custIds.length) {
-        var byCust = await SB.from('invoices').select('id,number,invoice_date,total,paid,due,status,customer_id').in('customer_id', custIds).order('invoice_date', { ascending: false }).limit(200);
+        var byCust = await invDateFilter(SB.from('invoices').select('id,number,invoice_date,total,paid,due,status,customer_id').in('customer_id', custIds)).order('invoice_date', { ascending: false }).limit(500);
         if (!byCust.error) (byCust.data || []).forEach(function (x) { if (!invs.some(function (y) { return y.id === x.id; })) invs.push(x); });
       }
       invs.sort(function (a, b) { return String(b.invoice_date || '').localeCompare(String(a.invoice_date || '')); });
+    } else if (hasDates) {
+      var rd = await invDateFilter(SB.from('invoices').select('id,number,invoice_date,total,paid,due,status,customer_id')).order('invoice_date', { ascending: false }).limit(1000);
+      if (rd.error) { box.innerHTML = '<div style="padding:12px;color:#c82346">' + rd.error.message + '</div>'; return; }
+      invs = rd.data || [];
     } else {
       var r = await SB.from('invoices').select('id,number,invoice_date,total,paid,due,status,customer_id').order('invoice_date', { ascending: false }).limit(200);
       if (r.error) { box.innerHTML = '<div style="padding:12px;color:#c82346">' + r.error.message + '</div>'; return; }
@@ -7321,21 +7380,23 @@ var qrcode = function() {
     var cids = [], ids = [];
     invs.forEach(function (x) { if (x.customer_id && cids.indexOf(x.customer_id) < 0) cids.push(x.customer_id); ids.push(x.id); });
     var cmap = {}, jmap = {};
-    if (cids.length) {
-      var c = await SB.from('customers').select('id,name,phone').in('id', cids);
-      (c.data || []).forEach(function (x) { cmap[x.id] = x; });
-    }
-    if (ids.length) {
-      var j = await SB.from('journal_entries').select('id,ref_id,status').eq('ref_type', 'sale').in('ref_id', ids);
-      (j.data || []).forEach(function (x) { jmap[x.ref_id] = x; });
+    if (cids.length || ids.length) {
+      var enr = await Promise.all([
+        cids.length ? SB.from('customers').select('id,name,phone').in('id', cids) : Promise.resolve({ data: [] }),
+        ids.length ? SB.from('journal_entries').select('id,ref_id,status').eq('ref_type', 'sale').in('ref_id', ids) : Promise.resolve({ data: [] })
+      ]);
+      (enr[0].data || []).forEach(function (x) { cmap[x.id] = x; });
+      (enr[1].data || []).forEach(function (x) { jmap[x.ref_id] = x; });
     }
     var sumT = 0, sumD = 0;
     invs.forEach(function (x) { sumT += Number(x.total || 0); sumD += Number(x.due || 0); });
+    var invRangeTxt = hasDates ? ('من ' + (from || '…') + ' إلى ' + (to || '…')) : '';
     var head = '<div style="display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;font-weight:800;margin-bottom:10px;color:#2c3f4e">'
-      + (q ? '<span>نتائج البحث عن «' + fsEsc(q) + '»: <span dir="ltr">' + invs.length + '</span> فاتورة</span>'
+      + (q ? '<span>نتائج البحث عن «' + fsEsc(q) + '»' + (hasDates ? ' خلال ' + invRangeTxt : '') + ': <span dir="ltr">' + invs.length + '</span> فاتورة</span>'
+           : hasDates ? '<span>فواتير ' + invRangeTxt + ': <span dir="ltr">' + invs.length + '</span> فاتورة</span>'
            : '<span>عدد الفواتير: <span dir="ltr">' + invs.length + '</span></span>')
-      + '<span>' + (q ? 'إجمالي النتائج' : 'إجمالي البيع') + ': <span dir="ltr">' + money(sumT) + '</span> ج.م</span>'
-      + '<span>' + (q ? 'متبقي النتائج' : 'إجمالي المتبقي') + ': <span dir="ltr" style="color:' + (sumD > 0 ? '#229655' : '#1b262c') + '">' + money(sumD) + '</span> ج.م</span></div>';
+      + '<span>' + ((q || hasDates) ? 'إجمالي النتائج' : 'إجمالي البيع') + ': <span dir="ltr">' + money(sumT) + '</span> ج.م</span>'
+      + '<span>' + ((q || hasDates) ? 'متبقي النتائج' : 'إجمالي المتبقي') + ': <span dir="ltr" style="color:' + (sumD > 0 ? '#229655' : '#1b262c') + '">' + money(sumD) + '</span> ج.م</span></div>';
     var rows = invs.map(function (x) {
       var cu = cmap[x.customer_id] || {};
       var jj = jmap[x.id];
@@ -7351,7 +7412,7 @@ var qrcode = function() {
         + '<td style="padding:7px 5px;text-align:center;font-weight:800;color:' + (Number(x.due || 0) > 0 ? '#229655' : '#1b262c') + '" dir="ltr">' + money(x.due) + '</td>'
         + '<td style="padding:7px 5px;text-align:center">' + st + '</td>'
         + '<td style="padding:7px 5px;text-align:center"><button type="button" data-open="' + x.id + '" style="border:1px solid #d8dde2;background:#f7f9fa;border-radius:7px;padding:4px 9px;font-size:11.5px;font-weight:800;cursor:pointer">فتح</button></td></tr>';
-    }).join('') || '<tr><td colspan="8" style="padding:16px;text-align:center;color:#6b7780">' + (q ? 'مفيش فواتير مطابقة للبحث عن «' + fsEsc(q) + '» — جرّب رقم فاتورة تاني أو اسم عميل' : 'مفيش فواتير لسه') + '</td></tr>';
+    }).join('') || '<tr><td colspan="8" style="padding:16px;text-align:center;color:#6b7780">' + (q ? 'مفيش فواتير مطابقة للبحث عن «' + fsEsc(q) + '» — جرّب رقم فاتورة تاني أو اسم عميل' : hasDates ? 'مفيش فواتير في الفترة دي' : 'مفيش فواتير لسه') + '</td></tr>';
     box.innerHTML = head + '<div style="border:1px solid #e6e9ec;border-radius:10px;overflow-x:auto"><table style="width:100%;min-width:700px;border-collapse:collapse;font-size:12.5px">'
       + '<thead><tr>' + ['التاريخ', 'الرقم', 'العميل', 'الإجمالي', 'المدفوع', 'المتبقي', 'الحالة', ''].map(function (h) {
         return '<th style="background:#f2f4f6;color:#5a666d;padding:7px 5px;font-size:11.5px;border-bottom:1px solid #e6e9ec">' + h + '</th>';
@@ -7416,7 +7477,7 @@ var qrcode = function() {
       + '<span>الإجمالي: <span dir="ltr">' + money(inv.total) + '</span></span>'
       + '<span>المدفوع: <span dir="ltr" style="color:#229655">' + money(inv.paid) + '</span></span>'
       + '<span>المتبقي: <span dir="ltr" style="color:' + (Number(inv.due || 0) > 0 ? '#229655' : '#1b262c') + '">' + money(inv.due) + '</span></span></div>';
-    document.getElementById('invBack').onclick = function () { var __is = document.getElementById('invSearch'); if (__is) __is.value = ''; invList(''); };
+    document.getElementById('invBack').onclick = function () { var __is = document.getElementById('invSearch'); if (__is) __is.value = ''; var __f3 = document.getElementById('invFrom'); if (__f3) __f3.value = ''; var __t3 = document.getElementById('invTo'); if (__t3) __t3.value = ''; invList(''); };
     document.getElementById('invPrint').onclick = function () { invPrint(inv, lines, imap, cust, canceled); };
     var cb = document.getElementById('invCancelBtn');
     if (cb) cb.onclick = function () {
@@ -8475,19 +8536,38 @@ var qrcode = function() {
     hint.style.display = 'none';
     box.innerHTML = '<div style="padding:12px;color:#6b7780;font-size:13px">جارٍ البحث…</div>';
     var like = '%' + q + '%';
-    var out = [];
     try {
-      var cu = await SB.from('customers').select('id,name,phone').or('name.ilike.' + like + ',phone.ilike.' + like).limit(8);
-      var iv = await SB.from('invoices').select('id,number,invoice_date,total,due,status').ilike('number', like).limit(8);
-      var it = await SB.from('inventory_items').select('id,name,karat,metal,weight_g,status,barcode').or('name.ilike.' + like + ',barcode.ilike.' + like).limit(8);
-      var mf = await SB.from('manufacturers').select('name,code').ilike('name', like).limit(4);
-      var mfrItems = [];
-      for (var mi = 0; mi < (mf.data || []).length; mi++) {
-        var mq = await SB.from('inventory_items').select('id,name,karat,metal,weight_g,status,barcode').ilike('barcode', mf.data[mi].code + '%').limit(8);
-        (mq.data || []).forEach(function (x) { if (!(it.data || []).some(function (y) { return y.id === x.id; })) mfrItems.push(x); });
+      var cu = { data: [] }, iv = { data: [] }, it = { data: [] }, tr = { data: [] };
+      /* مسار سريع لرقم الفاتورة: لو الاستعلام شكله رقم فاتورة (INV-…) استعلام واحد دقيق على invoices بس،
+         من غير ما نلف على العملاء والأصناف والتجار — الرقم الكامل بـ eq، والجزئي بـ ilike على الرقم */
+      var invQ = q.replace(/\s+/g, '').toUpperCase();
+      var invFast = /^INV-?\d*$/.test(invQ) && invQ.length >= 2;
+      if (invFast) {
+        if (/^INV-\d+$/.test(invQ)) {
+          iv = await SB.from('invoices').select('id,number,invoice_date,total,due,status').eq('number', invQ).limit(8);
+          if (!iv.data || !iv.data.length) iv = await SB.from('invoices').select('id,number,invoice_date,total,due,status').ilike('number', '%' + invQ.slice(4) + '%').limit(8);
+        } else {
+          iv = await SB.from('invoices').select('id,number,invoice_date,total,due,status').ilike('number', like).limit(8);
+        }
+      } else {
+        /* باقي البحث: كل الاستعلامات بالتوازي مرة واحدة بدل ما تستنى كل واحد يخلص */
+        var batch = await Promise.all([
+          SB.from('customers').select('id,name,phone').or('name.ilike.' + like + ',phone.ilike.' + like).limit(8),
+          SB.from('invoices').select('id,number,invoice_date,total,due,status').ilike('number', like).limit(8),
+          SB.from('inventory_items').select('id,name,karat,metal,weight_g,status,barcode').or('name.ilike.' + like + ',barcode.ilike.' + like).limit(8),
+          SB.from('manufacturers').select('name,code').ilike('name', like).limit(4),
+          SB.from('traders').select('id,name,kind,code').or('name.ilike.' + like + ',code.ilike.' + like).limit(8)
+        ]);
+        cu = batch[0]; iv = batch[1]; it = batch[2];
+        var mf = batch[3]; tr = batch[4];
+        var mfList = mf.data || [];
+        if (mfList.length) {
+          var mqBatch = await Promise.all(mfList.map(function (mm) { return SB.from('inventory_items').select('id,name,karat,metal,weight_g,status,barcode').ilike('barcode', mm.code + '%').limit(8); }));
+          var mfrItems = [];
+          mqBatch.forEach(function (mq) { ((mq && mq.data) || []).forEach(function (x) { if (!(it.data || []).some(function (y) { return y.id === x.id; })) mfrItems.push(x); }); });
+          if (mfrItems.length) it.data = (it.data || []).concat(mfrItems);
+        }
       }
-      if (mfrItems.length) it.data = (it.data || []).concat(mfrItems);
-      var tr = await SB.from('traders').select('id,name,kind,code').or('name.ilike.' + like + ',code.ilike.' + like).limit(8);
       var html = '';
       html += fsSection('العملاء', (cu.data || []).map(function (x) {
         return fsRow(['<b>' + (x.name || '—') + '</b>', '<span dir="ltr">' + (x.phone || '') + '</span>']);
