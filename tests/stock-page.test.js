@@ -32,9 +32,16 @@ describe("شاشة الأصناف والمخزن مستقلة عن شاشة ال
   it("invBody (جسم الفواتير) معرّف مرة واحدة بس في شاشة الفواتير", () => {
     assert.equal(count(/id="invBody"/g), 1);
   });
-  it("زرار «إضافة صنف» جوه شاشة المخزن وبيفتح نموذج الإدخال", () => {
-    assert.ok(html.includes('id="stkAdd"'), "زرار stkAdd مش موجود في شاشة المخزن");
-    assert.ok(html.includes("window.openItemModal"), "فتح نموذج الإدخال مش مربوط");
+  it("شاشة المخزن لا تنشئ نموذج إدخال مكرر والتحويل يرجع للشاشة الأساسية", () => {
+    assert.ok(!html.includes('id="stkAdd"'), "لازم مايبقاش فيه زر يفتح نموذج إدخال مكرر");
+    assert.ok(!html.includes("window.openItemModal"), "لازم مايبقاش فيه نموذج إدخال منبثق");
+    assert.ok(html.includes('data-stkconvert="'), "زر تحويل الكسر للفاترينة لازم يفضل ظاهرًا");
+    const start = html.indexOf("function focusItemEntryScreen()");
+    const end = html.indexOf("function stockModal()", start);
+    assert.ok(start > -1 && end > start, "مسار التحويل للشاشة الأساسية ناقص");
+    const block = html.slice(start, end);
+    assert.ok(block.includes("window.closePage"), "الرجوع من شاشة المخزن لازم يفتح المحتوى الأساسي");
+    assert.ok(block.includes("form.scrollIntoView"), "زر التحويل لازم ينقل المستخدم إلى نموذج الإدخال الأساسي");
   });
   it("صورة الصنف محلية على الجهاز (localStorage) من غير رفع سحابي", () => {
     assert.ok(html.includes("goldshop_photo_"), "مفتاح الصورة المحلية مش موجود");

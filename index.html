@@ -157,6 +157,10 @@
   .fields{display:grid;grid-template-columns:1fr 1fr;gap:12px 14px}
   .field{display:flex;flex-direction:column;gap:5px;min-width:0}
   .field.wide{grid-column:1 / -1}
+  .item-name-preview{
+    min-height:44px;padding:10px 13px;border:1px dashed #b9c5cc;border-radius:9px;
+    background:#f7fafb;color:#263740;font-weight:700;overflow-wrap:anywhere;
+  }
   label{font-size:12.5px;color:#3b474e;font-weight:600}
   label .opt{color:var(--muted);font-weight:400;font-size:11px}
   input[type=text],input[type=number],input[type=date],select,textarea{
@@ -418,8 +422,13 @@
               <span class="err" id="err-treeChild"></span>
             </div>
 
+            <div class="field wide" data-field="treeNamePreview" id="treeNamePreviewField" style="display:none">
+              <label for="treeNamePreview">اسم الصنف الناتج من الشجرة</label>
+              <output id="treeNamePreview" class="item-name-preview" aria-live="polite">اختار النوع من الشجرة ليظهر الاسم</output>
+            </div>
+
             <div class="field wide" data-field="name">
-              <label for="name">اسم / وصف الصنف</label>
+              <label for="name">اسم الصنف</label>
               <input type="text" id="name" placeholder="مثال: خاتم ذهب عيار 21 بحجر عقيق">
               <span class="err" id="err-name"></span>
             </div>
@@ -3080,6 +3089,14 @@ var qrcode = function() {
     }
     return (els.name && els.name.value || '').trim();
   }
+  function refreshComposedItemNamePreview() {
+    var field = document.getElementById('treeNamePreviewField');
+    var preview = document.getElementById('treeNamePreview');
+    if (!field || !preview) return;
+    var treeOn = treeModeNow();
+    field.style.display = treeOn ? '' : 'none';
+    if (treeOn) preview.textContent = composedItemName() || 'اختار النوع من الشجرة ليظهر الاسم';
+  }
   function applyTreeMakingRule() {
     if (!treeModeNow()) return;
     var rules = [];
@@ -3162,20 +3179,19 @@ walk(n.children); }); })(node.children || []);
     var roots = itemTreeActiveRoots();
     var treeOn = roots.length > 0;
     var fields = [document.getElementById('treeRootField'), document.getElementById('treeParentField'), document.getElementById('treeChildField')];
-    var nameField = document.querySelector('[data-field="name"]');
     var typeField = document.querySelector('[data-field="type"]');
     var nameLbl = document.querySelector('label[for="name"]');
     fields.forEach(function (f) { if (f) f.style.display = treeOn ? '' : 'none'; });
     if (typeField) typeField.style.display = treeOn ? 'none' : '';
-    if (nameField) nameField.style.order = treeOn ? '99' : '';
-    if (nameLbl) nameLbl.textContent = treeOn ? 'وصف الصنف (اختياري)' : 'اسم / وصف الصنف';
-    if (els.name) els.name.placeholder = treeOn ? 'وصف إضافي اختياري — مثال: طول ٥٠، حجر عقيق' : 'مثال: خاتم ذهب عيار 21 بحجر عقيق';
-    if (!treeOn) return;
+    if (nameLbl) nameLbl.textContent = treeOn ? 'وصف إضافي (اختياري)' : 'اسم الصنف';
+    if (els.name) els.name.placeholder = treeOn ? 'تفصيل اختياري — مثال: طول ٥٠، حجر عقيق' : 'مثال: خاتم ذهب عيار 21 بحجر عقيق';
+    if (!treeOn) { refreshComposedItemNamePreview(); return; }
     treeFillSelect(els.treeRoot, roots, '— اختار الجد —');
     var rootNode = els.treeRoot && els.treeRoot.value ? treeFindNode(els.treeRoot.value) : null;
     treeFillSelect(els.treeParent, rootNode ? itemTreeActiveKids(rootNode) : [], '— اختار الأب —');
     var parNode = els.treeParent && els.treeParent.value ? treeFindNode(els.treeParent.value) : null;
     treeFillSelect(els.treeChild, parNode ? itemTreeActiveKids(parNode) : [], '— اختار الابن —');
+    refreshComposedItemNamePreview();
   }
   window.refreshItemTreeOptions = refreshItemTreeOptions;
   window.addEventListener('itemTreeChanged', function () { refreshItemTreeOptions(); });
@@ -3184,19 +3200,23 @@ walk(n.children); }); })(node.children || []);
     treeFillSelect(els.treeParent, n ? itemTreeActiveKids(n) : [], '— اختار الأب —');
     treeFillSelect(els.treeChild, [], '— اختار الابن —');
     applyTreeMakingRule();
+    refreshComposedItemNamePreview();
   });
   if (els.treeParent) els.treeParent.addEventListener('change', function () {
     var n = treeFindNode(els.treeParent.value);
     treeFillSelect(els.treeChild, n ? itemTreeActiveKids(n) : [], '— اختار الابن —');
     applyTreeMakingRule();
+    refreshComposedItemNamePreview();
   });
-  if (els.treeChild) els.treeChild.addEventListener('change', function () { applyTreeMakingRule(); });
+  if (els.treeChild) els.treeChild.addEventListener('change', function () { applyTreeMakingRule(); refreshComposedItemNamePreview(); });
+  if (els.name) els.name.addEventListener('input', refreshComposedItemNamePreview);
   /* تغيير العيار/المعدن بيستدعي المصنعية الثابتة المناسبة من جديد (والبائع يقدر يعدّلها بعد كده) */
   var itemFormEl = $("itemForm");
   if (itemFormEl) itemFormEl.addEventListener('change', function (e) {
     var t = e.target;
     if (t && (t.name === 'karat' || t.name === 'skarat' || t.name === 'metal')) applyTreeMakingRule();
   });
+  if (itemFormEl) itemFormEl.addEventListener('reset', function () { setTimeout(refreshItemTreeOptions, 0); });
 
   /* ---------- أماكن الشراء وأكوادها ---------- */
   var PLACES_KEY = "goldshop_places_v1";
@@ -4247,7 +4267,8 @@ walk(n.children); }); })(node.children || []);
   body.mz-side #connDot{order:98;margin-top:auto!important;align-self:center!important}
   body.mz-side #groupBar{padding-bottom:14px!important}
   #itemForm .field.wide{grid-column:1/-1!important}
-  #itemForm .field[data-field="karat"],#itemForm .field[data-field="metal"]{grid-column:1/-1!important}
+  #itemForm #sec-item .fields{grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr))!important;align-items:start}
+  #itemForm #sec-item .field[data-field="karat"],#itemForm #sec-item .field[data-field="metal"]{grid-column:auto!important}
   .karats{display:flex!important;flex-wrap:wrap!important;gap:8px!important;width:100%}
   .karats label{flex:0 1 auto;min-width:0;max-width:100%;white-space:nowrap}
   @media(max-width:520px){.karats label{flex:1 1 44%;min-width:0}}
@@ -7047,6 +7068,15 @@ walk(n.children); }); })(node.children || []);
   /* ---------- شاشة المخزن (stock*) — أسماء منفصلة عن شاشة الفواتير inv* عشان متتداخلش ---------- */
   var stkCache = [];
   var stkPhoto = {};
+  function focusItemEntryScreen() {
+    if (window.closePage) window.closePage();
+    var form = document.getElementById('itemForm');
+    if (!form) { if (window.toast) window.toast('افتح «إدخال صنف» من القائمة.'); return; }
+    form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    var target = document.getElementById('treeRoot');
+    if (!target || target.offsetParent === null) target = document.getElementById('name');
+    if (target) target.focus();
+  }
   function stockModal() {
     var m = document.getElementById('stkModal');
     if (m) return m;
@@ -7063,7 +7093,6 @@ walk(n.children); }); })(node.children || []);
       + '<button type="button" data-stktab="scrap" style="padding:7px 14px;border-radius:999px;border:1px solid #d8dde2;background:#fff;font-weight:800;cursor:pointer">الكسر</button>'
       + '</div>'
       + '<button id="stkDir" type="button" title="اختيار فولدر ميزان جولد لحفظ الصور والمستندات على جهازك" style="border:1px solid #b8860b;background:#fff;color:#7a5a12;border-radius:8px;padding:8px 12px;font-weight:800;cursor:pointer">📁 مجلد الحفظ</button>'
-      + '<button id="stkAdd" type="button" style="border:0;background:#229655;color:#fff;border-radius:8px;padding:8px 12px;font-weight:800;cursor:pointer">إضافة صنف</button>'
       + '<button id="stkClose" type="button" style="border:0;background:#f0f2f4;border-radius:8px;padding:8px 12px;font-weight:700;cursor:pointer">إغلاق</button></div>'
       + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px" id="stkFilters">'
       + '<input id="stkSearch" placeholder="ابحث بالاسم أو الباركود" style="padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px" />'
@@ -7076,9 +7105,12 @@ walk(n.children); }); })(node.children || []);
       + '</div>';
     document.body.appendChild(m);
     document.getElementById('stkClose').onclick = function () { m.style.display = 'none'; };
-    document.getElementById('stkAdd').onclick = function () { m.style.display = 'none'; if (window.openItemModal) { window.openItemModal(); } else if (window.toast) { window.toast('افتح «إدخال صنف» من القائمة.'); } };
     document.getElementById('stkSearch').oninput = function () { clearTimeout(__stkSearchTmr); __stkSearchTmr = setTimeout(function () { stockServerSearch(document.getElementById('stkSearch').value); }, 300); };
     document.getElementById('stkStatus').onchange = stockRender;
+    document.getElementById('stkBody').addEventListener('click', function (ev) {
+      var b = ev.target.closest('[data-stkconvert]');
+      if (b) focusItemEntryScreen();
+    });
     Array.prototype.forEach.call(document.querySelectorAll('[data-stktab]'), function (b) {
       b.onclick = function () {
         window.__stkKind = b.getAttribute('data-stktab') || 'all';
@@ -7090,12 +7122,6 @@ walk(n.children); }); })(node.children || []);
         });
         stockRender();
       };
-    });
-    document.getElementById('stkBody').addEventListener('click', function (ev) {
-      var b = ev.target.closest('[data-stkconvert]');
-      if (!b) return;
-      if (window.openItemModal) { window.openItemModal(); }
-      else if (window.toast) { window.toast('افتح «إدخال صنف» وادخل القطعة كفاترينة بعد التلميع.'); }
     });
     return m;
   }
@@ -12196,62 +12222,6 @@ walk(n.children); }); })(node.children || []);
   window.addEventListener('online', flush);
   window.addEventListener('focus', flush);
   document.addEventListener('app:ready', function(){ mount(); flush(); });
-})();
-</script>
-<script>
-/* ---------- إدخال صنف كنافذة فوق قائمة الأصناف والمخزون ---------- */
-(function(){
-  function backdrop(){
-    var m = document.getElementById('itemModal');
-    if (m) return m;
-    m = document.createElement('div');
-    m.id = 'itemModal';
-    m.dir = 'rtl';
-    m.style.cssText = 'position:fixed;inset:0;z-index:9990;display:none;align-items:flex-start;justify-content:center;padding:16px;overflow:auto;background:rgba(6,12,18,.55);backdrop-filter:blur(2px)';
-    m.innerHTML = '<div id="itemModalBox" style="width:min(1040px,100%);background:#fff;color:#1b262c;border-radius:16px;box-shadow:0 22px 70px rgba(0,0,0,.5);padding:14px 14px 8px;box-sizing:border-box">'
-      + '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px">'
-      + '<b style="font-size:16px;color:#1b262c">إضافة صنف</b>'
-      + '<button type="button" id="itemModalClose" style="border:1px solid #d8dde2;background:#f4f6f7;color:#2c3f4e;border-radius:9px;padding:8px 14px;font-weight:900;cursor:pointer">إغلاق</button>'
-      + '</div><div id="itemModalHost"></div></div>';
-    document.body.appendChild(m);
-    m.addEventListener('click', function(e){ if (e.target === m) close(); });
-    document.getElementById('itemModalClose').onclick = close;
-    return m;
-  }
-  function open(){
-    var form = document.getElementById('itemForm');
-    if (!form) return;
-    if (!window.__itemFormHome) window.__itemFormHome = { parent: form.parentNode, next: form.nextSibling };
-    var m = backdrop();
-    document.getElementById('itemModalHost').appendChild(form);
-    m.style.display = 'flex';
-  }
-  function close(){
-    var m = document.getElementById('itemModal');
-    var form = document.getElementById('itemForm');
-    var home = window.__itemFormHome;
-    if (form && home && home.parent) { home.parent.insertBefore(form, home.next && home.next.parentNode === home.parent ? home.next : null); }
-    if (m) m.style.display = 'none';
-  }
-  window.openItemModal = open;
-  window.closeItemModal = close;
-  function addButton(){
-    var tbl = document.getElementById('itemsTable');
-    if (!tbl || document.getElementById('addItemBtn')) return;
-    var sec = tbl.closest('section');
-    if (!sec) return;
-    var bar = document.createElement('div');
-    bar.style.cssText = 'display:flex;justify-content:flex-start;margin:0 0 10px';
-    bar.innerHTML = '<button type="button" id="addItemBtn" style="border:0;border-radius:10px;background:linear-gradient(#e0b64a,#b8860b);color:#12181c;font-weight:900;padding:11px 18px;font-size:14px;cursor:pointer;box-shadow:0 3px 0 #7a5a08">+ إضافة صنف</button>';
-    sec.insertBefore(bar, sec.firstChild);
-    document.getElementById('addItemBtn').onclick = open;
-  }
-  document.addEventListener('DOMContentLoaded', function(){ setTimeout(addButton, 800); setTimeout(addButton, 2500); });
-  document.addEventListener('app:ready', function(){ setTimeout(addButton, 500); });
-  window.addEventListener('goldshop:item-saved', function(){
-    close();
-    try { if (window.renderList) window.renderList(); } catch(e){}
-  });
 })();
 </script>
 <script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}</script>

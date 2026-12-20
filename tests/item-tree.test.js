@@ -119,9 +119,27 @@ describe("نموذج إدخال الصنف: اختيار جد/أب/ابن ووص
   });
   it("الوصف اختياري: في وضع الشجرة الاسم بيتركب من المسار + الوصف لو اتكتب", () => {
     assert.ok(html.includes("function composedItemName("), "لازم دالة تركيب اسم الصنف من مسار الشجرة");
-    assert.ok(html.includes("وصف الصنف (اختياري)"), "خانة الوصف لازم تكون اختيارية");
+    assert.ok(html.includes("وصف إضافي (اختياري)"), "خانة الوصف لازم تكون اختيارية");
     const v = seg("function validate() {", "function statusLabel(");
     assert.ok(v.includes("composedItemName"), "التحقق لازم يستخدم الاسم المركب");
+  });
+  it("اسم الصنف الناتج من الشجرة ظاهر ويتحدث مع الاختيار والوصف", () => {
+    assert.ok(html.includes('id="treeNamePreview"'), "معاينة الاسم الناتج من الشجرة ناقصة");
+    const preview = seg("function refreshComposedItemNamePreview()", "function applyTreeMakingRule(");
+    assert.ok(preview.includes("composedItemName()"), "المعاينة لازم تستخدم الاسم المركب نفسه");
+    assert.ok(html.includes("els.name.addEventListener('input', refreshComposedItemNamePreview)"), "تغيير الوصف لازم يحدث المعاينة");
+    const treeEvents = seg("if (els.treeRoot) els.treeRoot.addEventListener", "/* تغيير العيار/المعدن");
+    assert.ok(treeEvents.includes("refreshComposedItemNamePreview"), "اختيار عقد الشجرة لازم يحدث المعاينة");
+  });
+  it("نموذج الإدخال واحد على الشاشة ولا توجد نافذة إدخال مكررة", () => {
+    assert.equal((html.match(/id="itemForm"/g) || []).length, 1, "يجب أن يبقى نموذج إدخال واحد");
+    assert.ok(!html.includes("itemModal"), "نافذة إدخال الأصناف المكررة لازم تتشال");
+    assert.ok(!html.includes("addItemBtn"), "زر فتح نموذج إدخال مكرر لازم يتشال");
+    assert.ok(!html.includes("window.openItemModal"), "لازم مايبقاش فيه ربط لنافذة إدخال منفصلة");
+  });
+  it("حقول الإدخال تصطف في شبكة مرنة وتبقى حقول المعدن والعيار ضمن الصفوف", () => {
+    assert.ok(html.includes("#itemForm #sec-item .fields{grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr))"), "شبكة الحقول المتجاوبة ناقصة");
+    assert.ok(html.includes('#itemForm #sec-item .field[data-field="karat"],#itemForm #sec-item .field[data-field="metal"]{grid-column:auto'), "حقلا المعدن والعيار لا يجب أن يفرضا صفًا كاملًا");
   });
   it("اختيار النوع/العيار بيستدعي المصنعية الثابتة جوه خانة المصنعية (وقابلة للتعديل)", () => {
     assert.ok(html.includes("function applyTreeMakingRule("), "لازم دالة استدعاء المصنعية الثابتة");
