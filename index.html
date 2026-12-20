@@ -3811,7 +3811,7 @@ var qrcode = function() {
     <div id="lgErr" style="display:none;background:#fdecef;color:#c82346;border:1px solid #f5c2cd;border-radius:10px;padding:9px 11px;font-size:13px;margin-bottom:12px;line-height:1.5"></div>
     <button id="lgBtn" type="button" style="width:100%;padding:14px;border:1px solid #d4a63a;border-radius:11px;background:linear-gradient(#e0b64a,#b8860b);color:#12181c;font-size:17px;font-weight:900;cursor:pointer;box-shadow:0 3px 0 #7a5a08, inset 0 1px 0 rgba(255,255,255,.5);transition:transform .06s ease, box-shadow .06s ease">دخول</button>
     <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px">
-      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-20 11:35</span>
+      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-20 11:44</span>
       <button id="lgHardRefresh" type="button" style="border:1px solid #3a4a55;background:#22303a;color:#c9d3d8;border-radius:9px;padding:7px 10px;font-size:12px;font-weight:800;cursor:pointer">تحديث النسخة</button>
     </div>
   </div>
@@ -4266,6 +4266,11 @@ var qrcode = function() {
   #calcCard{display:none}
   #priceBar{display:none}
   #itemForm.no-calc #sec-item,#itemForm.no-calc #sec-making,#itemForm.no-calc #sec-source,#itemForm.no-calc .actions{grid-column:1/-1}
+  /* ===== فاتورة البيع في الغامق/الملكي: الإجمالي البمبي والكاش والسعر والمصنعية بخط أسود واضح على فاتح ===== */
+  body.mz-dark .inv-grand,body.mz-royal .inv-grand{background:linear-gradient(180deg,#fde7f1,#fbd3e4)!important;color:#20180a!important}
+  body.mz-dark .inv-grand .inv-grand-num,body.mz-royal .inv-grand .inv-grand-num{color:#20180a!important}
+  body.mz-dark #saleModal input,body.mz-dark #saleModal select,body.mz-royal #saleModal input,body.mz-royal #saleModal select{background:#fffdf4!important;color:#000000!important;font-weight:700!important;border-color:#b8860b!important}
+  body.mz-dark #saleModal input::placeholder,body.mz-royal #saleModal input::placeholder{color:#6b5a2a!important}
 </style>
 
 <script src="gold-math.js"></script>
@@ -4294,7 +4299,7 @@ var qrcode = function() {
   });
 
   (function(){
-    var BUILD = '2026-12-20 11:35';
+    var BUILD = '2026-12-20 11:44';
     async function hardRefresh(){
       try { var rs = await navigator.serviceWorker.getRegistrations(); for (var i=0;i<rs.length;i++) await rs[i].unregister(); } catch(e){}
       try { var ks = await caches.keys(); for (var j=0;j<ks.length;j++) await caches.delete(ks[j]); } catch(e){}
@@ -5637,7 +5642,7 @@ var qrcode = function() {
       + '<tbody id="saleBody"></tbody></table></div>'
       + '<div id="saleTotals" style="margin-top:12px"></div>'
       + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px" id="salePayGrid">'
-      + '<input id="salePaid" type="number" step="0.01" min="0" dir="ltr" placeholder="الدفع النقدي" style="padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px;text-align:center" />'
+      + '<input id="salePaid" type="text" inputmode="decimal" step="0.01" min="0" dir="ltr" placeholder="الدفع النقدي" style="padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px;text-align:center" />'
       + '<select id="saleTreasury" style="padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px"></select>'
       + '</div>'
       + '<div id="saleDueLine" style="display:none;border-radius:9px;padding:9px 11px;font-size:14px;font-weight:800;margin-top:8px;text-align:center"></div>'
@@ -5688,8 +5693,9 @@ var qrcode = function() {
     });
     document.getElementById('saleBarcode').addEventListener('keydown', function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); document.getElementById('saleScanBtn').click(); } });
     m.addEventListener('mousedown', function (ev) { if (ev.target && ev.target.closest && !ev.target.closest('#salePickCard')) saleSearchHide(); });
+    (function () { var __sp = document.getElementById('salePaid'); if (__sp) __sp.addEventListener('input', function () { var v = enDigits(__sp.value); if (v !== __sp.value) __sp.value = v; }); })();
     document.getElementById('salePaid').addEventListener('input', function () { salePaidAuto = false; saleDueUpdate(saleTotalCents()); });
-    document.getElementById('saleExtraPays').addEventListener('input', function () { if (salePaidAuto) salePaidSync(saleTotalCents()); else saleDueUpdate(saleTotalCents()); });
+    document.getElementById('saleExtraPays').addEventListener('input', function (ev) { if (ev.target && ev.target.getAttribute && ev.target.getAttribute('data-pm') === 'amount') { var v2 = enDigits(ev.target.value); if (v2 !== ev.target.value) ev.target.value = v2; } if (salePaidAuto) salePaidSync(saleTotalCents()); else saleDueUpdate(saleTotalCents()); });
     document.getElementById('saleAddPay').onclick = function () {
       var box = document.getElementById('saleExtraPays');
       box.insertAdjacentHTML('beforeend', salePayRowHtml());
@@ -5823,6 +5829,10 @@ var qrcode = function() {
     return c;
   }
 
+  /* تحويل الأرقام العربية المشرقية (٠-٩) لإنجليزية (0-9) — الفاتورة كلها بأرقام إنجليزية واضحة زي بعضها */
+  function enDigits(s) {
+    return String(s == null ? '' : s).replace(/[\u0660-\u0669]/g, function (c) { return c.charCodeAt(0) - 1632; }).replace(/[\u06F0-\u06F9]/g, function (c) { return c.charCodeAt(0) - 1776; }).replace(/\u066B/g, '.');
+  }
   function salePaidSync(totC) {
     var inp = document.getElementById('salePaid');
     if (!inp) return;
@@ -5972,7 +5982,7 @@ var qrcode = function() {
     return '<div data-payrow="1" style="display:grid;grid-template-columns:1fr 1fr 1fr 34px;gap:6px;margin-bottom:6px">'
       + '<select data-pm="method" style="padding:9px;border:1px solid #d8dde2;border-radius:8px;font-size:13.5px"><option value="wallet">محفظة إلكترونية</option><option value="transfer">تحويل بنكي</option></select>'
       + '<div data-pm="dest" style="display:flex;align-items:center;justify-content:center;padding:9px;border:1px dashed #c9d2da;border-radius:8px;font-size:12.5px;font-weight:800;color:#2c3f4e;background:#f7f9fb;text-align:center">محفظة المحل</div>'
-      + '<input data-pm="amount" type="number" step="0.01" min="0" dir="ltr" placeholder="المبلغ" style="padding:9px;border:1px solid #d8dde2;border-radius:8px;font-size:13.5px;text-align:center" />'
+      + '<input data-pm="amount" type="text" inputmode="decimal" step="0.01" min="0" dir="ltr" placeholder="المبلغ" style="padding:9px;border:1px solid #d8dde2;border-radius:8px;font-size:13.5px;text-align:center" />'
       + '<button type="button" data-paydel="1" style="border:0;background:#fdecef;color:#c82346;border-radius:8px;font-weight:800;cursor:pointer">×</button>'
       + '</div>';
   }
@@ -6119,8 +6129,8 @@ var qrcode = function() {
     body.innerHTML = sale.items.map(function (x, i) {
       return '<tr>' + scr.map(function (k) {
         var v = invColCell(k, x);
-        if (k === 'price' && !(Number(x.price_per_g) > 0)) return '<td class="num"><input class="lineprice-input" data-lineprice="' + i + '" type="number" step="0.01" min="0" dir="ltr" placeholder="السعر" /></td>';
-        if (k === 'making') return '<td class="num"><input class="making-input" data-linemaking="' + i + '" type="number" step="0.01" min="0" dir="ltr" value="' + money(x.making_value) + '" title="المصنعية — قابلة للتعديل قبل حفظ الفاتورة" /></td>';
+        if (k === 'price' && !(Number(x.price_per_g) > 0)) return '<td class="num"><input class="lineprice-input" data-lineprice="' + i + '" type="text" inputmode="decimal" step="0.01" min="0" dir="ltr" placeholder="السعر" /></td>';
+        if (k === 'making') return '<td class="num"><input class="making-input" data-linemaking="' + i + '" type="text" inputmode="decimal" step="0.01" min="0" dir="ltr" value="' + money(x.making_value) + '" title="المصنعية — قابلة للتعديل قبل حفظ الفاتورة" /></td>';
         if (k === 'name') return '<td class="inv-name">' + v + '</td>';
         if (k === 'total') return '<td class="line-total num" dir="ltr">' + v + '</td>';
         return '<td class="num" dir="ltr">' + v + '</td>';
@@ -6146,7 +6156,7 @@ var qrcode = function() {
         var idx = parseInt(inp.getAttribute('data-lineprice'), 10);
         var it2 = sale.items[idx];
         if (!it2) return;
-        var pp = Number(inp.value || 0);
+        var pp = Number(enDigits(inp.value || 0));
         if (!(pp > 0)) { inp.style.borderColor = '#c82346'; return; }
         it2.price_per_g = pp;
         it2.gold_value = (window.GoldMath && GoldMath.weightRateCents) ? GoldMath.weightRateCents(Math.round(it2.weight * 1000), pp) / 100 : Math.round(it2.weight * pp * 100) / 100;
@@ -6162,7 +6172,7 @@ var qrcode = function() {
         var idx = parseInt(inp.getAttribute('data-linemaking'), 10);
         var it2 = sale.items[idx];
         if (!it2) return;
-        var raw = String(inp.value || '').replace(/,/g, '').trim();
+        var raw = enDigits(String(inp.value || '')).replace(/,/g, '').trim();
         if (!/^\d+(\.\d+)?$/.test(raw)) { inp.style.borderColor = '#c82346'; saleMsg('اكتب مبلغ المصنعية برقم صحيح صفر أو أكبر.', false); return; }
         var cents = (window.GoldMath && GoldMath.parsePriceToCents) ? GoldMath.parsePriceToCents(raw) : Math.round(Number(raw) * 100);
         if (saleMakingBelowMin(it2, cents)) { makingPassOpen(idx, cents, saleMinMakingPerG(it2)); return; }
@@ -6420,7 +6430,7 @@ var qrcode = function() {
       + '</style></head><body style="font-family:sans-serif;padding:18px">'
       + '<div class="no-print" style="text-align:center;margin-bottom:16px"><button onclick="window.print()" style="padding:12px 30px;border:0;border-radius:10px;background:#2c3f4e;color:#fff;font-size:16px;font-weight:800;cursor:pointer;font-family:inherit">طباعة الفاتورة</button></div>'
       + '<h2 style="margin:0 0 4px">' + shop + '</h2>'
-      + '<div style="color:#555;margin-bottom:12px;font-size:14px">فاتورة ' + number + ' — ' + new Date().toLocaleString('ar-EG') + '</div>'
+      + '<div style="color:#555;margin-bottom:12px;font-size:14px">فاتورة ' + number + ' — ' + new Date().toLocaleString('ar-EG-u-nu-latn') + '</div>'
       + '<div style="margin-bottom:10px;font-size:15px">العميل: <b>' + customer + '</b> — تليفون: <b dir="ltr">' + phone + '</b></div>'
       + '<table><colgroup>' + cols + '</colgroup><thead><tr>' + prHeads + '</tr></thead><tbody>' + rows + '</tbody></table>'
       + '<div class="grand">الإجمالي: <b dir="ltr">' + money(total) + '</b> ج.م</div>'
@@ -6954,7 +6964,7 @@ var qrcode = function() {
     var today = GoldMath.localToday();
     var d = new Date();
     var dateTxt = '';
-    try { dateTxt = d.toLocaleDateString('ar-EG', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }); } catch (e) { dateTxt = d.getDate() + '/' + (d.getMonth() + 1) + '/' + d.getFullYear(); }
+    try { dateTxt = d.toLocaleDateString('ar-EG-u-nu-latn', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }); } catch (e) { dateTxt = d.getDate() + '/' + (d.getMonth() + 1) + '/' + d.getFullYear(); }
     try {
       var tre = await SB.from('treasuries').select('id,name,balance').limit(200);
       var items = await SB.from('inventory_items').select('weight_g,status,metal,karat,entry_date,buy_price_at_entry').limit(3000);

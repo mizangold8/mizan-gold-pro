@@ -110,6 +110,30 @@ describe("تخطيط شاشة إدخال الصنف بلا خلايا فارغة
   });
 });
 
+describe("فاتورة البيع في الغامق: الإجمالي والكاش ظاهرين، والأرقام إنجليزية (123) مش عربية مشرقية", () => {
+  it("الإجمالي البمبي في الغامق والملكي كتابته سودا قوية مش بيضا", () => {
+    assert.ok(/body\.mz-dark \.inv-grand[^{]*\{[^}]*color:#20180a/.test(html), "نص الإجمالي في الغامق لازم داكن على البمبي");
+    assert.ok(html.includes("body.mz-royal .inv-grand"), "الإجمالي في الملكي لازم نفس الإصلاح");
+  });
+  it("خانات شاشة البيع (كاش وسعر ومصنعية) في الغامق أسود على فاتح صريح", () => {
+    assert.ok(/body\.mz-dark #saleModal input[^{]*\{[^}]*color:#000000/.test(html), "خانات البيع في الغامق لازم سودا على خلفية فاتحة");
+  });
+  it("خانات المبالغ في فاتورة البيع type=text لا number — فالمتصفح ما بيعرّبش أرقامها", () => {
+    assert.ok(html.includes('id="salePaid" type="text" inputmode="decimal"'), "خانة الكاش لازم نص بأرقام إنجليزية");
+    assert.ok(/class="making-input" data-linemaking="[^"]*" type="text" inputmode="decimal"/.test(html) || html.includes('type="text" inputmode="decimal" step="0.01" min="0" dir="ltr" value="'), "خانة المصنعية لازم نص بأرقام إنجليزية");
+    assert.ok(html.includes('data-pm="amount" type="text" inputmode="decimal"'), "خانات الدفع الإضافية لازم نص بأرقام إنجليزية");
+    assert.ok(!html.includes('data-linemaking="\' + i + \'" type="number"'), "المصنعية ما ترجعش number تاني");
+  });
+  it("الأرقام العربية المشرقية بتتحول لإنجليزية عند الإدخال", () => {
+    assert.ok(html.includes("function enDigits("), "لازم توجد دالة تحويل الأرقام المشرقية");
+    assert.ok(html.includes("\\u0660"), "لازم تغطي أرقام ٠-٩ المشرقية");
+  });
+  it("تاريخ الطباعة والداشبورد بأرقام إنجليزية (nu-latn) مع أسماء عربية", () => {
+    assert.ok(html.includes("ar-EG-u-nu-latn"), "التواريخ لازم عربية الأسماء إنجليزية الأرقام");
+    assert.ok(!html.includes("toLocaleString('ar-EG')"), "المشرقية القديمة في تاريخ الطباعة لازم تتشال");
+  });
+});
+
 describe("رقم الفاتورة في تبويب «الفواتير» بيفتح الفاتورة كاملة زي «المباع»", () => {
   it("رقم الفاتورة زرار قابل للضغط (data-invbtn) بيفتح مودال الفاتورة الكاملة", () => {
     assert.ok(html.includes("data-invbtn"), "زرار رقم الفاتورة ناقص");
