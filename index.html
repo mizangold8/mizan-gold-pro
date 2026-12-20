@@ -594,8 +594,8 @@
           </div>
         </section>
 
-        <section class="card grp" id="sec-making" data-open="0">
-          <button type="button" class="grp-head" aria-expanded="false" data-grp-toggle><span class="dot"></span><span class="grp-t">الأجور والمصنعية</span><span class="grp-x">تتعبى من الشجرة تلقائيًا</span><span class="chev">▾</span></button>
+        <section class="card grp" id="sec-making" data-open="1">
+          <button type="button" class="grp-head" aria-expanded="true" data-grp-toggle><span class="dot"></span><span class="grp-t">الأجور والمصنعية</span><span class="grp-x">متعبّية من الشجرة وبتتعدل هنا</span><span class="chev">▾</span></button>
           <div class="grp-body">
           <div class="fields">
             <div class="field" data-field="wages">
@@ -4194,7 +4194,7 @@ walk(n.children); }); })(node.children || []);
     <button id="installBtn" type="button" onclick="if(window.gsInstall){window.gsInstall();}return false;"
       style="display:none;width:100%;margin-top:10px;padding:11px;border:1px solid #2a5a3c;border-radius:10px;background:#12301f;color:#bfe6cd;font-size:13.5px;font-weight:800;cursor:pointer">تثبيت البرنامج على الجهاز</button>
     <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px">
-      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-20 21:55</span>
+      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-20 22:15</span>
       <button id="lgHardRefresh" type="button" style="border:1px solid #3a4a55;background:#22303a;color:#c9d3d8;border-radius:9px;padding:7px 10px;font-size:12px;font-weight:800;cursor:pointer">تحديث النسخة</button>
     </div>
   </div>
@@ -4209,38 +4209,51 @@ walk(n.children); }); })(node.children || []);
   #groupSub{border-radius:0;position:sticky;top:0;z-index:1100}
   /* أزرار التنقل على الموبايل: بتلف على سطور ومفيش تراكب ولا خروج عن الشاشة */
   @media (max-width:700px){
-    /* سطرين بس: سطر التابات، وسطر تحته فيه الأسعار و«اعتماد السعر» و«خروج» و«رجوع» على الشمال */
-    #groupBar{flex-wrap:wrap!important;row-gap:6px!important;column-gap:5px!important;padding:6px!important;height:auto!important;overflow:visible!important;align-items:center!important}
+    /* من 430 وطالع: سطر واحد. أقل من 430: سطرين — التابات فوق، والأسعار وخروج تحت على الشمال */
+    #groupBar{flex-wrap:nowrap!important;column-gap:4px!important;padding:5px 6px!important;height:auto!important;overflow:visible!important;align-items:center!important}
     #groupBar #ownerBtnTop{order:1;padding:6px 8px!important;font-size:11px!important;min-height:30px!important;flex:0 0 auto!important}
     #groupBar #groupsBox{order:2;flex:1 1 auto!important;flex-wrap:nowrap!important;justify-content:flex-start!important;gap:4px!important;min-width:0!important;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
     #groupBar #groupsBox::-webkit-scrollbar{display:none}
     #groupBar #groupsBox button{flex:0 0 auto!important;padding:6px 7px!important;font-size:11.5px!important;min-height:30px!important;white-space:nowrap!important}
     #groupBar #connDot{order:3;margin:0!important;flex:0 0 auto!important}
-    #groupBar::after{content:'';flex:0 0 100%;height:0;order:4}
     #groupBar #priceStrip{order:5;flex:0 0 auto!important;max-width:max-content!important;height:34px}
-    #pageActions{flex-wrap:nowrap!important;padding:6px!important}
-    #pageActions [data-topback]{margin:0!important;margin-inline-start:auto!important}
     #groupBar #priceStrip b{font-size:13.5px!important}
     #groupBar #priceStrip span{font-size:9.5px!important}
     #groupBar #priceStrip #priceAdoptBtn{font-size:11px!important;padding:0 9px!important}
     #groupBar #logoutTop{order:6;padding:6px 10px!important;font-size:12px!important;min-height:34px!important}
-    #groupBar [data-topback]{order:7;position:static!important;margin:0!important;margin-inline-start:auto!important;padding:6px 11px!important;font-size:12px!important;min-height:34px!important}
+    #groupBar [data-topback]{display:none!important}
     #groupSub{flex-wrap:wrap!important;row-gap:4px!important}
     #groupSub button{padding:6px 9px!important;font-size:12px!important;min-height:32px!important}
     #groupSub #pageBack{margin-inline-start:auto!important}
     #saleCameraBtn{display:inline-flex!important}
   }
+  @media (max-width:599px){
+    #groupBar{flex-wrap:wrap!important;row-gap:5px!important}
+    #groupBar::after{content:'';flex:0 0 100%;height:0;order:4}
+    #groupBar #ownerBtnTop{order:1}
+    #groupBar #groupsBox{order:2}
+    #groupBar #connDot{order:3}
+    #groupBar #priceStrip{order:5;margin-inline-start:auto!important}
+    #groupBar #logoutTop{order:6}
+  }
+  @media (min-width:600px) and (max-width:760px){
+    #groupBar #groupsBox button{padding:5px 6px!important;font-size:10.5px!important}
+    #groupBar #ownerBtnTop{padding:5px 7px!important;font-size:10.5px!important}
+    #groupBar #priceStrip>div{padding:4px 7px!important}
+    #groupBar #priceStrip b{font-size:12.5px!important}
+    #groupBar #priceStrip span{font-size:9px!important}
+    #groupBar #priceStrip #priceAdoptBtn{padding:0 7px!important;font-size:10.5px!important}
+    #groupBar #logoutTop{padding:5px 8px!important;font-size:11px!important}
+  }
   @media (max-width:395px){
     /* سطر إجراءات الصفحة يفضل كامل جوه الشاشة عند 360: تصغير بسيط بدل أي قص */
-    #pageActions{padding:4px 5px!important;gap:4px!important}
-    #pageActions [data-topback]{padding:5px 8px!important;font-size:11.5px!important;min-height:30px!important}
-    #pageActions #logoutTop{padding:5px 8px!important;font-size:11.5px!important;min-height:30px!important}
-    #pageActions #priceStrip{height:30px!important}
-    #pageActions #priceStrip>div{padding:4px 7px!important}
-    #pageActions #priceStrip>div[style*="width:1px"]{padding:0!important;width:1px!important}
-    #pageActions #priceStrip b{font-size:12.5px!important}
-    #pageActions #priceStrip span{font-size:9px!important}
-    #pageActions #priceStrip #priceAdoptBtn{padding:0 7px!important;font-size:10.5px!important}
+    #groupBar #logoutTop{padding:5px 8px!important;font-size:11.5px!important;min-height:30px!important}
+    #groupBar #priceStrip{height:30px!important}
+    #groupBar #priceStrip>div{padding:4px 6px!important}
+    #groupBar #priceStrip>div[style*="width:1px"]{padding:0!important;width:1px!important}
+    #groupBar #priceStrip b{font-size:12px!important}
+    #groupBar #priceStrip span{font-size:8.5px!important}
+    #groupBar #priceStrip #priceAdoptBtn{padding:0 6px!important;font-size:10px!important}
     #groupBar #ownerBtnTop{padding:5px 6px!important;font-size:10px!important}
     #groupBar #groupsBox button{padding:5px 6px!important;font-size:11px!important;min-height:28px!important}
     #groupBar #groupsBox{min-width:150px!important}
@@ -4807,7 +4820,7 @@ walk(n.children); }); })(node.children || []);
   });
 
   (function(){
-    var BUILD = '2026-12-20 21:55';
+    var BUILD = '2026-12-20 22:15';
     async function hardRefresh(){
       try { var rs = await navigator.serviceWorker.getRegistrations(); for (var i=0;i<rs.length;i++) await rs[i].unregister(); } catch(e){}
       try { var ks = await caches.keys(); for (var j=0;j<ks.length;j++) await caches.delete(ks[j]); } catch(e){}
@@ -5402,40 +5415,6 @@ walk(n.children); }); })(node.children || []);
   document.addEventListener('DOMContentLoaded', function(){ pingCloud(); setTimeout(pingCloud, 4000); });
   window.updateConnDot = updateConnDot;
 
-  /* سطر إجراءات الصفحة: رجوع + خروج + اعتماد السعر + الأسعار، جوه الصفحة مش في الشريط */
-  function buildPageActions() {
-    var bar = document.getElementById('groupBar');
-    if (!bar || !bar.parentNode) return null;
-    var row = document.getElementById('pageActions');
-    if (!row) {
-      row = document.createElement('div');
-      row.id = 'pageActions';
-      row.dir = 'rtl';
-      row.style.cssText = 'position:fixed;left:0;right:0;z-index:1150;display:flex;align-items:center;gap:6px;padding:6px 8px;'
-        + 'background:linear-gradient(180deg,#eaf3fd,#ddeafb);border-bottom:1px solid #c3d9ee;flex-wrap:nowrap;overflow:visible';
-      bar.parentNode.insertBefore(row, bar.nextSibling);
-    }
-    var strip = document.getElementById('priceStrip');
-    var logout = document.getElementById('logoutTop');
-    if (strip && strip.parentNode !== row) row.appendChild(strip);
-    if (logout && logout.parentNode !== row) row.appendChild(logout);
-    stickActions();
-    window.addEventListener('resize', stickActions);
-    return row;
-  }
-  function stickActions() {
-    var bar = document.getElementById('groupBar');
-    var row = document.getElementById('pageActions');
-    if (!bar || !row) return;
-    var bh = Math.ceil(bar.getBoundingClientRect().height);
-    row.style.top = bh + 'px';
-    /* المساحة اللي فوق المحتوى = الشريط + سطر الإجراءات، عشان مفيش تعارض ولا فراغ ميت */
-    var ah = Math.ceil(row.getBoundingClientRect().height);
-    if (!document.body.classList.contains('mz-side')) document.body.style.paddingTop = (bh + ah) + 'px';
-  }
-  window.buildPageActions = buildPageActions;
-  window.stickActions = stickActions;
-
   function buildGroupBar() {
     if (document.getElementById('groupBar')) return;
     var topbar = document.querySelector('.topbar');
@@ -5483,15 +5462,19 @@ walk(n.children); }); })(node.children || []);
       if (ab) ab.click();
     };
     if (typeof buildPriceStrip === 'function') buildPriceStrip(bar);
-    buildPageActions();
     updateConnDot();
   }
 
   var OPEN_GROUP = null;
 
   /* رجوع في السطر التاني من الشريط على الشمال (الموبايل) */
+  function pageArea() {
+    var h = document.getElementById('pageHost');
+    if (h && h.style.display !== 'none') return h;
+    return document.querySelector('.main > .content') || document.querySelector('.content') || document.body;
+  }
   function barBack() {
-    var bar = document.getElementById('pageActions') || document.getElementById('groupBar');
+    var bar = pageArea();
     if (!bar) return null;
     var b = document.getElementById('pageBack');
     if (!b) { b = document.createElement('button'); b.id = 'pageBack'; b.type = 'button'; b.textContent = 'رجوع'; }
@@ -5501,7 +5484,7 @@ walk(n.children); }); })(node.children || []);
   }
   function dropBarBack() {
     var b = document.getElementById('pageBack');
-    if (b && b.parentNode && (b.parentNode.id === 'groupBar' || b.parentNode.id === 'pageActions')) b.parentNode.removeChild(b);
+    if (b && b.parentNode && b.getAttribute('data-topback') === '1') b.parentNode.removeChild(b);
   }
   function wireBarBack() {
     var b = barBack();
@@ -5753,7 +5736,9 @@ walk(n.children); }); })(node.children || []);
       if (phone && barEl) {
         back.style.cssText = 'flex:0 0 auto;margin-inline-start:auto;padding:6px 10px;border-radius:8px;border:1px solid rgba(212,175,55,.45);background:#132338;color:#f2dfa6;font-size:12px;font-weight:800;cursor:pointer;min-height:32px';
         back.setAttribute('data-topback', '1');
-        (document.getElementById('pageActions') || barEl).appendChild(back);
+        var pa = pageArea();
+        back.setAttribute('data-topback', '1');
+        pa.insertBefore(back, pa.firstChild);
       } else {
         var subEl = document.getElementById('groupSub');
         if (subEl && getComputedStyle(subEl).display !== 'none') { subEl.appendChild(back); }
@@ -12118,17 +12103,17 @@ walk(n.children); }); })(node.children || []);
     wrap.style.cssText = 'flex:0 0 auto;display:flex;align-items:stretch;gap:0;padding:0;border-radius:10px;'
       + 'background:linear-gradient(180deg,#16211c,#0d1512);color:#d8e3dc;border:1px solid #2f4a3c;white-space:nowrap;overflow:hidden';
     wrap.innerHTML = '<div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:5px 12px">'
-      + '<span style="font-size:10.5px;font-weight:900;color:#000;letter-spacing:.2px;text-align:center;background:#fff;border-radius:5px;padding:1px 6px">شراء 21</span>'
-      + '<b id="stripBuy21" dir="ltr" style="font-size:15px;font-weight:900;line-height:1.1;color:#39ff14;text-shadow:0 0 6px rgba(57,255,20,.55)">—</b></div>'
-      + '<div style="width:1px;background:#2f4a3c;margin:6px 0"></div>'
-      + '<div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:5px 12px">'
       + '<span style="font-size:10.5px;font-weight:900;color:#000;letter-spacing:.2px;text-align:center;background:#fff;border-radius:5px;padding:1px 6px">بيع 21</span>'
       + '<b id="stripSell21" dir="ltr" style="font-size:15px;font-weight:900;line-height:1.1;color:#39ff14;text-shadow:0 0 6px rgba(57,255,20,.55)">—</b></div>'
+      + '<div style="width:1px;background:#2f4a3c;margin:6px 0"></div>'
+      + '<div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:5px 12px">'
+      + '<span style="font-size:10.5px;font-weight:900;color:#000;letter-spacing:.2px;text-align:center;background:#fff;border-radius:5px;padding:1px 6px">شراء 21</span>'
+      + '<b id="stripBuy21" dir="ltr" style="font-size:15px;font-weight:900;line-height:1.1;color:#39ff14;text-shadow:0 0 6px rgba(57,255,20,.55)">—</b></div>'
+      + '<button id="priceAdoptBtn" type="button" style="border:0;border-inline-start:1px solid #2f4a3c;background:#0d1512;color:#f3e6c2;font-size:11.5px;font-weight:800;padding:0 12px;cursor:pointer">اعتماد السعر</button>'
       + '<span id="stripMeta" style="display:none;align-items:center;padding:0 8px;font-size:10px;font-weight:800;color:#cfe3d7"></span>'
-      + '<span id="stripState" style="display:none;align-items:center;padding:0 10px;font-size:11px;font-weight:800;color:#cfe3d7">لا يوجد سعر معتمد</span>'
-      + '<button id="priceAdoptBtn" type="button" style="border:0;border-inline-start:1px solid #2f4a3c;background:#0d1512;color:#f3e6c2;font-size:11.5px;font-weight:800;padding:0 12px;cursor:pointer">اعتماد السعر</button>';
-    var logout = document.getElementById('logoutTop');
-    if (logout && logout.parentNode === bar) bar.insertBefore(wrap, logout); else bar.appendChild(wrap);
+      + '<span id="stripState" style="display:none;align-items:center;padding:0 10px;font-size:11px;font-weight:800;color:#cfe3d7">لا يوجد سعر معتمد</span>';
+    var logoutEl = document.getElementById('logoutTop');
+    if (logoutEl && logoutEl.parentNode === bar) bar.insertBefore(wrap, logoutEl); else bar.appendChild(wrap);
     var btn = document.getElementById('priceAdoptBtn');
     if (btn) btn.onclick = adoptPrice;
     refreshPriceStrip();
