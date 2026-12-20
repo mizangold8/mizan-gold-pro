@@ -3808,7 +3808,7 @@ var qrcode = function() {
     <div id="lgErr" style="display:none;background:#fdecef;color:#c82346;border:1px solid #f5c2cd;border-radius:10px;padding:9px 11px;font-size:13px;margin-bottom:12px;line-height:1.5"></div>
     <button id="lgBtn" type="button" style="width:100%;padding:14px;border:1px solid #d4a63a;border-radius:11px;background:linear-gradient(#e0b64a,#b8860b);color:#12181c;font-size:17px;font-weight:900;cursor:pointer;box-shadow:0 3px 0 #7a5a08, inset 0 1px 0 rgba(255,255,255,.5);transition:transform .06s ease, box-shadow .06s ease">دخول</button>
     <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px">
-      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-20 00:34</span>
+      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-20 10:17</span>
       <button id="lgHardRefresh" type="button" style="border:1px solid #3a4a55;background:#22303a;color:#c9d3d8;border-radius:9px;padding:7px 10px;font-size:12px;font-weight:800;cursor:pointer">تحديث النسخة</button>
     </div>
   </div>
@@ -3888,17 +3888,20 @@ var qrcode = function() {
   body.act-gold [data-metal="silver"]{display:none!important}
   body.act-silver [data-metal="gold"]{display:none!important}
 
-  /* ===== طبقة تصميم ميزان جولد (الوضع الداكن الافتراضي) ===== */
+  /* ===== طبقة تصميم ميزان جولد (الفاتح هو الأساسي — والداكن اختياري بتدرّج كحلي هادي مع لمسة ذهبية خفيفة) ===== */
   :root{
     --mz-gold:#d4af37; --mz-gold2:#f6e3a1; --mz-gold3:#a67c00;
-    --mz-line:rgba(212,175,55,.28); --mz-text:#e9eff3; --mz-muted:#9fb0ba;
-    --mz-card:rgba(255,255,255,.045);
+    --mz-line:rgba(212,175,55,.22); --mz-text:#eaf0f5; --mz-muted:#a9bdcc;
+    --mz-card:rgba(255,255,255,.05);
   }
-  body.mz-dark{background:linear-gradient(180deg,#0e1a2b 0%,#0d1929 40%,#0a1420 100%)!important;color:#eaf1f8}
+  body.mz-dark{background:radial-gradient(1200px 520px at 82% -12%,rgba(212,175,55,.10),rgba(212,175,55,0) 62%),linear-gradient(180deg,#182634 0%,#121e2b 48%,#0d1622 100%)!important;color:#eaf0f5}
   body.mz-dark .main,body.mz-dark #pageHost{background:transparent!important}
-  body.mz-dark #pageHost{background:linear-gradient(180deg,#0e1a2b 0%,#0a1420 100%)!important}
+  body.mz-dark #pageHost{background:radial-gradient(1200px 520px at 82% -12%,rgba(212,175,55,.08),rgba(212,175,55,0) 62%),linear-gradient(180deg,#182634 0%,#0d1622 100%)!important}
   body.mz-dark .main,body.mz-dark #pageHost,body.mz-dark .content,body.mz-dark .app{background:transparent!important}
-  body.mz-dark #pageHost>div>div{background:#132338!important;border:1px solid rgba(212,175,55,.32)!important;border-radius:16px!important;box-shadow:0 12px 34px rgba(0,0,0,.30)!important}
+  body.mz-dark #pageHost>div>div{background:linear-gradient(180deg,#1b2b3e,#162636)!important;border:1px solid rgba(212,175,55,.22)!important;border-radius:16px!important;box-shadow:0 14px 38px rgba(4,10,18,.42),inset 0 1px 0 rgba(255,255,255,.06)!important}
+  body.mz-dark .sidebar{background:linear-gradient(180deg,#16242f,#0f1923)!important;border-inline-end:1px solid rgba(212,175,55,.18)!important}
+  body.mz-dark .nav-item:hover{background:rgba(212,175,55,.10)!important;color:#f6e3a1!important}
+  body.mz-dark .nav-item.active{background:linear-gradient(180deg,rgba(212,175,55,.22),rgba(212,175,55,.12))!important;color:#f8ecc4!important;box-shadow:inset 0 0 0 1px rgba(212,175,55,.35)!important}
   body.mz-dark [style*="background:#fff"]{background:rgba(255,255,255,.05)!important}
   body.mz-dark [style*="background:#fafafb"],body.mz-dark [style*="background:#fafbfc"],body.mz-dark [style*="background:#f2f4f6"],body.mz-dark [style*="background:#f7f8f9"],body.mz-dark [style*="background:#f0f2f4"],body.mz-dark [style*="background:#f6f2e6"],body.mz-dark [style*="background:#fdf9ec"],body.mz-dark [style*="background:#fdf7e4"],body.mz-dark [style*="background:#eef1f4"]{background:rgba(255,255,255,.06)!important}
   body.mz-dark [style*="color:#1b262c"],body.mz-dark [style*="color:#2c3f4e"],body.mz-dark [style*="color:#16202a"]{color:var(--mz-text)!important}
@@ -3909,11 +3912,11 @@ var qrcode = function() {
   body.mz-dark tbody tr:hover{background:rgba(212,175,55,.06)!important}
   body.mz-dark input,body.mz-dark select,body.mz-dark textarea,
   body.mz-dark input[style],body.mz-dark select[style],body.mz-dark textarea[style]{
-    background:#f7f9fb!important;color:#111827!important;border:1px solid #cbd5e1!important;caret-color:#111827!important}
-  body.mz-dark select option{background:#f7f9fb!important;color:#111827!important}
-  body.mz-dark input::placeholder,body.mz-dark textarea::placeholder{color:#6b7280!important;opacity:1}
+    background:#0f1d2c!important;color:#eaf0f5!important;border:1px solid rgba(255,255,255,.16)!important;caret-color:#f6e3a1!important}
+  body.mz-dark select option{background:#132536!important;color:#eaf0f5!important}
+  body.mz-dark input::placeholder,body.mz-dark textarea::placeholder{color:#8fa5b8!important;opacity:1}
   body.mz-dark input:focus,body.mz-dark select:focus,body.mz-dark textarea:focus{
-    outline:none!important;border-color:#d4af37!important;box-shadow:0 0 0 3px rgba(212,175,55,.30)!important;background:#fff!important;color:#111827!important}
+    outline:none!important;border-color:#d4af37!important;box-shadow:0 0 0 3px rgba(212,175,55,.28)!important;background:#12253a!important;color:#ffffff!important}
   body.mz-light input,body.mz-light select,body.mz-light textarea{color:#111827!important;background:#fff!important}
   body.mz-light input::placeholder,body.mz-light textarea::placeholder{color:#6b7280!important}
   body.mz-light input:focus,body.mz-light select:focus,body.mz-light textarea:focus{outline:none!important;border-color:#b8860b!important;box-shadow:0 0 0 3px rgba(184,134,11,.18)!important}
@@ -4159,15 +4162,15 @@ var qrcode = function() {
   }
   #saleModal>div,#custModal>div,#adminModal>div{min-width:0;max-width:100%;overflow:hidden}
   /* وضع ليلي */
-  body.dark{background:#121a1f;color:#dbe4e8}
-  body.dark .main,body.dark .content{background:#121a1f}
-  body.dark .card,body.dark .topbar,body.dark .pricebar,body.dark .bc-row{background:#1b262c;border-color:#2c3f4e;color:#dbe4e8}
-  body.dark .page-head h1,body.dark .card h2,body.dark .card h3,body.dark .calc-rows b{color:#e8eef1}
-  body.dark input,body.dark select,body.dark textarea{background:#121a1f;color:#e8eef1;border-color:#2c3f4e}
+  body.dark{background:linear-gradient(180deg,#182634,#0d1622);color:#dfe9f0}
+  body.dark .main,body.dark .content{background:transparent}
+  body.dark .card,body.dark .topbar,body.dark .pricebar,body.dark .bc-row{background:#182a3e;border-color:rgba(212,175,55,.22);color:#dfe9f0}
+  body.dark .page-head h1,body.dark .card h2,body.dark .card h3,body.dark .calc-rows b{color:#f2f7fb}
+  body.dark input,body.dark select,body.dark textarea{background:#0f1d2c;color:#eaf0f5;border-color:rgba(255,255,255,.16)}
   body.dark div[id$="Modal"] input,body.dark div[id$="Modal"] select,body.dark div[id$="Modal"] textarea{background:#fff !important;color:#1b262c !important;border-color:#d8dde2 !important}
-  body.dark table th{background:#22303a;color:#a9b8c0}
-  body.dark td,body.dark td.name{color:#dbe4e8}
-  body.dark .hint,body.dark .page-head p{color:#93a3ac}
+  body.dark table th{background:#1d2f45;color:#c9d6e2}
+  body.dark td,body.dark td.name{color:#dfe9f0}
+  body.dark .hint,body.dark .page-head p{color:#a9bdcc}
   /* قائمة علوية */
   body.topnav .app{display:block}
   body.topnav .sidebar{width:100%;flex:none;flex-direction:row;align-items:center;gap:10px;padding:10px 12px;overflow-x:auto}
@@ -4237,7 +4240,7 @@ var qrcode = function() {
   });
 
   (function(){
-    var BUILD = '2026-12-20 00:34';
+    var BUILD = '2026-12-20 10:17';
     async function hardRefresh(){
       try { var rs = await navigator.serviceWorker.getRegistrations(); for (var i=0;i<rs.length;i++) await rs[i].unregister(); } catch(e){}
       try { var ks = await caches.keys(); for (var j=0;j<ks.length;j++) await caches.delete(ks[j]); } catch(e){}
@@ -7034,15 +7037,16 @@ var qrcode = function() {
   function metalOn(m) { var a = window.ACT || 'both'; return a === 'both' || a === m; }
   window.metalOn = metalOn;
   function activityLabel() { var a = window.ACT || 'both'; return a === 'gold' ? 'ذهب' : (a === 'silver' ? 'فضة' : 'ذهب وفضة'); }
-  window.THEME = (function () { try { return localStorage.getItem('goldshop_theme_v2') || 'dark'; } catch (e) { return 'dark'; } })();
+  /* الأساسي هو الوضع الفاتح: من غير اختيار محفوظ بنفتح فاتح على طول، والداكن اختياري من الإعدادات */
+  window.THEME = (function () { try { return localStorage.getItem('goldshop_theme_v2') || 'light'; } catch (e) { return 'light'; } })();
   function applyTheme() {
-    var t = window.THEME === 'light' ? 'light' : 'dark';
+    var t = window.THEME === 'dark' ? 'dark' : 'light';
     try { if (typeof applyLook === 'function') applyLook(); } catch (e) {}
     function force() {
       document.body.classList.toggle('dark', t === 'dark');
       document.body.classList.toggle('mz-dark', t === 'dark');
       document.body.classList.toggle('mz-light', t === 'light');
-      document.documentElement.style.background = t === 'dark' ? '#0e1a2b' : '#fbfaf7';
+      document.documentElement.style.background = t === 'dark' ? '#121e2b' : '#fbfaf7';
     }
     force();
     setTimeout(force, 0);
@@ -7091,7 +7095,10 @@ var qrcode = function() {
   function applyLook() {
     var st = settingsGet();
     // مصدر الحقيقة للمظهر هو window.THEME (قاعدة بيانات المحل + localStorage) مش st.theme القديم
-    document.body.classList.toggle('dark', (window.THEME || st.theme || 'dark') === 'dark');
+    var __isDark = (window.THEME || st.theme || 'light') === 'dark';
+    document.body.classList.toggle('dark', __isDark);
+    document.body.classList.toggle('mz-dark', __isDark);
+    document.body.classList.toggle('mz-light', !__isDark);
     document.body.classList.toggle('topnav', st.nav === 'top');
   }
 
@@ -7186,7 +7193,7 @@ var qrcode = function() {
           : (Number(x.paid || 0) >= Number(x.total || 0) - 0.005 ? '<span style="color:#229655;font-weight:800">مسددة</span>' : '<span style="color:#6b7780;font-weight:800">مغلقة</span>'));
       return '<tr data-inv="' + x.id + '" style="cursor:pointer;border-top:1px solid #eef0f2">'
         + '<td style="padding:7px 5px;text-align:center" dir="ltr">' + (x.invoice_date || '') + '</td>'
-        + '<td style="padding:7px 5px;text-align:center;font-weight:700" dir="ltr">' + x.number + '</td>'
+        + '<td style="padding:7px 5px;text-align:center;font-weight:700" dir="ltr"><button type="button" data-invbtn="' + x.id + '" title="افتح الفاتورة كاملة" style="border:0;background:none;padding:0;font:inherit;font-weight:800;color:#1e7d4a;text-decoration:underline;cursor:pointer">' + x.number + '</button></td>'
         + '<td style="padding:7px 5px;text-align:right">' + (cu.name || '—') + (cu.phone ? '<div style="font-size:11px;color:#6b7780" dir="ltr">' + cu.phone + '</div>' : '') + '</td>'
         + '<td style="padding:7px 5px;text-align:center;font-weight:800" dir="ltr">' + money(x.total) + '</td>'
         + '<td style="padding:7px 5px;text-align:center;color:#229655;font-weight:800" dir="ltr">' + money(x.paid) + '</td>'
@@ -7200,6 +7207,10 @@ var qrcode = function() {
       }).join('') + '</tr></thead><tbody>' + rows + '</tbody></table></div>';
     Array.prototype.forEach.call(box.querySelectorAll('[data-inv]'), function (tr) {
       tr.onclick = function () { invView(tr.getAttribute('data-inv')); };
+    });
+    /* رقم الفاتورة بيفتح العرض الكامل (مودال) زي تبويب «المباع» بالظبط */
+    Array.prototype.forEach.call(box.querySelectorAll('[data-invbtn]'), function (btn) {
+      btn.onclick = function (e) { if (e) e.stopPropagation(); crmInvView(btn.getAttribute('data-invbtn')); };
     });
   }
 
@@ -7815,13 +7826,13 @@ var qrcode = function() {
       + '<button id="setClose" type="button" style="border:0;background:#f0f2f4;border-radius:8px;padding:8px 12px;font-weight:700;cursor:pointer">إغلاق</button></div>'
       + '<div style="font-weight:800;color:#2c3f4e;margin-bottom:6px">وضع الشاشة</div>'
       + '<div style="display:flex;gap:8px;margin-bottom:6px" id="setThemeR">'
-      + ['dark:داكن', 'light:فاتح'].map(function (x) {
-          var v = x.split(':')[0], lb = x.split(':')[1], on = ((window.THEME || 'dark') === v);
+      + ['light:فاتح', 'dark:داكن'].map(function (x) {
+          var v = x.split(':')[0], lb = x.split(':')[1], on = ((window.THEME || 'light') === v);
           return '<label style="flex:1;display:flex;align-items:center;justify-content:center;gap:6px;padding:11px;border:1px solid ' + (on ? '#b8860b' : '#d8dde2') + ';border-radius:9px;font-size:14px;font-weight:800;cursor:pointer;background:' + (on ? '#fdf7e4' : '#fff') + '">'
             + '<input type="radio" name="setThemeR" value="' + v + '"' + (on ? ' checked' : '') + ' style="width:16px;height:16px" /> ' + lb + '</label>';
         }).join('')
       + '</div>'
-      + '<div style="font-size:11.5px;color:#6b7780;margin-bottom:14px">الوضع الداكن هو الشكل الأساسي للبرنامج — الفاتح نفس التصميم على خلفية فاتحة.</div>'
+      + '<div style="font-size:11.5px;color:#6b7780;margin-bottom:14px">الوضع الفاتح هو الأساسي للبرنامج — والداكن نفس التصميم بتدرّج كحلي هادي مريح للعين.</div>'
       + '<div style="font-weight:800;color:#2c3f4e;margin-bottom:6px">نشاط المحل</div>'
       + '<div style="display:flex;gap:8px;margin-bottom:6px" id="setAct">'
       + ['gold:ذهب', 'silver:فضة', 'both:الاثنان'].map(function (x) {
@@ -7892,7 +7903,7 @@ var qrcode = function() {
       + '<div style="font-weight:800;color:#2c3f4e;margin-bottom:6px">الشكل</div>'
       + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px" id="setLook">'
       + '<select id="setNav" style="padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px"><option value="sidebar"' + ((st.nav || 'sidebar') === 'sidebar' ? ' selected' : '') + '>قائمة جانبية</option><option value="top"' + (st.nav === 'top' ? ' selected' : '') + '>قائمة علوية</option></select>'
-      + '<select id="setTheme" style="padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px"><option value="light"' + (((window.THEME || st.theme || 'dark') === 'light') ? ' selected' : '') + '>فاتح</option><option value="dark"' + (((window.THEME || st.theme || 'dark') === 'dark') ? ' selected' : '') + '>غامق</option></select>'
+      + '<select id="setTheme" style="padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px"><option value="light"' + (((window.THEME || st.theme || 'light') === 'light') ? ' selected' : '') + '>فاتح</option><option value="dark"' + (((window.THEME || st.theme || 'light') === 'dark') ? ' selected' : '') + '>غامق</option></select>'
       + '</div>'
       + '<button id="setSave" type="button" style="width:100%;padding:12px;border:0;border-radius:10px;background:#229655;color:#fff;font-weight:800;cursor:pointer">حفظ الإعدادات</button>'
       + '<div id="setMsg" style="display:none;margin-top:10px;border-radius:9px;padding:9px 11px;font-size:13px"></div>'
@@ -7900,6 +7911,20 @@ var qrcode = function() {
       + '</div>';
     document.body.appendChild(m);
     document.getElementById('setClose').onclick = function () { m.style.display = 'none'; };
+    /* مزامنة اختيار الثيم: الراديوهات والـ select بيعكسوا بعض لحظيًا — كان تغيير واحد منهم بيتلغي عند الحفظ */
+    function themeSyncUI(v) {
+      var r = m.querySelector('input[name="setThemeR"][value="' + v + '"]');
+      if (r) r.checked = true;
+      var s = document.getElementById('setTheme');
+      if (s) s.value = v;
+    }
+    (function () {
+      var s = document.getElementById('setTheme');
+      if (s) s.onchange = function () { themeSyncUI(s.value); };
+      Array.prototype.forEach.call(m.querySelectorAll('input[name="setThemeR"]'), function (r) {
+        r.onchange = function () { if (r.checked) themeSyncUI(r.value); };
+      });
+    })();
     /* ── خزن المحل (لصاحب المحل): إضافة خزنة وتحديد اللي بتظهر في شاشة البيع ── */
     function setTreSay(t, ok) {
       var el = document.getElementById('setTreMsg'); if (!el) return;
@@ -8088,14 +8113,14 @@ var qrcode = function() {
       var thSel = document.getElementById('setTheme');
       var thEl = m.querySelector('input[name="setThemeR"]:checked');
       // اختيار الراديو (setThemeR) هو الأسبق — كان الـ select بيكسب دايمًا وبيرجّع فاتح بالغلط
-      var thVal = thEl ? thEl.value : (thSel && thSel.value ? thSel.value : (window.THEME || 'dark'));
+      var thVal = thEl ? thEl.value : (thSel && thSel.value ? thSel.value : (window.THEME || 'light'));
       o.theme = thVal;
       settingsSet(o);
       if (thSel) thSel.value = thVal;
       window.THEME = thVal;
       try { localStorage.setItem('goldshop_theme_v2', thVal); } catch (e) {}
       if (window.applyTheme) window.applyTheme();
-      if (window.APP && APP.shopId) { SB.from('shops').update({ theme: thVal }).eq('id', APP.shopId).then(function () {}); }
+      if (window.APP && APP.shopId) { SB.from('shops').update({ theme: thVal }).eq('id', APP.shopId).then(function (rs) { if (rs && rs.error && window.toast) window.toast('الثيم اتحفظ على الجهاز بس مش على المحل: ' + rs.error.message); }); }
       var actEl = m.querySelector('input[name="setActR"]:checked');
       var actVal = actEl ? actEl.value : (window.ACT || 'both');
       window.ACT = actVal;
