@@ -1,4 +1,4 @@
-const CACHE = 'goldshop-shell-v44';
+const CACHE = 'goldshop-shell-v46';
 const SHELL = ['./', './index.html', './gold-math.js', './version.json', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-192-maskable.png', './icon-512-maskable.png'];
 
 self.addEventListener('install', function (e) {
@@ -16,7 +16,7 @@ self.addEventListener('fetch', function (e) {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== location.origin) return;
-  const isShell = req.mode === 'navigate' || url.pathname.endsWith('/index.html') || url.pathname.endsWith('/');
+  const isShell = req.mode === 'navigate' || url.pathname.endsWith('/index.html') || url.pathname.endsWith('/') || url.pathname.endsWith('/version.json');
   if (isShell) {
     e.respondWith(
       fetch(new Request(req.url, { cache: 'no-store', credentials: 'same-origin' })).then(function (r) {
