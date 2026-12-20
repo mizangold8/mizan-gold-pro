@@ -4194,7 +4194,7 @@ walk(n.children); }); })(node.children || []);
     <button id="installBtn" type="button" onclick="if(window.gsInstall){window.gsInstall();}return false;"
       style="display:none;width:100%;margin-top:10px;padding:11px;border:1px solid #2a5a3c;border-radius:10px;background:#12301f;color:#bfe6cd;font-size:13.5px;font-weight:800;cursor:pointer">تثبيت البرنامج على الجهاز</button>
     <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px">
-      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-20 21:40</span>
+      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-20 21:55</span>
       <button id="lgHardRefresh" type="button" style="border:1px solid #3a4a55;background:#22303a;color:#c9d3d8;border-radius:9px;padding:7px 10px;font-size:12px;font-weight:800;cursor:pointer">تحديث النسخة</button>
     </div>
   </div>
@@ -4231,6 +4231,16 @@ walk(n.children); }); })(node.children || []);
     #saleCameraBtn{display:inline-flex!important}
   }
   @media (max-width:395px){
+    /* سطر إجراءات الصفحة يفضل كامل جوه الشاشة عند 360: تصغير بسيط بدل أي قص */
+    #pageActions{padding:4px 5px!important;gap:4px!important}
+    #pageActions [data-topback]{padding:5px 8px!important;font-size:11.5px!important;min-height:30px!important}
+    #pageActions #logoutTop{padding:5px 8px!important;font-size:11.5px!important;min-height:30px!important}
+    #pageActions #priceStrip{height:30px!important}
+    #pageActions #priceStrip>div{padding:4px 7px!important}
+    #pageActions #priceStrip>div[style*="width:1px"]{padding:0!important;width:1px!important}
+    #pageActions #priceStrip b{font-size:12.5px!important}
+    #pageActions #priceStrip span{font-size:9px!important}
+    #pageActions #priceStrip #priceAdoptBtn{padding:0 7px!important;font-size:10.5px!important}
     #groupBar #ownerBtnTop{padding:5px 6px!important;font-size:10px!important}
     #groupBar #groupsBox button{padding:5px 6px!important;font-size:11px!important;min-height:28px!important}
     #groupBar #groupsBox{min-width:150px!important}
@@ -4797,7 +4807,7 @@ walk(n.children); }); })(node.children || []);
   });
 
   (function(){
-    var BUILD = '2026-12-20 21:40';
+    var BUILD = '2026-12-20 21:55';
     async function hardRefresh(){
       try { var rs = await navigator.serviceWorker.getRegistrations(); for (var i=0;i<rs.length;i++) await rs[i].unregister(); } catch(e){}
       try { var ks = await caches.keys(); for (var j=0;j<ks.length;j++) await caches.delete(ks[j]); } catch(e){}
@@ -5401,7 +5411,7 @@ walk(n.children); }); })(node.children || []);
       row = document.createElement('div');
       row.id = 'pageActions';
       row.dir = 'rtl';
-      row.style.cssText = 'position:sticky;z-index:1100;display:flex;align-items:center;gap:6px;padding:6px 8px;'
+      row.style.cssText = 'position:fixed;left:0;right:0;z-index:1150;display:flex;align-items:center;gap:6px;padding:6px 8px;'
         + 'background:linear-gradient(180deg,#eaf3fd,#ddeafb);border-bottom:1px solid #c3d9ee;flex-wrap:nowrap;overflow:visible';
       bar.parentNode.insertBefore(row, bar.nextSibling);
     }
@@ -5416,7 +5426,12 @@ walk(n.children); }); })(node.children || []);
   function stickActions() {
     var bar = document.getElementById('groupBar');
     var row = document.getElementById('pageActions');
-    if (bar && row) row.style.top = Math.round(bar.getBoundingClientRect().height) + 'px';
+    if (!bar || !row) return;
+    var bh = Math.ceil(bar.getBoundingClientRect().height);
+    row.style.top = bh + 'px';
+    /* المساحة اللي فوق المحتوى = الشريط + سطر الإجراءات، عشان مفيش تعارض ولا فراغ ميت */
+    var ah = Math.ceil(row.getBoundingClientRect().height);
+    if (!document.body.classList.contains('mz-side')) document.body.style.paddingTop = (bh + ah) + 'px';
   }
   window.buildPageActions = buildPageActions;
   window.stickActions = stickActions;
@@ -5571,7 +5586,7 @@ walk(n.children); }); })(node.children || []);
     var bar = document.getElementById('groupBar');
     var sub = document.getElementById('groupSub');
     if (!bar) return;
-    var h = bar.offsetHeight || 0;
+    var h = Math.ceil(bar.getBoundingClientRect().height) || 0;
     var open = sub && sub.getAttribute('data-open') === '1';
     var sh = open ? (sub.offsetHeight || 0) : 0;
     var side = document.body.classList.contains('mz-side');
@@ -5583,6 +5598,7 @@ walk(n.children); }); })(node.children || []);
     document.body.style.paddingRight = '0px';
     if (sub) sub.style.top = h + 'px';
     document.body.style.paddingTop = (h + sh) + 'px';
+    if (typeof stickActions === 'function') stickActions();
   }
   window.syncHeaderSpace = syncHeaderSpace;
 
@@ -10292,15 +10308,6 @@ walk(n.children); }); })(node.children || []);
       + '</div>'
       + '<button id="hrAdd" type="button" style="width:100%;padding:11px;border:0;border-radius:10px;background:#229655;color:#fff;font-weight:800;cursor:pointer;margin-bottom:14px">إضافة الموظف</button>'
       + '<div style="border-top:1px solid #e6e9ec;margin:12px 0 8px"></div>'
-      + '<div style="font-weight:800;color:#2c3f4e;font-size:13.5px;margin-bottom:6px">حضور اليوم</div>'
-      + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px">'
-      + '<select id="hrEmpAtt" style="padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px"></select>'
-      + '<input id="hrDate" type="date" style="padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px" />'
-      + '<select id="hrStatus" style="padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px"><option value="present">حاضر</option><option value="late">متأخر</option><option value="absent">غائب</option><option value="leave">إجازة</option></select>'
-      + '<input id="hrAttNote" placeholder="ملاحظة" style="padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px" />'
-      + '</div>'
-      + '<button id="hrAtt" type="button" style="width:100%;padding:11px;border:0;border-radius:10px;background:#2c3f4e;color:#fff;font-weight:800;cursor:pointer;margin-bottom:14px">تسجيل الحضور</button>'
-      + '<div style="border-top:1px solid #e6e9ec;margin:12px 0 8px"></div>'
       + '<div style="font-weight:800;color:#2c3f4e;font-size:13.5px;margin-bottom:6px">راتب / سلفة</div>'
       + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px">'
       + '<select id="hrEmpPay" style="padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px"></select>'
@@ -10315,7 +10322,6 @@ walk(n.children); }); })(node.children || []);
     document.body.appendChild(m);
     document.getElementById('hrClose').onclick = function () { m.style.display = 'none'; };
     document.getElementById('hrAdd').onclick = hrAdd;
-    document.getElementById('hrAtt').onclick = hrAtt;
     document.getElementById('hrPay').onclick = hrPay;
     return m;
   }
@@ -10332,7 +10338,6 @@ walk(n.children); }); })(node.children || []);
     openPage(hrModal());
     document.getElementById('hrMsg').style.display = 'none';
     var d = new Date();
-    document.getElementById('hrDate').value = d.toISOString().slice(0, 10);
     document.getElementById('hrMonth').value = d.toISOString().slice(0, 7);
     var tr = await SB.from('treasuries').select('id,name').order('created_at').limit(50);
     document.getElementById('hrTre').innerHTML = (tr.data || []).map(function (x) { return '<option value="' + x.id + '">' + x.name + '</option>'; }).join('') || '<option value="">مفيش خزينة</option>';
@@ -10344,28 +10349,25 @@ walk(n.children); }); })(node.children || []);
     if (r.error) { document.getElementById('hrList').textContent = r.error.message; return; }
     hrCache.emps = r.data || [];
     var opts = hrCache.emps.map(function (x) { return '<option value="' + x.id + '">' + x.name + '</option>'; }).join('') || '<option value="">مفيش موظفين</option>';
-    document.getElementById('hrEmpAtt').innerHTML = opts;
     document.getElementById('hrEmpPay').innerHTML = opts;
     var month = (document.getElementById('hrMonth').value || GoldMath.localToday().slice(0, 7));
-    var from = month + '-01', to = month + '-31';
-    var att = await SB.from('attendance').select('employee_id,status,work_date').gte('work_date', from).lte('work_date', to).limit(3000);
-    var pay = await SB.from('hr_payments').select('employee_id,kind,amount,for_month,paid_on').limit(2000);
-    var attBy = {}, payBy = {};
-    (att.data || []).forEach(function (x) { var a = attBy[x.employee_id] = attBy[x.employee_id] || { present: 0, absent: 0, late: 0, leave: 0 }; if (a[x.status] !== undefined) a[x.status]++; });
-    (pay.data || []).forEach(function (x) { var a = payBy[x.employee_id] = payBy[x.employee_id] || { salary: 0, advance: 0 }; a[x.kind] = (a[x.kind] || 0) + Number(x.amount || 0); });
-    document.getElementById('hrList').innerHTML = '<div style="border:1px solid #e6e9ec;border-radius:10px;overflow-x:auto"><table style="width:100%;min-width:640px;border-collapse:collapse;font-size:12.5px">'
-      + '<thead><tr>' + ['الموظف', 'الوظيفة', 'التليفون', 'الراتب', 'حضور الشهر', 'راتب مصروف', 'سلف'].map(function (h) { return '<th style="background:#f2f4f6;color:#5a666d;padding:7px 5px;font-size:11.5px;border-bottom:1px solid #e6e9ec">' + h + '</th>'; }).join('') + '</tr></thead><tbody>'
+    /* سلف الشهر بس: مجموع السلفة لكل موظف في الشهر المختار */
+    var pay = await SB.from('hr_payments').select('employee_id,kind,amount,for_month').eq('kind', 'advance').eq('for_month', month).limit(2000);
+    var advBy = {};
+    (pay.data || []).forEach(function (x) { advBy[x.employee_id] = (advBy[x.employee_id] || 0) + Number(x.amount || 0); });
+    document.getElementById('hrList').innerHTML = '<div style="border:1px solid #e6e9ec;border-radius:10px;overflow-x:auto"><table style="width:100%;min-width:420px;border-collapse:collapse;font-size:12.5px">'
+      + '<thead><tr>' + ['الموظف', 'الراتب', 'السلفة', 'حالة الراتب'].map(function (h) { return '<th style="background:#f2f4f6;color:#5a666d;padding:7px 5px;font-size:11.5px;border-bottom:1px solid #e6e9ec">' + h + '</th>'; }).join('') + '</tr></thead><tbody>'
       + (hrCache.emps.map(function (x) {
-        var a = attBy[x.id] || { present: 0, absent: 0, late: 0, leave: 0 };
-        var pb = payBy[x.id] || { salary: 0, advance: 0 };
+        var sal = Number(x.salary || 0);
+        var adv = advBy[x.id] || 0;
+        var left = Math.round((sal - adv) * 100) / 100;
+        var st = (adv >= sal && sal > 0) ? '<span style="color:#1e7d4a;font-weight:800">قبض</span>'
+          : '<span style="color:#a86508;font-weight:800">فاضل ' + money(left) + '</span>';
         return '<tr><td style="padding:6px 5px;text-align:right;border-bottom:1px solid #f0f2f4;font-weight:700">' + x.name + '</td>'
-          + '<td style="padding:6px 5px;text-align:center;border-bottom:1px solid #f0f2f4">' + (x.role || '—') + '</td>'
-          + '<td style="padding:6px 5px;text-align:center;border-bottom:1px solid #f0f2f4" dir="ltr">' + (x.phone || '') + '</td>'
-          + '<td style="padding:6px 5px;text-align:center;border-bottom:1px solid #f0f2f4" dir="ltr">' + money(x.salary) + '</td>'
-          + '<td style="padding:6px 5px;text-align:center;border-bottom:1px solid #f0f2f4">ح ' + a.present + ' / م ' + a.late + ' / غ ' + a.absent + ' / إ ' + a.leave + '</td>'
-          + '<td style="padding:6px 5px;text-align:center;border-bottom:1px solid #f0f2f4" dir="ltr">' + money(pb.salary) + '</td>'
-          + '<td style="padding:6px 5px;text-align:center;border-bottom:1px solid #f0f2f4" dir="ltr">' + money(pb.advance) + '</td></tr>';
-      }).join('') || '<tr><td colspan="7" style="padding:12px;text-align:center;color:#6b7780">مفيش موظفين</td></tr>')
+          + '<td style="padding:6px 5px;text-align:center;border-bottom:1px solid #f0f2f4" dir="ltr">' + money(sal) + '</td>'
+          + '<td style="padding:6px 5px;text-align:center;border-bottom:1px solid #f0f2f4" dir="ltr">' + money(adv) + '</td>'
+          + '<td style="padding:6px 5px;text-align:center;border-bottom:1px solid #f0f2f4">' + st + '</td></tr>';
+      }).join('') || '<tr><td colspan="4" style="padding:12px;text-align:center;color:#6b7780">مفيش موظفين</td></tr>')
       + '</tbody></table></div>';
   }
 
@@ -10379,20 +10381,6 @@ walk(n.children); }); })(node.children || []);
     if (ins.error) { hrMsg('فشل: ' + ins.error.message, false); return; }
     hrMsg('اتضاف الموظف.', true);
     document.getElementById('hrName').value = ''; document.getElementById('hrPhone').value = ''; document.getElementById('hrRole').value = ''; document.getElementById('hrSalary').value = '';
-    await hrLoad();
-  }
-
-  async function hrAtt() {
-    var empId = document.getElementById('hrEmpAtt').value;
-    var date = document.getElementById('hrDate').value;
-    var st = document.getElementById('hrStatus').value;
-    var note = (document.getElementById('hrAttNote').value || '').trim();
-    if (!empId) { hrMsg('اختار الموظف.', false); return; }
-    if (!date) { hrMsg('اختار التاريخ.', false); return; }
-    var up = await SB.from('attendance').upsert({ shop_id: APP.shopId, employee_id: empId, work_date: date, status: st, note: note }, { onConflict: 'employee_id,work_date' });
-    if (up.error) { hrMsg('فشل تسجيل الحضور: ' + up.error.message, false); return; }
-    hrMsg('اتسجل الحضور (' + date + ').', true);
-    document.getElementById('hrAttNote').value = '';
     await hrLoad();
   }
 
