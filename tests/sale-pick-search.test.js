@@ -26,8 +26,8 @@ describe("منطقة اختيار الصنف في فاتورة البيع: بح�
     const block = html.slice(start, end);
     assert.ok(block.includes("sale.stock"), "البحث لازم يفلتر sale.stock (المخزن المتاح) بس");
   });
-  it("كل حرف في خانة الصنف بيعدّل قائمة البحث (oninput -> saleSearchRender)", () => {
-    assert.ok(/saleItemSearch[\s\S]{0,400}oninput[\s\S]{0,160}saleSearchRender/.test(html) || /saleSearchEl\.oninput[\s\S]{0,200}saleSearchRender/.test(html), "ربط oninput ناقص");
+  it("كل حرف في خانة الصنف بيعدّل قائمة البحث (oninput -> saleSearchQuery)", () => {
+    assert.ok(/saleSearchEl\.oninput[\s\S]{0,400}saleSearchQuery\(/.test(html), "ربط oninput ناقص");
   });
   it("الإضافة ممنوعة من غير اختيار صنف موجود بالمخزن (salePickedId + رسالة منع)", () => {
     assert.ok(html.includes("salePickedId"), "salePickedId مش مستخدم");
