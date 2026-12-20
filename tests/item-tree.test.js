@@ -29,6 +29,25 @@ describe("قاعدة المصنعية الثابتة: الأعمق أولًا ث
   it("الابن بالعيار الدقيق بيكسب", () => {
     assert.equal(GM.findMakingRuleCents(rules, ["g1", "p1", "c1"], "18"), 30000);
   });
+
+  describe("الحد الأدنى للمصنعية على عقدة الشجرة والعيار", () => {
+    const rules = [
+      { nodeId: "g1", karat: "", cents: 10000, minCents: 8000 },
+      { nodeId: "p1", karat: "21", cents: 20000, minCents: 15000 },
+      { nodeId: "c1", karat: "18", cents: 30000, minCents: 25000 }
+    ];
+    it("يطبق الحد الأدنى لنفس قاعدة العقدة والعمق الأعمق", () => {
+      assert.equal(GM.findMinMakingRuleCents(rules, ["g1", "p1", "c1"], "18"), 25000);
+      assert.equal(GM.findMinMakingRuleCents(rules, ["g1", "p1", "c1"], "21"), 15000);
+    });
+    it("أي عيار يرث الحد الأدنى من العقدة الأقرب", () => {
+      assert.equal(GM.findMinMakingRuleCents(rules, ["g1", "p1", "c1"], "22"), 8000);
+    });
+    it("القواعد القديمة من غير حد أدنى ترجع صفر أو null بدون مسار", () => {
+      assert.equal(GM.findMinMakingRuleCents([{ nodeId: "g1", karat: "", cents: 10000 }], ["g1"], "21"), 0);
+      assert.equal(GM.findMinMakingRuleCents(rules, [], "21"), null);
+    });
+  });
   it("لو الابن معندوش قاعدة للعيار، قاعدة الأب للعيار بتتاخد", () => {
     assert.equal(GM.findMakingRuleCents(rules, ["g1", "p1", "c1"], "21"), 20000);
   });
@@ -61,7 +80,7 @@ describe("شجرة الأصناف في الإعدادات: جد ← أب ← ا�
   it("قسم المصنعية الثابتة موجود (نوع + عيار + مبلغ) وبيحفظ بالقروش", () => {
     const m = settingsSeg();
     assert.ok(m.includes("مصنعية ثابتة"), "عنوان قسم المصنعية الثابتة ناقص");
-    for (const id of ["setRuleNode", "setRuleKarat", "setRuleAmount", "setRuleAdd", "ruleList"]) {
+    for (const id of ["setRuleNode", "setRuleKarat", "setRuleAmount", "setRuleMinAmount", "setRuleAdd", "ruleList"]) {
       assert.ok(m.includes('id="' + id + '"'), id + " ناقص في قسم المصنعية الثابتة");
     }
     assert.ok(m.includes("egpToCentsExact"), "مبلغ المصنعية لازم يتحول لقروش بالحساب الدقيق");

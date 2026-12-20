@@ -323,6 +323,26 @@
     }
     return null;
   }
+  /* الحد الأدنى للمصنعية لنفس عقدة الشجرة والعَيَار، بأولوية العمق نفسها. */
+  function findMinMakingRuleCents(rules, pathIds, karat) {
+    if (!Array.isArray(rules) || !Array.isArray(pathIds) || !pathIds.length) return null;
+    var k = String(karat == null ? '' : karat);
+    for (var d = pathIds.length - 1; d >= 0; d--) {
+      var nodeId = String(pathIds[d]);
+      var anyK = null;
+      for (var i = 0; i < rules.length; i++) {
+        var r = rules[i];
+        if (!r || String(r.nodeId) !== nodeId) continue;
+        var cents = r.minCents == null ? 0 : Math.round(Number(r.minCents));
+        if (!isFinite(cents) || cents < 0) continue;
+        var rk = String(r.karat == null ? '' : r.karat);
+        if (k !== '' && rk === k) return cents;
+        if (rk === '') anyK = cents;
+      }
+      if (anyK !== null) return anyK;
+    }
+    return null;
+  }
   return {
     localToday: localToday,
     roundHalfUpDiv: roundHalfUpDiv,
@@ -353,6 +373,7 @@
     minMakingCents: minMakingCents,
     isMakingBelowMinCents: isMakingBelowMinCents,
     lineTotalWithMakingCents: lineTotalWithMakingCents,
-    findMakingRuleCents: findMakingRuleCents
+    findMakingRuleCents: findMakingRuleCents,
+    findMinMakingRuleCents: findMinMakingRuleCents
   };
 });

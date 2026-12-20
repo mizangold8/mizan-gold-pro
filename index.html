@@ -3059,6 +3059,11 @@ var qrcode = function() {
         els.making.value = (cents / 100).toFixed(2);
         try { els.making.dispatchEvent(new Event('input', { bubbles: true })); } catch (e) {}
       }
+    var minCents = gm.findMinMakingRuleCents ? gm.findMinMakingRuleCents(rules, treePathIds(), karat()) : null;
+    if (minCents !== null && els.minMaking) {
+      els.minMaking.value = (minCents / 100).toFixed(2);
+      try { els.minMaking.dispatchEvent(new Event('input', { bubbles: true })); } catch (e) {}
+    }
   }
   function treeFillSelect(sel, nodes, placeholder) {
     if (!sel) return;
@@ -3995,7 +4000,7 @@ walk(n.children); }); })(node.children || []);
     <div id="lgErr" style="display:none;background:#fdecef;color:#c82346;border:1px solid #f5c2cd;border-radius:10px;padding:9px 11px;font-size:13px;margin-bottom:12px;line-height:1.5"></div>
     <button id="lgBtn" type="button" style="width:100%;padding:14px;border:1px solid #d4a63a;border-radius:11px;background:linear-gradient(#e0b64a,#b8860b);color:#12181c;font-size:17px;font-weight:900;cursor:pointer;box-shadow:0 3px 0 #7a5a08, inset 0 1px 0 rgba(255,255,255,.5);transition:transform .06s ease, box-shadow .06s ease">دخول</button>
     <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px">
-      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-20 12:48</span>
+      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-20 14:00</span>
       <button id="lgHardRefresh" type="button" style="border:1px solid #3a4a55;background:#22303a;color:#c9d3d8;border-radius:9px;padding:7px 10px;font-size:12px;font-weight:800;cursor:pointer">تحديث النسخة</button>
     </div>
   </div>
@@ -4528,7 +4533,7 @@ walk(n.children); }); })(node.children || []);
   });
 
   (function(){
-    var BUILD = '2026-12-20 12:48';
+    var BUILD = '2026-12-20 14:00';
     async function hardRefresh(){
       try { var rs = await navigator.serviceWorker.getRegistrations(); for (var i=0;i<rs.length;i++) await rs[i].unregister(); } catch(e){}
       try { var ks = await caches.keys(); for (var j=0;j<ks.length;j++) await caches.delete(ks[j]); } catch(e){}
@@ -8307,11 +8312,12 @@ walk(n.children); }); })(node.children || []);
           + '<select id="setRuleNode" style="flex:1 1 200px;padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:14px"><option value="">— اختار نوع (ابن/أب/جد=مجموعة) —</option></select>'
           + '<select id="setRuleKarat" style="padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:14px"><option value="">أي عيار</option><option value="21">عيار 21</option><option value="18">عيار 18</option><option value="22">عيار 22</option><option value="24">عيار 24</option><option value="999">فضة 999</option><option value="925">فضة 925</option><option value="900">فضة 900</option><option value="800">فضة 800</option><option value="600">فضة 600</option></select>'
           + '<input id="setRuleAmount" type="text" inputmode="decimal" dir="ltr" placeholder="المصنعية الثابتة ج.م/جرام" style="flex:1 1 150px;padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:14px" />'
+          + '<input id="setRuleMinAmount" type="text" inputmode="decimal" dir="ltr" placeholder="الحد الأدنى ج.م/جرام" style="flex:1 1 150px;padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:14px" />'
           + '<button id="setRuleAdd" type="button" style="border:0;border-radius:9px;background:#2c3f4e;color:#fff;font-weight:700;cursor:pointer;padding:10px 14px">إضافة</button>'
           + '</div>'
           + '<div id="setRuleMsg" style="display:none;border-radius:9px;padding:8px 10px;font-size:12.5px;margin-bottom:8px"></div>'
           + '<div id="ruleList" style="border:1px solid #e6e9ec;border-radius:10px;padding:8px;font-size:13px;color:#5a666d">جارٍ التحميل…</div>'
-          + '<div style="font-size:11.5px;color:#6b7780;margin-top:6px">المبلغ ده بيتعبى تلقائيًا في خانة المصنعية عند إضافة الصنف للفاترينة بالاختيار والعيار دول، والبائع يقدر يعدّله وقت الإضافة. قاعدة الابن بتكسب على الأب والجد، والعيار المحدد بيكسب «أي عيار».</div>'
+          + '<div style="font-size:11.5px;color:#6b7780;margin-top:6px">المصنعية والحد الأدنى بيتعبوا تلقائيًا عند اختيار الفرع والعيار؛ البائع يقدر يعدّل المصنعية فقط. قاعدة الابن بتكسب على الأب والجد، والعيار المحدد بيكسب «أي عيار».</div>'
           + '</div>'
         : '')
       + (setTreOwner
@@ -8722,7 +8728,7 @@ walk(n.children); }); })(node.children || []);
         var nm = document.createElement('b'); nm.textContent = pathById[String(r.nodeId)] || '(عقدة محذوفة)';
         right.appendChild(nm);
         var ds = document.createElement('span');
-        ds.textContent = ' — ' + (r.karat === '' || r.karat == null ? 'أي عيار' : 'عيار ' + r.karat) + ' — ' + money((Number(r.cents) || 0) / 100) + ' ج.م/جرام';
+        ds.textContent = ' — ' + (r.karat === '' || r.karat == null ? 'أي عيار' : 'عيار ' + r.karat) + ' — مصنعية ' + money((Number(r.cents) || 0) / 100) + ' ج.م/جرام — حد أدنى ' + money((Number(r.minCents) || 0) / 100) + ' ج.م/جرام';
         right.appendChild(ds);
         var acts = document.createElement('span');
         var db = document.createElement('button'); db.type = 'button'; db.textContent = 'حذف';
@@ -8751,16 +8757,21 @@ walk(n.children); }); })(node.children || []);
       var gm = window.GoldMath;
       var cents = (gm && gm.egpToCentsExact) ? gm.egpToCentsExact(Number(amtRaw) || 0) : Math.round((Number(amtRaw) || 0) * 100);
       if (!(cents >= 0)) { ruleSay('المصنعية متقدرش تكون بالسالب.', false); return; }
+      var minRaw = (typeof enDigits === 'function' ? enDigits(document.getElementById('setRuleMinAmount').value || '') : (document.getElementById('setRuleMinAmount').value || '')).replace(/,/g, '').trim();
+      if (minRaw !== '' && !isFinite(Number(minRaw))) { ruleSay('الحد الأدنى لازم يكون رقم صحيح.', false); document.getElementById('setRuleMinAmount').focus(); return; }
+      var minCents = minRaw === '' ? 0 : ((gm && gm.egpToCentsExact) ? gm.egpToCentsExact(Number(minRaw) || 0) : Math.round((Number(minRaw) || 0) * 100));
+      if (!(minCents >= 0)) { ruleSay('الحد الأدنى متقدرش يكون بالسالب.', false); return; }
       var list = rulesAll();
       var ex = null;
       list.forEach(function (r) { if (String(r.nodeId) === nodeId && String(r.karat || '') === karat) ex = r; });
-      if (ex) { ex.cents = cents; ruleSay('اتعدّلت المصنعية الثابتة لـ' + money(cents / 100) + ' ج.م/جرام.', true); }
+      if (ex) { ex.cents = cents; ex.minCents = minCents; ruleSay('اتعدّلت المصنعية والحد الأدنى للفرع.', true); }
       else {
-        list.push({ id: treeNewId(), nodeId: nodeId, karat: karat, cents: cents });
-        ruleSay('اتضافت المصنعية الثابتة: ' + money(cents / 100) + ' ج.م/جرام.', true);
+        list.push({ id: treeNewId(), nodeId: nodeId, karat: karat, cents: cents, minCents: minCents });
+        ruleSay('اتضافت المصنعية والحد الأدنى للفرع.', true);
       }
       rulesSaveAll(list); rulesRender();
       document.getElementById('setRuleAmount').value = '';
+      document.getElementById('setRuleMinAmount').value = '';
       try { window.dispatchEvent(new Event('itemTreeChanged')); } catch (e) {}
     };
     if (document.getElementById('treeList')) { treeRender(); rulesRender(); }
