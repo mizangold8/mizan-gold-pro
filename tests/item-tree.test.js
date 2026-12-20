@@ -1,0 +1,116 @@
+"use strict";
+const { describe, it } = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("fs");
+const path = require("path");
+
+const GM = require(path.join(__dirname, "..", "gold-math.js"));
+const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
+
+function seg(from, to) {
+  const a = html.indexOf(from);
+  assert.ok(a > -1, "لازم نلاقي بداية المقطع: " + from);
+  const b = to ? html.indexOf(to, a + from.length) : -1;
+  assert.ok(!to || b > a, "لازم نلاقي نهاية المقطع: " + to);
+  return html.slice(a, to ? b : undefined);
+}
+
+function settingsSeg() {
+  return seg("function settingsModal()", "async function loadAccts");
+}
+
+describe("قاعدة المصنعية الثابتة: الأعمق أولًا ثم العيار الدقيق (بالقروش)", () => {
+  const rules = [
+    { nodeId: "g1", karat: "", cents: 10000 },      // الجد: أي عيار 100 ج.م
+    { nodeId: "p1", karat: "21", cents: 20000 },    // الأب عيار 21: 200 ج.م
+    { nodeId: "c1", karat: "18", cents: 30000 },    // الابن عيار 18: 300 ج.م
+    { nodeId: "c2", karat: "", cents: 5000 }        // ابن تاني: أي عيار 50 ج.م
+  ];
+  it("الابن بالعيار الدقيق بيكسب", () => {
+    assert.equal(GM.findMakingRuleCents(rules, ["g1", "p1", "c1"], "18"), 30000);
+  });
+  it("لو الابن معندوش قاعدة للعيار، قاعدة الأب للعيار بتتاخد", () => {
+    assert.equal(GM.findMakingRuleCents(rules, ["g1", "p1", "c1"], "21"), 20000);
+  });
+  it("قاعدة أي عيار عند الابن بتكسب قاعدة الأب الدقيقة (العمق أولًا)", () => {
+    assert.equal(GM.findMakingRuleCents(rules, ["g1", "p1", "c2"], "21"), 5000);
+  });
+  it("لو مفيش أي قاعدة في المسار بيرجع null", () => {
+    assert.equal(GM.findMakingRuleCents(rules, ["gx", "px"], "21"), null);
+    assert.equal(GM.findMakingRuleCents([], ["g1"], "21"), null);
+    assert.equal(GM.findMakingRuleCents(rules, [], "21"), null);
+  });
+  it("مصنعية صفر قاعدة صالحة وبترجع 0 مش null", () => {
+    assert.equal(GM.findMakingRuleCents([{ nodeId: "g1", karat: "21", cents: 0 }], ["g1"], "21"), 0);
+  });
+  it("عيارات الفضة النصية بتطابق زيها", () => {
+    assert.equal(GM.findMakingRuleCents([{ nodeId: "g1", karat: "925", cents: 7500 }], ["g1"], "925"), 7500);
+    assert.equal(GM.findMakingRuleCents([{ nodeId: "g1", karat: "925", cents: 7500 }], ["g1"], "999"), null);
+  });
+});
+
+describe("شجرة الأصناف في الإعدادات: جد ← أب ← ابن لكل محل", () => {
+  it("قسم الشجرة موجود في الإعدادات (إضافة تحت أب/جد + قائمة)", () => {
+    const m = settingsSeg();
+    assert.ok(m.includes("شجرة الأصناف"), "عنوان قسم الشجرة ناقص");
+    for (const id of ["setTreeParent", "setTreeName", "setTreeAdd", "treeList", "setTreeMsg"]) {
+      assert.ok(m.includes('id="' + id + '"'), id + " ناقص في قسم الشجرة");
+    }
+    assert.ok(html.includes("s.itemTree"), "الشجرة لازم تتحفظ في إعدادات المحل (itemTree)");
+  });
+  it("قسم المصنعية الثابتة موجود (نوع + عيار + مبلغ) وبيحفظ بالقروش", () => {
+    const m = settingsSeg();
+    assert.ok(m.includes("مصنعية ثابتة"), "عنوان قسم المصنعية الثابتة ناقص");
+    for (const id of ["setRuleNode", "setRuleKarat", "setRuleAmount", "setRuleAdd", "ruleList"]) {
+      assert.ok(m.includes('id="' + id + '"'), id + " ناقص في قسم المصنعية الثابتة");
+    }
+    assert.ok(m.includes("egpToCentsExact"), "مبلغ المصنعية لازم يتحول لقروش بالحساب الدقيق");
+    assert.ok(html.includes("s.makingRules"), "القواعد لازم تتحفظ في إعدادات المحل (makingRules)");
+  });
+  it("حفظ الشجرة/القواعد بيحدّث شاشة إدخال الصنف فورًا (itemTreeChanged)", () => {
+    assert.ok(html.includes("itemTreeChanged"), "لازم حدث itemTreeChanged يربط الإعدادات بنموذج الصنف");
+    assert.ok(html.includes("refreshItemTreeOptions"), "لازم دالة تحديث قوائم الشجرة في نموذج الصنف");
+  });
+});
+
+describe("نموذج إدخال الصنف: اختيار جد/أب/ابن ووصف اختياري في الآخر ومصنعية مستدعاة", () => {
+  it("فيه تلات قوائم شجرة (treeRoot/treeParent/treeChild) في بيانات الصنف", () => {
+    for (const id of ["treeRoot", "treeParent", "treeChild"]) {
+      assert.ok(html.includes('id="' + id + '"'), id + " ناقصة في نموذج الصنف");
+    }
+    assert.ok(html.includes("data-field=\"treeRoot\""), "خانة الجد لازم مربوطة بالتحقق");
+  });
+  it("الوصف اختياري: في وضع الشجرة الاسم بيتركب من المسار + الوصف لو اتكتب", () => {
+    assert.ok(html.includes("function composedItemName("), "لازم دالة تركيب اسم الصنف من مسار الشجرة");
+    assert.ok(html.includes("وصف الصنف (اختياري)"), "خانة الوصف لازم تكون اختيارية");
+    const v = seg("function validate() {", "function statusLabel(");
+    assert.ok(v.includes("composedItemName"), "التحقق لازم يستخدم الاسم المركب");
+  });
+  it("اختيار النوع/العيار بيستدعي المصنعية الثابتة جوه خانة المصنعية (وقابلة للتعديل)", () => {
+    assert.ok(html.includes("function applyTreeMakingRule("), "لازم دالة استدعاء المصنعية الثابتة");
+    const s = seg("function applyTreeMakingRule(", "function refreshItemTreeOptions(");
+    assert.ok(s.includes("findMakingRuleCents"), "الاستدعاء لازم يستخدم قاعدة العمق في GoldMath");
+    assert.ok(s.includes("els.making.value"), "المصنعية لازم تتعبى في خانة المصنعية نفسها (قابلة للتعديل بعدها)");
+  });
+  it("الحفظ بيحفظ الاسم المركب من الشجرة", () => {
+    const s = seg("var savedName = ", "var row = {");
+    assert.ok(s.includes("composedItemName"), "اسم الحفظ لازم ييجي من composedItemName");
+  });
+});
+
+describe("الشجرة كاملة في شاشات الفواتير (بيع وشراء)", () => {
+  it("فاتورة البيع: قوائم الشجرة التلاتة جوه كارت اختيار الصنف وبتفلتر النتائج بالتصنيف", () => {
+    for (const id of ["saleTreeRoot", "saleTreeParent", "saleTreeChild"]) {
+      assert.ok(html.includes('id="' + id + '"'), id + " ناقصة في كارت اختيار صنف البيع");
+    }
+    const s = seg("function saleSearchMatches(", "function saleSearchRender()");
+    assert.ok(s.includes("saleTreeCatOk"), "بحث البيع لازم يفلتر بمسار الشجرة المختار");
+    assert.ok(html.includes("جد — كل الأنواع") || html.includes("كل الشجرة"), "لازم خيار يلغي فلتر الشجرة ويرجع الكل");
+  });
+  it("فاتورة الشراء: قوائم الشجرة بتركّب اسم البند من المسار", () => {
+    for (const id of ["purchTreeRoot", "purchTreeParent", "purchTreeChild"]) {
+      assert.ok(html.includes('id="' + id + '"'), id + " ناقصة في فاتورة الشراء");
+    }
+    assert.ok(html.includes("function purchComposedName("), "لازم دالة تركيب اسم بند الشراء من الشجرة");
+  });
+});

@@ -302,6 +302,27 @@
   function lineTotalWithMakingCents(goldCents, makingCents, diamondsCents) {
     return Math.round(Number(goldCents || 0)) + Math.round(Number(makingCents || 0)) + Math.round(Number(diamondsCents || 0));
   }
+  /* مصنعية ثابتة حسب عقدة الشجرة والعيار (من إعدادات المحل): القاعدة الأعمق في المسار بتكسب الأول،
+     وعند نفس العمق العيار الدقيق بيكسب «أي عيار» (karat ''). بترجع القروش أو null لو مفيش قاعدة. */
+  function findMakingRuleCents(rules, pathIds, karat) {
+    if (!Array.isArray(rules) || !Array.isArray(pathIds) || !pathIds.length) return null;
+    var k = String(karat == null ? '' : karat);
+    for (var d = pathIds.length - 1; d >= 0; d--) {
+      var nodeId = String(pathIds[d]);
+      var anyK = null;
+      for (var i = 0; i < rules.length; i++) {
+        var r = rules[i];
+        if (!r || String(r.nodeId) !== nodeId) continue;
+        var cents = Math.round(Number(r.cents));
+        if (!isFinite(cents) || cents < 0) continue;
+        var rk = String(r.karat == null ? '' : r.karat);
+        if (k !== '' && rk === k) return cents;
+        if (rk === '') anyK = cents;
+      }
+      if (anyK !== null) return anyK;
+    }
+    return null;
+  }
   return {
     localToday: localToday,
     roundHalfUpDiv: roundHalfUpDiv,
@@ -331,6 +352,7 @@
     perGramCentsFromTotal: perGramCentsFromTotal,
     minMakingCents: minMakingCents,
     isMakingBelowMinCents: isMakingBelowMinCents,
-    lineTotalWithMakingCents: lineTotalWithMakingCents
+    lineTotalWithMakingCents: lineTotalWithMakingCents,
+    findMakingRuleCents: findMakingRuleCents
   };
 });
