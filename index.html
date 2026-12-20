@@ -468,7 +468,7 @@
       <form id="itemForm" class="grid" novalidate autocomplete="off">
 
         <section class="card grp" id="sec-item" data-open="1">
-          <button type="button" class="grp-head" aria-expanded="true" data-grp-toggle><span class="dot"></span><span class="grp-t">بيانات الصنف</span><span class="grp-x">الاسم من الشجرة</span><span class="chev">▾</span></button>
+          <button type="button" class="grp-head" aria-expanded="true" data-grp-toggle><span class="dot"></span><span class="grp-t">بيانات الصنف</span><span class="grp-x">الاسم من التصنيفات</span><span class="chev">▾</span></button>
           <div class="grp-body">
           <div class="fields">
             <div id="treeEmptyNote" title="اسم الصنف بيتكوّن من الشجرة. افتح «الإعدادات ← شجرة الأصناف» وحدّد التصنيفات، وكل الأجهزة هتشوفها بعد كده." style="display:none;grid-column:1 / -1;align-items:center;gap:8px;border:1px solid #ecd6a8;background:#fffaf0;border-radius:9px;padding:6px 10px;font-size:12px;font-weight:800;color:#7a5a08">
@@ -494,8 +494,8 @@
             </div>
 
             <div class="field" data-field="treeNamePreview" id="treeNamePreviewField" style="display:none">
-              <label for="treeNamePreview">اسم الصنف الناتج من الشجرة</label>
-              <output id="treeNamePreview" class="item-name-preview" aria-live="polite">اختار النوع من الشجرة ليظهر الاسم</output>
+              <label for="treeNamePreview">اسم الصنف الناتج من التصنيفات</label>
+              <output id="treeNamePreview" class="item-name-preview" aria-live="polite">اختار النوع من التصنيفات ليظهر الاسم</output>
             </div>
 
             <div class="field wide" data-field="name">
@@ -595,7 +595,7 @@
         </section>
 
         <section class="card grp" id="sec-making" data-open="1">
-          <button type="button" class="grp-head" aria-expanded="true" data-grp-toggle><span class="dot"></span><span class="grp-t">الأجور والمصنعية</span><span class="grp-x">متعبّية من الشجرة وبتتعدل هنا</span><span class="chev">▾</span></button>
+          <button type="button" class="grp-head" aria-expanded="true" data-grp-toggle><span class="dot"></span><span class="grp-t">الأجور والمصنعية</span><span class="grp-x">متعبّية من التصنيفات وبتتعدل هنا</span><span class="chev">▾</span></button>
           <div class="grp-body">
           <div class="fields">
             <div class="field" data-field="wages">
@@ -3126,7 +3126,7 @@ var qrcode = function() {
   window.refreshWorkTypeOptions = refreshWorkTypeOptions;
   window.addEventListener('workTypesChanged', function () { refreshWorkTypeOptions(); });
 
-  /* ── شجرة الأصناف (جد ← أب ← ابن) من إعدادات المحل: الاختيار بيتركّب منه اسم الصنف،
+  /* ── التصنيفات (رئيسي ← فرعي ← أدق) من إعدادات المحل: الاختيار بيتركّب منه اسم الصنف،
      والوصف اختياري في الآخر. لو الشجرة فاضية بنرجع للنوع والاسم الحر زي زمان. ── */
   function itemTreeGet() {
     var s = {};
@@ -3174,7 +3174,7 @@ var qrcode = function() {
     if (!field || !preview) return;
     var treeOn = treeModeNow();
     field.style.display = treeOn ? '' : 'none';
-    if (treeOn) preview.textContent = composedItemName() || 'اختار النوع من الشجرة ليظهر الاسم';
+    if (treeOn) preview.textContent = composedItemName() || 'اختار النوع من التصنيفات ليظهر الاسم';
   }
   function applyTreeMakingRule() {
     if (!treeModeNow()) return;
@@ -3264,9 +3264,9 @@ walk(n.children); }); })(node.children || []);
     fields.forEach(function (f) { if (f) f.style.display = treeOn ? '' : 'none'; });
     var nameField = document.querySelector('[data-field="name"]');
     if (typeField) typeField.style.display = 'none';
-    if (nameField) nameField.style.display = 'none';
+    if (nameField) nameField.style.display = treeOn ? 'none' : '';
     var emptyNote = document.getElementById('treeEmptyNote');
-    if (emptyNote) emptyNote.style.display = treeOn ? 'none' : 'flex';
+    if (emptyNote) emptyNote.style.display = 'none';
     if (nameLbl) nameLbl.textContent = 'اسم الصنف';
     if (els.name) els.name.placeholder = 'مثال: خاتم ذهب عيار 21 بحجر عقيق';
     if (treeOn && els.name) els.name.value = '';
@@ -3289,10 +3289,10 @@ walk(n.children); }); })(node.children || []);
       var tv = treeCents / 100;
       var cur = input ? parseFloat(String(input.value).replace(/,/g, '')) : NaN;
       if (isFinite(cur) && Math.abs(cur - tv) > 0.004) {
-        el.textContent = 'قيمة الشجرة: ' + tv.toFixed(2) + ' — عدّلتها لـ ' + cur.toFixed(2);
+        el.textContent = 'قيمة التصنيف: ' + tv.toFixed(2) + ' — عدّلتها لـ ' + cur.toFixed(2);
         el.className = 'tree-ref changed';
       } else {
-        el.textContent = 'من الشجرة: ' + tv.toFixed(2);
+        el.textContent = 'من التصنيف: ' + tv.toFixed(2);
         el.className = 'tree-ref';
       }
     }
@@ -3528,10 +3528,10 @@ walk(n.children); }); })(node.children || []);
 
     var name = composedItemName();
     if (treeModeNow()) {
-      if (!treePathIds().length) fail("treeRoot", "اختار التصنيف من شجرة الأصناف.");
+      if (!treePathIds().length) fail("treeRoot", "اختار التصنيف.");
       else if (!treePathComplete()) {
         var __missLvl = treePathIds().length === 1 ? "treeParent" : "treeChild";
-        fail(__missLvl, "اختار التصنيف الفرعي من الشجرة.");
+        fail(__missLvl, "اختار التصنيف الفرعي.");
       }
     } else {
       if (!name) fail("name", "اكتب اسم أو وصف الصنف.");
@@ -4194,7 +4194,7 @@ walk(n.children); }); })(node.children || []);
     <button id="installBtn" type="button" onclick="if(window.gsInstall){window.gsInstall();}return false;"
       style="display:none;width:100%;margin-top:10px;padding:11px;border:1px solid #2a5a3c;border-radius:10px;background:#12301f;color:#bfe6cd;font-size:13.5px;font-weight:800;cursor:pointer">تثبيت البرنامج على الجهاز</button>
     <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px">
-      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-20 22:25</span>
+      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-20 22:35</span>
       <button id="lgHardRefresh" type="button" style="border:1px solid #3a4a55;background:#22303a;color:#c9d3d8;border-radius:9px;padding:7px 10px;font-size:12px;font-weight:800;cursor:pointer">تحديث النسخة</button>
     </div>
   </div>
@@ -4834,7 +4834,7 @@ walk(n.children); }); })(node.children || []);
   });
 
   (function(){
-    var BUILD = '2026-12-20 22:25';
+    var BUILD = '2026-12-20 22:35';
     async function hardRefresh(){
       try { var rs = await navigator.serviceWorker.getRegistrations(); for (var i=0;i<rs.length;i++) await rs[i].unregister(); } catch(e){}
       try { var ks = await caches.keys(); for (var j=0;j<ks.length;j++) await caches.delete(ks[j]); } catch(e){}
@@ -8759,7 +8759,7 @@ walk(n.children); }); })(node.children || []);
       + '<input id="setMinWage" type="number" step="0.01" min="0" dir="ltr" placeholder="أقل مصنعية/جرام" value="' + (st.minWage || '') + '" style="padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px;text-align:left" />'
       + '</div>'
       + (setTreOwner
-        ? '<div style="font-weight:800;color:#2c3f4e;margin-bottom:6px">شجرة الأصناف (جد ← أب ← ابن)</div>'
+        ? '<div style="font-weight:800;color:#2c3f4e;margin-bottom:6px">التصنيفات (رئيسي ← فرعي ← أدق)</div>'
           + '<div style="border:1px solid #e6e9ec;border-radius:10px;padding:8px;margin-bottom:14px">'
           + '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px">'
           + '<select id="setTreeParent" style="padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:14px"><option value="">— جد جديد (مستوى رئيسي) —</option></select>'
@@ -8768,7 +8768,7 @@ walk(n.children); }); })(node.children || []);
           + '</div>'
           + '<div id="setTreeMsg" style="display:none;border-radius:9px;padding:8px 10px;font-size:12.5px;margin-bottom:8px"></div>'
           + '<div id="treeList" style="border:1px solid #e6e9ec;border-radius:10px;padding:8px;font-size:13px;color:#5a666d">جارٍ التحميل…</div>'
-          + '<div style="font-size:11.5px;color:#6b7780;margin-top:6px">الشجرة دي هي اللي بتظهر في «إدخال صنف» وفي فواتير البيع والشراء: اختار التصنيف الأول ثم الفرعي ثم الأدق، ووصف الصنف اختياري في الآخر. الحذف بيمسح العقدة وكل اللي تحتها، والإيقاف بيخفيها من الاختيارات.</div>'
+          + '<div style="font-size:11.5px;color:#6b7780;margin-top:6px">التصنيفات دي هي اللي بتظهر في «إدخال صنف» وفي فواتير البيع والشراء: اختار التصنيف الأول ثم الفرعي ثم الأدق، ووصف الصنف اختياري في الآخر. الحذف بيمسح العقدة وكل اللي تحتها، والإيقاف بيخفيها من الاختيارات.</div>'
           + '</div>'
           + '<div style="font-weight:800;color:#2c3f4e;margin-bottom:6px">مصنعية ثابتة حسب النوع والعيار</div>'
           + '<div style="border:1px solid #e6e9ec;border-radius:10px;padding:8px;margin-bottom:14px">'
@@ -8911,7 +8911,7 @@ walk(n.children); }); })(node.children || []);
       mfrLoadList();
       if (window.loadMfrs) window.loadMfrs();
     };
-    /* ── شجرة الأصناف (جد ← أب ← ابن): كل محل يبني شجرته براحته في الإعدادات، والعمق الأقصى ٣ ── */
+    /* ── التصنيفات (رئيسي ← فرعي ← أدق): كل محل يبني شجرته براحته في الإعدادات، والعمق الأقصى ٣ ── */
     function treeAll() {
       var s = settingsGet();
       return Array.isArray(s.itemTree) ? s.itemTree : [];
@@ -8970,7 +8970,7 @@ walk(n.children); }); })(node.children || []);
       var box = document.getElementById('treeList'); if (!box) return;
       var flat = treeFlatten(treeAll());
       box.innerHTML = '';
-      if (!flat.length) { box.textContent = 'مفيش شجرة لسه — ضيف جد جديد فوق (مثال: مصوغات ذهبية).'; }
+      if (!flat.length) { box.textContent = 'مفيش تصنيفات لسه — ضيف تصنيف رئيسي فوق (مثال: مصوغات ذهبية).'; }
       flat.forEach(function (f) {
         var n = f.node;
         var row = document.createElement('div');
@@ -9053,7 +9053,7 @@ walk(n.children); }); })(node.children || []);
           }
         } catch (eQ) {}
         var msg2 = 'حذف «' + node.name + '» وكل اللي تحتها؟';
-        if (linked) msg2 += '\n\nمرتبط بالعقدة دي ' + linked + ' صنف في المخزن — الأصناف نفسها هتفضل زي ما هي، بس علاقتها بالشجرة هتتشال وهتخرج من الشجرة.';
+        if (linked) msg2 += '\n\nمرتبط بالعقدة دي ' + linked + ' صنف في المخزن — الأصناف نفسها هتفضل زي ما هي، بس علاقتها بالتصنيفات هتتشال وهتخرج من التصنيفات.';
         else if (linked === 0) msg2 += '\n\nمفيش أصناف مرتبطة بيها في المخزن.';
         if (!confirm(msg2)) return;
         var nm2 = node.name;
@@ -12751,7 +12751,7 @@ input[type=number]{-moz-appearance:textfield}
         var code = String(r.error.code || '');
         /* العمود لسه مش موجود في قاعدة البيانات: بنسكت ونكمل بالنسخة المحلية */
         if (code === '42703' || code === 'PGRST204' || msg.indexOf('does not exist') > -1 || msg.indexOf('schema cache') > -1) return;
-        if (window.toast) window.toast('الشجرة اتحفظت على الجهاز بس مش على المحل: ' + msg);
+        if (window.toast) window.toast('التصنيفات اتحفظت على الجهاز بس مش على المحل: ' + msg);
       }
     });
   };
