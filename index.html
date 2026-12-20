@@ -4209,7 +4209,7 @@ walk(n.children); }); })(node.children || []);
     <button id="installBtn" type="button" onclick="if(window.gsInstall){window.gsInstall();}return false;"
       style="display:none;width:100%;margin-top:10px;padding:11px;border:1px solid #2a5a3c;border-radius:10px;background:#12301f;color:#bfe6cd;font-size:13.5px;font-weight:800;cursor:pointer">تثبيت البرنامج على الجهاز</button>
     <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px">
-      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-21 01:16</span>
+      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-21 01:22</span>
       <button id="lgHardRefresh" type="button" style="border:1px solid #3a4a55;background:#22303a;color:#c9d3d8;border-radius:9px;padding:7px 10px;font-size:12px;font-weight:800;cursor:pointer">تحديث النسخة</button>
     </div>
   </div>
@@ -4863,7 +4863,7 @@ walk(n.children); }); })(node.children || []);
   });
 
   (function(){
-    var BUILD = '2026-12-21 01:16';
+    var BUILD = '2026-12-21 01:22';
     async function hardRefresh(){
       try { var rs = await navigator.serviceWorker.getRegistrations(); for (var i=0;i<rs.length;i++) await rs[i].unregister(); } catch(e){}
       try { var ks = await caches.keys(); for (var j=0;j<ks.length;j++) await caches.delete(ks[j]); } catch(e){}
@@ -11691,8 +11691,15 @@ walk(n.children); }); })(node.children || []);
       }
       var ce = await SB.rpc('cancel_entry', { p_entry: entryId, p_password: pass });
       if (ce.error) { say('القيد العكسي فشل: ' + ce.error.message, false); go.disabled = false; return; }
+      var removed = 0, flagged = 0;
       if (items.length) {
-        await SB.from('inventory_items').delete().in('id', items.map(function (x) { return x.id; }));
+        /* الحذف مش مسموح بيه لسياسة RLS على المخزن — لو رجع صفر بنعلّم القطعة «ملغاة» بدل ما نسيبهاش متاحة */
+        var delR = await SB.from('inventory_items').delete().in('id', items.map(function (x) { return x.id; })).select('id');
+        removed = (delR.data || []).length;
+        if (!removed) {
+          var upR = await SB.from('inventory_items').update({ status: 'canceled' }).in('id', items.map(function (x) { return x.id; })).select('id');
+          flagged = (upR.data || []).length;
+        }
       }
       var movErr = null;
       for (var i = 0; i < movs.length; i++) {
@@ -11710,7 +11717,7 @@ walk(n.children); }); })(node.children || []);
           await SB.from('traders').update({ cash: newCash }).eq('id', mv.trader_id).eq('shop_id', APP.shopId);
         }
       }
-      say('اتلغى الشراء — قيد عكسي' + (items.length ? '، و' + items.length + ' قطعة اتشالت من المخزن' : '') + (movs.length ? '، وحركة التاجر اتعكست' : '') + '.' + (movErr ? ' تنبيه: حركة التاجر فشلت: ' + movErr : ''), !movErr);
+      say('اتلغى الشراء — قيد عكسي' + (removed ? '، و' + removed + ' قطعة اتشالت من المخزن' : (flagged ? '، و' + flagged + ' قطعة اتعلّمت «ملغاة» (المحل مش مسموح له بالحذف)' : '')) + (movs.length ? '، وحركة التاجر اتعكست' : '') + '.' + (movErr ? ' تنبيه: حركة التاجر فشلت: ' + movErr : ''), !movErr);
       setTimeout(function () { m.style.display = 'none'; try { jvLoad(); } catch (e1) {} }, 1500);
     } catch (e) {
       say('خطأ غير متوقع: ' + String(e && e.message ? e.message : e), false);
