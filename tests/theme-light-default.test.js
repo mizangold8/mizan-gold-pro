@@ -76,6 +76,40 @@ describe("الوضع الفاتح هو الأساسي والغامق احترا�
   });
 });
 
+describe("وضوح الكتابة والخط وتوسيط الأرقام", () => {
+  it("خط عربي واضح (Cairo) محمّل ومطبق على الخانات كلها", () => {
+    assert.ok(html.includes("family=Cairo"), "خط Cairo لازم يتحمّل من Google Fonts");
+    assert.ok(/input,select,textarea,button\{font-family:inherit\}/.test(html), "الخانات لازم ترث خط البرنامج");
+  });
+  it("في الفاتح الكتابة سودا قوية والخانات بخط تقيل واضح", () => {
+    assert.ok(html.includes("body.mz-light input,body.mz-light select,body.mz-light textarea{color:#000000"), "خانات الفاتح لازم سودا صريحة");
+  });
+  it("الأرقام في منتصف خاناتها (خلايا ومدخلات رقمية)", () => {
+    assert.ok(html.includes('td[dir="ltr"]'), "خلايا الأرقام لازم تتوسط");
+    assert.ok(html.includes('input[type="number"]'), "المدخلات الرقمية لازم تتوسط");
+  });
+  it("في الغامق والملكي الكتابة العامة أبيض ناصع مش ذهبي (الذهبي للعناوين والأزرار بس)", () => {
+    assert.ok(html.includes("body.mz-royal input,body.mz-royal select,body.mz-royal textarea{background:#0f2c47!important;color:#ffffff"), "خانات الملكي لازم كتابتها بيضا ناصعة");
+    assert.ok(!html.includes("color:#f2cf72!important"), "النصوص الذهبية العامة في الغامق لازم تتشال من الخريطة العامة");
+  });
+  it("لوجو الملكي ميزان ذهبي وعناوين صفحاته ذهبية", () => {
+    assert.ok(html.includes('<span class="sb-logo">⚖</span>'), "لوجو البرنامج لازم ميزان");
+    assert.ok(html.includes("body.mz-royal .page-head h1"), "عناوين صفحات الملكي لازم ذهبية");
+  });
+});
+
+describe("تخطيط شاشة إدخال الصنف بلا خلايا فارغة وبلا وميض عند الدخول", () => {
+  it("لو كارت الحساب مطفي الشاشة بتاخد العرض كله — مفيش عمود فاضي على الشمال", () => {
+    assert.ok(html.includes("#itemForm.no-calc #sec-item"), "أقسام النموذج لازم تتمدد بعرض الصف عند إخفاء الكارت");
+    assert.ok(html.includes("grid-column:1/-1"), "التمدد لازم يغطي العمودين");
+  });
+  it("كارت حساب البيع مخفي افتراضيًا وبيظهر فقط لما المحل يفعّله (مفيش شاشة تومض بعد الدخول)", () => {
+    assert.ok(html.includes("#calcCard{display:none}"), "كارت الحساب لازم يبدأ مخفي");
+    assert.ok(html.includes("cc.style.display = on ? 'block' : 'none'"), "إظهار الكارت لازم صريح block");
+    assert.ok(html.includes("classList.toggle('no-calc', !on)"), "الشبكة لازم تتظبط عند اختفاء الكارت");
+  });
+});
+
 describe("رقم الفاتورة في تبويب «الفواتير» بيفتح الفاتورة كاملة زي «المباع»", () => {
   it("رقم الفاتورة زرار قابل للضغط (data-invbtn) بيفتح مودال الفاتورة الكاملة", () => {
     assert.ok(html.includes("data-invbtn"), "زرار رقم الفاتورة ناقص");

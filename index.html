@@ -11,6 +11,8 @@
 <meta name="apple-mobile-web-app-title" content="ميزان جولد">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <title>ميزان جولد — إدارة محلات الذهب</title>
 <style>
   :root{
@@ -30,10 +32,11 @@
   *{box-sizing:border-box}
   html,body{margin:0;padding:0}
   body{
-    font-family:"Segoe UI","Noto Kufi Arabic",Tahoma,Arial,sans-serif;
+    font-family:"Cairo","Segoe UI","Noto Kufi Arabic","Tajawal",Tahoma,Arial,sans-serif;
     background:var(--bg);color:var(--ink);font-size:15px;line-height:1.6;
     -webkit-text-size-adjust:100%;
   }
+  input,select,textarea,button{font-family:inherit}
   .num,input[type=number],input[type=date]{font-variant-numeric:tabular-nums}
   input[type=number]::-webkit-outer-spin-button,
   input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
@@ -308,7 +311,7 @@
 
   <aside class="sidebar">
     <div class="sb-brand">
-      <span class="sb-logo">◆</span>
+      <span class="sb-logo">⚖</span>
       <div><b>ميزان جولد</b><small>إدارة محلات الذهب</small></div>
     </div>
     <nav>
@@ -3808,7 +3811,7 @@ var qrcode = function() {
     <div id="lgErr" style="display:none;background:#fdecef;color:#c82346;border:1px solid #f5c2cd;border-radius:10px;padding:9px 11px;font-size:13px;margin-bottom:12px;line-height:1.5"></div>
     <button id="lgBtn" type="button" style="width:100%;padding:14px;border:1px solid #d4a63a;border-radius:11px;background:linear-gradient(#e0b64a,#b8860b);color:#12181c;font-size:17px;font-weight:900;cursor:pointer;box-shadow:0 3px 0 #7a5a08, inset 0 1px 0 rgba(255,255,255,.5);transition:transform .06s ease, box-shadow .06s ease">دخول</button>
     <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px">
-      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-20 10:29</span>
+      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-20 11:35</span>
       <button id="lgHardRefresh" type="button" style="border:1px solid #3a4a55;background:#22303a;color:#c9d3d8;border-radius:9px;padding:7px 10px;font-size:12px;font-weight:800;cursor:pointer">تحديث النسخة</button>
     </div>
   </div>
@@ -3926,9 +3929,9 @@ var qrcode = function() {
   body.mz-dark #pageHost th,body.mz-dark #pageHost label,body.mz-dark #pageHost p,body.mz-dark #pageHost b,
   body.mz-dark #pageHost strong,body.mz-dark #pageHost h1,body.mz-dark #pageHost h2,body.mz-dark #pageHost h3{color:var(--mz-text)}
   body.mz-dark #pageHost .mzBig{color:#f7d774}
-  body.mz-dark #pageHost .mzBig small{color:#c9b783}
+  body.mz-dark #pageHost .mzBig small{color:#b9d6e8}
   body.mz-dark #pageHost .mzCardT,body.mz-dark #pageHost .mzTblT{color:#cfe6f5}
-  body.mz-dark #pageHost .mzName{color:#f7efd6}
+  body.mz-dark #pageHost .mzName{color:#ffffff}
   body.mz-dark #pageHost .mzName small{color:#c9b783}
   body.mz-dark #pageHost .mzSub b,body.mz-dark #pageHost .mzK b{color:#ffffff}
   body.mz-dark #pageHost .mzSub span,body.mz-dark #pageHost .mzK span{color:#b9d6e8}
@@ -3964,7 +3967,7 @@ var qrcode = function() {
   body.mz-dark [style*="color:#1b262c"],body.mz-dark [style*="color:#2c3f4e"],body.mz-dark [style*="color:#16202a"],
   body.mz-dark [style*="color:#243039"],body.mz-dark [style*="color:#0f172a"]{color:#eef4f9!important}
   body.mz-dark [style*="color:#8a6408"],body.mz-dark [style*="color:#7a6531"],body.mz-dark [style*="color:#5a4a1c"],
-  body.mz-dark [style*="color:#3a2f10"],body.mz-dark [style*="color:#a67c00"]{color:#f2cf72!important}
+  body.mz-dark [style*="color:#3a2f10"],body.mz-dark [style*="color:#a67c00"]{color:#f2f8fc!important}
   body.mz-light [style*="color:#5a666d"],body.mz-light [style*="color:#44515a"],body.mz-light [style*="color:#3b474e"],
   body.mz-light [style*="color:#6b7780"],body.mz-light [style*="color:#8b96a0"],body.mz-light [style*="color:#9fb0ba"]{color:#4a5763!important}
   body.mz-light [style*="color:#1b262c"],body.mz-light [style*="color:#2c3f4e"],body.mz-light [style*="color:#16202a"]{color:#111a24!important}
@@ -4242,13 +4245,27 @@ var qrcode = function() {
   body.mz-royal .topbar{background:linear-gradient(180deg,#16324f,#0e2438)!important;border-bottom:2px solid rgba(212,175,55,.55)!important}
   body.mz-royal .card,body.mz-royal .pricebar,body.mz-royal .bc-row{background:#16324f!important;border-color:rgba(212,175,55,.40)!important}
   body.mz-royal [style*="background:#fff"]{background:linear-gradient(180deg,#1d4568,#16324f)!important}
-  body.mz-royal input,body.mz-royal select,body.mz-royal textarea{background:#0f2c47!important;color:#f6e3a1!important;border-color:rgba(212,175,55,.40)!important;caret-color:#f6e3a1!important}
-  body.mz-royal select option{background:#10263f!important;color:#f2f8fc!important}
-  body.mz-royal input::placeholder,body.mz-royal textarea::placeholder{color:#c9b783!important}
-  body.mz-royal input:focus,body.mz-royal select:focus,body.mz-royal textarea:focus{border-color:#d4af37!important;box-shadow:0 0 0 3px rgba(212,175,55,.35)!important;background:#14324f!important;color:#fff3cf!important}
+  body.mz-royal input,body.mz-royal select,body.mz-royal textarea{background:#0f2c47!important;color:#ffffff!important;border-color:rgba(212,175,55,.40)!important;caret-color:#ffffff!important}
+  body.mz-royal select option{background:#10263f!important;color:#ffffff!important}
+  body.mz-royal input::placeholder,body.mz-royal textarea::placeholder{color:#b9d6e8!important}
+  body.mz-royal input:focus,body.mz-royal select:focus,body.mz-royal textarea:focus{border-color:#d4af37!important;box-shadow:0 0 0 3px rgba(212,175,55,.35)!important;background:#14324f!important;color:#ffffff!important}
   body.mz-royal #pageHost thead th,body.mz-royal table:not(.sale-inv-table) th{background:linear-gradient(180deg,#f3d97a,#d4af37)!important;color:#20180a!important;border-bottom:1px solid rgba(32,24,10,.35)!important}
   body.mz-royal #pageHost button{background:linear-gradient(180deg,#f3d97a,#d4af37)!important;color:#20180a!important;border-color:rgba(32,24,10,.25)!important;box-shadow:0 2px 8px rgba(166,124,0,.35)!important}
   body.mz-royal #salePickCard{background:linear-gradient(135deg,#1d4568,#122c46)!important;border:1px solid rgba(212,175,55,.55)!important}
+  /* ===== لوجو وعناوين الملكي الذهبية (الذهب للهوية والعناوين — مش للكتابة العامة) ===== */
+  body.mz-royal .sb-logo{background:radial-gradient(circle at 35% 30%,#f7e08b,#d4af37 55%,#a97c14)!important;box-shadow:0 0 0 2px rgba(246,227,161,.55),0 4px 14px rgba(166,124,0,.45)!important;color:#20180a!important;font-size:19px!important}
+  body.mz-royal .page-head h1,body.mz-royal #pageHost h1{color:#f7d774!important}
+  body.mz-royal #pageHost h2,body.mz-royal .card h2{color:#f6e3a1!important}
+  /* ===== وضوح الكتابة: أسود قوي في الفاتح، وأرقام دايمًا في منتصف خاناتها ===== */
+  body.mz-light{color:#0a1526}
+  body.mz-light #pageHost,body.mz-light .content,body.mz-light .card,body.mz-light td,body.mz-light th,body.mz-light label,body.mz-light p,body.mz-light h1,body.mz-light h2,body.mz-light h3{color:#0a1526}
+  body.mz-light input,body.mz-light select,body.mz-light textarea{color:#000000!important;font-weight:700!important}
+  body.mz-light label,body.mz-light .field>label{color:#0a1526!important;font-weight:800!important}
+  #pageHost td[dir="ltr"],#pageHost td.num,#pageHost th[dir="ltr"],.content td[dir="ltr"],.content td.num,input[type="number"],input[dir="ltr"]{text-align:center!important}
+  /* ===== شبكة إدخال الصنف: كارت الحساب يبدأ مخفيًا (فلا يومض بعد الدخول)، ولو مخفيًّا تاخد الشاشة العرض كله بلا عمود فاضي ===== */
+  #calcCard{display:none}
+  #priceBar{display:none}
+  #itemForm.no-calc #sec-item,#itemForm.no-calc #sec-making,#itemForm.no-calc #sec-source,#itemForm.no-calc .actions{grid-column:1/-1}
 </style>
 
 <script src="gold-math.js"></script>
@@ -4277,7 +4294,7 @@ var qrcode = function() {
   });
 
   (function(){
-    var BUILD = '2026-12-20 10:29';
+    var BUILD = '2026-12-20 11:35';
     async function hardRefresh(){
       try { var rs = await navigator.serviceWorker.getRegistrations(); for (var i=0;i<rs.length;i++) await rs[i].unregister(); } catch(e){}
       try { var ks = await caches.keys(); for (var j=0;j<ks.length;j++) await caches.delete(ks[j]); } catch(e){}
@@ -7127,9 +7144,10 @@ var qrcode = function() {
 
   function applyGoldGainUI() {
     var on = !!window.GOLD_GAIN;
-    var pb = document.getElementById('priceBar'); if (pb) pb.style.display = on ? '' : 'none';
+    var pb = document.getElementById('priceBar'); if (pb) pb.style.display = on ? 'flex' : 'none';
     var tb = document.querySelector('.tb-price'); if (tb) tb.style.display = on ? '' : 'none';
-    var cc = document.getElementById('calcCard'); if (cc) cc.style.display = on ? '' : 'none';
+    var cc = document.getElementById('calcCard'); if (cc) cc.style.display = on ? 'block' : 'none';
+    var __if = document.getElementById('itemForm'); if (__if) __if.classList.toggle('no-calc', !on);
   }
 
   function applyLook() {
