@@ -137,6 +137,28 @@ describe("فاتورة البيع في الغامق: الإجمالي والكا
   });
 });
 
+describe("تخطيط فاتورة البيع والشراء: الجدول والإدخال يمينًا، والطرف والإجمالي والسداد يسارًا", () => {
+  it("شاشة البيع عمودان: الأيمن واسع للاختيار والجدول، والأيسر على قد البيانات", () => {
+    assert.ok(html.includes("#saleModal>div,#purchModal>div{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,340px)"), "شبكة الفاتورة لازم عمود واسع + عمود ضيق");
+    assert.ok(html.includes("#saleModal #salePickCard{grid-column:1;grid-row:3}"), "لوحة اختيار الصنف لازم يمين فوق");
+    assert.ok(html.includes("#saleModal>div>.tbl-scroll{grid-column:1;grid-row:4}"), "جدول الفاتورة لازم يمين تحت الاختيار");
+  });
+  it("العميل فوق الإجمالي البمبي على الشمال، وطرق السداد تحته", () => {
+    assert.ok(html.includes("#saleModal #saleCustGrid{grid-column:2;grid-row:3"), "العميل لازم أعلى الجزء الأيسر");
+    assert.ok(html.includes("#saleModal #saleTotals{grid-column:2;grid-row:4"), "الإجمالي البمبي لازم تحت العميل على الشمال");
+    assert.ok(html.includes("#saleModal #salePayGrid{grid-column:2;grid-row:5"), "الكاش والخزنة لازم تحت الإجمالي على الشمال");
+    assert.ok(html.includes("#saleModal #saleExtraPays{grid-column:2;grid-row:7"), "الدفعات الإضافية لازم على الشمال تحت الكاش");
+  });
+  it("فاتورة الشراء بنفس التخطيط وإجماليها في صندوق بمبي", () => {
+    assert.ok(html.includes("#purchModal #purchLine{grid-column:1;grid-row:3}"), "إدخال بنود الشراء لازم يمين");
+    assert.ok(html.includes("#purchModal #purchTotals{grid-column:2;grid-row:5"), "إجمالي الشراء لازم على الشمال");
+    assert.ok(/purchTotals'\)\.innerHTML = '<span class="inv-grand">/.test(html), "إجمالي الشراء لازم يتعرض في صندوق بمبي");
+  });
+  it("على الشاشات الضيقة التخطيط بيتكدس عمود واحد", () => {
+    assert.ok(html.includes("@media(max-width:900px){") && html.includes("#saleModal #salePickCard,#saleModal #saleCustGrid"), "لازم قاعدة موبايل تكدّس العمودين");
+  });
+});
+
 describe("رقم الفاتورة في تبويب «الفواتير» بيفتح الفاتورة كاملة زي «المباع»", () => {
   it("رقم الفاتورة زرار قابل للضغط (data-invbtn) بيفتح مودال الفاتورة الكاملة", () => {
     assert.ok(html.includes("data-invbtn"), "زرار رقم الفاتورة ناقص");

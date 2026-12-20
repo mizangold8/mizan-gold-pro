@@ -3811,7 +3811,7 @@ var qrcode = function() {
     <div id="lgErr" style="display:none;background:#fdecef;color:#c82346;border:1px solid #f5c2cd;border-radius:10px;padding:9px 11px;font-size:13px;margin-bottom:12px;line-height:1.5"></div>
     <button id="lgBtn" type="button" style="width:100%;padding:14px;border:1px solid #d4a63a;border-radius:11px;background:linear-gradient(#e0b64a,#b8860b);color:#12181c;font-size:17px;font-weight:900;cursor:pointer;box-shadow:0 3px 0 #7a5a08, inset 0 1px 0 rgba(255,255,255,.5);transition:transform .06s ease, box-shadow .06s ease">دخول</button>
     <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px">
-      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-20 11:47</span>
+      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-20 11:54</span>
       <button id="lgHardRefresh" type="button" style="border:1px solid #3a4a55;background:#22303a;color:#c9d3d8;border-radius:9px;padding:7px 10px;font-size:12px;font-weight:800;cursor:pointer">تحديث النسخة</button>
     </div>
   </div>
@@ -4273,6 +4273,33 @@ var qrcode = function() {
   body.mz-dark #saleModal input::placeholder,body.mz-royal #saleModal input::placeholder{color:#6b5a2a!important}
   /* ===== رؤوس جداول البرنامج كلها في المنتصف زي الأرقام ===== */
   table th{text-align:center!important;vertical-align:middle}
+  /* ===== تخطيط فاتورة البيع والشراء: الجدول والإدخال يمينًا (الأغلبية)، والطرف والإجمالي البمبي والسداد يسارًا على قد البيانات ===== */
+  #saleModal>div,#purchModal>div{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,340px);gap:12px;align-items:start}
+  #saleModal>div>div:first-child,#saleMsg,#saleSave{grid-column:1/-1}
+  #saleModal #salePickCard{grid-column:1;grid-row:3}
+  #saleModal #saleCustGrid{grid-column:2;grid-row:3;grid-template-columns:minmax(0,1fr)!important}
+  #saleModal>div>.tbl-scroll{grid-column:1;grid-row:4}
+  #saleModal #saleTotals{grid-column:2;grid-row:4;margin-top:0!important}
+  #saleModal #saleTotals .inv-grand{width:100%;box-sizing:border-box;justify-content:center;flex-wrap:wrap}
+  #saleModal #salePayGrid{grid-column:2;grid-row:5;grid-template-columns:minmax(0,1fr)!important;margin-top:0!important}
+  #saleModal #saleDueLine{grid-column:2;grid-row:6}
+  #saleModal #saleExtraPays{grid-column:2;grid-row:7}
+  #saleModal #saleAddPay{grid-column:2;grid-row:8}
+  #saleModal #saleSave{grid-row:9}
+  #purchModal>div>div:first-child,#purchMsg,#purchSave{grid-column:1/-1}
+  #purchModal #purchLine{grid-column:1;grid-row:3}
+  #purchModal #purchHead{grid-column:2;grid-row:3;grid-template-columns:minmax(0,1fr)!important}
+  #purchModal #plAdd{grid-column:1;grid-row:4}
+  #purchModal #purchPartyWrap{grid-column:2;grid-row:4}
+  #purchModal>div>.tbl-scroll{grid-column:1;grid-row:5;margin-top:0!important}
+  #purchModal #purchTotals{grid-column:2;grid-row:5;margin-top:0!important}
+  #purchModal #purchTotals .inv-grand{width:100%;box-sizing:border-box;justify-content:center;font-size:15px;padding:10px 14px;flex-wrap:wrap}
+  #purchModal #purchDocBox{grid-column:2;grid-row:6}
+  #purchModal #purchSave{grid-row:7}
+  @media(max-width:900px){
+    #saleModal>div,#purchModal>div{grid-template-columns:minmax(0,1fr)}
+    #saleModal #salePickCard,#saleModal #saleCustGrid,#saleModal #saleTotals,#saleModal #salePayGrid,#saleModal #saleDueLine,#saleModal #saleExtraPays,#saleModal #saleAddPay,#saleModal>div>.tbl-scroll,#purchModal #purchLine,#purchModal #purchHead,#purchModal #plAdd,#purchModal #purchPartyWrap,#purchModal #purchTotals,#purchModal #purchDocBox,#purchModal>div>.tbl-scroll{grid-column:1/-1;grid-row:auto}
+  }
 </style>
 
 <script src="gold-math.js"></script>
@@ -4301,7 +4328,7 @@ var qrcode = function() {
   });
 
   (function(){
-    var BUILD = '2026-12-20 11:47';
+    var BUILD = '2026-12-20 11:54';
     async function hardRefresh(){
       try { var rs = await navigator.serviceWorker.getRegistrations(); for (var i=0;i<rs.length;i++) await rs[i].unregister(); } catch(e){}
       try { var ks = await caches.keys(); for (var j=0;j<ks.length;j++) await caches.delete(ks[j]); } catch(e){}
@@ -7485,7 +7512,7 @@ var qrcode = function() {
       + '<thead><tr style="background:#fafafb;color:#5a666d"><th style="padding:8px;text-align:right">الصنف</th><th>العيار</th><th>الوزن</th><th>العدد</th><th>مصنعية/جم</th><th>أجرة/جم</th><th></th></tr></thead>'
       + '<tbody id="purchBody"></tbody></table></div>'
       + '<div id="purchTotals" style="margin-top:10px;font-size:14px;font-weight:800;color:#1b262c"></div>'
-      + '<div style="margin-top:12px;border:1px dashed #c9d2da;border-radius:10px;padding:10px;background:#fafbfc">'
+      + '<div id="purchDocBox" style="margin-top:12px;border:1px dashed #c9d2da;border-radius:10px;padding:10px;background:#fafbfc">'
       + '<div style="font-size:12.5px;font-weight:800;color:#2c3f4e;margin-bottom:6px">مستند الحركة (صورة/PDF) — حسب سياسة المستندات</div>'
       + '<input id="purchFile" type="file" accept="image/*,application/pdf" style="font-size:12.5px;width:100%" />'
       + '</div>'
@@ -7622,7 +7649,7 @@ var qrcode = function() {
     }).join('') || '<tr><td colspan="7" style="padding:14px;text-align:center;color:#6b7780">مفيش أصناف مضافة</td></tr>';
     var w = purch.lines.reduce(function (a, x) { return a + x.weight; }, 0);
     var pc = purch.lines.reduce(function (a, x) { return a + x.pieces; }, 0);
-    document.getElementById('purchTotals').innerHTML = 'القطع: ' + pc + ' — الوزن: <span dir="ltr" style="color:#1b262c">' + money(w) + '</span> جم';
+    document.getElementById('purchTotals').innerHTML = '<span class="inv-grand">القطع: ' + pc + ' — الوزن: <span dir="ltr">' + money(w) + '</span> جم</span>';
     Array.prototype.forEach.call(body.querySelectorAll('[data-prm]'), function (b) {
       b.onclick = function () { purch.lines.splice(parseInt(b.getAttribute('data-prm'), 10), 1); purchRender(); };
     });
