@@ -87,6 +87,14 @@ describe("تفريغ الخزائن والقيود", () => {
 });
 
 describe("نسخة احتياطية عند الخروج", () => {
+  it("التفريغ يتطلب تحقق كلمة مرور المالك وقابلية حفظ النسخة بالتنزيل البديل", () => {
+    assert.ok(html.includes("verify_shop_owner_password"), "تحقق كلمة مرور التفريغ ناقص");
+    assert.ok(html.includes("اكتب كلمة مرور مالك المحل"), "طلب كلمة مرور التفريغ ناقص");
+    const bkStart = html.indexOf("async function bkSaveBackupFile(");
+    const bkEnd = html.indexOf("async function bkCollect(", bkStart);
+    const bkBlock = html.slice(bkStart, bkEnd);
+    assert.ok(bkBlock.includes("eWrite"), "تنزيل النسخة البديل بعد فشل كتابة الملف ناقص");
+  });
   it("جلب الجداول يدعم الجداول من غير عمود id ولا بترتيب افتراضي", () => {
     const start = html.indexOf("async function bkFetchAll(");
     const end = html.indexOf("async function bkFetchChildren(", start);

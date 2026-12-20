@@ -4034,7 +4034,7 @@ walk(n.children); }); })(node.children || []);
     <div id="lgErr" style="display:none;background:#fdecef;color:#c82346;border:1px solid #f5c2cd;border-radius:10px;padding:9px 11px;font-size:13px;margin-bottom:12px;line-height:1.5"></div>
     <button id="lgBtn" type="button" style="width:100%;padding:14px;border:1px solid #d4a63a;border-radius:11px;background:linear-gradient(#e0b64a,#b8860b);color:#12181c;font-size:17px;font-weight:900;cursor:pointer;box-shadow:0 3px 0 #7a5a08, inset 0 1px 0 rgba(255,255,255,.5);transition:transform .06s ease, box-shadow .06s ease">دخول</button>
     <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px">
-      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-20 14:42</span>
+      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-20 14:47</span>
       <button id="lgHardRefresh" type="button" style="border:1px solid #3a4a55;background:#22303a;color:#c9d3d8;border-radius:9px;padding:7px 10px;font-size:12px;font-weight:800;cursor:pointer">تحديث النسخة</button>
     </div>
   </div>
@@ -4567,7 +4567,7 @@ walk(n.children); }); })(node.children || []);
   });
 
   (function(){
-    var BUILD = '2026-12-20 14:42';
+    var BUILD = '2026-12-20 14:47';
     async function hardRefresh(){
       try { var rs = await navigator.serviceWorker.getRegistrations(); for (var i=0;i<rs.length;i++) await rs[i].unregister(); } catch(e){}
       try { var ks = await caches.keys(); for (var j=0;j<ks.length;j++) await caches.delete(ks[j]); } catch(e){}
@@ -4974,10 +4974,9 @@ walk(n.children); }); })(node.children || []);
         exitBkSetBusy(false);
         return;
       }
+      /* النسخة تُحفظ حتى لو جدول اختياري فشل — النواقص تظهر داخل الملف ولا تمنع خروج المالك. */
       if (bk.errors && Object.keys(bk.errors).length) {
-        exitBkMsg('اتحفظت النسخة في «' + name + '» لكن فيها نواقص في جداول: ' + Object.keys(bk.errors).join('، ') + ' — راجعها قبل ما تعتمد عليها. لم يتم الخروج بعد: «نعم» للمحاولة تاني أو «لا» للخروج من غير نسخة كاملة.', false);
-        exitBkSetBusy(false);
-        return;
+        exitBkMsg('اتحفظت النسخة، وفيها نواقص مسجلة في JSON: ' + Object.keys(bk.errors).join('، ') + '. جارٍ الخروج…', true);
       }
       exitBkMsg('اتحفظت النسخة الاحتياطية: ' + name + '. جارٍ الخروج ومسح كلمات المرور والجلسة…', true);
       await doFinalExit();
@@ -5026,12 +5025,16 @@ walk(n.children); }); })(node.children || []);
         handle = await window.showSaveFilePicker({ suggestedName: name, types: [{ description: 'نسخة احتياطية ميزان جولد (JSON)', accept: { 'application/json': ['.json'] } }] });
       } catch (e) {
         if (e && e.name === 'AbortError') return 'cancelled';
-        throw e;
+        /* إذن الحفظ أو إصدار المتصفح: الانتقال لتنزيل المتصفح العادي */
       }
-      var w = await handle.createWritable();
-      await w.write(blob);
-      await w.close();
-      return 'saved';
+      if (handle) {
+        try {
+          var w = await handle.createWritable();
+          await w.write(blob);
+          await w.close();
+          return 'saved';
+        } catch (eWrite) {}
+      }
     }
     var a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
@@ -5062,6 +5065,14 @@ walk(n.children); }); })(node.children || []);
     }
     try { put('gold_prices', await bkFetchAll('gold_prices', function (q) { return q.eq('shop_id', APP.shopId); })); }
     catch (e4) { put('gold_prices', []); errors.gold_prices = (e4 && e4.message) || String(e4); }
+    try {
+      var localState = {};
+      for (var lk = 0; lk < localStorage.length; lk++) {
+        var lkey = localStorage.key(lk);
+        if (lkey && (lkey.indexOf('goldshop_') === 0 || lkey.indexOf('mizan-') === 0)) localState[lkey] = localStorage.getItem(lkey);
+      }
+      put('local_state', [localState]);
+    } catch (eLocal) { errors.local_state = (eLocal && eLocal.message) || String(eLocal); }
     return { data: data, errors: errors };
   }
 
@@ -8717,6 +8728,10 @@ walk(n.children); }); })(node.children || []);
       if (!window.APP || !APP.shopId || !window.SB) { resetSay('لا يمكن التفريغ قبل فتح المحل واتصال قاعدة البيانات.', false); return; }
       if (!window.confirm('تأكيد نهائي: سيتم حذف جميع بيانات المخزن والفواتير والقيود والحركات والعملاء للمحل الحالي. هل تريد المتابعة؟')) return;
       if (!window.confirm('التأكيد الثاني: لا يمكن استرجاع البيانات بعد الحذف. تأكيد التفريغ؟')) return;
+      var ownerPassword = window.prompt('اكتب كلمة مرور مالك المحل لتأكيد التفريغ الكامل:');
+      if (!ownerPassword) { resetSay('اتلغى التفريغ — كلمة مرور المالك مطلوبة.', false); return; }
+      var ownerVerify = await SB.rpc('verify_shop_owner_password', { p_password: String(ownerPassword) });
+      if (ownerVerify.error || ownerVerify.data !== true) { resetSay('كلمة مرور المالك غير صحيحة — لم يتم تفريغ أي بيانات.', false); return; }
       resetBtn.disabled = true; resetBtn.textContent = 'جارٍ التفريغ...';
       var shopId = APP.shopId;
       var errors = [];
