@@ -23,7 +23,7 @@ describe("الوضع الفاتح هو الأساسي والغامق احترا�
     assert.ok(html.includes("(window.THEME || 'light')"), "قيمة الحفظ الافتراضية لازم light");
   });
   it("نص توضيح الإعدادات بيقول إن الفاتح هو الأساسي", () => {
-    assert.ok(html.includes("الوضع الفاتح هو الأساسي"), "النص لازم يوضّح إن الفاتح أساسي");
+    assert.ok(html.includes("لبنى فاتح جدًا) هو الأساسي"), "النص لازم يوضّح إن الفاتح اللبني أساسي");
     assert.ok(!html.includes("الوضع الداكن هو الشكل الأساسي"), "النص القديم (الداكن أساسي) لازم يتشال");
   });
   it("حفظ الثيم على المحل بيتنفذ وبيظهر خطأ لو فشل (مش بيضيع في الهوا)", () => {
@@ -37,15 +37,30 @@ describe("الوضع الفاتح هو الأساسي والغامق احترا�
     assert.ok(html.includes("setThemeR"), "الراديوهات لازم تفضل موجودة");
     assert.ok(html.includes("getElementById('setTheme')"), "الـ select لازم يفضل موجود");
   });
-  it("الوضع الغامق بتدرّج كحلي هادي مع لمسة ذهبية خفيفة وكروت أوضح", () => {
-    assert.ok(html.includes("#182634"), "خلفية الغامق لازم تبدأ بتدرّج هادي #182634");
-    assert.ok(html.includes("#0d1622"), "خلفية الغامق لازم تنتهي بـ #0d1622");
-    assert.ok(html.includes("#1b2b3e"), "كروت الغامق لازم بتدرّج أوضح #1b2b3e");
-    assert.ok(html.includes("#0f1d2c"), "خانات الغامق لازم داكنة مريحة #0f1d2c");
+  it("الوضع الغامق لبنى غامق مريح بتدرّج احترافي (مش قاتم)", () => {
+    assert.ok(html.includes("#245f82"), "خلفية الغامق لازم لبنى غامق #245f82");
+    assert.ok(html.includes("#1b4c69"), "منتصف تدرّج الغامق لازم #1b4c69");
+    assert.ok(html.includes("#143a52"), "نهاية تدرّج الغامق لازم #143a52");
+    assert.ok(html.includes("#2c6d92"), "كروت الغامق لازم لبنى أوضح #2c6d92");
+    assert.ok(html.includes("#123c57"), "خانات الغامق لازم لبنى مريحة #123c57");
     assert.ok(html.includes("radial-gradient"), "لمسة توهج ذهبي خفيفة في خلفية الغامق");
+    assert.ok(!html.includes("linear-gradient(180deg,#0e1a2b"), "التدرّج القاتم القديم لازم يتشال");
   });
-  it("الوضع الفاتح لسه موجود بخلفيته الفاتحة", () => {
-    assert.ok(html.includes("body.mz-light{background:linear-gradient(180deg,#f7f8fa,#eef1f4)"), "خلفية الفاتح لازم تفضل زي ما هي");
+  it("الوضع الفاتح لبنى فاتح جدًا", () => {
+    assert.ok(html.includes("#eef7fd"), "خلفية الفاتح لازم لبنى فاتح جدًا #eef7fd");
+    assert.ok(html.includes("#d5ebf9"), "تدرّج الفاتح لازم ينتهي بـ #d5ebf9");
+    assert.ok(!html.includes("body.mz-light{background:linear-gradient(180deg,#f7f8fa,#eef1f4)"), "الخلفية الرمادية القديمة لازم تتشال");
+  });
+  it("السايدبار متناسق مع الثيمين (لبنى غامق في الغامق، ولبنى عصري بزر ذهبي في الفاتح)", () => {
+    assert.ok(/body\.mz-dark \.sidebar\{background:linear-gradient\(180deg,#1a4a66,#11334a\)/.test(html), "سايدبار الغامق لازم لبنى غامق");
+    assert.ok(/body\.mz-light \.sidebar\{background:linear-gradient\(180deg,#2571a5,#18517c\)/.test(html), "سايدبار الفاتح لازم لبنى عصري");
+    assert.ok(html.includes("body.mz-light .nav-item.active"), "العنصر النشط في الفاتح لازم يميز بلون ذهبي");
+  });
+  it("لوحة إدخال الصنف متناسقة مع الثيمين (مش كريمي خارج المنظومة)", () => {
+    assert.ok(html.includes("body.mz-light #salePickCard"), "لوحة الصنف في الفاتح لازم تتبع اللبني الفاتح");
+    assert.ok(html.includes("body.mz-dark #salePickCard"), "لوحة الصنف في الغامق لازم تتبع اللبنى الغامق");
+    assert.ok(html.includes("body.mz-dark .sale-pick-lbl"), "عناوين خانات الصنف في الغامق لازم مقروءة");
+    assert.ok(html.includes("body.mz-dark #saleItemResults"), "قائمة نتائج بحث الصنف في الغامق لازم داكنة متناسقة");
   });
 });
 
