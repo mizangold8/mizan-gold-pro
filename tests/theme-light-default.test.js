@@ -15,10 +15,22 @@ describe("الوضع الفاتح هو الأساسي والغامق احترا�
     assert.ok(html.includes("catch (e) { return 'light'; }"), "fallback الـ catch لازم يكون light");
   });
   it("applyTheme: أي قيمة مش «غامق» صراحةً بتتconsidered فاتح", () => {
-    assert.ok(html.includes("window.THEME === 'dark' ? 'dark' : 'light'"), "منطق applyTheme لازم افتراضي فاتح");
+    assert.ok(html.includes("(window.THEME === 'dark' || window.THEME === 'royal') ? window.THEME : 'light'"), "منطق applyTheme لازم افتراضي فاتح مع دعم الملكي");
+  });
+  it("الاختيار الثالث «ذهبي ملكي» موجود في لوحة الضبط (راديوهات وselect) وشكل الصورة مطبق", () => {
+    assert.ok(html.includes("royal:ذهبي ملكي"), "الراديو الثالث لازم يكون موجود في الإعدادات");
+    assert.ok(html.includes('<option value="royal"'), "الـ select لازم يكون فيه اختيار ذهبي ملكي");
+    assert.ok(html.includes("body.mz-royal"), "ستايل الملكي (mz-royal) لازم يكون موجود");
+    assert.ok(html.includes("#132c47"), "خلفية الملكي لازم كحلي الصورة #132c47");
+    assert.ok(/body\.mz-royal #pageHost>div>div\{background:linear-gradient\(180deg,#1a3c5c,#122c46\)/.test(html), "كروت الملكي لازم بحدود ذهبية على كحلي");
+    assert.ok(html.includes("body.mz-royal .nav-item.active"), "العنصر النشط في الملكي لازم حبة ذهبية زي الصورة");
+    assert.ok(html.includes("body.mz-royal #pageHost button"), "أزرار الملكي لازم ذهبية زي الصورة");
+  });
+  it("الملكي بيتركب كطبقة فوق الغامق (mz-dark + mz-royal) فمش بيكسر أي تنسيق قائم", () => {
+    assert.ok(html.includes("classList.toggle('mz-royal'"), "applyTheme/applyLook لازم يبدّلوا كلاس mz-royal");
   });
   it("applyLook والاختيارات في الإعدادات fallback بتاعها فاتح", () => {
-    assert.ok(html.includes("(window.THEME || st.theme || 'light') === 'dark'"), "applyLook fallback لازم light");
+    assert.ok(html.includes("var __th = window.THEME || st.theme || 'light'"), "applyLook fallback لازم light");
     assert.ok(html.includes("((window.THEME || 'light') === v)"), "راديوهات الثيم fallback لازم light");
     assert.ok(html.includes("(window.THEME || 'light')"), "قيمة الحفظ الافتراضية لازم light");
   });

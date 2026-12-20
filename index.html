@@ -3808,7 +3808,7 @@ var qrcode = function() {
     <div id="lgErr" style="display:none;background:#fdecef;color:#c82346;border:1px solid #f5c2cd;border-radius:10px;padding:9px 11px;font-size:13px;margin-bottom:12px;line-height:1.5"></div>
     <button id="lgBtn" type="button" style="width:100%;padding:14px;border:1px solid #d4a63a;border-radius:11px;background:linear-gradient(#e0b64a,#b8860b);color:#12181c;font-size:17px;font-weight:900;cursor:pointer;box-shadow:0 3px 0 #7a5a08, inset 0 1px 0 rgba(255,255,255,.5);transition:transform .06s ease, box-shadow .06s ease">دخول</button>
     <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px">
-      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-20 10:27</span>
+      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-20 10:29</span>
       <button id="lgHardRefresh" type="button" style="border:1px solid #3a4a55;background:#22303a;color:#c9d3d8;border-radius:9px;padding:7px 10px;font-size:12px;font-weight:800;cursor:pointer">تحديث النسخة</button>
     </div>
   </div>
@@ -4232,6 +4232,23 @@ var qrcode = function() {
   /* إجمالي الفاتورة: خلفية بمبي فاتح، إطار ذهبي من برّه وأسود من جوّه، خط أكبر من كل الأرقام */
   .inv-grand{display:inline-flex;align-items:baseline;gap:10px;background:#fde7f1;border:3px solid #c9a227;box-shadow:inset 0 0 0 2px #111;border-radius:12px;padding:12px 22px;font-size:23px;font-weight:900;color:#1b262c}
   .inv-grand .inv-grand-num{font-size:28px;letter-spacing:.3px}
+  /* ===== الاختيار الثالث: ذهبي ملكي (شكل الصورة — كحلي فاخر بحدود ولمسات ذهبية، طبقة فوق الغامق) ===== */
+  body.mz-royal{background:radial-gradient(1100px 520px at 84% -12%,rgba(212,175,55,.18),rgba(212,175,55,0) 58%),linear-gradient(180deg,#132c47,#0b1e33 55%,#081728)!important}
+  body.mz-royal #pageHost{background:radial-gradient(1100px 520px at 84% -12%,rgba(212,175,55,.14),rgba(212,175,55,0) 58%),linear-gradient(180deg,#132c47,#081728)!important}
+  body.mz-royal #pageHost>div>div{background:linear-gradient(180deg,#1a3c5c,#122c46)!important;border:1px solid rgba(212,175,55,.55)!important;box-shadow:0 16px 42px rgba(3,10,20,.50),inset 0 1px 0 rgba(255,255,255,.08)!important}
+  body.mz-royal .sidebar{background:linear-gradient(180deg,#10263f,#0a1a2e)!important;border-inline-end:1px solid rgba(212,175,55,.35)!important}
+  body.mz-royal .sb-brand b{color:#f6e3a1!important}
+  body.mz-royal .nav-item.active{background:linear-gradient(180deg,#f3d97a,#d4af37)!important;color:#20180a!important;font-weight:800!important;box-shadow:0 2px 10px rgba(166,124,0,.40)!important}
+  body.mz-royal .topbar{background:linear-gradient(180deg,#16324f,#0e2438)!important;border-bottom:2px solid rgba(212,175,55,.55)!important}
+  body.mz-royal .card,body.mz-royal .pricebar,body.mz-royal .bc-row{background:#16324f!important;border-color:rgba(212,175,55,.40)!important}
+  body.mz-royal [style*="background:#fff"]{background:linear-gradient(180deg,#1d4568,#16324f)!important}
+  body.mz-royal input,body.mz-royal select,body.mz-royal textarea{background:#0f2c47!important;color:#f6e3a1!important;border-color:rgba(212,175,55,.40)!important;caret-color:#f6e3a1!important}
+  body.mz-royal select option{background:#10263f!important;color:#f2f8fc!important}
+  body.mz-royal input::placeholder,body.mz-royal textarea::placeholder{color:#c9b783!important}
+  body.mz-royal input:focus,body.mz-royal select:focus,body.mz-royal textarea:focus{border-color:#d4af37!important;box-shadow:0 0 0 3px rgba(212,175,55,.35)!important;background:#14324f!important;color:#fff3cf!important}
+  body.mz-royal #pageHost thead th,body.mz-royal table:not(.sale-inv-table) th{background:linear-gradient(180deg,#f3d97a,#d4af37)!important;color:#20180a!important;border-bottom:1px solid rgba(32,24,10,.35)!important}
+  body.mz-royal #pageHost button{background:linear-gradient(180deg,#f3d97a,#d4af37)!important;color:#20180a!important;border-color:rgba(32,24,10,.25)!important;box-shadow:0 2px 8px rgba(166,124,0,.35)!important}
+  body.mz-royal #salePickCard{background:linear-gradient(135deg,#1d4568,#122c46)!important;border:1px solid rgba(212,175,55,.55)!important}
 </style>
 
 <script src="gold-math.js"></script>
@@ -4260,7 +4277,7 @@ var qrcode = function() {
   });
 
   (function(){
-    var BUILD = '2026-12-20 10:27';
+    var BUILD = '2026-12-20 10:29';
     async function hardRefresh(){
       try { var rs = await navigator.serviceWorker.getRegistrations(); for (var i=0;i<rs.length;i++) await rs[i].unregister(); } catch(e){}
       try { var ks = await caches.keys(); for (var j=0;j<ks.length;j++) await caches.delete(ks[j]); } catch(e){}
@@ -7060,13 +7077,16 @@ var qrcode = function() {
   /* الأساسي هو الوضع الفاتح: من غير اختيار محفوظ بنفتح فاتح على طول، والداكن اختياري من الإعدادات */
   window.THEME = (function () { try { return localStorage.getItem('goldshop_theme_v2') || 'light'; } catch (e) { return 'light'; } })();
   function applyTheme() {
-    var t = window.THEME === 'dark' ? 'dark' : 'light';
+    /* الاختيار الثالث «ذهبي ملكي» (شكل الصورة): طبقة ذهبية فوق الغامق — mz-dark + mz-royal معًا */
+    var t = (window.THEME === 'dark' || window.THEME === 'royal') ? window.THEME : 'light';
     try { if (typeof applyLook === 'function') applyLook(); } catch (e) {}
     function force() {
-      document.body.classList.toggle('dark', t === 'dark');
-      document.body.classList.toggle('mz-dark', t === 'dark');
+      var dk = t !== 'light';
+      document.body.classList.toggle('dark', dk);
+      document.body.classList.toggle('mz-dark', dk);
       document.body.classList.toggle('mz-light', t === 'light');
-      document.documentElement.style.background = t === 'dark' ? '#1b4c69' : '#e3f1fa';
+      document.body.classList.toggle('mz-royal', t === 'royal');
+      document.documentElement.style.background = t === 'royal' ? '#0b1e33' : (t === 'dark' ? '#1b4c69' : '#e3f1fa');
     }
     force();
     setTimeout(force, 0);
@@ -7115,10 +7135,12 @@ var qrcode = function() {
   function applyLook() {
     var st = settingsGet();
     // مصدر الحقيقة للمظهر هو window.THEME (قاعدة بيانات المحل + localStorage) مش st.theme القديم
-    var __isDark = (window.THEME || st.theme || 'light') === 'dark';
+    var __th = window.THEME || st.theme || 'light';
+    var __isDark = __th === 'dark' || __th === 'royal';
     document.body.classList.toggle('dark', __isDark);
     document.body.classList.toggle('mz-dark', __isDark);
     document.body.classList.toggle('mz-light', !__isDark);
+    document.body.classList.toggle('mz-royal', __th === 'royal');
     document.body.classList.toggle('topnav', st.nav === 'top');
   }
 
@@ -7846,13 +7868,13 @@ var qrcode = function() {
       + '<button id="setClose" type="button" style="border:0;background:#f0f2f4;border-radius:8px;padding:8px 12px;font-weight:700;cursor:pointer">إغلاق</button></div>'
       + '<div style="font-weight:800;color:#2c3f4e;margin-bottom:6px">وضع الشاشة</div>'
       + '<div style="display:flex;gap:8px;margin-bottom:6px" id="setThemeR">'
-      + ['light:فاتح', 'dark:داكن'].map(function (x) {
+      + ['light:فاتح', 'dark:غامق', 'royal:ذهبي ملكي'].map(function (x) {
           var v = x.split(':')[0], lb = x.split(':')[1], on = ((window.THEME || 'light') === v);
           return '<label style="flex:1;display:flex;align-items:center;justify-content:center;gap:6px;padding:11px;border:1px solid ' + (on ? '#b8860b' : '#d8dde2') + ';border-radius:9px;font-size:14px;font-weight:800;cursor:pointer;background:' + (on ? '#fdf7e4' : '#fff') + '">'
             + '<input type="radio" name="setThemeR" value="' + v + '"' + (on ? ' checked' : '') + ' style="width:16px;height:16px" /> ' + lb + '</label>';
         }).join('')
       + '</div>'
-      + '<div style="font-size:11.5px;color:#6b7780;margin-bottom:14px">الوضع الفاتح (لبنى فاتح جدًا) هو الأساسي للبرنامج — والداكن لبنى غامق مريح للعين بنفس التصميم.</div>'
+      + '<div style="font-size:11.5px;color:#6b7780;margin-bottom:14px">الوضع الفاتح (لبنى فاتح جدًا) هو الأساسي للبرنامج — والغامق لبنى غامق مريح للعين، والذهبي الملكي كحلي وذهبي فاخر زي الصورة.</div>'
       + '<div style="font-weight:800;color:#2c3f4e;margin-bottom:6px">نشاط المحل</div>'
       + '<div style="display:flex;gap:8px;margin-bottom:6px" id="setAct">'
       + ['gold:ذهب', 'silver:فضة', 'both:الاثنان'].map(function (x) {
@@ -7923,7 +7945,7 @@ var qrcode = function() {
       + '<div style="font-weight:800;color:#2c3f4e;margin-bottom:6px">الشكل</div>'
       + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px" id="setLook">'
       + '<select id="setNav" style="padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px"><option value="sidebar"' + ((st.nav || 'sidebar') === 'sidebar' ? ' selected' : '') + '>قائمة جانبية</option><option value="top"' + (st.nav === 'top' ? ' selected' : '') + '>قائمة علوية</option></select>'
-      + '<select id="setTheme" style="padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px"><option value="light"' + (((window.THEME || st.theme || 'light') === 'light') ? ' selected' : '') + '>فاتح</option><option value="dark"' + (((window.THEME || st.theme || 'light') === 'dark') ? ' selected' : '') + '>غامق</option></select>'
+      + '<select id="setTheme" style="padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px"><option value="light"' + (((window.THEME || st.theme || 'light') === 'light') ? ' selected' : '') + '>فاتح</option><option value="dark"' + (((window.THEME || st.theme || 'light') === 'dark') ? ' selected' : '') + '>غامق</option><option value="royal"' + (((window.THEME || st.theme || 'light') === 'royal') ? ' selected' : '') + '>ذهبي ملكي</option></select>'
       + '</div>'
       + '<button id="setSave" type="button" style="width:100%;padding:12px;border:0;border-radius:10px;background:#229655;color:#fff;font-weight:800;cursor:pointer">حفظ الإعدادات</button>'
       + '<div id="setMsg" style="display:none;margin-top:10px;border-radius:9px;padding:9px 11px;font-size:13px"></div>'
