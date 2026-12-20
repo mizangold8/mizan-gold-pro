@@ -447,7 +447,6 @@
       </div>
       <div class="tb-price">
         <span class="tb-label">سعر iSagha — عيار 21</span>
-        <button type="button" id="tbGoldBtn" onclick="if(window.gpOpen){window.gpOpen();}return false;" title="أسعار الذهب" style="flex:0 0 auto;align-self:center;background:#f6d36b;color:#111;border:1.5px solid #b8860b;border-radius:9px;padding:6px 12px;font-size:12.5px;font-weight:900;cursor:pointer">أسعار الذهب</button>
         <span class="tb-pair"><span class="lbl">شراء</span> <strong class="tb-value num money-out" dir="ltr">5,760.00</strong></span>
         <span class="tb-pair"><span class="lbl">بيع</span> <strong class="tb-value num money-in" dir="ltr">5,810.00</strong></span>
         <span class="tb-cur">ج.م</span>
@@ -4219,7 +4218,7 @@ walk(n.children); }); })(node.children || []);
     <button id="installBtn" type="button" onclick="if(window.gsInstall){window.gsInstall();}return false;"
       style="display:none;width:100%;margin-top:10px;padding:11px;border:1px solid #2a5a3c;border-radius:10px;background:#12301f;color:#bfe6cd;font-size:13.5px;font-weight:800;cursor:pointer">تثبيت البرنامج على الجهاز</button>
     <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px">
-      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-21 01:51</span>
+      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-21 01:53</span>
       <button id="lgHardRefresh" type="button" style="border:1px solid #3a4a55;background:#22303a;color:#c9d3d8;border-radius:9px;padding:7px 10px;font-size:12px;font-weight:800;cursor:pointer">تحديث النسخة</button>
     </div>
   </div>
@@ -4873,7 +4872,7 @@ walk(n.children); }); })(node.children || []);
   });
 
   (function(){
-    var BUILD = '2026-12-21 01:51';
+    var BUILD = '2026-12-21 01:53';
     async function hardRefresh(){
       try { var rs = await navigator.serviceWorker.getRegistrations(); for (var i=0;i<rs.length;i++) await rs[i].unregister(); } catch(e){}
       try { var ks = await caches.keys(); for (var j=0;j<ks.length;j++) await caches.delete(ks[j]); } catch(e){}
@@ -12924,13 +12923,14 @@ walk(n.children); }); })(node.children || []);
     wrap.dir = 'rtl';
     wrap.style.cssText = 'flex:0 0 auto;display:flex;align-items:stretch;gap:0;padding:0;border-radius:10px;'
       + 'background:linear-gradient(180deg,#16211c,#0d1512);color:#d8e3dc;border:1px solid #2f4a3c;white-space:nowrap;overflow:hidden';
-    wrap.innerHTML = '<div id="stripSellBox" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:5px 12px">'
-      + '<span style="font-size:10.5px;font-weight:900;color:#000;letter-spacing:.2px;text-align:center;background:#fff;border-radius:5px;padding:1px 6px">بيع 21</span>'
-      + '<b id="stripSell21" dir="ltr" style="font-size:15px;font-weight:900;line-height:1.1;color:#39ff14;text-shadow:0 0 6px rgba(57,255,20,.55)">—</b></div>'
-      + '<div style="width:1px;background:#2f4a3c;margin:6px 0"></div>'
+    wrap.innerHTML = '<button id="stripGoldBtn" type="button" title="أسعار الذهب" style="border:0;border-inline-end:1px solid #2f4a3c;background:#f6d36b;color:#111;font-size:11.5px;font-weight:900;padding:0 12px;cursor:pointer;white-space:nowrap">أسعار الذهب</button>'
       + '<div id="stripBuyBox" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:5px 12px">'
       + '<span style="font-size:10.5px;font-weight:900;color:#000;letter-spacing:.2px;text-align:center;background:#fff;border-radius:5px;padding:1px 6px">شراء 21</span>'
       + '<b id="stripBuy21" dir="ltr" style="font-size:15px;font-weight:900;line-height:1.1;color:#39ff14;text-shadow:0 0 6px rgba(57,255,20,.55)">—</b></div>'
+      + '<div style="width:1px;background:#2f4a3c;margin:6px 0"></div>'
+      + '<div id="stripSellBox" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:5px 12px">'
+      + '<span style="font-size:10.5px;font-weight:900;color:#000;letter-spacing:.2px;text-align:center;background:#fff;border-radius:5px;padding:1px 6px">بيع 21</span>'
+      + '<b id="stripSell21" dir="ltr" style="font-size:15px;font-weight:900;line-height:1.1;color:#39ff14;text-shadow:0 0 6px rgba(57,255,20,.55)">—</b></div>'
       + '<button id="priceAdoptBtn" type="button" style="border:0;border-inline-start:1px solid #2f4a3c;background:#0d1512;color:#f3e6c2;font-size:11.5px;font-weight:800;padding:0 12px;cursor:pointer">اعتماد السعر</button>'
       + '<span id="stripMeta" style="display:none;align-items:center;padding:0 8px;font-size:10px;font-weight:800;color:#cfe3d7"></span>'
       + '<span id="stripState" style="display:none;align-items:center;padding:0 10px;font-size:11px;font-weight:800;color:#cfe3d7">لا يوجد سعر معتمد</span>';
@@ -12938,6 +12938,8 @@ walk(n.children); }); })(node.children || []);
     if (logoutEl && logoutEl.parentNode === bar) bar.insertBefore(wrap, logoutEl); else bar.appendChild(wrap);
     var btn = document.getElementById('priceAdoptBtn');
     if (btn) btn.onclick = adoptPrice;
+    var gb = document.getElementById('stripGoldBtn');
+    if (gb) gb.onclick = function () { if (window.gpOpen) window.gpOpen(); };
     refreshPriceStrip();
   }
 
