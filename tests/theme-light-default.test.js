@@ -88,6 +88,9 @@ describe("وضوح الكتابة والخط وتوسيط الأرقام", () =>
     assert.ok(html.includes('td[dir="ltr"]'), "خلايا الأرقام لازم تتوسط");
     assert.ok(html.includes('input[type="number"]'), "المدخلات الرقمية لازم تتوسط");
   });
+  it("رؤوس جداول البرنامج كلها في المنتصف زي الأرقام", () => {
+    assert.ok(html.includes("table th{text-align:center!important"), "رؤوس الجداول لازم تتوسط في كل الشاشات");
+  });
   it("في الغامق والملكي الكتابة العامة أبيض ناصع مش ذهبي (الذهبي للعناوين والأزرار بس)", () => {
     assert.ok(html.includes("body.mz-royal input,body.mz-royal select,body.mz-royal textarea{background:#0f2c47!important;color:#ffffff"), "خانات الملكي لازم كتابتها بيضا ناصعة");
     assert.ok(!html.includes("color:#f2cf72!important"), "النصوص الذهبية العامة في الغامق لازم تتشال من الخريطة العامة");
