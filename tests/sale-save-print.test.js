@@ -27,7 +27,7 @@ describe("عدم تجميد الواجهة بعد حفظ الفاتورة", () =
   });
   it("فتح نافذة الطباعة محمي بـtry/catch (الفشل فيها ميوقفش أي حاجة)", () => {
     const block = saleSaveBlock();
-    assert.ok(block.includes("try { salePrint("), "حماية نافذة الطباعة ناقصة");
+    assert.ok(block.includes("try { printMode = salePrint("), "حماية نافذة الطباعة ناقصة");
   });
   it("الطباعة التلقائية موجودة بس بتستنى تحميل النافذة (autoPrintWindow + load + مرة واحدة)", () => {
     assert.ok(html.includes("function autoPrintWindow("), "autoPrintWindow مش موجودة");
@@ -36,7 +36,7 @@ describe("عدم تجميد الواجهة بعد حفظ الفاتورة", () =
     assert.ok(block.includes("addEventListener('load'"), "الطباعة لازم تستنى حدث load");
     const spStart = html.indexOf("function salePrint(");
     const spEnd = html.indexOf("function hookSalesNav(", spStart);
-    assert.ok(html.slice(spStart, spEnd).includes("autoPrintWindow(w)"), "salePrint لازم تطبع تلقائيًا بالدالة الآمنة");
+    assert.ok(html.slice(spStart, spEnd).includes("autoPrintWindow(win)"), "salePrint لازم تطبع تلقائيًا بالدالة الآمنة");
   });
   it("النمط القديم (طباعة فورية على نافذة لسه محملتش) اتشال من كل الأماكن", () => {
     assert.ok(!html.includes("w.focus(); w.print(); } catch (e) {} }, 400"), "الطباعة الفورية القديمة لسه موجودة");
@@ -52,7 +52,7 @@ describe("عدم تجميد الواجهة بعد حفظ الفاتورة", () =
 
 describe("تنسيق طباعة الفاتورة: أعمدة متساوية وشكل احترافي", () => {
   it("جدول الطباعة بتخطيط ثابت وأعمدة متساوية العرض (colgroup)", () => {
-    const start = html.indexOf("function salePrint(");
+    const start = html.indexOf("function salePrintParts(");
     const end = html.indexOf("function hookSalesNav(", start);
     assert.ok(start > -1 && end > start, "بلوك salePrint مش كامل");
     const block = html.slice(start, end);
@@ -61,19 +61,19 @@ describe("تنسيق طباعة الفاتورة: أعمدة متساوية وش
     assert.ok(/100 \/ prc\.length/.test(block), "حساب عرض العمود المتساوي ناقص");
   });
   it("ترويسة الطباعة داكنة موحدة وحدود الجدول موحدة اللون", () => {
-    const start = html.indexOf("function salePrint(");
+    const start = html.indexOf("function salePrintParts(");
     const end = html.indexOf("function hookSalesNav(", start);
     const block = html.slice(start, end);
     assert.ok(block.includes("background:#2c3f4e"), "ترويسة الطباعة الداكنة ناقصة");
     assert.ok(block.includes("print-color-adjust: exact"), "ثبات ألوان الطباعة ناقص");
   });
   it("الطباعة بتعرض المدفوع والمتبقي بجانب الإجمالي", () => {
-    const start = html.indexOf("function salePrint(");
+    const start = html.indexOf("function salePrintParts(");
     const end = html.indexOf("function hookSalesNav(", start);
     const block = html.slice(start, end);
     assert.ok(block.includes("المدفوع"), "سطر المدفوع في الطباعة ناقص");
     assert.ok(block.includes("المتبقي"), "سطر المتبقي في الطباعة ناقص");
-    assert.ok(/function salePrint\(number, customer, phone, total, paid\)/.test(html), "salePrint لازم تستقبل المدفوع");
+    assert.ok(/function salePrint\(number, customer, phone, total, paid, win\)/.test(html), "salePrint لازم تستقبل المدفوع ونافذة الطباعة");
   });
   it("طباعة الفاتورة من صفحة العميل كمان بأعمدة متساوية", () => {
     const start = html.indexOf("function crmInvPrint(");
