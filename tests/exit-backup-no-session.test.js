@@ -13,17 +13,17 @@ function blockBetween(startSig, endSig, label) {
   return html.slice(start, end);
 }
 
-describe("البرنامج ما بيحفظش كلمات مرور ولا بيدخل لوحده", () => {
-  it("عميل Supabase بجلسة في الذاكرة بس (persistSession:false)", () => {
-    assert.ok(html.includes("persistSession:false"), "persistSession:false ناقصة — الجلسة لازم تكون في الذاكرة بس");
-    assert.ok(!html.includes("persistSession:true"), "persistSession:true لسه موجودة — الجلسة بتتحفظ");
+describe("البرنامج ما بيحفظش كلمات مرور، والخروج الصريح بس هو اللي يمسح الجلسة", () => {
+  it("عميل Supabase بيحفظ الجلسة على الجهاز (persistSession:true) فالتحديث ما بيخرّجش المستخدم", () => {
+    assert.ok(html.includes("persistSession:true"), "persistSession:true ناقصة — الجلسة لازم تتحفظ على الجهاز");
+    assert.ok(!html.includes("persistSession:false"), "persistSession:false لسه موجودة — التحديث هيخرّج المستخدم");
   });
-  it("بدء التشغيل ما بيدخلش تلقائيًا أبدًا وبيبدأ من شاشة الدخول", () => {
+  it("بدء التشغيل بيستعيد الجلسة المحفوظة، وشاشة الدخول بس من غير جلسة أو بعد خروج صريح", () => {
     const block = blockBetween("async function boot(){", "async function doLogin(){", "بلوك boot");
-    assert.ok(block.includes("clearStoredAuthTokens()"), "boot لازم يمسح أي توكن محفوظ من نسخة أقدم");
-    assert.ok(block.includes("ov.style.display = 'flex'"), "boot لازم يفتح شاشة الدخول");
-    assert.ok(!block.includes("runSessionLoad()"), "boot مينفعش يدخل تلقائيًا بجلسة قديمة");
-    assert.ok(!block.includes("getSession()"), "boot مينفعش يقرأ جلسة محفوظة أصلًا");
+    assert.ok(block.includes("getSession()"), "boot لازم يقرأ الجلسة المحفوظة");
+    assert.ok(block.includes("runSessionLoad(false)"), "boot لازم يكمل الدخول من الجلسة المستعادة");
+    assert.ok(block.includes("ov.style.display = 'flex'"), "شاشة الدخول لازم تظهر عند غياب الجلسة");
+    assert.ok(block.indexOf("clearStoredAuthTokens()") > block.indexOf("out="), "مسح التوكنات في boot لازم يكون مشروط بعلامة الخروج");
   });
   it("خانة كلمة المرور ما بتطلبش من المتصفح يحفظها (autocomplete=off) وبتتفرّغ بعد الدخول", () => {
     assert.ok(!html.includes('autocomplete="current-password"'), "لسه فيه خانة بتطلب حفظ كلمة المرور في المتصفح");

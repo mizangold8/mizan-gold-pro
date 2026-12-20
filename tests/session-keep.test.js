@@ -13,20 +13,20 @@ function blockBetween(startSig, endSig, label) {
   return html.slice(start, end);
 }
 
-describe("الجلسة في الذاكرة بس: البرنامج ما بيدخلش لوحده بعد فتحه", () => {
-  it("عميل Supabase ما بيحفظش الجلسة في التخزين أبدًا", () => {
-    assert.ok(html.includes("persistSession:false"), "persistSession:false ناقصة");
-    assert.ok(!html.includes("persistSession:true"), "الجلسة لسه بتتحفظ في التخزين");
+describe("الجلسة محفوظة على الجهاز: التحديث وإعادة الفتح مش بيخرّجوا المستخدم لشاشة الدخول", () => {
+  it("عميل Supabase بيحفظ الجلسة في التخزين (persistSession:true)", () => {
+    assert.ok(html.includes("persistSession:true"), "persistSession:true ناقصة");
+    assert.ok(!html.includes("persistSession:false"), "persistSession:false لسه موجودة — التحديث هيخرّج المستخدم");
   });
-  it("boot بيمسح أي توكن قديم وبيبدأ من شاشة الدخول من غير دخول تلقائي", () => {
+  it("boot بيستعيد الجلسة المحفوظة ويدخل بيها، وشاشة الدخول بس لما مفيش جلسة", () => {
     const block = blockBetween("async function boot(){", "async function doLogin(){", "بلوك boot");
-    assert.ok(block.includes("clearStoredAuthTokens()"), "مسح التوكنات القديمة ناقص في boot");
-    assert.ok(!block.includes("hasStoredSession()"), "boot لسه بيعتمد على جلسة محفوظة");
-    assert.ok(!block.includes("runSessionLoad()"), "boot لسه بيدخل تلقائيًا");
-    assert.ok(block.includes("ov.style.display = 'flex'"), "boot لازم يفتح شاشة الدخول");
+    assert.ok(block.includes("getSession()"), "boot لازم يقرأ الجلسة المحفوظة بـ getSession");
+    assert.ok(block.includes("runSessionLoad(false)"), "boot لازم يكمل الدخول من الجلسة المستعادة");
+    assert.ok(block.includes("ov.style.display = 'flex'"), "boot لازم يفتح شاشة الدخول عند غياب الجلسة");
   });
-  it("مفيش دالة بتدور على جلسة محفوظة عشان تدخل بيها", () => {
-    assert.ok(!html.includes("function hasStoredSession("), "hasStoredSession لسه موجودة");
+  it("مسح توكنات الجلسة في boot مشروط بالخروج الصريح (out=) بس", () => {
+    const block = blockBetween("async function boot(){", "async function doLogin(){", "بلوك boot");
+    assert.ok(block.indexOf("clearStoredAuthTokens()") > block.indexOf("out="), "مسح التوكنات لازم ييجي بعد شرط علامة الخروج");
   });
 });
 

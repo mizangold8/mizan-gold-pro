@@ -3811,7 +3811,7 @@ var qrcode = function() {
     <div id="lgErr" style="display:none;background:#fdecef;color:#c82346;border:1px solid #f5c2cd;border-radius:10px;padding:9px 11px;font-size:13px;margin-bottom:12px;line-height:1.5"></div>
     <button id="lgBtn" type="button" style="width:100%;padding:14px;border:1px solid #d4a63a;border-radius:11px;background:linear-gradient(#e0b64a,#b8860b);color:#12181c;font-size:17px;font-weight:900;cursor:pointer;box-shadow:0 3px 0 #7a5a08, inset 0 1px 0 rgba(255,255,255,.5);transition:transform .06s ease, box-shadow .06s ease">دخول</button>
     <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px">
-      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-20 11:54</span>
+      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-20 12:38</span>
       <button id="lgHardRefresh" type="button" style="border:1px solid #3a4a55;background:#22303a;color:#c9d3d8;border-radius:9px;padding:7px 10px;font-size:12px;font-weight:800;cursor:pointer">تحديث النسخة</button>
     </div>
   </div>
@@ -4300,6 +4300,22 @@ var qrcode = function() {
     #saleModal>div,#purchModal>div{grid-template-columns:minmax(0,1fr)}
     #saleModal #salePickCard,#saleModal #saleCustGrid,#saleModal #saleTotals,#saleModal #salePayGrid,#saleModal #saleDueLine,#saleModal #saleExtraPays,#saleModal #saleAddPay,#saleModal>div>.tbl-scroll,#purchModal #purchLine,#purchModal #purchHead,#purchModal #plAdd,#purchModal #purchPartyWrap,#purchModal #purchTotals,#purchModal #purchDocBox,#purchModal>div>.tbl-scroll{grid-column:1/-1;grid-row:auto}
   }
+  /* ===== عرض خانات الكتابة ثابت ومتناسب مع البيانات: لا تتمدد مع الشاشة ولا تكبر بالكتابة ===== */
+  input[type=text],input[type=search],input[type=tel],input[type=email],input[type=password],input:not([type]){width:300px!important;max-width:100%}
+  input[type=number]{width:180px!important;max-width:100%}
+  input[type=date]{width:180px!important;max-width:100%}
+  input[type=time]{width:140px!important;max-width:100%}
+  select{width:280px!important;max-width:100%}
+  textarea{width:500px!important;max-width:100%}
+  #fsQuery{width:560px!important}
+  #saleItemSearch{width:520px!important}
+  #invSearch{width:440px!important}
+  #saleBarcode{width:240px!important}
+  #salePickKarat{width:110px!important}
+  #salePickWeight{width:130px!important}
+  .dm-table input,.dm-table select{width:100%!important}
+  .sale-inv-table input.making-input{width:118px!important}
+  .sale-inv-table input.lineprice-input{width:110px!important}
 </style>
 
 <script src="gold-math.js"></script>
@@ -4308,7 +4324,7 @@ var qrcode = function() {
 (function(){
   var SB_URL='https://xfitwvlhmhmqyqoicioj.supabase.co';
   var SB_KEY='sb_publishable_PjxGWnNSlqqfXbF9Flh_Jw_4JlBaFbS';
-  var sb=supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:false,autoRefreshToken:true,detectSessionInUrl:false}});
+  var sb=supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
   /* الجلسة في الذاكرة بس: البرنامج ما بيحفظش كلمة المرور ولا بيدخل لوحده — كل فتح بيبدأ من شاشة الدخول.
      التجديد التلقائي الدوري جوه الجلسة الحالية بس عشان الشغل ما يقطعش أثناء الفتح. */
   (function(){
@@ -4328,7 +4344,7 @@ var qrcode = function() {
   });
 
   (function(){
-    var BUILD = '2026-12-20 11:54';
+    var BUILD = '2026-12-20 12:38';
     async function hardRefresh(){
       try { var rs = await navigator.serviceWorker.getRegistrations(); for (var i=0;i<rs.length;i++) await rs[i].unregister(); } catch(e){}
       try { var ks = await caches.keys(); for (var j=0;j<ks.length;j++) await caches.delete(ks[j]); } catch(e){}
@@ -4424,7 +4440,7 @@ var qrcode = function() {
     } catch (ePC) {}
     setTimeout(function(){ try{ window.refreshPriceStrip(); }catch(e){} }, 200);
     setTimeout(function(){ try{ window.refreshPriceStrip(); }catch(e){} }, 1500);
-    var s=await sb.from('shops').select('id,name,subscription_end,subscription_cycle,subscription_amount').eq('id',r.data.shop_id).maybeSingle();
+    var s=await sb.from('shops').select('id,name,subscription_end,subscription_cycle,subscription_amount,gold_gain_enabled,scrap_discount').eq('id',r.data.shop_id).maybeSingle();
     APP.shop=s.data||null;
     if(s.data && s.data.subscription_end && r.data.role !== 'system_admin'){
       var endTs = new Date(s.data.subscription_end + 'T23:59:59').getTime();
@@ -4440,38 +4456,33 @@ var qrcode = function() {
       if(!b){b=document.createElement('div');b.id='shopTag';b.style.cssText='font-size:13px;color:#229655;font-weight:700;margin-top:2px';hd.appendChild(b);}
       b.textContent=APP.shop.name;
     }
-    try {
-      var gp = await sb.from('gold_prices').select('karat,sell_price,buy_price,created_at,metal').eq('approved', true).or('metal.eq.gold,metal.is.null').order('created_at', { ascending: false }).limit(60);
-      if (gp.data && gp.data.length) {
+    /* أسعار الذهب المعتمدة بتتحمل في الخلفية (مش await معطل): شريط السعر بيقراها من الكاش لحد ما توصل */
+    sb.from('gold_prices').select('karat,sell_price,buy_price,created_at,metal').eq('approved', true).or('metal.eq.gold,metal.is.null').order('created_at', { ascending: false }).limit(60).then(function (gp) {
+      if (gp && gp.data && gp.data.length) {
         var latest = {}, prices = {};
         gp.data.forEach(function (r) { if (!latest[r.karat]) latest[r.karat] = r; });
         Object.keys(latest).forEach(function (k) { prices[k] = { sell: Number(latest[k].sell_price), buy: Number(latest[k].buy_price) }; });
-        localStorage.setItem('goldshop_prices_v1', JSON.stringify({ at: 'DB', shop: (window.APP && APP.shopId) || null, prices: prices }));
+        try { localStorage.setItem('goldshop_prices_v1', JSON.stringify({ at: 'DB', shop: (window.APP && APP.shopId) || null, prices: prices })); } catch (e) {}
       }
-    } catch (e) {}
+    }).catch(function () {});
     if (window.fetchIsaghaPrice) window.fetchIsaghaPrice(false);
     if (window.refreshPriceStrip) window.refreshPriceStrip();
-    if (!window.__isaghaTimer) { window.__isaghaTimer = setInterval(function () { if (window.fetchIsaghaPrice) window.fetchIsaghaPrice(true); }, 60000); }
+    if (!window.__isaghaTimer) { window.__isaghaTimer = setInterval(function () { if (window.fetchIsaghaPrice) window.fetchIsaghaPrice(true); }, 120000); }
     if(APP.profile&&(APP.profile.role==='system_admin'||APP.profile.is_program_owner===true)){ addAdminEntry(); }
     addAcctEntry();
     applyLook();
     loadAccts(true).then(function () { if (typeof ensureCashAccounts === 'function') ensureCashAccounts(); });
     if (window.loadMfrs) window.loadMfrs();
-    SB.from('shops').select('gold_gain_enabled').eq('id', APP.shopId).maybeSingle().then(function (rs) {
-      window.GOLD_GAIN = !!(rs && rs.data && rs.data.gold_gain_enabled);
-      if (typeof applyGoldGainUI === 'function') applyGoldGainUI();
-    });
+    window.GOLD_GAIN = !!(s.data && s.data.gold_gain_enabled);
+    if (typeof applyGoldGainUI === 'function') applyGoldGainUI();
     if (window.loadSilverPrices) window.loadSilverPrices();
     if (window.loadActivity) window.loadActivity();
-    SB.from('shops').select('scrap_discount').eq('id', APP.shopId).maybeSingle().then(function (rs) {
-      var v = rs && rs.data ? rs.data.scrap_discount : null;
-      window.SHOP_SCRAP_DISCOUNT = (v === null || v === undefined || v === '') ? null : Number(v);
-      try {
-        var st = JSON.parse(localStorage.getItem('goldshop_settings_v1') || '{}');
-        if (window.SHOP_SCRAP_DISCOUNT === null) { delete st.scrapDiscount; } else { st.scrapDiscount = window.SHOP_SCRAP_DISCOUNT; }
-        localStorage.setItem('goldshop_settings_v1', JSON.stringify(st));
-      } catch (e) {}
-    });
+    window.SHOP_SCRAP_DISCOUNT = (function () { var v = s.data ? s.data.scrap_discount : null; return (v === null || v === undefined || v === '') ? null : Number(v); })();
+    try {
+      var st = JSON.parse(localStorage.getItem('goldshop_settings_v1') || '{}');
+      if (window.SHOP_SCRAP_DISCOUNT === null) { delete st.scrapDiscount; } else { st.scrapDiscount = window.SHOP_SCRAP_DISCOUNT; }
+      localStorage.setItem('goldshop_settings_v1', JSON.stringify(st));
+    } catch (e) {}
     if (window.loadTheme) window.loadTheme(); else if (window.applyTheme) window.applyTheme();
     if (window.applyNavLayout) setTimeout(window.applyNavLayout, 120);
     hookSalesNav();
@@ -4505,10 +4516,10 @@ var qrcode = function() {
     return 'ok';
   }
 
-  /* ---------- تحميل بيانات المحل بعد الدخول الفعلي ----------
-     الجلسة للمستخدم اللي دخل بنفسه دلوقتي وفي الذاكرة بس: لو تحميل بيانات المحل فشل لسبب مؤقت
-     (نت بطيء/قاطع، السيرفر ما ردّش) منسيبش الجلسة ومنرجّعوش لشاشة الدخول: نعرض رسالة ونعيد المحاولة.
-     إعادة فتح البرنامج نفسه بتبدأ دائمًا من شاشة الدخول (شوف boot). */
+  /* ---------- تحميل بيانات المحل بعد الدخول الفعلي أو استعادة الجلسة ----------
+     الجلسة محفوظة على الجهاز: بعد تسجيل الدخول الفعلي أو استعادتها عند فتح البرنامج (boot)،
+     لو تحميل بيانات المحل فشل لسبب مؤقت (نت بطيء/قاطع، السيرفر ما ردّش) منسيبش الجلسة
+     ومنرجّعوش لشاشة الدخول: نعرض رسالة ونعيد المحاولة. */
   var __loadTimer = null, __loadTry = 0, __loadRunning = false;
 
   function showLoadCurtain(msg) {
@@ -4560,8 +4571,8 @@ var qrcode = function() {
   }
   window.__runSessionLoad = runSessionLoad;
 
-  /* مسح أي توكنات جلسة متخزنة على الجهاز (من نسخ أقدم كانت بتحفظ الجلسة) —
-     البرنامج ما بيحفظش كلمات مرور ولا توكنات، وكل فتح بيبدأ من شاشة الدخول. */
+  /* مسح توكنات الجلسة المحفوظة على الجهاز — بيتنادي عند الخروج الصريح بس (appExit)
+     وعند علامة ?out= بعد الخروج. كلمات المرور نفسها عمرها ما بتتحفظ. */
   function clearStoredAuthTokens() {
     try {
       var dead = [];
@@ -4582,10 +4593,22 @@ var qrcode = function() {
 
   async function boot(){
     try { var tc = localStorage.getItem('goldshop_theme_v2'); if (tc) { window.THEME = tc; if (window.applyTheme) window.applyTheme(); } } catch (e0) {}
-    /* البرنامج ما بيدخلش لوحده أبدًا: الجلسة في الذاكرة بس، وأي توكن متخزن من نسخة أقدم بيتمسح هنا،
-       وكل فتح للبرنامج بيبدأ من شاشة الدخول مهما كان. */
-    clearStoredAuthTokens();
-    if (ov) ov.style.display = 'flex';
+    /* الجلسة محفوظة على الجهاز (persistSession:true): تحديث الصفحة أو قفل المتصفح وإعادة فتحه بيرجّعوا
+       نفس الجلسة من غير ما المستخدم يكتب بيانات الدخول تاني. الخروج الصريح (appExit) بس هو اللي يمسح
+       التوكنات، وعلامة ?out= في الرابط بعد الخروج بتضمن إن أي توكن باقي بيتمسح ونبدأ من شاشة الدخول. */
+    if (/[?&]out=/.test(location.search || '')) {
+      clearStoredAuthTokens();
+      try { await sb.auth.signOut({ scope: 'local' }); } catch (eO) {}
+      try { history.replaceState(null, '', location.pathname); } catch (eH) {}
+      if (ov) ov.style.display = 'flex';
+      return;
+    }
+    var stored = null;
+    try { var gs = await sb.auth.getSession(); stored = gs && gs.data ? gs.data.session : null; } catch (eS) { stored = null; }
+    if (stored && stored.user) {
+      if (ov) ov.style.display = 'none';
+      await runSessionLoad(false);
+    } else if (ov) ov.style.display = 'flex';
   }
 
   async function doLogin(){
@@ -4628,7 +4651,7 @@ var qrcode = function() {
   }
 
   /* ---------- الخروج: نسخة احتياطية اختيارية لصاحب المحل + مسح كلمات المرور والجلسة ----------
-     البرنامج ما بيحفظش كلمات مرور ولا بيدخل لوحده (الجلسة في الذاكرة بس). وعند الخروج:
+     البرنامج ما بيحفظش كلمات مرور أبدًا، والجلسة محفوظة على الجهاز فالتحديث ما بيخرّجش المستخدم — الخروج الصريح بس هو اللي يمسحها. وعند الخروج:
      صاحب المحل بيتسأل «هل تريد أخذ نسخه احتياطيه الان؟» — نعم: بيتسأل عن مكان حفظ النسخة وتتحفظ
      ملفًا على جهازه وبعدها بيخرج. لا: بيخرج على طول. وفي الحالتين كلمات المرور والجلسة بتتمسح
      تمامًا أثناء الخروج. غير صاحب المحل بيخرج على طول مع المسح. */
@@ -4654,7 +4677,7 @@ var qrcode = function() {
       return Promise.race([Promise.resolve(p), new Promise(function (r) { setTimeout(r, ms); })]);
     }
     try { await withTimeout(sb.auth.signOut(), 3000); } catch (e) {}
-    try { await withTimeout(sb.auth.signOut({ scope: 'local' }), 3000); } catch (e2) {}
+    try { await sb.auth.signOut({ scope: 'local' }); } catch (e2) {}
     wipePasswordsAndSession();
     location.replace(location.pathname + '?out=' + Date.now());
   }
@@ -4893,7 +4916,7 @@ var qrcode = function() {
   }
   function updateConnDot() { paintConn(__connOk); if (__connOk === null) pingCloud(); }
   window.pingCloud = pingCloud;
-  setInterval(pingCloud, 30000);
+  setInterval(pingCloud, 60000);
   window.addEventListener('online', function () { pingCloud(); });
   window.addEventListener('offline', function () { __connOk = false; paintConn(false); });
   document.addEventListener('DOMContentLoaded', function(){ pingCloud(); setTimeout(pingCloud, 4000); });
@@ -6995,10 +7018,17 @@ var qrcode = function() {
     var dateTxt = '';
     try { dateTxt = d.toLocaleDateString('ar-EG-u-nu-latn', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }); } catch (e) { dateTxt = d.getDate() + '/' + (d.getMonth() + 1) + '/' + d.getFullYear(); }
     try {
-      var tre = await SB.from('treasuries').select('id,name,balance').limit(200);
-      var items = await SB.from('inventory_items').select('weight_g,status,metal,karat,entry_date,buy_price_at_entry').limit(3000);
-      var invs = await SB.from('invoices').select('id,total,due,invoice_date').eq('invoice_date', today).limit(1000);
-      var scr = await SB.from('scrap_movements').select('direction,karat,weight_g,cost_total,created_at').gte('created_at', today + 'T00:00:00').limit(500);
+      /* كل استعلامات اللوحة مستقلة فبتتبعت بالتوازي مرة واحدة بدل ما تستنى كل واحد يخلص (بطء ملحوظ على الشبكة البطيئة) */
+      var batch = await Promise.all([
+        SB.from('treasuries').select('id,name,balance').limit(200),
+        SB.from('inventory_items').select('weight_g,status,metal,karat,entry_date,buy_price_at_entry').limit(3000),
+        SB.from('invoices').select('id,total,due,invoice_date').eq('invoice_date', today).limit(1000),
+        SB.from('scrap_movements').select('direction,karat,weight_g,cost_total,created_at').gte('created_at', today + 'T00:00:00').limit(500),
+        SB.from('payments').select('amount,method,note,created_at').order('created_at', { ascending: false }).limit(6),
+        SB.from('scrap_stock').select('karat,weight_g').limit(200),
+        SB.from('invoices').select('number,invoice_date,total,due').order('invoice_date', { ascending: false }).limit(6)
+      ]);
+      var tre = batch[0], items = batch[1], invs = batch[2], scr = batch[3], pay = batch[4], scrStock = batch[5], lastInv = batch[6];
       var lines = [];
       var ids = (invs.data || []).map(function (x) { return x.id; });
       if (ids.length) {
@@ -7032,9 +7062,6 @@ var qrcode = function() {
         return { karat: x.karat, weight_g: x.weight_g, val: Number(x.weight_g || 0) * Number(x.buy_price_at_entry || 0) };
       }), 'weight_g', 'val');
       var scrapRows = agg((scr.data || []).filter(function (x) { return x.direction === 'in'; }), 'weight_g', 'cost_total');
-      var pay = await SB.from('payments').select('amount,method,note,created_at').order('created_at', { ascending: false }).limit(6);
-      var scrStock = await SB.from('scrap_stock').select('karat,weight_g').limit(200);
-      var lastInv = await SB.from('invoices').select('number,invoice_date,total,due').order('invoice_date', { ascending: false }).limit(6);
       var scrapByK = {};
       (scrStock.data || []).forEach(function (x) { var k = String(x.karat || '—'); scrapByK[k] = (scrapByK[k] || 0) + Number(x.weight_g || 0); });
       var chips = ['24', '22', '21', '18'].map(function (k) {
@@ -7241,10 +7268,16 @@ var qrcode = function() {
       + '<div style="font-size:18px;font-weight:800;color:#1b262c">الفواتير</div>'
       + '<button id="invClose" type="button" style="border:0;background:#f0f2f4;border-radius:8px;padding:8px 12px;font-weight:700;cursor:pointer">إغلاق</button></div>'
       + '<div id="invMsg" style="display:none;border-radius:9px;padding:9px 11px;font-size:13px;margin-bottom:10px"></div>'
+      + '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px"><input id="invSearch" type="text" placeholder="بحث حر: رقم الفاتورة أو اسم العميل أو رقم التليفون…" style="padding:10px 12px;border:1px solid #d8dde2;border-radius:9px;font-size:14px" /><button id="invSearchClear" type="button" style="border:1px solid #d8dde2;background:#f7f9fa;border-radius:8px;padding:9px 14px;font-weight:800;cursor:pointer">مسح البحث</button></div>'
       + '<div id="invBody"></div>'
       + '</div>';
     document.body.appendChild(m);
     document.getElementById('invClose').onclick = function () { m.style.display = 'none'; };
+    var invSearchEl = document.getElementById('invSearch');
+    var invSearchTmr = null;
+    if (invSearchEl) invSearchEl.addEventListener('input', function () { clearTimeout(invSearchTmr); invSearchTmr = setTimeout(function () { invList(invSearchEl.value); }, 300); });
+    var invSearchClearBtn = document.getElementById('invSearchClear');
+    if (invSearchClearBtn) invSearchClearBtn.onclick = function () { if (invSearchEl) { invSearchEl.value = ''; invSearchEl.focus(); } invList(''); };
     return m;
   }
 
@@ -7261,12 +7294,30 @@ var qrcode = function() {
     el.style.color = ok ? '#1e7d4a' : '#c82346';
   }
 
-  async function invList() {
+  async function invList(q) {
     var box = document.getElementById('invBody');
     box.innerHTML = '<div style="padding:16px;text-align:center;color:#6b7780">جارٍ التحميل...</div>';
-    var r = await SB.from('invoices').select('id,number,invoice_date,total,paid,due,status,customer_id').order('invoice_date', { ascending: false }).limit(200);
-    if (r.error) { box.innerHTML = '<div style="padding:12px;color:#c82346">' + r.error.message + '</div>'; return; }
-    var invs = r.data || [];
+    /* بحث حر حيّ: الاستعلام بيتبعت للسيرفر (رقم الفاتورة أو اسم/تليفون العميل) فبيجيب أي فاتورة مهما كانت قديمة،
+       والأرقام العربية المشرقية بتتحول لإنجليزية قبل البحث عشان تطابق الرقم المتخزن */
+    q = (typeof enDigits === 'function' ? enDigits(String(q || '')) : String(q || '')).replace(/[%_(),]/g, '').trim();
+    var invs = null;
+    if (q) {
+      var like = '%' + q + '%';
+      var byNum = await SB.from('invoices').select('id,number,invoice_date,total,paid,due,status,customer_id').ilike('number', like).order('invoice_date', { ascending: false }).limit(200);
+      if (byNum.error) { box.innerHTML = '<div style="padding:12px;color:#c82346">' + byNum.error.message + '</div>'; return; }
+      invs = byNum.data || [];
+      var cusQ = await SB.from('customers').select('id').or('name.ilike.' + like + ',phone.ilike.' + like).limit(200);
+      var custIds = (cusQ.data || []).map(function (x) { return x.id; });
+      if (custIds.length) {
+        var byCust = await SB.from('invoices').select('id,number,invoice_date,total,paid,due,status,customer_id').in('customer_id', custIds).order('invoice_date', { ascending: false }).limit(200);
+        if (!byCust.error) (byCust.data || []).forEach(function (x) { if (!invs.some(function (y) { return y.id === x.id; })) invs.push(x); });
+      }
+      invs.sort(function (a, b) { return String(b.invoice_date || '').localeCompare(String(a.invoice_date || '')); });
+    } else {
+      var r = await SB.from('invoices').select('id,number,invoice_date,total,paid,due,status,customer_id').order('invoice_date', { ascending: false }).limit(200);
+      if (r.error) { box.innerHTML = '<div style="padding:12px;color:#c82346">' + r.error.message + '</div>'; return; }
+      invs = r.data || [];
+    }
     var cids = [], ids = [];
     invs.forEach(function (x) { if (x.customer_id && cids.indexOf(x.customer_id) < 0) cids.push(x.customer_id); ids.push(x.id); });
     var cmap = {}, jmap = {};
@@ -7281,9 +7332,10 @@ var qrcode = function() {
     var sumT = 0, sumD = 0;
     invs.forEach(function (x) { sumT += Number(x.total || 0); sumD += Number(x.due || 0); });
     var head = '<div style="display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;font-weight:800;margin-bottom:10px;color:#2c3f4e">'
-      + '<span>عدد الفواتير: <span dir="ltr">' + invs.length + '</span></span>'
-      + '<span>إجمالي البيع: <span dir="ltr">' + money(sumT) + '</span> ج.م</span>'
-      + '<span>إجمالي المتبقي: <span dir="ltr" style="color:' + (sumD > 0 ? '#229655' : '#1b262c') + '">' + money(sumD) + '</span> ج.م</span></div>';
+      + (q ? '<span>نتائج البحث عن «' + fsEsc(q) + '»: <span dir="ltr">' + invs.length + '</span> فاتورة</span>'
+           : '<span>عدد الفواتير: <span dir="ltr">' + invs.length + '</span></span>')
+      + '<span>' + (q ? 'إجمالي النتائج' : 'إجمالي البيع') + ': <span dir="ltr">' + money(sumT) + '</span> ج.م</span>'
+      + '<span>' + (q ? 'متبقي النتائج' : 'إجمالي المتبقي') + ': <span dir="ltr" style="color:' + (sumD > 0 ? '#229655' : '#1b262c') + '">' + money(sumD) + '</span> ج.م</span></div>';
     var rows = invs.map(function (x) {
       var cu = cmap[x.customer_id] || {};
       var jj = jmap[x.id];
@@ -7299,7 +7351,7 @@ var qrcode = function() {
         + '<td style="padding:7px 5px;text-align:center;font-weight:800;color:' + (Number(x.due || 0) > 0 ? '#229655' : '#1b262c') + '" dir="ltr">' + money(x.due) + '</td>'
         + '<td style="padding:7px 5px;text-align:center">' + st + '</td>'
         + '<td style="padding:7px 5px;text-align:center"><button type="button" data-open="' + x.id + '" style="border:1px solid #d8dde2;background:#f7f9fa;border-radius:7px;padding:4px 9px;font-size:11.5px;font-weight:800;cursor:pointer">فتح</button></td></tr>';
-    }).join('') || '<tr><td colspan="8" style="padding:16px;text-align:center;color:#6b7780">مفيش فواتير لسه</td></tr>';
+    }).join('') || '<tr><td colspan="8" style="padding:16px;text-align:center;color:#6b7780">' + (q ? 'مفيش فواتير مطابقة للبحث عن «' + fsEsc(q) + '» — جرّب رقم فاتورة تاني أو اسم عميل' : 'مفيش فواتير لسه') + '</td></tr>';
     box.innerHTML = head + '<div style="border:1px solid #e6e9ec;border-radius:10px;overflow-x:auto"><table style="width:100%;min-width:700px;border-collapse:collapse;font-size:12.5px">'
       + '<thead><tr>' + ['التاريخ', 'الرقم', 'العميل', 'الإجمالي', 'المدفوع', 'المتبقي', 'الحالة', ''].map(function (h) {
         return '<th style="background:#f2f4f6;color:#5a666d;padding:7px 5px;font-size:11.5px;border-bottom:1px solid #e6e9ec">' + h + '</th>';
@@ -7364,7 +7416,7 @@ var qrcode = function() {
       + '<span>الإجمالي: <span dir="ltr">' + money(inv.total) + '</span></span>'
       + '<span>المدفوع: <span dir="ltr" style="color:#229655">' + money(inv.paid) + '</span></span>'
       + '<span>المتبقي: <span dir="ltr" style="color:' + (Number(inv.due || 0) > 0 ? '#229655' : '#1b262c') + '">' + money(inv.due) + '</span></span></div>';
-    document.getElementById('invBack').onclick = function () { invList(); };
+    document.getElementById('invBack').onclick = function () { var __is = document.getElementById('invSearch'); if (__is) __is.value = ''; invList(''); };
     document.getElementById('invPrint').onclick = function () { invPrint(inv, lines, imap, cust, canceled); };
     var cb = document.getElementById('invCancelBtn');
     if (cb) cb.onclick = function () {
@@ -8407,13 +8459,16 @@ var qrcode = function() {
       + '</div><div>' + rowsHtml + '</div></div>';
   }
 
-  function fsRow(cells) {
-    return '<div style="display:flex;flex-wrap:wrap;gap:8px;padding:8px 10px;border-top:1px solid #f0f2f4;font-size:13px;color:#26333a">'
+  function fsRow(cells, invId) {
+    var extra = invId ? ' data-invopen="' + invId + '" title="افتح الفاتورة كاملة"' : '';
+    var cur = invId ? 'cursor:pointer;' : '';
+    return '<div' + extra + ' style="' + cur + 'display:flex;flex-wrap:wrap;gap:8px;padding:8px 10px;border-top:1px solid #f0f2f4;font-size:13px;color:#26333a">'
       + cells.map(function (c) { return '<span>' + c + '</span>'; }).join('') + '</div>';
   }
 
   async function fsRun(raw) {
-    var q = String(raw || '').trim();
+    /* الأرقام العربية المشرقية بتتطبع لإنجليزية قبل البحث عشان رقم الفاتورة/التليفون يتلاقى زي ما هو متخزن */
+    var q = (typeof enDigits === 'function' ? enDigits(String(raw || '')) : String(raw || '')).trim();
     var box = document.getElementById('fsResults');
     var hint = document.getElementById('fsHint');
     if (q.length < 2) { box.innerHTML = ''; hint.style.display = 'block'; return; }
@@ -8438,7 +8493,7 @@ var qrcode = function() {
         return fsRow(['<b>' + (x.name || '—') + '</b>', '<span dir="ltr">' + (x.phone || '') + '</span>']);
       }).join(''), 'cust', null);
       html += fsSection('الفواتير', (iv.data || []).map(function (x) {
-        return fsRow(['<b dir="ltr">' + (x.number || '') + '</b>', (x.invoice_date || ''), 'إجمالي <b dir="ltr">' + money(x.total) + '</b>', 'متبقي <b dir="ltr">' + money(x.due) + '</b>']);
+        return fsRow(['<b dir="ltr">' + (x.number || '') + '</b>', (x.invoice_date || ''), 'إجمالي <b dir="ltr">' + money(x.total) + '</b>', 'متبقي <b dir="ltr">' + money(x.due) + '</b>'], x.id);
       }).join(''), 'inv', null);
       html += fsSection('الأصناف', (it.data || []).map(function (x) {
         return fsRow(['<b>' + (x.name || '—') + '</b>', (x.metal === 'silver' ? 'فضة ' : '') + (x.karat || ''), '<span dir="ltr">' + money(x.weight_g) + '</span> جم', (x.status || ''), (x.barcode ? '<span dir="ltr">' + x.barcode + '</span>' : '')]);
@@ -8448,6 +8503,15 @@ var qrcode = function() {
       }).join(''), 'traders', null);
       var total = (cu.data || []).length + (iv.data || []).length + (it.data || []).length + (tr.data || []).length;
       box.innerHTML = total ? html : '<div style="padding:14px;text-align:center;color:#6b7780;font-size:13px">مفيش نتائج لـ «' + fsEsc(q) + '» في العملاء ولا الفواتير ولا الأصناف ولا التجار.</div>';
+      /* صف الفاتورة في النتائج بيفتح الفاتورة كاملة على الشاشة على طول */
+      Array.prototype.forEach.call(box.querySelectorAll('[data-invopen]'), function (b) {
+        b.onclick = function () {
+          var id = b.getAttribute('data-invopen');
+          var fm = document.getElementById('fsModal'); if (fm) fm.style.display = 'none';
+          openPage(invModal());
+          invView(id);
+        };
+      });
       Array.prototype.forEach.call(box.querySelectorAll('[data-open]'), function (b) {
         b.onclick = function () {
           var which = b.getAttribute('data-open');
@@ -10913,7 +10977,10 @@ var qrcode = function() {
     var now = Date.now();
     if (!force && cached && cached.at && (now - Number(cached.at) < 60000)) { paintStrip(null); return cached; }
     try {
-      var r = await fetch('https://market.isagha.com/prices?_=' + now, { cache: 'no-store' });
+      var ctrl = null, itT = null;
+      try { ctrl = new AbortController(); itT = setTimeout(function () { try { ctrl.abort(); } catch (eA) {} }, 8000); } catch (eC) {}
+      var r = await fetch('https://market.isagha.com/prices?_=' + now, { cache: 'no-store', signal: ctrl ? ctrl.signal : undefined });
+      if (itT) clearTimeout(itT);
       if (!r.ok) throw new Error('HTTP ' + r.status);
       var t = await r.text();
       var parsed = parseIsaghaTiles(t);
