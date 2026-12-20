@@ -414,6 +414,8 @@
 </style>
 </head>
 <body>
+<!-- الثيم قبل أول رسم: بنقراه من مكان واحد (اختيار الجهاز) عشان مفيش وميض/قلب بعد الريفريش -->
+<script>(function(){try{var t=localStorage.getItem('goldshop_theme_v2')||'light';var dk=(t==='dark'||t==='royal');var b=document.body;b.classList.toggle('dark',dk);b.classList.toggle('mz-dark',dk);b.classList.toggle('mz-light',t==='light');b.classList.toggle('mz-royal',t==='royal');document.documentElement.style.background=(t==='royal'?'#0b1e33':(t==='dark'?'#1b4c69':'#c9dcf2'));}catch(e){}})();</script>
 <div class="app">
 
   <aside class="sidebar">
@@ -4217,7 +4219,7 @@ walk(n.children); }); })(node.children || []);
     <button id="installBtn" type="button" onclick="if(window.gsInstall){window.gsInstall();}return false;"
       style="display:none;width:100%;margin-top:10px;padding:11px;border:1px solid #2a5a3c;border-radius:10px;background:#12301f;color:#bfe6cd;font-size:13.5px;font-weight:800;cursor:pointer">تثبيت البرنامج على الجهاز</button>
     <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px">
-      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-21 01:48</span>
+      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-21 01:50</span>
       <button id="lgHardRefresh" type="button" style="border:1px solid #3a4a55;background:#22303a;color:#c9d3d8;border-radius:9px;padding:7px 10px;font-size:12px;font-weight:800;cursor:pointer">تحديث النسخة</button>
     </div>
   </div>
@@ -4871,7 +4873,7 @@ walk(n.children); }); })(node.children || []);
   });
 
   (function(){
-    var BUILD = '2026-12-21 01:48';
+    var BUILD = '2026-12-21 01:50';
     async function hardRefresh(){
       try { var rs = await navigator.serviceWorker.getRegistrations(); for (var i=0;i<rs.length;i++) await rs[i].unregister(); } catch(e){}
       try { var ks = await caches.keys(); for (var j=0;j<ks.length;j++) await caches.delete(ks[j]); } catch(e){}
@@ -5037,7 +5039,6 @@ walk(n.children); }); })(node.children || []);
     addFsEntries();
     addOpeningEntry();
     addScrapEntry();
-    addCrmEntry();
     addRvEntry();
     addRpEntry();
     addDmEntry();
@@ -5412,7 +5413,7 @@ walk(n.children); }); })(node.children || []);
   var NAV_GROUPS = [
     { key: 'stock', label: 'المخزن', items: ['إدخال صنف', 'أسعار الذهب', 'الأصناف والمخزن', 'الجرد الافتتاحي', 'مخزون الكسر'] },
     { key: 'sell', label: 'البيع', items: ['فواتير المبيعات', 'فواتير المشتريات', 'استعلام عن الفواتير', 'الحجوزات', 'المرمات'] },
-    { key: 'parties', label: 'الأطراف', items: ['العملاء', 'التجار', 'الفضة', 'كشف حساب عميل'] },
+    { key: 'parties', label: 'الأطراف', items: ['العملاء', 'التجار', 'الفضة'] },
     { key: 'acc', label: 'المحاسبة', items: ['دفتر اليومية', 'المطابقة', 'الخزينة', 'التقارير', 'تصدير Excel'] },
     { key: 'admin', label: 'الإدارة', items: ['الموظفين', 'حسابات الموظفين', 'الهوالك', 'الإعدادات', 'البحث الحر', 'حسابي'] }
   ];
@@ -7540,14 +7541,24 @@ walk(n.children); }); })(node.children || []);
     });
     var body = document.getElementById('custBody');
     body.innerHTML = rows.map(function (r) {
-      return '<tr style="border-top:1px solid #eef0f2"><td style="padding:8px;text-align:right;font-weight:600">' + r.name + '</td>'
+      return '<tr data-custrow="' + r.id + '" title="افتح كشف الحساب" style="cursor:pointer;border-top:1px solid #eef0f2"><td style="padding:8px;text-align:right;font-weight:600">' + r.name + '</td>'
         + '<td style="text-align:center" dir="ltr">' + r.phone + '</td>'
         + '<td style="text-align:center">' + r.n + '</td>'
         + '<td style="text-align:center" dir="ltr">' + money(r.total) + '</td>'
         + '<td dir="ltr" style="text-align:center;font-weight:800;color:' + (r.due > 0 ? '#229655' : (r.due < 0 ? '#c82346' : '#1b262c')) + '">' + money(r.due) + '</td></tr>';
     }).join('') || '<tr><td colspan="5" style="padding:14px;text-align:center;color:#6b7780">مفيش عملاء</td></tr>';
+    Array.prototype.forEach.call(body.querySelectorAll('[data-custrow]'), function (tr) {
+      tr.onclick = function () { custOpenStatement(tr.getAttribute('data-custrow')); };
+    });
     var tot = rows.reduce(function (a, r) { return a + r.due; }, 0);
     document.getElementById('custTotals').innerHTML = 'عدد العملاء: ' + rows.length + ' — صافي المستحق لنا: <span dir="ltr" style="color:' + (tot > 0 ? '#229655' : (tot < 0 ? '#c82346' : '#1b262c')) + '">' + money(tot) + '</span> ج.م';
+  }
+
+  /* كشف الحساب بيتفتح من جوه شاشة العملاء على العميل نفسه — مفيش زرار مستقل */
+  async function custOpenStatement(id) {
+    if (!id) return;
+    crmCache.current = { id: id };
+    await crmOpen();
   }
 
   function addCustomersEntry() {
@@ -10643,15 +10654,6 @@ walk(n.children); }); })(node.children || []);
     document.getElementById('crmNote').value = '';
     btn.disabled = false; btn.textContent = 'تسجيل التحصيل';
     await crmSelect(cu.id);
-  }
-
-  function addCrmEntry() {
-    var nav = document.querySelector('.sidebar nav') || document.querySelector('nav');
-    if (!nav || document.getElementById('crmNavBtn')) return;
-    var b = document.createElement('button');
-    b.id = 'crmNavBtn'; b.dataset.hooked = '1'; b.type = 'button'; b.className = 'nav-item'; b.textContent = 'كشف حساب عميل';
-    b.onclick = crmOpen;
-    nav.insertBefore(b, nav.firstChild);
   }
 
   /* ---------- الحجوزات ---------- */
