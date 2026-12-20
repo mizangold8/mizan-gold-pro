@@ -4209,7 +4209,7 @@ walk(n.children); }); })(node.children || []);
     <button id="installBtn" type="button" onclick="if(window.gsInstall){window.gsInstall();}return false;"
       style="display:none;width:100%;margin-top:10px;padding:11px;border:1px solid #2a5a3c;border-radius:10px;background:#12301f;color:#bfe6cd;font-size:13.5px;font-weight:800;cursor:pointer">تثبيت البرنامج على الجهاز</button>
     <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px">
-      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-21 01:12</span>
+      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-21 00:55</span>
       <button id="lgHardRefresh" type="button" style="border:1px solid #3a4a55;background:#22303a;color:#c9d3d8;border-radius:9px;padding:7px 10px;font-size:12px;font-weight:800;cursor:pointer">تحديث النسخة</button>
     </div>
   </div>
@@ -4863,7 +4863,7 @@ walk(n.children); }); })(node.children || []);
   });
 
   (function(){
-    var BUILD = '2026-12-21 01:12';
+    var BUILD = '2026-12-21 00:55';
     async function hardRefresh(){
       try { var rs = await navigator.serviceWorker.getRegistrations(); for (var i=0;i<rs.length;i++) await rs[i].unregister(); } catch(e){}
       try { var ks = await caches.keys(); for (var j=0;j<ks.length;j++) await caches.delete(ks[j]); } catch(e){}
@@ -5402,6 +5402,28 @@ walk(n.children); }); })(node.children || []);
     return Math.ceil((new Date(sh.subscription_end + 'T23:59:59').getTime() - Date.now()) / 86400000);
   }
 
+  /* ---------- صف مالك البرنامج في لوحة إدارة المحلات ----------
+   * طلب عادل (21/12): صف محله يبان فيه «مالك البرنامج» بدل اسم المالك العادي، ومن غير مدة اشتراك
+   * ومن غير زرار إيقاف/تجديد — يبان دايمًا شغال. باقي المحلات زي ما هي.
+   * السبب: العمود كان بيدور على role='shop_owner' بس، وحساب المالك role='system_admin' فكان بيطلع «—».
+   */
+  function admProgramOwnerProfile() {
+    var p = (window.APP && APP.profile) || null;
+    if (!p) return null;
+    return (p.role === 'system_admin' || p.is_program_owner === true) ? p : null;
+  }
+
+  function admMarkOwnerShop(shops) {
+    var list = shops || [];
+    var p = admProgramOwnerProfile();
+    if (!p) return list;
+    list.forEach(function (s) {
+      var mine = !!((p.shop_id && s.id === p.shop_id) || (p.id && s.owner_id && s.owner_id === p.id));
+      if (mine) { s.ownerShop = true; s.owner_name = 'مالك البرنامج'; }
+    });
+    return list;
+  }
+
 
   /* ---------- الشريط العلوي بالمجموعات ---------- */
   var NAV_GROUPS = [
@@ -5857,16 +5879,16 @@ walk(n.children); }); })(node.children || []);
         (sq.data || []).forEach(function (x) { map[x.id] = x; });
         shops = base.map(function (b) {
           var m = map[b.id] || {};
-          var own = profs.filter(function (p) { return p.shop_id === b.id && p.role === 'shop_owner'; })[0] || {};
+          var own = profs.filter(function (p) { return p.shop_id === b.id && (p.role === 'shop_owner' || p.role === 'system_admin' || p.is_program_owner === true); })[0] || {};
           var cnt = profs.filter(function (p) { return p.shop_id === b.id; }).length;
           return { id: b.id, name: b.name, subscription_cycle: m.subscription_cycle, subscription_start: m.subscription_start,
             subscription_end: m.subscription_end, subscription_amount: m.subscription_amount, interaction_on: m.interaction_on,
             edition: m.edition, members_allowed: m.members_allowed, last_seen_at: m.last_seen_at,
-            members: cnt, owner_name: own.full_name, owner_username: own.username };
+            members: cnt, owner_name: own.full_name, owner_username: own.username, owner_id: own.id, owner_role: own.role, owner_is_program: own.is_program_owner };
         });
       } catch (e) { admMsg('فشل تحميل المحلات: ' + (r.error ? r.error.message : e.message), false); }
     }
-    ADM.shops = shops || [];
+    ADM.shops = admMarkOwnerShop(shops || []);
     try {
       var pr = await SB.from('program_settings').select('key,value');
       var map = {};
@@ -5886,7 +5908,8 @@ walk(n.children); }); })(node.children || []);
     var active = 0, week = 0, expired = 0, soon = 0, lastSeen = null;
     shops.forEach(function (s) {
       var d = admDays(s);
-      if (s.subscription_cycle === 'lifetime') { active++; }
+      if (s.ownerShop) { active++; }
+      else if (s.subscription_cycle === 'lifetime') { active++; }
       else if (d === null || d < 0) expired++;
       else if (d <= 7) { week++; soon++; }
       else active++;
@@ -5919,7 +5942,8 @@ walk(n.children); }); })(node.children || []);
     var trs = rows.map(function (s) {
       var d = admDays(s);
       var statusTxt, statusCol;
-      if (s.subscription_cycle === 'lifetime') { statusTxt = 'مدى الحياة'; statusCol = '#229655'; }
+      if (s.ownerShop) { statusTxt = 'شغال دايمًا'; statusCol = '#229655'; }
+      else if (s.subscription_cycle === 'lifetime') { statusTxt = 'مدى الحياة'; statusCol = '#229655'; }
       else if (d === null) { statusTxt = 'مفيش اشتراك'; statusCol = '#c82346'; }
       else if (d < 0) { statusTxt = 'منتهي — متبقي ' + d + ' يوم'; statusCol = '#c82346'; }
       else if (d <= 7) { statusTxt = 'تنتهي خلال ' + d + ' يوم'; statusCol = '#b8860b'; }
@@ -5928,21 +5952,21 @@ walk(n.children); }); })(node.children || []);
       return '<tr data-shop="' + s.id + '" style="border-top:1px solid #eef0f2">'
         + '<td style="padding:7px 5px;text-align:right;font-weight:800;color:#1b262c">' + (s.name || '') + '<div style="font-size:11px;color:#6b7780">' + plan + '</div></td>'
         + '<td style="padding:7px 5px;text-align:center;font-size:11.5px" dir="ltr">' + (s.owner_username || '—') + '</td>'
-        + '<td style="padding:7px 5px;text-align:center">' + (s.owner_name || '—') + '</td>'
+        + '<td style="padding:7px 5px;text-align:center' + (s.ownerShop ? ';font-weight:800;color:#b8860b' : '') + '">' + (s.ownerShop ? 'مالك البرنامج' : (s.owner_name || '—')) + '</td>'
         + '<td style="padding:7px 5px;text-align:center" dir="ltr">' + (s.members || 0) + '/' + (s.members_allowed || 1) + '</td>'
-        + '<td style="padding:7px 5px;text-align:center;font-size:11.5px" dir="ltr">' + (s.subscription_start || '—') + '</td>'
-        + '<td style="padding:7px 5px;text-align:center;font-size:11.5px" dir="ltr">' + (s.subscription_cycle === 'lifetime' ? 'مدى الحياة' : (s.subscription_end || '—')) + '</td>'
+        + '<td style="padding:7px 5px;text-align:center;font-size:11.5px" dir="ltr">' + (s.ownerShop ? '—' : (s.subscription_start || '—')) + '</td>'
+        + '<td style="padding:7px 5px;text-align:center;font-size:11.5px" dir="ltr">' + (s.ownerShop ? 'دايمًا' : (s.subscription_cycle === 'lifetime' ? 'مدى الحياة' : (s.subscription_end || '—'))) + '</td>'
         + '<td style="padding:7px 5px;text-align:center;font-size:11.5px;font-weight:800;color:' + statusCol + '">' + statusTxt + '</td>'
         + '<td style="padding:7px 5px;text-align:center"><button type="button" data-ed="' + s.id + '" style="border:0;border-radius:7px;background:#2c3f4e;color:#fff;padding:6px 9px;font-size:11px;font-weight:800;cursor:pointer">' + (s.edition || 'كامل') + '</button></td>'
         + '<td style="padding:7px 5px;text-align:center;font-size:11px" dir="ltr">' + (s.last_seen_at ? String(s.last_seen_at).slice(0, 16).replace('T', ' ') : '—') + '</td>'
         + '<td style="padding:7px 5px;text-align:center"><button type="button" data-ben="' + s.id + '" style="border:0;border-radius:7px;background:#229655;color:#fff;padding:6px 9px;font-size:11px;font-weight:800;cursor:pointer">المزايا</button></td>'
         + '<td style="padding:7px 5px;text-align:center;white-space:nowrap">'
-        + '<button type="button" data-renew2="' + s.id + '" style="border:0;border-radius:7px;background:#b8860b;color:#fff;padding:5px 7px;font-size:10.5px;font-weight:800;cursor:pointer">تمديد</button> '
+        + (s.ownerShop ? '' : '<button type="button" data-renew2="' + s.id + '" style="border:0;border-radius:7px;background:#b8860b;color:#fff;padding:5px 7px;font-size:10.5px;font-weight:800;cursor:pointer">تمديد</button> ')
         + '<button type="button" data-msg="' + s.id + '" style="border:0;border-radius:7px;background:#2c6fb0;color:#fff;padding:5px 7px;font-size:10.5px;font-weight:800;cursor:pointer">رسالة</button> '
-        + '<button type="button" data-int="' + s.id + '" data-on="' + (s.interaction_on === false ? '0' : '1') + '" style="border:0;border-radius:7px;background:' + (s.interaction_on === false ? '#229655' : '#c82346') + ';color:#fff;padding:5px 7px;font-size:10.5px;font-weight:800;cursor:pointer">' + (s.interaction_on === false ? 'تفعيل التفاعل' : 'إيقاف التفاعل') + '</button>'
+        + (s.ownerShop ? '' : '<button type="button" data-int="' + s.id + '" data-on="' + (s.interaction_on === false ? '0' : '1') + '" style="border:0;border-radius:7px;background:' + (s.interaction_on === false ? '#229655' : '#c82346') + ';color:#fff;padding:5px 7px;font-size:10.5px;font-weight:800;cursor:pointer">' + (s.interaction_on === false ? 'تفعيل التفاعل' : 'إيقاف التفاعل') + '</button>')
         + '</td></tr>';
     }).join('') || '<tr><td colspan="11" style="padding:14px;text-align:center;color:#6b7780">مفيش محلات لسه — اضغط «إضافة محل جديد»</td></tr>';
-    var expiredLines = shops.filter(function (s) { if (s.subscription_cycle === 'lifetime') return false; var d = admDays(s); return d === null || d < 0; }).map(function (s) {
+    var expiredLines = shops.filter(function (s) { if (s.ownerShop || s.subscription_cycle === 'lifetime') return false; var d = admDays(s); return d === null || d < 0; }).map(function (s) {
       return '<div style="color:#c82346;font-size:12.5px;margin-top:4px">محل <b>' + (s.name || '') + '</b> انتهى اشتراكه بتاريخ <span dir="ltr">' + (s.subscription_end || '—') + '</span> — <a href="#" data-renew="' + s.id + '" style="color:#2c6fb0;font-weight:800">حدّثه</a></div>';
     }).join('');
     box.innerHTML = stats + btns + search
