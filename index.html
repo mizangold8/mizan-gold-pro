@@ -4214,7 +4214,7 @@ walk(n.children); }); })(node.children || []);
     <button id="installBtn" type="button" onclick="if(window.gsInstall){window.gsInstall();}return false;"
       style="display:none;width:100%;margin-top:10px;padding:11px;border:1px solid #2a5a3c;border-radius:10px;background:#12301f;color:#bfe6cd;font-size:13.5px;font-weight:800;cursor:pointer">تثبيت البرنامج على الجهاز</button>
     <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px">
-      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-21 01:28</span>
+      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-21 01:32</span>
       <button id="lgHardRefresh" type="button" style="border:1px solid #3a4a55;background:#22303a;color:#c9d3d8;border-radius:9px;padding:7px 10px;font-size:12px;font-weight:800;cursor:pointer">تحديث النسخة</button>
     </div>
   </div>
@@ -4868,7 +4868,7 @@ walk(n.children); }); })(node.children || []);
   });
 
   (function(){
-    var BUILD = '2026-12-21 01:28';
+    var BUILD = '2026-12-21 01:32';
     async function hardRefresh(){
       try { var rs = await navigator.serviceWorker.getRegistrations(); for (var i=0;i<rs.length;i++) await rs[i].unregister(); } catch(e){}
       try { var ks = await caches.keys(); for (var j=0;j<ks.length;j++) await caches.delete(ks[j]); } catch(e){}
@@ -6831,6 +6831,24 @@ walk(n.children); }); })(node.children || []);
       + '</div>';
   }
 
+  /* مصنعية الشجرة للعيار: بتُستخدم لما الصنف متخزن بصفر (زي اللي جاي من الشراء) — الشجرة بس افتراضي، والتعديل بيفضل للقطعة */
+  function treeMakingByKarat(karat) {
+    var rules = [];
+    try { var st = JSON.parse(localStorage.getItem('goldshop_settings_v1') || '{}'); rules = Array.isArray(st.makingRules) ? st.makingRules : []; } catch (e) { rules = []; }
+    var k = String(karat == null ? '' : karat);
+    var byVal = {}, byMin = {}, bestM = null, bestMC = 0, bestN = null, bestNC = 0;
+    rules.forEach(function (r) {
+      if (!r) return;
+      var rk = String(r.karat == null ? '' : r.karat);
+      if (k !== '' && rk !== '' && rk !== k) return;
+      var c = Math.round(Number(r.cents));
+      if (isFinite(c) && c >= 0) { byVal[c] = (byVal[c] || 0) + 1; if (byVal[c] > bestMC) { bestMC = byVal[c]; bestM = c; } }
+      var mc = r.minCents == null ? 0 : Math.round(Number(r.minCents));
+      if (isFinite(mc) && mc >= 0) { byMin[mc] = (byMin[mc] || 0) + 1; if (byMin[mc] > bestNC) { bestNC = byMin[mc]; bestN = mc; } }
+    });
+    return { making: (bestM === null ? null : bestM / 100), min: (bestN === null ? null : bestN / 100) };
+  }
+
   function saleAddById(id) {
     var it = sale.stock.filter(function (x) { return x.id === id; })[0];
     if (!it) { saleMsg('اختار صنف متاح.', false); return; }
@@ -6844,6 +6862,11 @@ walk(n.children); }); })(node.children || []);
     var makingPerG = Number(it.making_per_g || 0);
     var wagePerG = Number(it.wage_per_g || 0);
     var minMaking = Number(it.min_making_per_g || 0);
+    /* الصنف من غير مصنعية (زي الجاي من الشراء): ناخد قيمة الشجرة للعيار — والقطعة تفضل قابلة للتعديل */
+    if (!(makingPerG > 0)) {
+      var tmK = treeMakingByKarat(k);
+      if (tmK && tmK.making !== null) { makingPerG = tmK.making; if (!(minMaking > 0) && tmK.min !== null) minMaking = tmK.min; }
+    }
     if (minMaking > 0 && makingPerG < minMaking) { saleMsg('القطعة دي مصنعيتها أقل من الحد الأدنى — البيع متوقف عليها.', false); return; }
     if (sale.items.some(function (x) { return x.id === it.id; })) { saleMsg('القطعة مضافة بالفعل.', false); return; }
     var totalW = Number(it.weight_g || 0) + (Number(it.cover_mils || 0) / 1000);
@@ -8855,8 +8878,10 @@ walk(n.children); }); })(node.children || []);
       /* معرّف الحركة: بيربط قيد الشراء بالأصناف اللي دخلت وبحركة التاجر — عشان الإلغاء يعرف يرجّع كل حاجة */
       var purchId = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : ('p' + Date.now() + Math.floor(Math.random() * 1000));
       var rows = purch.lines.map(function (x) {
+        var mkRow = Number(x.making) || 0;
+        if (!(mkRow > 0)) { var tmP = treeMakingByKarat(x.karat); if (tmP && tmP.making !== null) mkRow = tmP.making; }
         return { shop_id: APP.shopId, name: x.name, karat: x.karat, weight_g: x.weight, pieces: x.pieces,
-          making_per_g: x.making, min_making_per_g: 0,
+          making_per_g: mkRow, min_making_per_g: 0,
           wage_per_g: x.wages, wages_paid: ((window.GoldMath && GoldMath.weightRateCents && GoldMath.gramsToMils) ? GoldMath.weightRateCents(GoldMath.gramsToMils(x.weight), x.wages) : Math.round(x.wages * x.weight * 100)) / 100,
           status: 'available', entry_date: today, note: 'شراء من ' + sourceLabel + (partyName ? ' — ' + partyName + partyTag : '') + ' — كود ' + code + ' [purch:' + purchId + ']' };
       });
