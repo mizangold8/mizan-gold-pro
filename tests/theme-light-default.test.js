@@ -59,8 +59,9 @@ describe("الوضع الفاتح هو الأساسي والغامق احترا�
     assert.ok(!html.includes("linear-gradient(180deg,#0e1a2b"), "التدرّج القاتم القديم لازم يتشال");
   });
   it("الوضع الفاتح لبنى فاتح جدًا", () => {
-    assert.ok(html.includes("#eef7fd"), "خلفية الفاتح لازم لبنى فاتح جدًا #eef7fd");
-    assert.ok(html.includes("#d5ebf9"), "تدرّج الفاتح لازم ينتهي بـ #d5ebf9");
+    assert.ok(html.includes("#c9dcf2"), "خلفية الفاتح لازم لبنى فاتح #c9dcf2");
+    assert.ok(html.includes("#bdd3ea"), "تدرّج الفاتح لازم ينتهي بـ #bdd3ea");
+    assert.ok(html.includes("#eef6ff"), "كروت الفاتح لازم لبنى فاتحة جدًا #eef6ff");
     assert.ok(!html.includes("body.mz-light{background:linear-gradient(180deg,#f7f8fa,#eef1f4)"), "الخلفية الرمادية القديمة لازم تتشال");
   });
   it("السايدبار متناسق مع الثيمين (لبنى غامق في الغامق، ولبنى عصري بزر ذهبي في الفاتح)", () => {

@@ -76,7 +76,7 @@ describe("شجرة الأصناف في الإعدادات: جد ← أب ← ا�
   });
   it("قسم الشجرة موجود في الإعدادات (إضافة تحت أب/جد + قائمة)", () => {
     const m = settingsSeg();
-    assert.ok(m.includes("شجرة الأصناف"), "عنوان قسم الشجرة ناقص");
+    assert.ok(m.includes("التصنيفات (رئيسي ← فرعي ← أدق)"), "عنوان قسم الشجرة/التصنيفات ناقص");
     for (const id of ["setTreeParent", "setTreeName", "setTreeAdd", "treeList", "setTreeMsg"]) {
       assert.ok(m.includes('id="' + id + '"'), id + " ناقص في قسم الشجرة");
     }
@@ -179,7 +179,7 @@ describe("الشجرة كاملة في شاشات الفواتير (بيع وش�
     }
     const s = seg("function saleSearchMatches(", "function saleSearchRender()");
     assert.ok(s.includes("saleTreeCatOk"), "بحث البيع لازم يفلتر بمسار الشجرة المختار");
-    assert.ok(html.includes("جد — كل الأنواع") || html.includes("كل الشجرة"), "لازم خيار يلغي فلتر الشجرة ويرجع الكل");
+    assert.ok(html.includes("كل الأصناف") || html.includes("جد — كل الأنواع") || html.includes("كل الشجرة"), "لازم خيار يلغي فلتر الشجرة ويرجع الكل");
   });
   it("فاتورة الشراء: قوائم الشجرة بتركّب اسم البند من المسار", () => {
     for (const id of ["purchTreeRoot", "purchTreeParent", "purchTreeChild"]) {
