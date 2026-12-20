@@ -4034,7 +4034,7 @@ walk(n.children); }); })(node.children || []);
     <div id="lgErr" style="display:none;background:#fdecef;color:#c82346;border:1px solid #f5c2cd;border-radius:10px;padding:9px 11px;font-size:13px;margin-bottom:12px;line-height:1.5"></div>
     <button id="lgBtn" type="button" style="width:100%;padding:14px;border:1px solid #d4a63a;border-radius:11px;background:linear-gradient(#e0b64a,#b8860b);color:#12181c;font-size:17px;font-weight:900;cursor:pointer;box-shadow:0 3px 0 #7a5a08, inset 0 1px 0 rgba(255,255,255,.5);transition:transform .06s ease, box-shadow .06s ease">دخول</button>
     <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px">
-      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-20 14:33</span>
+      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-20 14:42</span>
       <button id="lgHardRefresh" type="button" style="border:1px solid #3a4a55;background:#22303a;color:#c9d3d8;border-radius:9px;padding:7px 10px;font-size:12px;font-weight:800;cursor:pointer">تحديث النسخة</button>
     </div>
   </div>
@@ -4567,7 +4567,7 @@ walk(n.children); }); })(node.children || []);
   });
 
   (function(){
-    var BUILD = '2026-12-20 14:33';
+    var BUILD = '2026-12-20 14:42';
     async function hardRefresh(){
       try { var rs = await navigator.serviceWorker.getRegistrations(); for (var i=0;i<rs.length;i++) await rs[i].unregister(); } catch(e){}
       try { var ks = await caches.keys(); for (var j=0;j<ks.length;j++) await caches.delete(ks[j]); } catch(e){}
@@ -4991,12 +4991,12 @@ walk(n.children); }); })(node.children || []);
      وجداول الأسعار العامة من غير فلتر محل. */
   var BK_SHOP_TABLES = ['inventory_items', 'invoices', 'payments', 'customers', 'traders', 'trader_movements', 'treasuries', 'manufacturers', 'accounts', 'journal_entries', 'reservations', 'repairs', 'damages', 'employees', 'attendance', 'hr_payments', 'scrap_stock', 'scrap_movements', 'opening_stock'];
   var BK_CHILD_TABLES = [['invoice_lines', 'invoice_id', 'invoices'], ['journal_lines', 'entry_id', 'journal_entries'], ['opening_stock_lines', 'opening_id', 'opening_stock']];
-  var BK_GLOBAL_TABLES = ['gold_prices'];
+  var BK_GLOBAL_TABLES = [];
 
   async function bkFetchAll(table, applyFilter) {
     var rows = [], page = 1000, from = 0;
     while (true) {
-      var q = SB.from(table).select('*').order('id', { ascending: true }).range(from, from + page - 1);
+      var q = SB.from(table).select('*').range(from, from + page - 1);
       if (applyFilter) q = applyFilter(q);
       var r = await q;
       if (r.error) throw new Error(table + ': ' + r.error.message);
@@ -5060,11 +5060,8 @@ walk(n.children); }); })(node.children || []);
       try { put(ct, await bkFetchChildren(ct, fk, data.tables[pt] || [])); }
       catch (e3) { put(ct, []); errors[ct] = (e3 && e3.message) || String(e3); }
     }
-    for (var g = 0; g < BK_GLOBAL_TABLES.length; g++) {
-      var gt = BK_GLOBAL_TABLES[g];
-      try { put(gt, await bkFetchAll(gt, null)); }
-      catch (e4) { put(gt, []); errors[gt] = (e4 && e4.message) || String(e4); }
-    }
+    try { put('gold_prices', await bkFetchAll('gold_prices', function (q) { return q.eq('shop_id', APP.shopId); })); }
+    catch (e4) { put('gold_prices', []); errors.gold_prices = (e4 && e4.message) || String(e4); }
     return { data: data, errors: errors };
   }
 
@@ -8765,6 +8762,14 @@ walk(n.children); }); })(node.children || []);
         await ensureSaleTreasury();
         await ensureCashAccounts();
       } catch (eDefault) { errors.push('إعادة الإعدادات الافتراضية: ' + (eDefault && eDefault.message ? eDefault.message : String(eDefault))); }
+      /* تحقق نهائي من الجداول التشغيلية قبل إعلان نجاح التفريغ */
+      var verifyTables = ['inventory_items','invoices','payments','customers','traders','trader_movements','journal_entries','reservations','repairs','damages','employees','attendance','hr_payments','scrap_stock','scrap_movements','opening_stock'];
+      for (var v = 0; v < verifyTables.length; v++) {
+        try {
+          var vr = await SB.from(verifyTables[v]).select('id',{count:'exact',head:true}).eq('shop_id',shopId);
+          if (!vr.error && typeof vr.count === 'number' && vr.count > 0) errors.push(verifyTables[v] + ': بقيت بيانات (' + vr.count + ')');
+        } catch (eV) { errors.push(verifyTables[v] + ': تعذر التحقق'); }
+      }
       try {
         var keys = [];
         for (var k = 0; k < localStorage.length; k++) keys.push(localStorage.key(k));

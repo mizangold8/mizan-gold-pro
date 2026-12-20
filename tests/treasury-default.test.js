@@ -85,3 +85,17 @@ describe("تفريغ الخزائن والقيود", () => {
     assert.ok(block.includes("'journal_entries'"), "حذف قيود اليومية ناقص");
   });
 });
+
+describe("نسخة احتياطية عند الخروج", () => {
+  it("جلب الجداول يدعم الجداول من غير عمود id ولا بترتيب افتراضي", () => {
+    const start = html.indexOf("async function bkFetchAll(");
+    const end = html.indexOf("async function bkFetchChildren(", start);
+    assert.ok(start > -1 && end > start, "دالة جلب النسخة الاحتياطية ناقصة");
+    const block = html.slice(start, end);
+    assert.ok(block.includes(".range(from, from + page - 1)"), "ترقيم الصفحات ناقص");
+    assert.ok(!block.includes(".order('id'"), "لازم شيل الاعتماد على ترتيب عمود id");
+  });
+  it("أسعار الذهب في النسخة تُجلب للمحل الحالي فقط", () => {
+    assert.ok(html.includes("put('gold_prices', await bkFetchAll('gold_prices', function (q) { return q.eq('shop_id', APP.shopId); })"), "فلتر أسعار المحل ناقص");
+  });
+});
