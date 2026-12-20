@@ -469,6 +469,10 @@
           <button type="button" class="grp-head" aria-expanded="true" data-grp-toggle><span class="dot"></span><span class="grp-t">بيانات الصنف</span><span class="grp-x">الاسم من الشجرة</span><span class="chev">▾</span></button>
           <div class="grp-body">
           <div class="fields">
+            <div id="treeEmptyNote" style="display:none;grid-column:1 / -1;border:1px solid #f0c987;background:#fff8ec;border-radius:10px;padding:10px 12px;font-size:12.5px;font-weight:700;color:#7a5a08;line-height:1.8">
+              شجرة الأصناف مش متاحة على الجهاز ده، واسم الصنف بيتكوّن من الشجرة. افتح «الإعدادات ← شجرة الأصناف» وحدّد التصنيفات، وكل الأجهزة هتشوفها بعد كده.
+              <button type="button" id="treeEmptyGo" style="margin-inline-start:8px;padding:6px 10px;border:1px solid #d8b25a;background:#fff;color:#7a5a08;border-radius:8px;font-weight:800;cursor:pointer">افتح شجرة الأصناف</button>
+            </div>
             <button type="button" class="tree-mob-btn" id="treeMobBtn" aria-expanded="true" aria-controls="treeMobRow" aria-label="اختيارات التصنيف" title="اختيارات التصنيف"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg></button>
             <div class="tree-mob" id="treeMob">
             <div class="tree-mob-row" id="treeMobRow">
@@ -3254,8 +3258,10 @@ walk(n.children); }); })(node.children || []);
     var nameLbl = document.querySelector('label[for="name"]');
     fields.forEach(function (f) { if (f) f.style.display = treeOn ? '' : 'none'; });
     var nameField = document.querySelector('[data-field="name"]');
-    if (typeField) typeField.style.display = treeOn ? 'none' : '';
-    if (nameField) nameField.style.display = treeOn ? 'none' : '';
+    if (typeField) typeField.style.display = 'none';
+    if (nameField) nameField.style.display = 'none';
+    var emptyNote = document.getElementById('treeEmptyNote');
+    if (emptyNote) emptyNote.style.display = treeOn ? 'none' : 'block';
     if (nameLbl) nameLbl.textContent = 'اسم الصنف';
     if (els.name) els.name.placeholder = 'مثال: خاتم ذهب عيار 21 بحجر عقيق';
     if (treeOn && els.name) els.name.value = '';
@@ -4158,7 +4164,7 @@ walk(n.children); }); })(node.children || []);
     <div id="lgErr" style="display:none;background:#fdecef;color:#c82346;border:1px solid #f5c2cd;border-radius:10px;padding:9px 11px;font-size:13px;margin-bottom:12px;line-height:1.5"></div>
     <button id="lgBtn" type="button" style="width:100%;padding:14px;border:1px solid #d4a63a;border-radius:11px;background:linear-gradient(#e0b64a,#b8860b);color:#12181c;font-size:17px;font-weight:900;cursor:pointer;box-shadow:0 3px 0 #7a5a08, inset 0 1px 0 rgba(255,255,255,.5);transition:transform .06s ease, box-shadow .06s ease">دخول</button>
     <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px">
-      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-20 21:20</span>
+      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-20 21:25</span>
       <button id="lgHardRefresh" type="button" style="border:1px solid #3a4a55;background:#22303a;color:#c9d3d8;border-radius:9px;padding:7px 10px;font-size:12px;font-weight:800;cursor:pointer">تحديث النسخة</button>
     </div>
   </div>
@@ -4183,6 +4189,7 @@ walk(n.children); }); })(node.children || []);
     #groupSub{flex-wrap:wrap!important;row-gap:4px!important}
     #groupSub button{padding:6px 9px!important;font-size:12px!important;min-height:32px!important}
     #groupSub #pageBack{margin-inline-start:auto!important}
+    #saleCameraBtn{display:inline-flex!important}
     #groupBar [data-topback]{position:absolute!important;left:6px!important;top:6px!important;margin:0!important;z-index:3}
     #groupBar > div{padding-left:54px!important}
   }
@@ -4739,7 +4746,7 @@ walk(n.children); }); })(node.children || []);
   });
 
   (function(){
-    var BUILD = '2026-12-20 21:20';
+    var BUILD = '2026-12-20 21:25';
     async function hardRefresh(){
       try { var rs = await navigator.serviceWorker.getRegistrations(); for (var i=0;i<rs.length;i++) await rs[i].unregister(); } catch(e){}
       try { var ks = await caches.keys(); for (var j=0;j<ks.length;j++) await caches.delete(ks[j]); } catch(e){}
@@ -4845,6 +4852,7 @@ walk(n.children); }); })(node.children || []);
     setTimeout(function(){ try{ window.refreshPriceStrip(); }catch(e){} }, 1500);
     var s=await sb.from('shops').select('id,name,subscription_end,subscription_cycle,subscription_amount,gold_gain_enabled,scrap_discount').eq('id',r.data.shop_id).maybeSingle();
     APP.shop=s.data||null;
+    if (window.syncShopItemTree) { try { await window.syncShopItemTree(); } catch (eSY) {} }
     if(s.data && s.data.subscription_end && r.data.role !== 'system_admin'){
       var endTs = new Date(s.data.subscription_end + 'T23:59:59').getTime();
       if(Date.now() > endTs){ showExpired(s.data); return 'expired'; }
@@ -6131,7 +6139,7 @@ walk(n.children); }); })(node.children || []);
       + '<div id="saleItemResults" style="display:none"></div></div></div>'
       + '<div style="flex:0 1 110px"><label class="sale-pick-lbl">العيار</label><input id="salePickKarat" readonly placeholder="—" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px" /></div>'
       + '<div style="flex:0 1 130px"><label class="sale-pick-lbl">الوزن</label><input id="salePickWeight" readonly placeholder="—" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px" /></div>'
-      + '<div style="flex:1 1 180px;min-width:160px"><label class="sale-pick-lbl" for="saleBarcode">الباركود</label><input id="saleBarcode" dir="ltr" placeholder="امسح الباركود أو اكتبه" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px;text-align:center" /></div>'
+      + '<div style="flex:1 1 180px;min-width:160px"><label class="sale-pick-lbl" for="saleBarcode">الباركود</label><div style="display:flex;gap:6px;align-items:center"><input id="saleBarcode" dir="ltr" placeholder="امسح الباركود أو اكتبه" style="flex:1 1 auto;min-width:0;box-sizing:border-box;padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px;text-align:center" /><button id="saleCameraBtn" type="button" aria-label="مسح الباركود بالكاميرا" title="مسح الباركود بالكاميرا" style="display:none;flex:0 0 auto;width:42px;height:42px;align-items:center;justify-content:center;border:1px solid #d8dde2;border-radius:9px;background:#fff;color:#2c3f4e;cursor:pointer"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 8V5h3M17 5h3v3M20 16v3h-3M7 19H4v-3"/><rect x="8" y="9" width="8" height="6" rx="1"/></svg></button></div></div>'
       + '<button id="saleScanBtn" type="button" style="padding:10px 14px;border:0;border-radius:9px;background:#2c3f4e;color:#fff;font-weight:700;cursor:pointer">إضافة بالباركود</button>'
       + '<button id="saleAddBtn" type="button" style="padding:10px 16px;border:0;border-radius:9px;background:#229655;color:#fff;font-weight:800;cursor:pointer">إضافة</button>'
       + '</div>'
@@ -8710,6 +8718,7 @@ walk(n.children); }); })(node.children || []);
       var s = settingsGet();
       s.itemTree = list;
       settingsSet(s);
+      if (window.pushShopItemTree) window.pushShopItemTree();
       if (window.refreshItemTreeOptions) window.refreshItemTreeOptions();
       try { window.dispatchEvent(new Event('itemTreeChanged')); } catch (e) {}
     }
@@ -8888,6 +8897,7 @@ walk(n.children); }); })(node.children || []);
       var s = settingsGet();
       s.makingRules = list;
       settingsSet(s);
+      if (window.pushShopItemTree) window.pushShopItemTree();
     }
     function ruleSay(t, ok) {
       var msgEl = document.getElementById('setRuleMsg'); if (!msgEl) return;
@@ -12537,6 +12547,133 @@ input[type=number]{-moz-appearance:textfield}
   }catch(e){}
   setTimeout(function(){sweep(document);},600);
   setTimeout(function(){sweep(document);},2000);
+})();
+</script>
+<script>
+/* شجرة الأصناف بقت بتتزامن مع المحل في قاعدة البيانات: كل جهاز بياخد نفس الشجرة، ونسخة محلية للعمل أوفلاين */
+(function(){
+  function getS(){ try { return JSON.parse(localStorage.getItem('goldshop_settings_v1') || '{}'); } catch(e){ return {}; } }
+  function setS(o){ try { localStorage.setItem('goldshop_settings_v1', JSON.stringify(o)); } catch(e){} }
+  window.syncShopItemTree = async function(){
+    if (!window.SB || !window.APP || !APP.shopId) return false;
+    var r = await SB.from('shops').select('item_tree,making_rules').eq('id', APP.shopId).maybeSingle();
+    if (r.error || !r.data) return false;
+    var s = getS(), changed = false;
+    if (Array.isArray(r.data.item_tree) && r.data.item_tree.length) { s.itemTree = r.data.item_tree; changed = true; }
+    if (Array.isArray(r.data.making_rules) && r.data.making_rules.length) { s.makingRules = r.data.making_rules; changed = true; }
+    if (changed) {
+      setS(s);
+      try { window.dispatchEvent(new Event('itemTreeChanged')); } catch(e){}
+      if (window.refreshItemTreeOptions) window.refreshItemTreeOptions();
+    }
+    return changed;
+  };
+  window.pushShopItemTree = function(){
+    if (!window.SB || !window.APP || !APP.shopId) return;
+    var s = getS();
+    SB.from('shops').update({ item_tree: Array.isArray(s.itemTree) ? s.itemTree : [], making_rules: Array.isArray(s.makingRules) ? s.makingRules : [] }).eq('id', APP.shopId).then(function(r){
+      if (r && r.error) {
+        var msg = String(r.error.message || '');
+        var code = String(r.error.code || '');
+        /* العمود لسه مش موجود في قاعدة البيانات: بنسكت ونكمل بالنسخة المحلية */
+        if (code === '42703' || code === 'PGRST204' || msg.indexOf('does not exist') > -1 || msg.indexOf('schema cache') > -1) return;
+        if (window.toast) window.toast('الشجرة اتحفظت على الجهاز بس مش على المحل: ' + msg);
+      }
+    });
+  };
+  document.addEventListener('click', function(ev){
+    var b = ev.target && ev.target.closest ? ev.target.closest('#treeEmptyGo') : null;
+    if (!b) return;
+    ev.preventDefault();
+    var nav = [].slice.call(document.querySelectorAll('#groupBar button, .nav-item')).filter(function(x){ return (x.textContent || '').indexOf('الإعدادات') > -1; })[0];
+    if (nav) nav.click();
+    setTimeout(function(){ var t = document.getElementById('setTreeName'); if (t && t.scrollIntoView) t.scrollIntoView({ block:'center' }); }, 800);
+  }, true);
+  setTimeout(function(){ if (window.APP && APP.shopId && window.syncShopItemTree) window.syncShopItemTree(); }, 2500);
+})();
+</script>
+<script src="jsqr.min.js"></script>
+<script>
+/* ماسح الباركود: BarcodeDetector لو متاح (أندرويد)، وإلا jsQR كخطة بديلة (آيفون/سفاري) */
+(function(){
+  function supported(){ return !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia); }
+  var overlay=null, stream=null, raf=null, detector=null, canvas=null, ctx=null;
+  function stop(){
+    if(raf){ cancelAnimationFrame(raf); raf=null; }
+    if(stream){ try{ stream.getTracks().forEach(function(t){ t.stop(); }); }catch(e){} stream=null; }
+    if(overlay && overlay.parentNode) overlay.parentNode.removeChild(overlay);
+    overlay=null;
+  }
+  function build(){
+    var d=document.createElement('div');
+    d.id='bcScanner';
+    d.style.cssText='position:fixed;inset:0;z-index:100003;background:#0b1219;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:14px';
+    d.innerHTML='<div style="color:#eaf1f8;font-weight:800;font-size:14px">وجّه الكاميرا على الباركود</div>'
+      + '<video id="bcVideo" playsinline muted style="width:100%;max-width:420px;border-radius:14px;background:#000;aspect-ratio:3/4;object-fit:cover"></video>'
+      + '<div id="bcMsg" style="color:#9fb3c4;font-size:12.5px;text-align:center;min-height:18px"></div>'
+      + '<button type="button" id="bcClose" style="padding:10px 16px;border:0;border-radius:10px;background:#22303a;color:#dbe4e8;font-weight:800">إلغاء</button>';
+    document.body.appendChild(d);
+    d.querySelector('#bcClose').onclick=stop;
+    return d;
+  }
+  function open(cb){
+    if(!supported()){ alert('الكاميرا مش متاحة على الجهاز ده.'); return; }
+    overlay=build();
+    var video=overlay.querySelector('#bcVideo');
+    var msg=overlay.querySelector('#bcMsg');
+    navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false }).then(function(s){
+      stream=s; video.srcObject=s; try{ video.play(); }catch(e){}
+      start(video,msg,cb);
+    }).catch(function(e){
+      msg.textContent='مش قادر أفتح الكاميرا (' + (e && e.name ? e.name : e) + '). اسمح للموقع بالكاميرا من إعدادات المتصفح وحاول تاني.';
+    });
+  }
+  function start(video,msg,cb){
+    if('BarcodeDetector' in window){
+      try{ detector=new window.BarcodeDetector({ formats:['qr_code','code_128','code_39','ean_13','ean_8','upc_a','upc_e'] }); }
+      catch(e){ try{ detector=new window.BarcodeDetector(); }catch(e2){ detector=null; } }
+    }
+    canvas=document.createElement('canvas'); ctx=canvas.getContext('2d',{ willReadFrequently:true });
+    var done=false;
+    function finish(code){
+      if(done) return; done=true;
+      try{ if(navigator.vibrate) navigator.vibrate(60); }catch(e){}
+      stop();
+      if(typeof cb==='function') cb(String(code));
+    }
+    function tick(){
+      if(!stream || done) return;
+      if(video.readyState>=2){
+        if(detector){
+          detector.detect(video).then(function(codes){ if(codes && codes.length && codes[0].rawValue) finish(codes[0].rawValue); }).catch(function(){});
+        } else if(window.jsQR){
+          var w=video.videoWidth, h=video.videoHeight;
+          if(w && h){
+            canvas.width=w; canvas.height=h; ctx.drawImage(video,0,0,w,h);
+            var img=ctx.getImageData(0,0,w,h);
+            var r=window.jsQR(img.data,w,h,{ inversionAttempts:'dontInvert' });
+            if(r && r.data) finish(r.data);
+          }
+        } else {
+          msg.textContent='المتصفح ده مش بيدعم قراءة الباركود بالكاميرا.';
+        }
+      }
+      raf=requestAnimationFrame(tick);
+    }
+    tick();
+  }
+  window.openBarcodeScanner=open;
+  document.addEventListener('click', function(ev){
+    var b = ev.target && ev.target.closest ? ev.target.closest('#saleCameraBtn') : null;
+    if(!b) return;
+    ev.preventDefault();
+    open(function(code){
+      var inp=document.getElementById('saleBarcode');
+      if(inp){ inp.value=code; inp.dispatchEvent(new Event('input',{ bubbles:true })); }
+      var btn=document.getElementById('saleScanBtn');
+      if(btn) btn.click();
+    });
+  }, true);
 })();
 </script>
 <script>
