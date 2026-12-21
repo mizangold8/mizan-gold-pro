@@ -53,17 +53,18 @@ describe("الموبايل: القايمة المنسدلة بتتقفل قبل 
   });
 });
 
-describe("التحديث: مفيش ريفريش تلقائي في نص الشغل", () => {
-  it("الصفحة ما بتعملش hardRefresh تلقائي — زرار «فيه نسخة جديدة» بس", () => {
+describe("التحديث التلقائي (قرار 2026-12-21 12:36)", () => {
+  it("الصفحة بتعمل تحديث تلقائي مرة واحدة لكل نسخة", () => {
     const i = html.indexOf("var BUILD =");
-    const block = html.slice(i, i + 1800);
-    assert.ok(!/if \(tried !== j\.build\)[\s\S]{0,200}hardRefresh\(\);/.test(block), "الريفريش التلقائي لازم يتشال");
-    assert.ok(block.includes("gsUpdateSeen"), "لازم نمنع تكرار الزرار لنفس النسخة");
-    assert.ok(block.includes("فيه تحديث جديد للبرنامج"), "زرار التحديث لازم يفضل");
+    const block = html.slice(i, i + 2600);
+    assert.ok(block.includes("gsAutoReload"), "لازم علامة تحديث تلقائي لكل نسخة");
+    assert.ok(block.includes("hardRefresh();"), "التحديث التلقائي لازم ينادي hardRefresh");
+    assert.ok(block.includes("فيه تحديث جديد للبرنامج"), "زرار التحديث يفضل كاحتياطي");
   });
-  it("ذاكرة الخدمة ما بتاخدش السيطرة فورًا (مفيش skipWaiting)", () => {
+  it("ذاكرة الخدمة بتاخد السيطرة فورًا (skipWaiting + claim)", () => {
     const sw = fs.readFileSync(path.join(__dirname, "..", "sw.js"), "utf8");
-    assert.ok(!/self\.skipWaiting\(\)/.test(sw), "skipWaiting بيبدّل النسخة في نص الشغل");
+    assert.ok(/self\.skipWaiting\(\)/.test(sw), "skipWaiting مطلوب عشان التحديث يمشي لوحده");
+    assert.ok(/self\.clients\.claim\(\)/.test(sw), "clients.claim مطلوب");
   });
 });
 

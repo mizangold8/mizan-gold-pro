@@ -4231,7 +4231,7 @@ walk(n.children); }); })(node.children || []);
     <button id="installBtn" type="button" onclick="if(window.gsInstall){window.gsInstall();}return false;"
       style="display:none;width:100%;margin-top:10px;padding:11px;border:1px solid #2a5a3c;border-radius:10px;background:#12301f;color:#bfe6cd;font-size:13.5px;font-weight:800;cursor:pointer">تثبيت البرنامج على الجهاز</button>
     <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px">
-      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-21 12:34</span>
+      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-21 12:36</span>
       <button id="lgHardRefresh" type="button" style="border:1px solid #3a4a55;background:#22303a;color:#c9d3d8;border-radius:9px;padding:7px 10px;font-size:12px;font-weight:800;cursor:pointer">تحديث النسخة</button>
     </div>
   </div>
@@ -4964,7 +4964,7 @@ walk(n.children); }); })(node.children || []);
   });
 
   (function(){
-    var BUILD = '2026-12-21 12:34';
+    var BUILD = '2026-12-21 12:36';
     async function hardRefresh(){
       try { var rs = await navigator.serviceWorker.getRegistrations(); for (var i=0;i<rs.length;i++) await rs[i].unregister(); } catch(e){}
       try { var ks = await caches.keys(); for (var j=0;j<ks.length;j++) await caches.delete(ks[j]); } catch(e){}
@@ -4979,6 +4979,14 @@ walk(n.children); }); })(node.children || []);
         if (j && j.build && j.build !== BUILD) {
           /* مفيش ريفرش تلقائي في نص الشغل: النسخة الجديدة بتظهر كزرار والمستخدم هو اللي يضغط،
              أو تتطبّق لما يقفل ويفتح البرنامج. (الريفريش التلقائي كان بيلخبط الشغل المفتوح) */
+          /* تحديث تلقائي مرة واحدة لكل نسخة: مفيش ريفرش بإيد المستخدم */
+          var auto = '';
+          try { auto = sessionStorage.getItem('gsAutoReload') || ''; } catch(e) {}
+          if (auto !== j.build) {
+            try { sessionStorage.setItem('gsAutoReload', j.build); } catch(e) {}
+            hardRefresh();
+            return;
+          }
           var seen = '';
           try { seen = sessionStorage.getItem('gsUpdateSeen') || ''; } catch(e) {}
           if (seen === j.build) return;
