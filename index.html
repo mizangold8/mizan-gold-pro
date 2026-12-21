@@ -3250,6 +3250,7 @@ var qrcode = function() {
     }
     /* الحد الأدنى بيتعبّى من الشجرة بس لو المستخدم ماكتبش فيه بنفسه —
        قبل كده كان بيتمسح ويرجع صفر كل ما يتغيّر التصنيف أو العيار. */
+    if ((minCents === null || minCents <= 0) && cents !== null) minCents = cents;
     if (minCents !== null && els.minMaking && els.minMaking.dataset.dirty !== '1') {
       els.minMaking.value = (minCents / 100).toFixed(2);
       try { els.minMaking.dispatchEvent(new Event('input', { bubbles: true })); } catch (e) {}
@@ -4366,7 +4367,7 @@ walk(n.children); }); })(node.children || []);
     <button id="installBtn" type="button" onclick="if(window.gsInstall){window.gsInstall();}return false;"
       style="display:none;width:100%;margin-top:10px;padding:11px;border:1px solid #2a5a3c;border-radius:10px;background:#12301f;color:#bfe6cd;font-size:13.5px;font-weight:800;cursor:pointer">تثبيت البرنامج على الجهاز</button>
     <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px">
-      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-22 09:05</span>
+      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-22 09:20</span>
       <button id="lgHardRefresh" type="button" style="border:1px solid #3a4a55;background:#22303a;color:#c9d3d8;border-radius:9px;padding:7px 10px;font-size:12px;font-weight:800;cursor:pointer">تحديث النسخة</button>
     </div>
   </div>
@@ -5156,7 +5157,7 @@ walk(n.children); }); })(node.children || []);
   });
 
   (function(){
-    var BUILD = '2026-12-22 09:05';
+    var BUILD = '2026-12-22 09:20';
     async function hardRefresh(){
       try { var rs = await navigator.serviceWorker.getRegistrations(); for (var i=0;i<rs.length;i++) await rs[i].unregister(); } catch(e){}
       try { var ks = await caches.keys(); for (var j=0;j<ks.length;j++) await caches.delete(ks[j]); } catch(e){}
@@ -7574,7 +7575,8 @@ walk(n.children); }); })(node.children || []);
       if (k !== '' && rk !== '' && rk !== k) return;
       var c = Math.round(Number(r.cents));
       if (isFinite(c) && c >= 0) { byVal[c] = (byVal[c] || 0) + 1; if (byVal[c] > bestMC) { bestMC = byVal[c]; bestM = c; } }
-      var mc = r.minCents == null ? 0 : Math.round(Number(r.minCents));
+      if (r.minCents == null) return;
+      var mc = Math.round(Number(r.minCents));
       if (isFinite(mc) && mc >= 0) { byMin[mc] = (byMin[mc] || 0) + 1; if (byMin[mc] > bestNC) { bestNC = byMin[mc]; bestN = mc; } }
     });
     return { making: (bestM === null ? null : bestM / 100), min: (bestN === null ? null : bestN / 100) };
@@ -8851,8 +8853,13 @@ walk(n.children); }); })(node.children || []);
     m.setAttribute('data-item', it.id);
     document.getElementById('itemEditName').textContent = (it.name || '—') + (it.karat ? ' — عيار ' + it.karat : '');
     document.getElementById('itemEditMaking').value = money(it.making_per_g);
-    document.getElementById('itemEditMin').value = money(it.min_making_per_g);
     var tm = treeMakingByKarat(it.karat);
+    var __mk = Number(it.making_per_g) || 0;
+    if (!(__mk > 0) && tm && tm.making !== null) __mk = tm.making;
+    var __mn = Number(it.min_making_per_g) || 0;
+    if (!(__mn > 0)) __mn = (tm && tm.min !== null && tm.min > 0) ? tm.min : ((tm && tm.making !== null) ? tm.making : 0);
+    if (!(__mn > 0)) __mn = __mk;
+    document.getElementById('itemEditMin').value = money(__mn);
     var ref = document.getElementById('itemEditRef');
     if (ref) ref.textContent = (tm && tm.making !== null) ? ('قيمة الشجرة للعيار: ' + money(tm.making) + ' — تعدلها للصنف ده بس') : 'مفيش قيمة للعيار في الشجرة';
     var msg = document.getElementById('itemEditMsg'); if (msg) msg.style.display = 'none';
