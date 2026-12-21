@@ -4229,7 +4229,7 @@ walk(n.children); }); })(node.children || []);
     <button id="installBtn" type="button" onclick="if(window.gsInstall){window.gsInstall();}return false;"
       style="display:none;width:100%;margin-top:10px;padding:11px;border:1px solid #2a5a3c;border-radius:10px;background:#12301f;color:#bfe6cd;font-size:13.5px;font-weight:800;cursor:pointer">تثبيت البرنامج على الجهاز</button>
     <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px">
-      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-21 14:08</span>
+      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-21 14:11</span>
       <button id="lgHardRefresh" type="button" style="border:1px solid #3a4a55;background:#22303a;color:#c9d3d8;border-radius:9px;padding:7px 10px;font-size:12px;font-weight:800;cursor:pointer">تحديث النسخة</button>
     </div>
   </div>
@@ -4910,8 +4910,8 @@ walk(n.children); }); })(node.children || []);
     #saleModal #salePickCard>div{flex-wrap:wrap!important}
     #saleModal #salePickCard input,#saleModal #salePickCard select{min-width:0!important;max-width:100%!important}
     #saleModal #saleTotals .inv-grand{flex-wrap:wrap!important}
-    #saleModal #saleTreeGrid{grid-template-columns:minmax(0,1fr)!important;gap:6px!important;width:100%!important;max-width:100%!important}
-    #saleModal #saleTreeGrid select{width:100%!important;min-width:0!important;max-width:100%!important}
+    #saleModal #saleTreeGrid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:4px!important;width:100%!important;max-width:100%!important}
+    #saleModal #saleTreeGrid select{width:100%!important;min-width:0!important;max-width:100%!important;padding:6px 4px!important;font-size:11px!important;text-overflow:ellipsis}
     #saleModal #salePickCard{overflow:hidden!important}
     #saleModal #salePickCard>div{max-width:100%!important}
     /* إدخال الصنف على الموبايل: التصنيفات التلاتة تحت بعض مش مضغوطة في سطر */
@@ -4985,7 +4985,7 @@ walk(n.children); }); })(node.children || []);
   });
 
   (function(){
-    var BUILD = '2026-12-21 14:08';
+    var BUILD = '2026-12-21 14:11';
     async function hardRefresh(){
       try { var rs = await navigator.serviceWorker.getRegistrations(); for (var i=0;i<rs.length;i++) await rs[i].unregister(); } catch(e){}
       try { var ks = await caches.keys(); for (var j=0;j<ks.length;j++) await caches.delete(ks[j]); } catch(e){}
@@ -6750,6 +6750,7 @@ walk(n.children); }); })(node.children || []);
       + '<select id="saleTreeParent" style="padding:8px;border:1px solid #d8dde2;border-radius:8px;font-size:13px"><option value="">كل الأصناف</option></select>'
       + '<select id="saleTreeChild" style="padding:8px;border:1px solid #d8dde2;border-radius:8px;font-size:13px"><option value="">كل الأصناف</option></select>'
       + '</div>'
+      + '<div id="saleTreeName" style="display:none;margin-top:6px;padding:7px 10px;border-radius:8px;background:#fff;border:1px solid #d8dde2;font-size:12.5px;font-weight:800;color:#1b262c"></div>'
       /* كارت اختيار الصنف يقفل هنا: من غير القفلة دي الجدول والإجمالي وطرق الدفع كانوا جوّاه،
          فالتخطيط بعمودين ما كانش بيطبق عليهم والإجمالي كان بينزل تحت الجدول بدل الشمال. */
       + '</div>'
@@ -6774,6 +6775,31 @@ walk(n.children); }); })(node.children || []);
       + '</div>';
     document.body.appendChild(m);
     fillTreeSelects(document.getElementById('saleTreeRoot'), document.getElementById('saleTreeParent'), document.getElementById('saleTreeChild'));
+    /* التصنيفات مترابطة: اختيار الأول يفلتر التاني، والتاني يفلتر التالت، والنتيجة تتحدث فورًا */
+    function saleTreeName() {
+      var box = document.getElementById('saleTreeName');
+      if (!box) return;
+      var names = ['saleTreeRoot', 'saleTreeParent', 'saleTreeChild'].map(function (id) {
+        var el = document.getElementById(id);
+        if (!el || !el.value) return '';
+        var o = el.options[el.selectedIndex];
+        return o ? String(o.text || '') : '';
+      }).filter(Boolean);
+      box.textContent = names.join(' - ');
+      box.style.display = names.length ? 'block' : 'none';
+    }
+    window.saleTreeNameRefresh = saleTreeName;
+    ['saleTreeRoot', 'saleTreeParent', 'saleTreeChild'].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (!el) return;
+      el.onchange = function () {
+        fillTreeSelects(document.getElementById('saleTreeRoot'), document.getElementById('saleTreeParent'), document.getElementById('saleTreeChild'));
+        saleTreeName();
+        saleSearchIdx = 0;
+        saleSearchRender();
+      };
+    });
+    saleTreeName();
     document.getElementById('saleClose').onclick = function () { m.style.display = 'none'; };
     document.getElementById('saleAddBtn').onclick = function () {
       /* ضغطة واحدة تكفي: لو الصنف مش متحدد صريح، بنحلّه من الاسم المكتوب أو الباركود */
