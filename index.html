@@ -730,6 +730,10 @@
               <span class="err" id="err-entryDate"></span>
             </div>
 
+            <div class="field wide" id="vchItemBadge" style="display:none">
+              <div style="border:1px solid #bfe6ce;background:#e9f7ef;color:#1e7d4a;border-radius:9px;padding:9px 11px;font-size:13px;font-weight:800">أبونيه رقم: <span id="vchItemBadgeNo" dir="ltr"></span></div>
+            </div>
+
             <div class="field wide" data-field="barcode">
               <label>باركود القطعة </label>
               <div class="bc-row">
@@ -4368,7 +4372,7 @@ walk(n.children); }); })(node.children || []);
     <button id="installBtn" type="button" onclick="if(window.gsInstall){window.gsInstall();}return false;"
       style="display:none;width:100%;margin-top:10px;padding:11px;border:1px solid #2a5a3c;border-radius:10px;background:#12301f;color:#bfe6cd;font-size:13.5px;font-weight:800;cursor:pointer">تثبيت البرنامج على الجهاز</button>
     <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px">
-      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-22 11:40</span>
+      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-22 11:55</span>
       <button id="lgHardRefresh" type="button" style="border:1px solid #3a4a55;background:#22303a;color:#c9d3d8;border-radius:9px;padding:7px 10px;font-size:12px;font-weight:800;cursor:pointer">تحديث النسخة</button>
     </div>
   </div>
@@ -5200,7 +5204,7 @@ walk(n.children); }); })(node.children || []);
   });
 
   (function(){
-    var BUILD = '2026-12-22 11:40';
+    var BUILD = '2026-12-22 11:55';
     async function hardRefresh(){
       try { var rs = await navigator.serviceWorker.getRegistrations(); for (var i=0;i<rs.length;i++) await rs[i].unregister(); } catch(e){}
       try { var ks = await caches.keys(); for (var j=0;j<ks.length;j++) await caches.delete(ks[j]); } catch(e){}
@@ -8717,7 +8721,7 @@ walk(n.children); }); })(node.children || []);
     openPage(stockModal());
     document.getElementById('stkBody').innerHTML = '<tr><td colspan="7" style="padding:14px;text-align:center;color:#6b7780">جارٍ التحميل…</td></tr>';
     var sq = loadAll(function () {
-      var q = SB.from('inventory_items').select('id,name,karat,metal,weight_g,cover_mils,pieces,making_per_g,min_making_per_g,wage_per_g,diamonds_value,buy_price_at_entry,status,barcode,entry_date,note').in('status', ['available', 'reserved']).order('created_at', { ascending: false });
+      var q = SB.from('inventory_items').select('id,name,karat,metal,weight_g,cover_mils,pieces,making_per_g,min_making_per_g,wage_per_g,diamonds_value,buy_price_at_entry,status,barcode,entry_date,note,voucher_no').in('status', ['available', 'reserved']).order('created_at', { ascending: false });
       if (window.APP && APP.shopId) q = q.eq('shop_id', APP.shopId);
       return q;
     });
@@ -8775,7 +8779,7 @@ walk(n.children); }); })(node.children || []);
 
   async function stockLoadDefault() {
     var sq = loadAll(function () {
-      var q = SB.from('inventory_items').select('id,name,karat,metal,weight_g,cover_mils,pieces,making_per_g,min_making_per_g,wage_per_g,diamonds_value,buy_price_at_entry,status,barcode,entry_date,note').in('status', ['available', 'reserved']).order('created_at', { ascending: false });
+      var q = SB.from('inventory_items').select('id,name,karat,metal,weight_g,cover_mils,pieces,making_per_g,min_making_per_g,wage_per_g,diamonds_value,buy_price_at_entry,status,barcode,entry_date,note,voucher_no').in('status', ['available', 'reserved']).order('created_at', { ascending: false });
       if (window.APP && APP.shopId) q = q.eq('shop_id', APP.shopId);
       return q;
     });
@@ -8800,7 +8804,7 @@ walk(n.children); }); })(node.children || []);
     if (!q) { await stockLoadDefault(); return; }
     var like = '%' + q + '%';
     var sq = loadAll(function () {
-      var q = SB.from('inventory_items').select('id,name,karat,metal,weight_g,cover_mils,pieces,making_per_g,min_making_per_g,wage_per_g,diamonds_value,buy_price_at_entry,status,barcode,entry_date,note').in('status', ['available', 'reserved']).or('name.ilike.' + like + ',barcode.ilike.' + like).order('created_at', { ascending: false });
+      var q = SB.from('inventory_items').select('id,name,karat,metal,weight_g,cover_mils,pieces,making_per_g,min_making_per_g,wage_per_g,diamonds_value,buy_price_at_entry,status,barcode,entry_date,note,voucher_no').in('status', ['available', 'reserved']).or('name.ilike.' + like + ',barcode.ilike.' + like).order('created_at', { ascending: false });
       if (window.APP && APP.shopId) q = q.eq('shop_id', APP.shopId);
       return q;
     });
@@ -8857,6 +8861,8 @@ walk(n.children); }); })(node.children || []);
       setV('entryDate', it.entry_date || todayISO());
       setV('notes', it.note || '');
       setV('bcManualInput', it.barcode || '');
+      var vb = g('vchItemBadge'), vbn = g('vchItemBadgeNo');
+      if (vb) { if (it.voucher_no) { vbn.textContent = it.voucher_no; vb.style.display = ''; } else { vb.style.display = 'none'; if (vbn) vbn.textContent = ''; } }
       var mk = g('making'); if (mk) { mk.value = Number(it.making_per_g) || 0; mk.dataset.dirty = '1'; mk.dispatchEvent(new Event('input', { bubbles: true })); }
       var mn2 = g('minMaking'); if (mn2) { mn2.value = Number(it.min_making_per_g) || 0; mn2.dataset.dirty = '1'; mn2.dispatchEvent(new Event('input', { bubbles: true })); }
       var st2 = g('status'); if (st2) { st2.value = it.status || 'available'; st2.dispatchEvent(new Event('change', { bubbles: true })); }
@@ -12176,7 +12182,7 @@ var ce = await SB.rpc('cancel_entry', { p_entry: jeId, p_password: pass });
     await saleOpen();
     window.__rvConvert = row.id;
     window.__rvConvertItem = row.item_id;
-    var it = await SB.from('inventory_items').select('id,name,karat,metal,weight_g,cover_mils,making_per_g,min_making_per_g,wage_per_g,diamonds_value,barcode,status,buy_price_at_entry').eq('id', row.item_id).maybeSingle();
+    var it = await SB.from('inventory_items').select('id,name,karat,metal,weight_g,cover_mils,making_per_g,min_making_per_g,wage_per_g,diamonds_value,barcode,status,buy_price_at_entry,voucher_no').eq('id', row.item_id).maybeSingle();
     if (it.error || !it.data) {
       window.__rvConvert = null; window.__rvConvertItem = null;
       saleMsg('تعذر تحميل القطعة المحجوزة: ' + (it.error ? it.error.message : 'مش موجودة'), false);
@@ -12291,15 +12297,17 @@ var ce = await SB.rpc('cancel_entry', { p_entry: jeId, p_password: pass });
       + '<div style="font-size:18px;font-weight:800;color:#1b262c">الأبونيه</div>'
       + '<button id="vchClose" type="button" style="border:0;background:#f0f2f4;border-radius:8px;padding:8px 12px;font-weight:700;cursor:pointer">إغلاق</button></div>'
       + '<div id="vchMsg" style="display:none;border-radius:9px;padding:9px 11px;font-size:13px;margin-bottom:8px"></div>'
+      + '<div class="vch-f" style="margin-bottom:6px"><div class="vch-lbl">أبونيه مسجل</div><select id="vchPick"></select></div>'
       + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px">'
-      + '<div class="vch-f"><div class="vch-lbl">رقم السند</div><input id="vchNo" readonly style="background:#f4f6f8" /></div>'
+      + '<div class="vch-f"><div class="vch-lbl">كود الأبونيه</div><div style="display:flex;gap:6px"><input id="vchNo" autocomplete="off" placeholder="كود أو مسح" style="flex:1 1 auto" /><button id="vchScanBtn" type="button" class="vch-btn vch-dark" style="flex:0 0 auto;padding:9px 10px;font-size:12px" title="مسح ضوئي للسند">مسح</button></div></div>'
+      + '<div class="vch-f"><div class="vch-lbl">اسم الأبونيه</div><input id="vchVName" autocomplete="off" placeholder="اسم الأبونيه" /></div>'
       + '<div class="vch-f"><div class="vch-lbl">بتاريخ</div><input id="vchDate" type="date" /></div>'
+      + '<div class="vch-f"><div class="vch-lbl">للعميل</div><div style="position:relative"><input id="vchName" autocomplete="off" placeholder="اسم العميل" /><div id="vchNameResults" class="vch-sug" style="display:none"></div></div></div>'
       + '</div>'
       + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px">'
-      + '<div class="vch-f" style="position:relative"><div class="vch-lbl">للعميل</div><input id="vchName" autocomplete="off" placeholder="اسم العميل" />'
-      + '<div id="vchNameResults" class="vch-sug" style="display:none"></div></div>'
       + '<div class="vch-f" style="position:relative"><div class="vch-lbl">تليفون</div><input id="vchPhone" dir="ltr" autocomplete="off" placeholder="التليفون" style="text-align:left" />'
       + '<div id="vchPhoneResults" class="vch-sug" style="display:none"></div></div>'
+      + '<div class="vch-f"><div class="vch-lbl">&nbsp;</div><div style="font-size:11.5px;color:#6b7780;line-height:1.4">العميل والتليفون بيتسجلوا على حساب العميل في القيد</div></div>'
       + '</div>'
       + '<div class="vch-f" style="margin-bottom:8px"><div class="vch-lbl">ملاحظات</div><input id="vchNote" placeholder="ملاحظات" /></div>'
       + '<div style="border:1px solid #e6e9ec;border-radius:10px;padding:8px;margin-bottom:8px">'
@@ -12343,7 +12351,88 @@ var ce = await SB.rpc('cancel_entry', { p_entry: jeId, p_password: pass });
     document.getElementById('vchC').oninput = vchCalcF;
     document.getElementById('vchF').oninput = vchCalcC;
     vchWireCust();
+    vchWireScan();
+    vchWireVoucherId();
     return m;
+  }
+
+  /* مسح ضوئي للسند: نفس الماسح المستخدم في الباركود — لو الرقم مسجل بيفتح الأبونيه */
+  function vchWireScan() {
+    var b = document.getElementById('vchScanBtn');
+    if (!b || b.dataset.hooked) return;
+    b.dataset.hooked = '1';
+    b.onclick = function () {
+      if (!window.openBarcodeScanner) { vchMsg('المسح الضوئي مش متاح على الجهاز ده.', false); return; }
+      window.openBarcodeScanner(function (code) {
+        var no = String(code || '').trim();
+        if (!no) return;
+        document.getElementById('vchNo').value = no;
+        vchCache.scanned = true;
+        vchFindByNumber(no);
+      });
+    };
+  }
+
+  /* كود الأبونيه واسمه مربوطين في الاتجاهين + اختيار من قايمة الأبونيهات المسجلة */
+  function vchWireVoucherId() {
+    var code = document.getElementById('vchNo'), nm = document.getElementById('vchVName'), pick = document.getElementById('vchPick');
+    if (!code || !nm) return;
+    var tmr = null;
+    code.oninput = function () {
+      if (tmr) clearTimeout(tmr);
+      var v = String(code.value || '').trim();
+      if (!v) return;
+      tmr = setTimeout(function () { vchFindByNumber(v); }, 500);
+    };
+    nm.oninput = function () {
+      if (tmr) clearTimeout(tmr);
+      var v = String(nm.value || '').trim();
+      if (v.length < 2) return;
+      tmr = setTimeout(async function () {
+        var r = await SB.from('customer_vouchers').select('id,number,voucher_name').ilike('voucher_name', v).limit(1);
+        if (r && r.data && r.data.length) { document.getElementById('vchNo').value = r.data[0].number || ''; vchLoadVoucher(r.data[0].id); }
+      }, 500);
+    };
+    if (pick) pick.onchange = function () { if (this.value) vchLoadVoucher(this.value); };
+  }
+
+  /* سؤال المسح قبل الحفظ: اختياري — «لأ» يكمل، «أيوه» يفتح الماسح ويلزم مسح فعلي */
+  function vchAskScan() {
+    return new Promise(function (resolve) {
+      var m = document.getElementById('vchScanAsk');
+      if (!m) {
+        m = document.createElement('div');
+        m.id = 'vchScanAsk'; m.dir = 'rtl';
+        m.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(20,28,33,.62);display:none;align-items:center;justify-content:center;padding:16px;box-sizing:border-box';
+        m.innerHTML = '<div style="background:#fff;border-radius:14px;width:100%;max-width:360px;padding:18px;box-sizing:border-box;text-align:center;box-shadow:0 18px 50px rgba(0,0,0,.35)">'
+          + '<div style="font-size:16px;font-weight:900;color:#1b262c;margin-bottom:6px">عايز تمسح السند؟</div>'
+          + '<div style="font-size:13px;color:#5a666d;line-height:1.7;margin-bottom:14px">المسح اختياري — لو مسحت، رقم السند هييجي من الكود على طول.</div>'
+          + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">'
+          + '<button id="vchAskYes" type="button" class="vch-btn vch-green">أيوه</button>'
+          + '<button id="vchAskNo" type="button" class="vch-btn vch-grey">لأ</button></div></div>';
+        document.body.appendChild(m);
+      }
+      m.style.display = 'flex';
+      document.getElementById('vchAskNo').onclick = function () { m.style.display = 'none'; resolve('no'); };
+      document.getElementById('vchAskYes').onclick = function () { m.style.display = 'none'; resolve('yes'); };
+    });
+  }
+
+  function vchScanOnce() {
+    return new Promise(function (resolve) {
+      if (!window.openBarcodeScanner) { resolve(null); return; }
+      var done = false;
+      try {
+        window.openBarcodeScanner(function (code) { done = true; resolve(String(code || '').trim() || null); });
+      } catch (e) { resolve(null); return; }
+      setTimeout(function () { if (!done) resolve(null); }, 120000);
+    });
+  }
+
+  async function vchFindByNumber(no) {
+    var r = await SB.from('customer_vouchers').select('id,number').eq('number', no).limit(1);
+    if (r && r.data && r.data.length) { vchLoadVoucher(r.data[0].id); }
+    else { vchMsg('رقم السند «' + no + '» مش مسجل — لو ده أبونيه جديد كمّل عادي وهيُحفظ بالرقم ده.', true); }
   }
 
   function vchMsg(t, ok) {
@@ -12550,13 +12639,18 @@ var ce = await SB.rpc('cancel_entry', { p_entry: jeId, p_password: pass });
     openPage(vchModal());
     document.getElementById('vchMsg').style.display = 'none';
     var af = document.getElementById('vchAfter'); if (af) { af.style.display = 'none'; af.innerHTML = ''; }
-    vchCache.lines = []; vchCache.pickedCustomer = null; vchCache.current = null; vchCache.custBal = null;
-    document.getElementById('vchNo').value = 'تلقائي';
+    vchCache.lines = []; vchCache.pickedCustomer = null; vchCache.current = null; vchCache.custBal = null; vchCache.scanned = false;
+    document.getElementById('vchNo').value = '';
     document.getElementById('vchDate').value = (window.GoldMath && GoldMath.localToday) ? GoldMath.localToday() : new Date().toISOString().slice(0, 10);
-    ['vchName', 'vchPhone', 'vchNote'].forEach(function (id) { var e = document.getElementById(id); if (e) e.value = ''; });
+    ['vchName', 'vchPhone', 'vchNote', 'vchVName'].forEach(function (id) { var e = document.getElementById(id); if (e) e.value = ''; });
     vchResetLine();
     var cs = await loadAll(function () { return SB.from('customers').select('id,name,phone').eq('shop_id', APP.shopId).order('name'); });
     vchCache.customers = (cs && cs.data) || [];
+    var vs = await loadAll(function () { return SB.from('customer_vouchers').select('id,number,voucher_name,customer_name').order('created_at', { ascending: false }).limit(200); });
+    var pick = document.getElementById('vchPick');
+    if (pick) pick.innerHTML = '<option value="">— أبونيه جديد —</option>' + ((vs && vs.data) || []).map(function (x) {
+      return '<option value="' + x.id + '">' + (x.number || '') + (x.voucher_name ? (' — ' + x.voucher_name) : '') + (x.customer_name ? (' — ' + x.customer_name) : '') + '</option>';
+    }).join('');
     vchRender();
   }
 
@@ -12569,21 +12663,34 @@ var ce = await SB.rpc('cancel_entry', { p_entry: jeId, p_password: pass });
     var note = (document.getElementById('vchNote').value || '').trim();
     if (!name) { vchMsg('اسم العميل إلزامي.', false); return; }
     if (!vchCache.lines.length) { vchMsg('ضيف سطر واحد على الأقل.', false); return; }
+    /* المسح اختياري: لو مامسحش، نسأله — «لأ» يكمل، «أيوه» لازم يمسح فعلًا */
+    var noEl = document.getElementById('vchNo');
+    if (!vchCache.scanned && !(noEl && String(noEl.value || '').trim())) {
+      var ans = await vchAskScan();
+      if (ans === 'yes') {
+        var code = await vchScanOnce();
+        if (!code) { vchMsg('لازم تمسح السند قبل الحفظ — أو اختار «لأ» عشان تكمل من غير مسح.', false); return; }
+        noEl.value = code; vchCache.scanned = true;
+      }
+    }
     var t = vchTotals();
     var cu = vchCache.pickedCustomer;
+    var typedNo = (document.getElementById('vchNo').value || '').trim();
+    var vName = (document.getElementById('vchVName').value || '').trim();
     var hdr = {
       shop_id: APP.shopId, voucher_date: date, customer_id: cu ? cu.id : null,
-      customer_name: name, customer_phone: phone, note: note,
+      customer_name: name, customer_phone: phone, voucher_name: vName || null, note: note,
       total_weight: t.w, total_weight_18: t.w18, total_weight_21: t.w21, total_weight_24: t.w24,
       total_pieces: t.pieces, total_cash: t.cash, status: 'open'
     };
     var vres;
     if (vchCache.current && vchCache.current.id) {
+      if (!typedNo) hdr.number = vchCache.current.number;
       vres = await SB.from('customer_vouchers').update(hdr).eq('id', vchCache.current.id).select('id,number').single();
       if (!vres.error) await SB.from('customer_voucher_lines').delete().eq('voucher_id', vchCache.current.id);
     } else {
-      var noR = await SB.rpc('next_voucher_no');
-      hdr.number = (!noR.error && noR.data) ? String(noR.data) : ('AV-' + Date.now().toString().slice(-6));
+      if (typedNo) { hdr.number = typedNo; }
+      else { var noR = await SB.rpc('next_voucher_no'); hdr.number = (!noR.error && noR.data) ? String(noR.data) : ('AV-' + Date.now().toString().slice(-6)); }
       vres = await SB.from('customer_vouchers').insert(hdr).select('id,number').single();
     }
     if (vres.error) { vchMsg('فشل حفظ الأبونيه: ' + vres.error.message, false); return; }
@@ -12654,7 +12761,7 @@ var ce = await SB.rpc('cancel_entry', { p_entry: jeId, p_password: pass });
   }
 
   async function vchLoadVoucher(id) {
-    var v = await SB.from('customer_vouchers').select('id,number,voucher_date,customer_id,customer_name,customer_phone,note').eq('id', id).maybeSingle();
+    var v = await SB.from('customer_vouchers').select('id,number,voucher_name,voucher_date,customer_id,customer_name,customer_phone,note').eq('id', id).maybeSingle();
     if (v.error || !v.data) { vchMsg('تعذر فتح الأبونيه.', false); return; }
     var ls = await loadAll(function () { return SB.from('customer_voucher_lines').select('karat,weight_g,pieces,cash,per_gram,definition,item_type,note').eq('voucher_id', id); });
     vchCache.current = { id: v.data.id, number: v.data.number };
@@ -12662,6 +12769,7 @@ var ce = await SB.rpc('cancel_entry', { p_entry: jeId, p_password: pass });
       return { karat: l.karat, weight: Number(l.weight_g || 0), pieces: l.pieces, cash: Number(l.cash || 0), perGram: Number(l.per_gram || 0), definition: l.definition, itemType: l.item_type, note: l.note };
     });
     document.getElementById('vchNo').value = v.data.number || '';
+    var vnEl = document.getElementById('vchVName'); if (vnEl) vnEl.value = v.data.voucher_name || '';
     document.getElementById('vchDate').value = v.data.voucher_date || '';
     document.getElementById('vchName').value = v.data.customer_name || '';
     document.getElementById('vchPhone').value = v.data.customer_phone || '';
@@ -12702,6 +12810,7 @@ var ce = await SB.rpc('cancel_entry', { p_entry: jeId, p_password: pass });
       + '<div style="font-size:17px;font-weight:800;color:#1b262c">تسكين المصوغات</div>'
       + '<button id="stkClose" type="button" style="border:0;background:#f0f2f4;border-radius:8px;padding:8px 12px;font-weight:700;cursor:pointer">إغلاق</button></div>'
       + '<div id="stkMsg" style="display:none;border-radius:9px;padding:9px 11px;font-size:13px;margin-bottom:8px"></div>'
+      + '<div class="vch-f" style="margin-bottom:8px"><div class="vch-lbl">الأبونيه</div><select id="stkPick"></select></div>'
       + '<div id="stkHead" style="font-size:13px;font-weight:800;color:#1b262c;margin-bottom:6px"></div>'
       + '<div id="stkBar" style="height:10px;background:#eef1f4;border-radius:6px;overflow:hidden;margin-bottom:10px"><div id="stkBarIn" style="height:100%;width:0%;background:#229655"></div></div>'
       + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px">'
@@ -12724,6 +12833,7 @@ var ce = await SB.rpc('cancel_entry', { p_entry: jeId, p_password: pass });
     document.body.appendChild(m);
     document.getElementById('stkClose').onclick = function () { m.style.display = 'none'; };
     document.getElementById('stkSave').onclick = stkSavePiece;
+    document.getElementById('stkPick').onchange = function () { var v = this.value; if (v) stkOpen(v); };
     document.getElementById('stkSkip').onclick = function () { stkCache.idx++; stkRenderPiece(); };
     return m;
   }
@@ -12749,6 +12859,14 @@ var ce = await SB.rpc('cancel_entry', { p_entry: jeId, p_password: pass });
   async function stkOpen(voucherId) {
     openPage(stkModal());
     document.getElementById('stkMsg').style.display = 'none';
+    var vlist = await loadAll(function () { return SB.from('customer_vouchers').select('id,number,customer_name,total_weight,total_pieces').order('created_at', { ascending: false }).limit(200); });
+    var sel = document.getElementById('stkPick');
+    if (sel) {
+      sel.innerHTML = '<option value="">اختار الأبونيه</option>' + ((vlist && vlist.data) || []).map(function (x) {
+        return '<option value="' + x.id + '">' + (x.number || '') + ' — ' + (x.customer_name || '') + ' — ' + fmt2(x.total_weight) + ' جم / ' + (x.total_pieces || 0) + ' قطعة</option>';
+      }).join('');
+      if (voucherId) sel.value = voucherId;
+    }
     var v = await SB.from('customer_vouchers').select('id,number,customer_name,total_weight,total_weight_18,total_weight_21,total_weight_24,total_pieces').eq('id', voucherId).maybeSingle();
     if (v.error || !v.data) { stkMsg('تعذر فتح الأبونيه.', false); return; }
     stkCache.voucher = v.data;
@@ -12814,8 +12932,8 @@ var ce = await SB.rpc('cancel_entry', { p_entry: jeId, p_password: pass });
       shop_id: APP.shopId, name: itemType || ('قطعة أبونيه ' + (stkCache.voucher || {}).number), karat: String(cur.karat),
       metal: 'gold', weight_g: w, pieces: pcs, status: 'available',
       making_per_g: making || 0, min_making_per_g: 0, wage_per_g: 0,
-      barcode: barcode || null, entry_date: (window.GoldMath && GoldMath.localToday) ? GoldMath.localToday() : null,
-      voucher_id: stkCache.voucher.id, voucher_line_id: cur.lineId || null,
+      barcode: barcode || ((stkCache.voucher.number || '') + '-' + (stkCache.idx + 1)), entry_date: (window.GoldMath && GoldMath.localToday) ? GoldMath.localToday() : null,
+      voucher_id: stkCache.voucher.id, voucher_line_id: cur.lineId || null, voucher_no: stkCache.voucher.number || null,
       note: 'تسكين أبونيه ' + ((stkCache.voucher || {}).number || '')
     }).select('id,karat,weight_g').single();
     if (ins.error) { stkMsg('فشل حفظ القطعة: ' + ins.error.message, false); return; }
