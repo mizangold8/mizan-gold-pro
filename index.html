@@ -8671,7 +8671,7 @@ walk(n.children); }); })(node.children || []);
     openPage(stockModal());
     document.getElementById('stkBody').innerHTML = '<tr><td colspan="7" style="padding:14px;text-align:center;color:#6b7780">جارٍ التحميل…</td></tr>';
     var sq = loadAll(function () {
-      var q = SB.from('inventory_items').select('id,name,karat,metal,weight_g,making_per_g,wage_per_g,status,barcode,entry_date,note').in('status', ['available', 'reserved']).order('created_at', { ascending: false });
+      var q = SB.from('inventory_items').select('id,name,karat,metal,weight_g,cover_mils,pieces,making_per_g,min_making_per_g,wage_per_g,diamonds_value,buy_price_at_entry,status,barcode,entry_date,note').in('status', ['available', 'reserved']).order('created_at', { ascending: false });
       if (window.APP && APP.shopId) q = q.eq('shop_id', APP.shopId);
       return q;
     });
@@ -8729,7 +8729,7 @@ walk(n.children); }); })(node.children || []);
 
   async function stockLoadDefault() {
     var sq = loadAll(function () {
-      var q = SB.from('inventory_items').select('id,name,karat,metal,weight_g,making_per_g,wage_per_g,status,barcode,entry_date,note').in('status', ['available', 'reserved']).order('created_at', { ascending: false });
+      var q = SB.from('inventory_items').select('id,name,karat,metal,weight_g,cover_mils,pieces,making_per_g,min_making_per_g,wage_per_g,diamonds_value,buy_price_at_entry,status,barcode,entry_date,note').in('status', ['available', 'reserved']).order('created_at', { ascending: false });
       if (window.APP && APP.shopId) q = q.eq('shop_id', APP.shopId);
       return q;
     });
@@ -8754,7 +8754,7 @@ walk(n.children); }); })(node.children || []);
     if (!q) { await stockLoadDefault(); return; }
     var like = '%' + q + '%';
     var sq = loadAll(function () {
-      var q = SB.from('inventory_items').select('id,name,karat,metal,weight_g,making_per_g,wage_per_g,status,barcode,entry_date,note').in('status', ['available', 'reserved']).or('name.ilike.' + like + ',barcode.ilike.' + like).order('created_at', { ascending: false });
+      var q = SB.from('inventory_items').select('id,name,karat,metal,weight_g,cover_mils,pieces,making_per_g,min_making_per_g,wage_per_g,diamonds_value,buy_price_at_entry,status,barcode,entry_date,note').in('status', ['available', 'reserved']).or('name.ilike.' + like + ',barcode.ilike.' + like).order('created_at', { ascending: false });
       if (window.APP && APP.shopId) q = q.eq('shop_id', APP.shopId);
       return q;
     });
@@ -8922,7 +8922,7 @@ walk(n.children); }); })(node.children || []);
     Array.prototype.forEach.call(document.querySelectorAll('[data-stkedit]'), function (b) {
       /* رجعنا لنافذة التعديل السريعة لحد ما صفحة التعديل الكاملة تخلص اختبارها —
          وضع التعديل على الصفحة الكاملة لسه فيه مشكلة في فحص تكرار الباركود. */
-      b.onclick = function () { itemEditOpen(b.getAttribute('data-stkedit')); };
+      b.onclick = function () { (window.itemEditFull || itemEditOpen)(b.getAttribute('data-stkedit')); };
     });
     document.getElementById('stkTotals').innerHTML = 'الأصناف: ' + rows.length + ' — المتاح: ' + avail.length + ' قطعة — ذهب <span dir="ltr" style="color:#229655">' + money(w) + '</span> جم'
       + (availS.length ? ' — فضة <span dir="ltr" style="color:#2c3f4e">' + money(ws) + '</span> جم' : '');
