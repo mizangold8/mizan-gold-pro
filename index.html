@@ -3759,6 +3759,10 @@ walk(n.children); }); })(node.children || []);
   window.__savePhotoLocal = savePhotoLocal;
 
   async function dbInsert(row) {
+    /* بناخد رقم القطعة اللي بنعدّلها في أول لحظة — الحفظ بيعمل await، والنموذج
+       بيتفضّى (وبيمسح __editingItemId) قبل ما الـawait يرجع. من غير السطر ده
+       التعديل كان بيتحول لإضافة قطعة جديدة مكررة. */
+    var editId = window.__editingItemId || null;
     /* أي فشل (نت قاطع/جلسة لسه ما اتحددتش/خطأ سيرفر) = الصنف يدخل طابور الرفع
        ويتحاول يترفع لوحده عند رجوع النت أو الدخول — مش يضيع على الجهاز بس. */
     function queueIt(why) {
@@ -3769,15 +3773,13 @@ walk(n.children); }); })(node.children || []);
     var sid = await window.ensureShopId();
     if (!sid) return queueIt("offline");
     row.shop_id = sid;
-    if (window.__editingItemId) {
+    if (editId) {
       /* وضع التعديل: بنحدّث نفس القطعة. لو التحديث ماوصلش لسطر، بنقولها صريح —
          مش بنضيف قطعة جديدة بالغلط. */
-      var up = await SB.from("inventory_items").update(row).eq("id", window.__editingItemId).eq("shop_id", sid).select("id");
+      var up = await SB.from("inventory_items").update(row).eq("id", editId).eq("shop_id", sid).select("id");
       if (up.error) return { ok: false, why: up.error.message };
       if (!up.data || !up.data.length) return { ok: false, why: "القطعة مش موجودة أو مش مسموح تعدّلها" };
-      var doneId = window.__editingItemId;
-      window.__editingItemId = null; window.__editName = null;
-      return { ok: true, id: doneId, updated: true };
+      return { ok: true, id: editId, updated: true };
     }
     var r = await SB.from("inventory_items").insert(row).select("id").single();
     if (r.error) return queueIt(r.error.message);
@@ -4330,7 +4332,7 @@ walk(n.children); }); })(node.children || []);
     <button id="installBtn" type="button" onclick="if(window.gsInstall){window.gsInstall();}return false;"
       style="display:none;width:100%;margin-top:10px;padding:11px;border:1px solid #2a5a3c;border-radius:10px;background:#12301f;color:#bfe6cd;font-size:13.5px;font-weight:800;cursor:pointer">تثبيت البرنامج على الجهاز</button>
     <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px">
-      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-22 04:15</span>
+      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-22 04:25</span>
       <button id="lgHardRefresh" type="button" style="border:1px solid #3a4a55;background:#22303a;color:#c9d3d8;border-radius:9px;padding:7px 10px;font-size:12px;font-weight:800;cursor:pointer">تحديث النسخة</button>
     </div>
   </div>
@@ -5086,7 +5088,7 @@ walk(n.children); }); })(node.children || []);
   });
 
   (function(){
-    var BUILD = '2026-12-22 04:15';
+    var BUILD = '2026-12-22 04:25';
     async function hardRefresh(){
       try { var rs = await navigator.serviceWorker.getRegistrations(); for (var i=0;i<rs.length;i++) await rs[i].unregister(); } catch(e){}
       try { var ks = await caches.keys(); for (var j=0;j<ks.length;j++) await caches.delete(ks[j]); } catch(e){}
