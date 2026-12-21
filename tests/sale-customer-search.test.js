@@ -104,8 +104,8 @@ describe("ظهور الفاتورة في وضع «قطع مباعة» جوه «�
     const block = html.slice(start, end);
     assert.ok(block.includes("invoice_date"), "الترتيب بتاريخ البيع ناقص");
   });
-  it("وضع «قطع مباعة» جوّه شاشة الاستعلام ومفيش زرار مباع مستقل", () => {
-    assert.ok(html.includes('id="invTabSold"'), "تبديل «قطع مباعة» ناقص");
+  it("وضع «قطع مباعة» اتشال من شاشة الاستعلام (طلب عادل 2026-12-21)", () => {
+    assert.ok(!html.includes('id="invTabSold"'), "تاب «قطع مباعة» لسه موجود");
     assert.ok(html.includes("function invSetMode("), "دالة تبديل الوضع ناقصة");
     assert.ok(!html.includes("soldNavBtn"), "زرار المباع القديم لسه موجود");
     assert.ok(!html.includes("addSoldEntry"), "addSoldEntry لسه موجودة");
