@@ -4295,7 +4295,7 @@ walk(n.children); }); })(node.children || []);
     <button id="installBtn" type="button" onclick="if(window.gsInstall){window.gsInstall();}return false;"
       style="display:none;width:100%;margin-top:10px;padding:11px;border:1px solid #2a5a3c;border-radius:10px;background:#12301f;color:#bfe6cd;font-size:13.5px;font-weight:800;cursor:pointer">تثبيت البرنامج على الجهاز</button>
     <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px">
-      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-21 22:36</span>
+      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-21 22:44</span>
       <button id="lgHardRefresh" type="button" style="border:1px solid #3a4a55;background:#22303a;color:#c9d3d8;border-radius:9px;padding:7px 10px;font-size:12px;font-weight:800;cursor:pointer">تحديث النسخة</button>
     </div>
   </div>
@@ -5051,7 +5051,7 @@ walk(n.children); }); })(node.children || []);
   });
 
   (function(){
-    var BUILD = '2026-12-21 22:36';
+    var BUILD = '2026-12-21 22:44';
     async function hardRefresh(){
       try { var rs = await navigator.serviceWorker.getRegistrations(); for (var i=0;i<rs.length;i++) await rs[i].unregister(); } catch(e){}
       try { var ks = await caches.keys(); for (var j=0;j<ks.length;j++) await caches.delete(ks[j]); } catch(e){}
@@ -13383,22 +13383,22 @@ var busy = items.filter(function (x) { return x.status !== 'available'; });
       + '<div style="font-weight:800;color:#2c3f4e;font-size:13.5px;margin-bottom:6px">حركة كسر</div>'
       /* شبكة الحركة: ليبلات ثابتة فوق كل خانة — على 1366 بتتقري في صف واحد من غير ما تطفو */
       + '<div id="scMoveGrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-bottom:10px;align-items:start">'
-      + '<div><div style="font-size:12px;font-weight:800;color:#5a666d!important;margin-bottom:5px;line-height:1.3">نوع الحركة</div><select id="scDir" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px"><option value="in">داخل (استلام كسر)</option><option value="out">خارج (تسليم للمصهر/الأبونيه)</option></select></div>'
-      + '<div><div style="font-size:12px;font-weight:800;color:#5a666d!important;margin-bottom:5px;line-height:1.3">الجهة</div><select id="scSource" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px">' + sOpts + '</select></div>'
-      + '<div><div style="font-size:12px;font-weight:800;color:#5a666d!important;margin-bottom:5px;line-height:1.3">العيار</div><select id="scKarat" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px">' + kOpts + '</select></div>'
-      + '<div><div style="font-size:12px;font-weight:800;color:#5a666d!important;margin-bottom:5px;line-height:1.3">الوزن (جرام)</div><input id="scWeight" type="number" step="0.001" min="0" dir="ltr" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px;text-align:left" /></div>'
-      + '<div><div style="font-size:12px;font-weight:800;color:#5a666d!important;margin-bottom:5px;line-height:1.3">إجمالي التكلفة (ج.م)</div><input id="scCost" type="number" step="0.01" min="0" dir="ltr" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px;text-align:left" /></div>'
-      + '<div><div style="font-size:12px;font-weight:800;color:#5a666d!important;margin-bottom:5px;line-height:1.3">أو سعر الجرام (ج.م)</div><input id="scPrice" type="number" step="0.01" min="0" dir="ltr" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px;text-align:left" /></div>'
+      + '<div><div style="font-size:12px;font-weight:800;color:#e8eef2!important;margin-bottom:5px;line-height:1.3">نوع الحركة</div><select id="scDir" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px"><option value="in">داخل (استلام كسر)</option><option value="out">خارج (تسليم للمصهر/الأبونيه)</option></select></div>'
+      + '<div><div style="font-size:12px;font-weight:800;color:#e8eef2!important;margin-bottom:5px;line-height:1.3">الجهة</div><select id="scSource" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px">' + sOpts + '</select></div>'
+      + '<div><div style="font-size:12px;font-weight:800;color:#e8eef2!important;margin-bottom:5px;line-height:1.3">العيار</div><select id="scKarat" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px">' + kOpts + '</select></div>'
+      + '<div><div style="font-size:12px;font-weight:800;color:#e8eef2!important;margin-bottom:5px;line-height:1.3">الوزن (جرام)</div><input id="scWeight" type="number" step="0.001" min="0" dir="ltr" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px;text-align:left" /></div>'
+      + '<div><div style="font-size:12px;font-weight:800;color:#e8eef2!important;margin-bottom:5px;line-height:1.3">إجمالي التكلفة (ج.م)</div><input id="scCost" type="number" step="0.01" min="0" dir="ltr" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px;text-align:left" /></div>'
+      + '<div><div style="font-size:12px;font-weight:800;color:#e8eef2!important;margin-bottom:5px;line-height:1.3">أو سعر الجرام (ج.م)</div><input id="scPrice" type="number" step="0.01" min="0" dir="ltr" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px;text-align:left" /></div>'
       + '</div>'
       + '<div id="scCustWrap" style="display:none;border:1px solid #e6e9ec;border-radius:10px;padding:10px;margin-bottom:8px;background:#fbfbfa">'
       + '<div style="font-size:13px;font-weight:800;color:#2c3f4e!important;margin:0 0 8px;line-height:1.4;position:relative;z-index:1">شراء كسر من زبون — من غير مصنعية</div>'
       + '<input id="scCustName" list="scCustList" placeholder="اسم الزبون (إلزامي)" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px;margin-bottom:6px" />'
       + '<datalist id="scCustList"></datalist>'
       + '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;align-items:start;margin-top:8px">'
-      + '<div><div style="font-size:12px;font-weight:800;color:#5a666d!important;margin-bottom:5px;line-height:1.3">السعر (ج.م)</div><input id="scCustPrice" type="number" step="0.01" min="0" dir="ltr" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px;text-align:left" /></div>'
-      + '<div><div style="font-size:12px;font-weight:800;color:#5a666d!important;margin-bottom:5px;line-height:1.3">الخصم %</div><input id="scCustPct" type="number" step="0.01" min="0" dir="ltr" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px;text-align:left" /></div>'
-      + '<div><div style="font-size:12px;font-weight:800;color:#5a666d!important;margin-bottom:5px;line-height:1.3">قيمة الخصم</div><input id="scCustDisc" type="number" step="0.01" min="0" dir="ltr" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px;text-align:left" /></div>'
-      + '<div><div style="font-size:12px;font-weight:800;color:#5a666d!important;margin-bottom:5px;line-height:1.3">الصافي المستحق للزبون</div><div id="scCustNet" style="padding:10px;border:1px solid #bfe6ce;border-radius:9px;background:#e9f7ef;font-weight:800;color:#1e7d4a;font-size:15px" dir="ltr">0.00</div></div>'
+      + '<div><div style="font-size:12px;font-weight:800;color:#4a5560!important;margin-bottom:5px;line-height:1.3">السعر (ج.م)</div><input id="scCustPrice" type="number" step="0.01" min="0" dir="ltr" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px;text-align:left" /></div>'
+      + '<div><div style="font-size:12px;font-weight:800;color:#4a5560!important;margin-bottom:5px;line-height:1.3">الخصم %</div><input id="scCustPct" type="number" step="0.01" min="0" dir="ltr" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px;text-align:left" /></div>'
+      + '<div><div style="font-size:12px;font-weight:800;color:#4a5560!important;margin-bottom:5px;line-height:1.3">قيمة الخصم</div><input id="scCustDisc" type="number" step="0.01" min="0" dir="ltr" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px;text-align:left" /></div>'
+      + '<div><div style="font-size:12px;font-weight:800;color:#4a5560!important;margin-bottom:5px;line-height:1.3">الصافي المستحق للزبون</div><div id="scCustNet" style="padding:10px;border:1px solid #bfe6ce;border-radius:9px;background:#e9f7ef;font-weight:800;color:#1e7d4a;font-size:15px" dir="ltr">0.00</div></div>'
       + '</div>'
       + '<div id="scCustErr" style="display:none;color:#c82346;font-size:12px;margin-top:6px"></div>'
       + '</div>'
@@ -15164,7 +15164,10 @@ input[type=number]{-moz-appearance:textfield}
     overlay=build();
     var video=overlay.querySelector('#bcVideo');
     var msg=overlay.querySelector('#bcMsg');
-    navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false }).then(function(s){
+    navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false }).catch(function(eFirst){
+      if(eFirst && (eFirst.name === 'OverconstrainedError' || eFirst.name === 'NotFoundError')) return navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+      throw eFirst;
+    }).then(function(s){
       stream=s; video.srcObject=s; try{ video.play(); }catch(e){}
       start(video,msg,cb);
     }).catch(function(e){
@@ -15172,9 +15175,19 @@ input[type=number]{-moz-appearance:textfield}
     });
   }
   function start(video,msg,cb){
+    /* BarcodeDetector مش مضمون: على أندرويد موجود بس ممكن يرفض صيغة أو يرجع فاضي.
+       لو رمى استثناء أو اتأخر، بنحوّل على jsQR في نفس الجلسة من غير ما نقفل الكاميرا. */
+    var detTried=0, detFailed=0, jsqrOnly=false, frames=0, jsqrRuns=0, startedAt=Date.now();
     if('BarcodeDetector' in window){
       try{ detector=new window.BarcodeDetector({ formats:['qr_code','code_128','code_39','ean_13','ean_8','upc_a','upc_e'] }); }
       catch(e){ try{ detector=new window.BarcodeDetector(); }catch(e2){ detector=null; } }
+    }
+    if(!detector) jsqrOnly=true;
+    function diag(){
+      if(!msg || done) return;
+      var secs=Math.round((Date.now()-startedAt)/1000);
+      var path=jsqrOnly?'jsQR':(detTried?'BarcodeDetector + jsQR':'BarcodeDetector');
+      msg.textContent='الكاميرا شغالة — بقرا… (' + path + ')' + (secs>8?' — ' + secs + ' ثانية من غير قراءة، قرّب الكود وخلّي الإضاءة أحسن':'');
     }
     canvas=document.createElement('canvas'); ctx=canvas.getContext('2d',{ willReadFrequently:true });
     var done=false, holdTimer=null;
@@ -15210,6 +15223,17 @@ input[type=number]{-moz-appearance:textfield}
       var x0=Math.min.apply(null,xs), y0=Math.min.apply(null,ys), x1=Math.max.apply(null,xs), y1=Math.max.apply(null,ys);
       return { x:x0, y:y0, width:(x1-x0), height:(y1-y0) };
     }
+    function runJsQR(){
+      if(!window.jsQR) return false;
+      var w=video.videoWidth, h=video.videoHeight;
+      if(!w || !h) return false;
+      canvas.width=w; canvas.height=h; ctx.drawImage(video,0,0,w,h);
+      var img=ctx.getImageData(0,0,w,h);
+      var r=window.jsQR(img.data,w,h,{ inversionAttempts:'attemptBoth' });
+      jsqrRuns++;
+      if(r && r.data){ finish(r.data, rectFromCorners(r.location)); return true; }
+      return false;
+    }
     function finish(code, rect){
       if(done) return;
       if(rect){ try{ drawBox(rect); }catch(e){} }
@@ -15225,22 +15249,37 @@ input[type=number]{-moz-appearance:textfield}
     }
     function tick(){
       if(!stream || done) return;
+      frames++;
+      if(frames % 8 === 1) diag();
       if(video.readyState>=2){
-        if(detector){
+        if(detector && !jsqrOnly){
+          detTried++;
+          var settled=false;
+          var to=setTimeout(function(){
+            if(settled) return;
+            settled=true;
+            detFailed++;
+            if(detFailed>=2) jsqrOnly=true;
+            if(!done) runJsQR();
+          }, 1500);
           detector.detect(video).then(function(codes){
+            if(settled) return;
+            settled=true; clearTimeout(to);
             if(codes && codes.length && codes[0].rawValue){
               var bb=codes[0].boundingBox;
               finish(codes[0].rawValue, bb?{ x:bb.x, y:bb.y, width:bb.width, height:bb.height }:null);
+              return;
             }
-          }).catch(function(){});
+            if(frames % 3 === 0) runJsQR();
+          }).catch(function(){
+            if(settled) return;
+            settled=true; clearTimeout(to);
+            detFailed++;
+            if(detFailed>=2) jsqrOnly=true;
+            if(!done) runJsQR();
+          });
         } else if(window.jsQR){
-          var w=video.videoWidth, h=video.videoHeight;
-          if(w && h){
-            canvas.width=w; canvas.height=h; ctx.drawImage(video,0,0,w,h);
-            var img=ctx.getImageData(0,0,w,h);
-            var r=window.jsQR(img.data,w,h,{ inversionAttempts:'dontInvert' });
-            if(r && r.data) finish(r.data, rectFromCorners(r.location));
-          }
+          runJsQR();
         } else {
           msg.textContent='المتصفح ده مش بيدعم قراءة الباركود بالكاميرا.';
         }
