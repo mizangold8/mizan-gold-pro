@@ -3651,6 +3651,8 @@ walk(n.children); }); })(node.children || []);
       /* في وضع التعديل، الباركود بتاع القطعة نفسها مش تكرار */
       var dupBc = items.filter(function (it) {
         if (window.__editingItemId && it && (it.dbId === window.__editingItemId || it.id === window.__editingItemId)) return false;
+        /* باركود القطعة اللي بنعدّلها مش تكرار — حتى لو لسه في قايمة المسودة */
+        if (window.__editingBarcode && it && String(it.barcode || '') === String(window.__editingBarcode)) return false;
         return String(it.barcode || '') === manualBc;
       })[0];
       if (dupBc) fail("barcode", "الباركود ده مستخدم قبل كده في صنف: " + (dupBc.name || 'بدون اسم'));
@@ -4254,7 +4256,7 @@ walk(n.children); }); })(node.children || []);
     refreshItemTreeOptions();
     els.pieces.value = "1";
     els.minMaking.value = "0"; try { delete els.minMaking.dataset.dirty; } catch (e) {}
-    window.__editingItemId = null; window.__editName = null;
+    window.__editingItemId = null; window.__editName = null; window.__editingBarcode = null;
     els.entryDate.value = todayISO();
     els.thumb.style.display = "none";
     els.thumb.removeAttribute("src");
@@ -4271,7 +4273,7 @@ walk(n.children); }); })(node.children || []);
     setTimeout(function () {
       els.pieces.value = "1";
       els.minMaking.value = "0"; try { delete els.minMaking.dataset.dirty; } catch (e) {}
-    window.__editingItemId = null; window.__editName = null;
+    window.__editingItemId = null; window.__editName = null; window.__editingBarcode = null;
       els.entryDate.value = todayISO();
       els.thumb.style.display = "none";
       els.thumb.removeAttribute("src");
@@ -8797,6 +8799,7 @@ walk(n.children); }); })(node.children || []);
         notes: $("notes"), image: $("image"), thumb: $("thumb") };
     } catch (eRebind) {}
     window.__editingItemId = it.id;
+    window.__editingBarcode = it.barcode || '';
     window.__editName = it.name || '';
     try {
       /* بنجيب الحقول من الصفحة نفسها مش من els: الصفحة بتتبني من جديد لما نتنقّل،
