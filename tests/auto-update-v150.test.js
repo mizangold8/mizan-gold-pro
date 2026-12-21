@@ -16,8 +16,8 @@ describe("التحديث التلقائي — v150", () => {
     assert.ok(sw.includes("cache: 'no-store'"), "مفيش network-first");
     assert.ok(sw.includes("url.pathname.endsWith('/version.json')"), "version.json مش في مسار الشبكة");
   });
-  it("فحص النسخة بيعمل reload تلقائي مرة واحدة", () => {
-    assert.ok(html.includes("sessionStorage.getItem('gsAutoReload')"), "مفيش علامة التحديث التلقائي");
-    assert.ok(html.includes("hardRefresh();\r\n            return;") || html.includes("hardRefresh();"), "مفيش استدعاء التحديث");
+  it("فحص النسخة مبيعملش reload تلقائي — زرار بس (قرار 2026-12-21 22:10)", () => {
+    assert.ok(!html.includes("gsAutoReload"), "لسه فيه تحديث تلقائي بيخرج المستخدم من شغله");
+    assert.ok(html.includes("فيه تحديث جديد للبرنامج"), "مفيش زرار تحديث");
   });
 });

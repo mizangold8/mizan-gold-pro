@@ -4260,7 +4260,11 @@ walk(n.children); }); })(node.children || []);
 })();
 </script>
 
-<div id="loginOverlay" dir="rtl" style="position:fixed;inset:0;z-index:99999;background:#1b262c;display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box;font-family:inherit">
+<div id="bootSplash" dir="rtl" style="position:fixed;inset:0;z-index:100002;background:#1b262c;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px;font-family:inherit">
+  <div style="font-size:20px;font-weight:900;color:#f6d36b">ميزان جولد</div>
+  <div style="font-size:13px;color:#cfe3d7">بيفتح…</div>
+</div>
+<div id="loginOverlay" dir="rtl" style="position:fixed;inset:0;z-index:99999;background:#1b262c;display:none;align-items:center;justify-content:center;padding:16px;box-sizing:border-box;font-family:inherit">
   <div style="background:#fff;border-radius:14px;padding:24px 22px;width:100%;max-width:380px;box-sizing:border-box;box-shadow:0 18px 50px rgba(0,0,0,.35)">
     <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px">
       <div style="width:46px;height:46px;border-radius:12px;background:linear-gradient(#e0b64a,#a97c14);display:flex;align-items:center;justify-content:center;font-size:21px;font-weight:900;color:#12181c;box-shadow:0 3px 0 #6d4f06, inset 0 1px 0 rgba(255,255,255,.45)">م</div>
@@ -4295,7 +4299,7 @@ walk(n.children); }); })(node.children || []);
     <button id="installBtn" type="button" onclick="if(window.gsInstall){window.gsInstall();}return false;"
       style="display:none;width:100%;margin-top:10px;padding:11px;border:1px solid #2a5a3c;border-radius:10px;background:#12301f;color:#bfe6cd;font-size:13.5px;font-weight:800;cursor:pointer">تثبيت البرنامج على الجهاز</button>
     <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px">
-      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-21 22:52</span>
+      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-21 23:00</span>
       <button id="lgHardRefresh" type="button" style="border:1px solid #3a4a55;background:#22303a;color:#c9d3d8;border-radius:9px;padding:7px 10px;font-size:12px;font-weight:800;cursor:pointer">تحديث النسخة</button>
     </div>
   </div>
@@ -5051,7 +5055,7 @@ walk(n.children); }); })(node.children || []);
   });
 
   (function(){
-    var BUILD = '2026-12-21 22:52';
+    var BUILD = '2026-12-21 23:00';
     async function hardRefresh(){
       try { var rs = await navigator.serviceWorker.getRegistrations(); for (var i=0;i<rs.length;i++) await rs[i].unregister(); } catch(e){}
       try { var ks = await caches.keys(); for (var j=0;j<ks.length;j++) await caches.delete(ks[j]); } catch(e){}
@@ -5067,13 +5071,8 @@ walk(n.children); }); })(node.children || []);
           /* مفيش ريفرش تلقائي في نص الشغل: النسخة الجديدة بتظهر كزرار والمستخدم هو اللي يضغط،
              أو تتطبّق لما يقفل ويفتح البرنامج. (الريفريش التلقائي كان بيلخبط الشغل المفتوح) */
           /* تحديث تلقائي مرة واحدة لكل نسخة: مفيش ريفرش بإيد المستخدم */
-          var auto = '';
-          try { auto = sessionStorage.getItem('gsAutoReload') || ''; } catch(e) {}
-          if (auto !== j.build) {
-            try { sessionStorage.setItem('gsAutoReload', j.build); } catch(e) {}
-            hardRefresh();
-            return;
-          }
+          /* مفيش تحديث تلقائي خالص: كل نشر كان بيرجّع المستخدم لشاشة الدخول وهو شغال.
+             التحديث بقى شريط/زرار والمستخدم هو اللي يقرر. */
           var seen = '';
           try { seen = sessionStorage.getItem('gsUpdateSeen') || ''; } catch(e) {}
           if (seen === j.build) return;
@@ -5495,10 +5494,15 @@ walk(n.children); }); })(node.children || []);
     }
     var stored = null;
     try { var gs = await sb.auth.getSession(); stored = gs && gs.data ? gs.data.session : null; } catch (eS) { stored = null; }
+    var bs = document.getElementById('bootSplash');
     if (stored && stored.user) {
       if (ov) ov.style.display = 'none';
+      if (bs) bs.style.display = 'none';
       await runSessionLoad(false);
-    } else if (ov) ov.style.display = 'flex';
+    } else {
+      if (ov) ov.style.display = 'flex';
+      if (bs) bs.style.display = 'none';
+    }
   }
 
   async function doLogin(){

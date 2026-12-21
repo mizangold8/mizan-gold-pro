@@ -53,13 +53,13 @@ describe("الموبايل: القايمة المنسدلة بتتقفل قبل 
   });
 });
 
-describe("التحديث التلقائي (قرار 2026-12-21 12:36)", () => {
-  it("الصفحة بتعمل تحديث تلقائي مرة واحدة لكل نسخة", () => {
+describe("التحديث: زرار بس، مفيش reload تلقائي (قرار 2026-12-21 22:10)", () => {
+  it("مفيش تحديث تلقائي — الزرار هو الطريق الوحيد", () => {
     const i = html.indexOf("var BUILD =");
     const block = html.slice(i, i + 2600);
-    assert.ok(block.includes("gsAutoReload"), "لازم علامة تحديث تلقائي لكل نسخة");
-    assert.ok(block.includes("hardRefresh();"), "التحديث التلقائي لازم ينادي hardRefresh");
-    assert.ok(block.includes("فيه تحديث جديد للبرنامج"), "زرار التحديث يفضل كاحتياطي");
+    assert.ok(!block.includes("gsAutoReload"), "لسه فيه تحديث تلقائي");
+    assert.ok(block.includes("فيه تحديث جديد للبرنامج"), "زرار التحديث لازم يفضل");
+    assert.ok(block.includes("b.onclick = hardRefresh"), "الزرار لازم ينادي hardRefresh عند الضغط");
   });
   it("ذاكرة الخدمة بتاخد السيطرة فورًا (skipWaiting + claim)", () => {
     const sw = fs.readFileSync(path.join(__dirname, "..", "sw.js"), "utf8");
