@@ -4709,6 +4709,21 @@ walk(n.children); }); })(node.children || []);
   body.mz-side #groupSub{position:static!important;width:100%!important;flex-direction:column!important;
     padding:6px!important;border-radius:10px;border:1px solid rgba(212,175,55,.30)!important}
   body.mz-side #groupSub button[data-sub]{width:100%!important;text-align:right}
+  /* الموبايل: وضع «قائمة جانبية» ميتحولش لعمود 210px جنب المحتوى — يفضل شريط علوي بعرض الشاشة
+     (ده اللي كان بيخلي القايمة تاخد نص الشاشة بعد تغيير الثيم والمحتوى يتزنق) */
+  @media (max-width:980px){
+    body.mz-side #groupBar{position:fixed!important;top:0!important;right:0!important;left:0!important;bottom:auto!important;
+      width:100%!important;height:auto!important;flex-direction:row!important;flex-wrap:wrap!important;align-items:center!important;
+      gap:4px!important;padding:4px 6px!important;overflow:visible!important;border-inline-start:0!important}
+    body.mz-side #groupBar>div{flex-direction:row!important;align-items:center!important;gap:4px!important}
+    body.mz-side #groupBar>button,body.mz-side #groupBar>div>button{width:auto!important}
+    body.mz-side #groupSub{flex-direction:row!important;flex-wrap:wrap!important;position:static!important;width:100%!important}
+    body.mz-side #groupSub button[data-sub]{width:auto!important;text-align:center}
+    body.mz-side #groupBar #priceStrip{position:static!important;display:flex!important;flex-direction:row!important;align-items:center!important;
+      width:auto!important;max-width:max-content!important;height:25px!important}
+    body.mz-side #groupBar #priceStrip>div{width:auto!important;display:flex!important;flex-direction:row!important;align-items:center!important;gap:2px!important;padding:0 4px!important}
+    body.mz-side #groupBar #priceStrip #priceAdoptBtn{width:auto!important;border-top:0!important;padding:0 6px!important}
+  }
   body.mz-side .topbar{margin-right:0}
   .gp-caption{color:#eef3f6}
   .gp-hint{color:#b9c4cb}
@@ -6098,7 +6113,8 @@ walk(n.children); }); })(node.children || []);
     document.body.classList.toggle('mz-side', side);
     var bar = document.getElementById('groupBar');
     var sub = document.getElementById('groupSub');
-    if (bar && sub) {
+    var __narrow = (window.innerWidth || 0) <= 980;
+    if (bar && sub && !__narrow) {
       if (side) {
         if (sub.parentNode !== bar) bar.appendChild(sub);
       } else if (sub.parentNode !== bar.parentNode) {
@@ -6140,7 +6156,7 @@ walk(n.children); }); })(node.children || []);
     var h = Math.ceil(bar.getBoundingClientRect().height) || 0;
     var open = sub && sub.getAttribute('data-open') === '1';
     var sh = open ? (sub.offsetHeight || 0) : 0;
-    var side = document.body.classList.contains('mz-side');
+    var side = document.body.classList.contains('mz-side') && (window.innerWidth || 0) > 980;
     if (side) {
       document.body.style.paddingTop = '0px';
       document.body.style.paddingRight = (bar.offsetWidth || 200) + 'px';
