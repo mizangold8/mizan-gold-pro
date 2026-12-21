@@ -4222,7 +4222,7 @@ walk(n.children); }); })(node.children || []);
     <button id="installBtn" type="button" onclick="if(window.gsInstall){window.gsInstall();}return false;"
       style="display:none;width:100%;margin-top:10px;padding:11px;border:1px solid #2a5a3c;border-radius:10px;background:#12301f;color:#bfe6cd;font-size:13.5px;font-weight:800;cursor:pointer">تثبيت البرنامج على الجهاز</button>
     <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px">
-      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-21 03:19</span>
+      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-21 03:23</span>
       <button id="lgHardRefresh" type="button" style="border:1px solid #3a4a55;background:#22303a;color:#c9d3d8;border-radius:9px;padding:7px 10px;font-size:12px;font-weight:800;cursor:pointer">تحديث النسخة</button>
     </div>
   </div>
@@ -4892,7 +4892,7 @@ walk(n.children); }); })(node.children || []);
   });
 
   (function(){
-    var BUILD = '2026-12-21 03:19';
+    var BUILD = '2026-12-21 03:23';
     async function hardRefresh(){
       try { var rs = await navigator.serviceWorker.getRegistrations(); for (var i=0;i<rs.length;i++) await rs[i].unregister(); } catch(e){}
       try { var ks = await caches.keys(); for (var j=0;j<ks.length;j++) await caches.delete(ks[j]); } catch(e){}
@@ -4994,8 +4994,10 @@ walk(n.children); }); })(node.children || []);
     } catch (ePC) {}
     setTimeout(function(){ try{ window.refreshPriceStrip(); }catch(e){} }, 200);
     setTimeout(function(){ try{ window.refreshPriceStrip(); }catch(e){} }, 1500);
-    var s=await sb.from('shops').select('id,name,subscription_end,subscription_cycle,subscription_amount,gold_gain_enabled,scrap_discount').eq('id',r.data.shop_id).maybeSingle();
+    var s=await sb.from('shops').select('id,name,subscription_end,subscription_cycle,subscription_amount,gold_gain_enabled,scrap_discount,custom_karats').eq('id',r.data.shop_id).maybeSingle();
     APP.shop=s.data||null;
+    window.CUSTOM_KARATS = String((s.data && s.data.custom_karats) || '').split(',').map(function (x) { return String(x).trim(); }).filter(function (x) { return /^[0-9]{2,3}$/.test(x); });
+    try { window.mzApplyCustomKarats(); } catch (eCK) {}
     if (window.syncShopItemTree) { try { await window.syncShopItemTree(); } catch (eSY) {} }
     if(s.data && s.data.subscription_end && r.data.role !== 'system_admin'){
       var endTs = new Date(s.data.subscription_end + 'T23:59:59').getTime();
@@ -9563,6 +9565,12 @@ walk(n.children); }); })(node.children || []);
         }).join('')
       + '</div>'
       + '<div style="font-size:11.5px;color:#6b7780;margin-bottom:14px">بيتحكم في كل الشاشات: المعدن والعيارات والقوائم والتقارير والباركود والطباعة.</div>'
+      + '<div style="font-weight:800;color:#2c3f4e;margin-bottom:6px">إضافة عيار</div>'
+      + '<div style="display:grid;grid-template-columns:1fr 100px;gap:8px;margin-bottom:8px">'
+      + '<input id="setKaratNew" inputmode="numeric" dir="ltr" placeholder="مثال 14" style="padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:14px;text-align:center" />'
+      + '<button id="setKaratAdd" type="button" style="border:0;border-radius:9px;background:#2c3f4e;color:#fff;font-weight:700;cursor:pointer">إضافة</button>'
+      + '</div>'
+      + '<div id="setKaratList" style="border:1px solid #e6e9ec;border-radius:10px;padding:8px;margin-bottom:14px;font-size:13px;color:#5a666d">جارٍ التحميل…</div>'
       + '<div style="font-weight:800;color:#2c3f4e;margin-bottom:6px">سياسة المستندات لكل نوع حركة</div>'
       + '<div class="tbl-scroll" style="border:1px solid #e6e9ec;border-radius:10px;margin-bottom:14px"><table style="min-width:420px;width:100%;border-collapse:collapse;font-size:13.5px">'
       + '<thead><tr style="background:#fafafb;color:#5a666d"><th style="padding:8px;text-align:right">نوع الحركة</th><th>المستند المطلوب</th></tr></thead><tbody>' + rows + '</tbody></table></div>'
@@ -9722,6 +9730,49 @@ walk(n.children); }); })(node.children || []);
       };
     }
     mfrLoadList();
+    /* العيارات المضافة */
+    (function () {
+      function renderKarats() {
+        var box = document.getElementById('setKaratList');
+        if (!box) return;
+        var list = window.CUSTOM_KARATS || [];
+        box.innerHTML = list.length
+          ? list.map(function (k) {
+              return '<div style="display:flex;align-items:center;justify-content:space-between;border-top:1px solid #f0f2f4;padding:6px 2px">'
+                + '<b dir="ltr" style="color:#1b262c">' + k + '</b>'
+                + '<button type="button" data-kdel="' + k + '" style="border:1px solid #f0c6cf;background:#fff;color:#c82346;border-radius:7px;padding:3px 9px;font-size:11.5px;font-weight:800;cursor:pointer">حذف</button></div>';
+            }).join('')
+          : 'مفيش عيارات مضافة — الافتراضي 18 و21 و24.';
+        Array.prototype.forEach.call(box.querySelectorAll('[data-kdel]'), function (b) {
+          b.onclick = async function () {
+            var k = b.getAttribute('data-kdel');
+            var list2 = (window.CUSTOM_KARATS || []).filter(function (x) { return String(x) !== String(k); });
+            await saveKarats(list2);
+          };
+        });
+      }
+      async function saveKarats(list) {
+        var val = list.join(',');
+        var r = await SB.from('shops').update({ custom_karats: val }).eq('id', APP.shopId);
+        if (r.error) { try { toast('فشل حفظ العيارات: ' + r.error.message, false); } catch (e) {} return; }
+        window.CUSTOM_KARATS = list;
+        renderKarats();
+        try { window.mzApplyCustomKarats(); } catch (e) {}
+        try { toast('اتحفظت العيارات.', true); } catch (e) {}
+      }
+      var add = document.getElementById('setKaratAdd');
+      if (add) add.onclick = async function () {
+        var el = document.getElementById('setKaratNew');
+        var v = String(enDigits(String(el ? el.value : '')).replace(/[^0-9]/g, ''));
+        if (!/^[0-9]{2,3}$/.test(v)) { try { toast('اكتب عيار صحيح (مثال 14).', false); } catch (e) {} return; }
+        if (['24', '21', '18'].indexOf(v) > -1) { try { toast('العيار ده موجود أصلاً.', false); } catch (e) {} return; }
+        var list = (window.CUSTOM_KARATS || []).slice();
+        if (list.indexOf(v) === -1) list.push(v);
+        await saveKarats(list);
+        if (el) el.value = '';
+      };
+      renderKarats();
+    })();
     document.getElementById('mfrAdd').onclick = async function () {
       var nm = (document.getElementById('mfrName').value || '').trim();
       var cd = (document.getElementById('mfrCode').value || '').trim().toUpperCase();
@@ -12750,6 +12801,30 @@ walk(n.children); }); })(node.children || []);
   }
   window.gpWho = gpWho;  window.gpOpen = gpOpen;
 
+  /* ---------- العيارات المضافة من صاحب المحل ---------- */
+  function goldKaratsAll() {
+    var out = ['24', '21', '18'];
+    (window.CUSTOM_KARATS || []).forEach(function (k) { if (out.indexOf(String(k)) === -1) out.push(String(k)); });
+    return out;
+  }
+  window.goldKaratsAll = goldKaratsAll;
+  window.mzApplyCustomKarats = function () {
+    var box = document.querySelector('.karats');
+    if (!box) return;
+    var list = window.CUSTOM_KARATS || [];
+    Array.prototype.forEach.call(box.querySelectorAll('[data-custom-karat]'), function (el) { el.remove(); });
+    list.forEach(function (k) {
+      if (['24', '21', '18'].indexOf(String(k)) > -1) return;
+      var id = 'kc' + k;
+      if (box.querySelector('#' + id)) return;
+      var inp = document.createElement('input');
+      inp.type = 'radio'; inp.name = 'karat'; inp.id = id; inp.value = String(k); inp.setAttribute('data-metal', 'gold'); inp.setAttribute('data-custom-karat', '1');
+      var lb = document.createElement('label');
+      lb.setAttribute('for', id); lb.setAttribute('data-metal', 'gold'); lb.setAttribute('data-custom-karat', '1'); lb.textContent = String(k);
+      box.appendChild(inp); box.appendChild(lb);
+    });
+  };
+
   /* ---------- الفضة جوه شاشة أسعار الذهب (الربع الشمال) ---------- */
   var SV_KARATS = ['999', '925', '900', '800', '600'];
   window.__svLive = null;
@@ -12931,7 +13006,7 @@ walk(n.children); }); })(node.children || []);
       + '<td style="padding:8px 4px;text-align:center"><input id="gpBuy21" type="number" inputmode="decimal" step="0.01" min="0" dir="ltr" placeholder="سعر الشراء" value="' + (p21 ? p21.buy_price : '') + '" style="' + IN + '" /></td>'
       + '<td style="padding:8px 4px;text-align:center"><input id="gpSell21" type="number" inputmode="decimal" step="0.01" min="0" dir="ltr" placeholder="سعر البيع" value="' + (p21 ? p21.sell_price : '') + '" style="' + IN + '" /></td>'
       + '<td style="padding:8px 4px;text-align:center;font-size:11.5px;color:#6b7780;white-space:nowrap" dir="ltr">' + (p21 ? gpFmt(p21.created_at) : '—') + '</td></tr>';
-    ['24', '18'].forEach(function (k) {
+    goldKaratsAll().filter(function (k) { return ['24', '18'].indexOf(k) === -1; }).forEach(function (k) {
       rows += '<tr style="border-top:1px solid #eef0f2">'
         + '<td style="padding:7px 4px;text-align:center;vertical-align:middle"><div style="text-align:center;font-weight:800;color:#1b262c;font-size:14.5px;line-height:1.2">عيار ' + k + '</div></td>'
         + '<td style="padding:7px 4px;text-align:center"><input id="gpBuy' + k + '" type="text" readonly tabindex="-1" dir="ltr" value="" style="' + OUT + '" /></td>'
@@ -12959,7 +13034,7 @@ walk(n.children); }); })(node.children || []);
   function gpRecalc() {
     var b21 = document.getElementById('gpBuy21'), s21 = document.getElementById('gpSell21');
     var bv = b21 ? b21.value : '', sv = s21 ? s21.value : '';
-    ['24', '18'].forEach(function (k) {
+    goldKaratsAll().filter(function (k) { return k !== '21'; }).forEach(function (k) {
       var be = document.getElementById('gpBuy' + k), se = document.getElementById('gpSell' + k);
       if (be) be.value = Number(bv) > 0 ? gpDerive(bv, k).toFixed(2) : '';
       if (se) se.value = Number(sv) > 0 ? gpDerive(sv, k).toFixed(2) : '';
@@ -12983,7 +13058,7 @@ walk(n.children); }); })(node.children || []);
     var who = gpWho();
     var priceSrc = (window.__gpPriceSource === 'isagha') ? 'isagha' : 'manual';
     var rows = [{ shop_id: APP.shopId, karat: 21, buy_price: Math.round(buy21 * 100) / 100, sell_price: Math.round(sell21 * 100) / 100, source: priceSrc, approved: true, approved_at: approvedAt, updated_by: who, metal: 'gold' }];
-    ['24', '18'].forEach(function (k) {
+    goldKaratsAll().filter(function (k) { return k !== '21'; }).forEach(function (k) {
       rows.push({ shop_id: APP.shopId, karat: parseInt(k, 10), buy_price: gpDerive(buy21, k), sell_price: gpDerive(sell21, k), source: priceSrc, approved: true, approved_at: approvedAt, updated_by: who, metal: 'gold' });
     });
     var btn = document.getElementById('gpSave');
@@ -13203,7 +13278,7 @@ walk(n.children); }); })(node.children || []);
         });
       } else {
         rows = [{ shop_id: shopId, karat: 21, buy_price: live.buy, sell_price: live.sell, source: 'isagha', approved: true, approved_at: approvedAt, updated_by: who, metal: 'gold' }];
-        [24, 18].forEach(function (k) {
+        goldKaratsAll().filter(function (k) { return k !== '21'; }).map(Number).forEach(function (k) {
           rows.push({ shop_id: shopId, karat: k, buy_price: gpDerive(live.buy, k), sell_price: gpDerive(live.sell, k), source: 'isagha', approved: true, approved_at: approvedAt, updated_by: who, metal: 'gold' });
         });
       }
