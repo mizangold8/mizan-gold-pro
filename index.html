@@ -4231,7 +4231,7 @@ walk(n.children); }); })(node.children || []);
     <button id="installBtn" type="button" onclick="if(window.gsInstall){window.gsInstall();}return false;"
       style="display:none;width:100%;margin-top:10px;padding:11px;border:1px solid #2a5a3c;border-radius:10px;background:#12301f;color:#bfe6cd;font-size:13.5px;font-weight:800;cursor:pointer">تثبيت البرنامج على الجهاز</button>
     <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px">
-      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-21 08:31</span>
+      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-21 08:36</span>
       <button id="lgHardRefresh" type="button" style="border:1px solid #3a4a55;background:#22303a;color:#c9d3d8;border-radius:9px;padding:7px 10px;font-size:12px;font-weight:800;cursor:pointer">تحديث النسخة</button>
     </div>
   </div>
@@ -4904,7 +4904,7 @@ walk(n.children); }); })(node.children || []);
   });
 
   (function(){
-    var BUILD = '2026-12-21 08:31';
+    var BUILD = '2026-12-21 08:36';
     async function hardRefresh(){
       try { var rs = await navigator.serviceWorker.getRegistrations(); for (var i=0;i<rs.length;i++) await rs[i].unregister(); } catch(e){}
       try { var ks = await caches.keys(); for (var j=0;j<ks.length;j++) await caches.delete(ks[j]); } catch(e){}
@@ -5060,6 +5060,7 @@ walk(n.children); }); })(node.children || []);
     addTreasuryEntry();
     if (window.APP && APP.profile && APP.profile.role === 'shop_owner' && window.addEmpEntry) window.addEmpEntry();
     if (window.addImagesEntry) window.addImagesEntry();
+    if (window.addScanEntry) window.addScanEntry();
     hookInventoryNav();
     var pl = Array.prototype.slice.call(document.querySelectorAll('.nav-item')).filter(function(a){return a.textContent.trim()==='فواتير المشتريات' || a.textContent.trim()==='المشتريات'})[0];
     if (pl && !pl.dataset.purchHooked) { pl.dataset.purchHooked = '1'; pl.addEventListener('click', function(e){ e.preventDefault(); purchOpen(); }); }
@@ -14617,6 +14618,149 @@ input[type=number]{-moz-appearance:textfield}
       if(btn) btn.click();
     });
   }, true);
+})();
+</script>
+<script>
+/* «استخدام الموبايل كسكانر»: زرار مستقل — الموبايل بيقرا الباركود ويبعته للكمبيوتر يضيفه للفاتورة المفتوحة */
+(function(){
+  var SINCE_LS = 'goldshop_scan_since_v1';
+  var LAST_LS = 'goldshop_scan_last_v1';
+  function sbx(){ return window.SB || null; }
+  function shop(){ return (window.APP && APP.shopId) || ''; }
+  function devkey(){ try { return localStorage.getItem('goldshop_device_key_v1') || ''; } catch (e) { return ''; } }
+  function isPhone(){ return /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || ''); }
+  function toast(t, ok){
+    var old = document.getElementById('scanToast'); if (old) old.parentNode.removeChild(old);
+    var d = document.createElement('div'); d.id = 'scanToast'; d.dir = 'rtl';
+    d.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:26px;z-index:100005;padding:11px 16px;border-radius:11px;font-size:13.5px;font-weight:800;box-shadow:0 8px 22px rgba(0,0,0,.25);background:' + (ok ? '#1e7d4a' : '#c82346') + ';color:#fff;max-width:92vw;text-align:center';
+    d.textContent = t;
+    document.body.appendChild(d);
+    setTimeout(function(){ if (d.parentNode) d.parentNode.removeChild(d); }, 2600);
+  }
+  /* الصلاحية من السيرفر: الشاشة بتخفي الزرار، والجسر بيرفض كمان لو الجهاز مش في القايمة */
+  var permCache = null;
+  function scanAllowed(){
+    return new Promise(function(res){
+      if (permCache !== null) return res(permCache);
+      var k = devkey();
+      if (!k) { permCache = true; return res(true); }            /* جهاز المالك: مفيش كود ربط */
+      var s = sbx();
+      if (!s) { return res(true); }
+      s.rpc('device_status', { p_key: k }).then(function(r){
+        var d = (r && r.data) || {};
+        permCache = !!(d.ok && d.status === 'allowed' && d.permissions && d.permissions.scanner === true);
+        res(permCache);
+      }).catch(function(){ res(true); });
+    });
+  }
+  window.scanAllowed = scanAllowed;
+
+  /* الموبايل: يقرا الكود ويبعته للجسر على شبكة المحل */
+  function sendScan(code){
+    code = String(code || '').trim();
+    if (!code) return;
+    var k = devkey();
+    var url = '/scan?key=' + encodeURIComponent(k) + '&shop=' + encodeURIComponent(shop());
+    fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code: code }), cache: 'no-store' })
+      .then(function(r){ return r.ok ? r.json() : null; })
+      .then(function(j){
+        if (j && j.ok) { toast('تم الإرسال للكمبيوتر', true); }
+        else { toast('الجهاز ده مش مسموح له يبعت باركود', false); }
+      })
+      .catch(function(){ toast('افتح البرنامج من شبكة المحل', false); });
+  }
+  window.sendScan = sendScan;
+
+  function startPhone(){
+    scanAllowed().then(function(ok){
+      if (!ok) { toast('الجهاز ده مفيهوش صلاحية السكانر', false); return; }
+      if (!window.openBarcodeScanner) { toast('الكاميرا مش متاحة على الجهاز ده', false); return; }
+      window.openBarcodeScanner(function(code){ sendScan(code); });
+    });
+  }
+
+  /* الكمبيوتر: جاهز لاستقبال الأكواد */
+  function readyPanel(){
+    var old = document.getElementById('scanReady'); if (old) old.parentNode.removeChild(old);
+    var d = document.createElement('div'); d.id = 'scanReady';
+    d.style.cssText = 'position:fixed;inset:0;z-index:100004;background:#0b1219;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px';
+    d.innerHTML = '<div style="width:74px;height:74px;border-radius:50%;background:#1e7d4a;display:flex;align-items:center;justify-content:center;color:#fff;font-size:32px;font-weight:900">&#10003;</div>'
+      + '<div id="scanReadyLast" dir="ltr" style="color:#cfe0ea;font-size:14px;font-weight:800;min-height:18px"></div>'
+      + '<button type="button" id="scanReadyClose" style="padding:11px 18px;border:0;border-radius:10px;background:#22303a;color:#dbe4e8;font-weight:800;cursor:pointer">إغلاق</button>';
+    document.body.appendChild(d);
+    var c = d.querySelector('#scanReadyClose');
+    if (c) c.onclick = function(){ if (d.parentNode) d.parentNode.removeChild(d); };
+  }
+
+  function sinceGet(){ try { return Number(localStorage.getItem(SINCE_LS) || 0) || 0; } catch (e) { return 0; } }
+  function sinceSet(v){ try { localStorage.setItem(SINCE_LS, String(v)); } catch (e) {} }
+  function invoiceOpen(){ return !!document.getElementById('saleBarcode'); }
+
+  function applyScan(code){
+    var inp = document.getElementById('saleBarcode');
+    if (!inp) { toast('الكود: ' + code, true); return; }
+    inp.value = code;
+    inp.dispatchEvent(new Event('input', { bubbles: true }));
+    var btn = document.getElementById('saleScanBtn');
+    if (btn) btn.click();
+    var last = document.getElementById('scanReadyLast');
+    if (last) last.textContent = code;
+    try { localStorage.setItem(LAST_LS, code); } catch (e) {}
+    toast('اتضاف بالباركود ' + code, true);
+  }
+
+  var busy = false;
+  function poll(){
+    if (busy || !invoiceOpen()) return;
+    busy = true;
+    var since = sinceGet();
+    fetch('/scan?since=' + since + '&shop=' + encodeURIComponent(shop()), { cache: 'no-store' })
+      .then(function(r){ return r.ok ? r.json() : null; })
+      .then(function(j){
+        busy = false;
+        if (!j || !j.ok) return;
+        var sc = j.scan;
+        if (typeof j.last_id === 'number' && j.last_id > since) sinceSet(j.last_id);
+        if (!sc || !sc.code) return;
+        if (typeof sc.id === 'number' && sc.id <= since) return;
+        applyScan(String(sc.code));
+      })
+      .catch(function(){ busy = false; });
+  }
+
+  /* قايمة الأجهزة اللي معاها صلاحية السكانر بتتبعت للجسر — الرفض من السيرفر مش من الشاشة */
+  var allowAt = 0;
+  function syncAllow(){
+    var s = sbx();
+    if (!s || !shop()) return;
+    if (Date.now() - allowAt < 20000) return;
+    allowAt = Date.now();
+    s.from('shop_devices').select('device_key,allowed,status,permissions').eq('shop_id', shop()).then(function(r){
+      var rows = (r && r.data) || [];
+      var keys = rows.filter(function(d){
+        var p = d.permissions || {};
+        return d.allowed !== false && d.status !== 'blocked' && p.scanner === true;
+      }).map(function(d){ return d.device_key; }).filter(Boolean);
+      fetch('/allow', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ keys: keys }), cache: 'no-store' }).catch(function(){});
+    }).catch(function(){});
+  }
+
+  function addScanEntry(){
+    if (document.getElementById('scanNavBtn')) return;
+    var nav = document.querySelector('.sidebar nav') || document.querySelector('nav');
+    if (!nav) return;
+    var b = document.createElement('button');
+    b.id = 'scanNavBtn'; b.type = 'button'; b.className = 'nav-item';
+    b.textContent = 'استخدام الموبايل كسكانر';
+    b.onclick = function(){ if (isPhone()) startPhone(); else readyPanel(); };
+    nav.insertBefore(b, nav.firstChild);
+  }
+  window.addScanEntry = addScanEntry;
+  window.mzPhoneScanner = startPhone;
+
+  setInterval(poll, 2000);
+  setInterval(syncAllow, 20000);
+  setTimeout(function(){ addScanEntry(); syncAllow(); }, 1500);
 })();
 </script>
 <script>
