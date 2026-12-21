@@ -4229,7 +4229,7 @@ walk(n.children); }); })(node.children || []);
     <button id="installBtn" type="button" onclick="if(window.gsInstall){window.gsInstall();}return false;"
       style="display:none;width:100%;margin-top:10px;padding:11px;border:1px solid #2a5a3c;border-radius:10px;background:#12301f;color:#bfe6cd;font-size:13.5px;font-weight:800;cursor:pointer">تثبيت البرنامج على الجهاز</button>
     <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px">
-      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-21 14:06</span>
+      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-21 14:08</span>
       <button id="lgHardRefresh" type="button" style="border:1px solid #3a4a55;background:#22303a;color:#c9d3d8;border-radius:9px;padding:7px 10px;font-size:12px;font-weight:800;cursor:pointer">تحديث النسخة</button>
     </div>
   </div>
@@ -4265,15 +4265,16 @@ walk(n.children); }); })(node.children || []);
   @media (max-width:599px){
     /* الشريط سطرين بالظبط: سطر أول فيه أسعار الذهب وزرارها وخروج على الشمال،
        وسطر تاني فيه كل الأقسام وزرار ☰ على اليمين */
-    #groupBar{flex-wrap:wrap!important;row-gap:4px!important;column-gap:4px!important;padding:5px 6px!important}
+    #groupBar{flex-wrap:wrap!important;row-gap:3px!important;column-gap:3px!important;padding:4px 5px!important}
     #groupBar::after{content:'';flex:0 0 100%;height:0;order:4}
-    #groupBar #connGoldBtn{order:1;flex:0 0 auto!important;margin:0!important;padding:2px 6px!important;font-size:9.5px!important;line-height:1.35!important;border-radius:7px!important}
-    #groupBar #priceStrip{order:2;flex:0 0 auto!important;margin:0!important;height:29px;border-radius:8px}
-    #groupBar #priceStrip>div{padding:2px 6px!important;gap:0!important}
-    #groupBar #priceStrip b{font-size:12px!important}
-    #groupBar #priceStrip span{font-size:8px!important;padding:0 2px!important;border-radius:4px!important}
-    #groupBar #priceStrip #priceAdoptBtn{padding:0 5px!important;font-size:9px!important}
-    #groupBar #logoutTop{order:3;margin-inline-start:auto!important;padding:5px 10px!important;font-size:11.5px!important;min-height:29px!important;background:#b3261e!important;border:1px solid #d24b42!important;color:#fff!important}
+    #groupBar #queueDot{order:0;flex:0 0 auto!important;padding:2px 5px!important;font-size:8.5px!important;line-height:1.3!important;border-radius:6px!important;min-height:0!important}
+    #groupBar #connGoldBtn{order:1;flex:0 0 auto!important;margin:0!important;padding:2px 5px!important;font-size:8.5px!important;line-height:1.3!important;border-radius:6px!important;min-height:0!important}
+    #groupBar #priceStrip{order:2;flex:0 0 auto!important;margin:0!important;height:25px;border-radius:7px}
+    #groupBar #priceStrip>div{padding:1px 4px!important;gap:0!important}
+    #groupBar #priceStrip b{font-size:10.5px!important}
+    #groupBar #priceStrip span{font-size:7px!important;padding:0 1px!important;border-radius:3px!important}
+    #groupBar #priceStrip #priceAdoptBtn{padding:0 4px!important;font-size:8px!important}
+    #groupBar #logoutTop{order:3;margin-inline-start:auto!important;padding:4px 8px!important;font-size:10.5px!important;min-height:25px!important;background:#b3261e!important;border:1px solid #d24b42!important;color:#fff!important}
     #groupBar #navToggle{order:5;flex:0 0 auto!important}
     #groupBar #ownerBtnTop{order:6;flex:0 0 auto!important}
     #groupBar #groupsBox{order:7;flex:1 1 auto!important;justify-content:flex-start!important;gap:4px!important;overflow-x:auto;overflow-y:hidden;min-width:0!important}
@@ -4984,7 +4985,7 @@ walk(n.children); }); })(node.children || []);
   });
 
   (function(){
-    var BUILD = '2026-12-21 14:06';
+    var BUILD = '2026-12-21 14:08';
     async function hardRefresh(){
       try { var rs = await navigator.serviceWorker.getRegistrations(); for (var i=0;i<rs.length;i++) await rs[i].unregister(); } catch(e){}
       try { var ks = await caches.keys(); for (var j=0;j<ks.length;j++) await caches.delete(ks[j]); } catch(e){}
@@ -6775,7 +6776,27 @@ walk(n.children); }); })(node.children || []);
     fillTreeSelects(document.getElementById('saleTreeRoot'), document.getElementById('saleTreeParent'), document.getElementById('saleTreeChild'));
     document.getElementById('saleClose').onclick = function () { m.style.display = 'none'; };
     document.getElementById('saleAddBtn').onclick = function () {
-      if (!salePickedId) { saleMsg('اختار الصنف الأول من نتائج البحث — مينفعش تضيف صنف مش موجود بالمخزن.', false); return; }
+      /* ضغطة واحدة تكفي: لو الصنف مش متحدد صريح، بنحلّه من الاسم المكتوب أو الباركود */
+      if (!salePickedId) {
+        var siA = document.getElementById('saleItemSearch');
+        var bcA = document.getElementById('saleBarcode');
+        var qA = siA ? String(siA.value || '').trim() : '';
+        var cA = bcA ? String(bcA.value || '').trim() : '';
+        if (!qA && cA) {
+          var byC = (sale.stock || []).filter(function (x) { return (x.barcode || '') === cA; })[0];
+          if (byC) { salePickedId = byC.id; salePickMeta(byC); }
+        }
+        if (!salePickedId && qA) {
+          var hA = saleSearchMatches(qA);
+          if (hA.length === 1) { salePickedId = hA[0].id; salePickMeta(hA[0]); if (siA) siA.value = (hA[0].name || 'بدون اسم'); }
+          else if (hA.length > 1) {
+            saleSearchRender();
+            saleMsg('فيه ' + hA.length + ' أصناف بالاسم ده — دوس على الصنف من القايمة اللي تحت الخانة، وبعدها «إضافة».', false);
+            return;
+          }
+        }
+      }
+      if (!salePickedId) { saleMsg('اكتب اسم الصنف أو امسح الباركود الأول.', false); return; }
       saleAddById(salePickedId);
       salePickClear(true);
     };
