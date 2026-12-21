@@ -26,7 +26,7 @@ describe("زرارين مبيعات/مشتريات في الاستعلام — v
 
 describe("توليد الباركود بالقاعدة الجديدة — v160", () => {
   it("توليد فوري لو المكوّنات كاملة، ورسالة عشوائي لو ناقصة", () => {
-    assert.ok(html.includes('if (!window.confirm("سيتم توليد باركود عشوائي")) return;'), "مفيش رسالة العشوائي");
+    assert.ok(html.includes("await mzConfirm('سيتم توليد باركود عشوائي'"), "مفيش رسالة العشوائي");
     assert.ok(html.includes("var full = !!(code && mfrCode() && els.place.value);"), "مفيش شرط الاكتمال");
   });
 });
