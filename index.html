@@ -4217,7 +4217,7 @@ walk(n.children); }); })(node.children || []);
     <button id="installBtn" type="button" onclick="if(window.gsInstall){window.gsInstall();}return false;"
       style="display:none;width:100%;margin-top:10px;padding:11px;border:1px solid #2a5a3c;border-radius:10px;background:#12301f;color:#bfe6cd;font-size:13.5px;font-weight:800;cursor:pointer">تثبيت البرنامج على الجهاز</button>
     <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px">
-      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-21 02:25</span>
+      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-21 02:32</span>
       <button id="lgHardRefresh" type="button" style="border:1px solid #3a4a55;background:#22303a;color:#c9d3d8;border-radius:9px;padding:7px 10px;font-size:12px;font-weight:800;cursor:pointer">تحديث النسخة</button>
     </div>
   </div>
@@ -4877,7 +4877,7 @@ walk(n.children); }); })(node.children || []);
   });
 
   (function(){
-    var BUILD = '2026-12-21 02:25';
+    var BUILD = '2026-12-21 02:32';
     async function hardRefresh(){
       try { var rs = await navigator.serviceWorker.getRegistrations(); for (var i=0;i<rs.length;i++) await rs[i].unregister(); } catch(e){}
       try { var ks = await caches.keys(); for (var j=0;j<ks.length;j++) await caches.delete(ks[j]); } catch(e){}
@@ -12654,26 +12654,47 @@ walk(n.children); }); })(node.children || []);
     m.id = 'gpModal';
     m.dir = 'rtl';
     m.style.cssText = 'position:fixed;inset:0;z-index:99996;background:rgba(20,28,33,.55);display:none;align-items:flex-start;justify-content:center;padding:12px;overflow:auto;box-sizing:border-box';
-    m.innerHTML = '<div style="background:#fff;border-radius:14px;width:100%;max-width:620px;padding:16px;box-sizing:border-box;box-shadow:0 18px 50px rgba(0,0,0,.35">'
+    m.innerHTML = '<div style="background:#fff;border-radius:14px;width:100%;max-width:calc(100vw - 16px);padding:16px;box-sizing:border-box;box-shadow:0 18px 50px rgba(0,0,0,.35)">'
       + '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">'
-      + '<div style="font-size:18px;font-weight:800;color:#1b262c">أسعار الذهب</div>'
+      + '<div style="font-size:18px;font-weight:800;color:#1b262c">أسعار الذهب والفضة</div>'
       + '<button id="gpClose" type="button" style="border:0;background:#f0f2f4;border-radius:8px;padding:8px 12px;font-weight:700;cursor:pointer">إغلاق</button></div>'
       + '<div id="gpMsg" style="display:none;border-radius:9px;padding:9px 11px;font-size:13px;margin-bottom:10px"></div>'
+      + '<div style="display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap">'
+      + '<div style="flex:1 1 70%;min-width:300px">'
       + '<div id="gpBox" style="border:1px solid #e6e9ec;border-radius:10px;padding:10px;font-size:13px;color:#5a666d">جارٍ التحميل…</div>'
       + '<button id="gpIsagha" type="button" style="margin-top:12px;width:100%;padding:11px;border:1.5px solid #b8860b;border-radius:10px;background:#fffdf4;color:#8a6408;font-weight:800;cursor:pointer">تحديث سعر 21 من iSagha</button>'
       + '<button id="gpSave" type="button" style="margin-top:12px;width:100%;padding:12px;border:0;border-radius:10px;background:#b8860b;color:#fff;font-weight:800;cursor:pointer">حفظ الأسعار</button>'
       + '<div style="margin-top:8px;font-size:12px;color:#6b7780">الأسعار بتتحفظ في القاعدة كسعر معتمد للذهب، وكل بند فاتورة بياخد لقطة منها وقت البيع. آخر حفظ هو اللي بيسري.</div>'
+      + '<div id="gpLogBox" style="margin-top:12px"></div>'
+      + '</div>'
+      + '<div style="flex:0 0 26%;min-width:235px;border:1px solid #e6e9ec;border-radius:10px;padding:10px;box-sizing:border-box">'
+      + '<div style="font-weight:900;color:#1b262c;margin-bottom:8px">الفضة</div>'
+      + '<label style="display:block;font-size:12px;color:#5a666d;margin-bottom:4px">سعر جرام 999 (ج.م)</label>'
+      + '<input id="svBase999" type="number" inputmode="decimal" step="0.01" min="0" dir="ltr" placeholder="سعر 999" style="width:100%;box-sizing:border-box;padding:9px 4px;border:1px solid #d8dde2;border-radius:8px;font-size:15px;font-weight:800;text-align:center;color:#1b262c;background:#fff" />'
+      + '<div id="svDerived" style="margin-top:8px;font-size:12px;color:#5a666d;line-height:1.7"></div>'
+      + '<button id="svFetch" type="button" style="margin-top:10px;width:100%;padding:10px;border:1.5px solid #8d99a3;border-radius:10px;background:#fff;color:#3b4a55;font-weight:800;cursor:pointer">تحديث سعر الفضة من iSagha</button>'
+      + '<button id="svSaveQuick" type="button" style="margin-top:8px;width:100%;padding:10px;border:0;border-radius:10px;background:#5b6b76;color:#fff;font-weight:800;cursor:pointer">اعتماد سعر الفضة</button>'
+      + '<div id="svLogBox" style="margin-top:10px"></div>'
+      + '</div>'
+      + '</div>'
       + '</div>';
     document.body.appendChild(m);
     document.getElementById('gpClose').onclick = function () { m.style.display = 'none'; };
     document.getElementById('gpSave').onclick = gpSave;
     document.getElementById('gpIsagha').onclick = gpFetchIsagha;
+    var __svq = document.getElementById('svSaveQuick');
+    if (__svq) __svq.onclick = gpSilverSave;
+    var __svb = document.getElementById('svBase999');
+    if (__svb) __svb.oninput = function () { window.__svLive = null; gpSilverDerive(); };
+    var __svf = document.getElementById('svFetch');
+    if (__svf) __svf.onclick = gpSilverFetch;
     return m;
   }
 
   async function gpOpen() {
     openPage(gpModal());
     await gpLoad();
+    try { await gpSilverLoad(); } catch (eSV) {}
   }
   window.gpOpen = gpOpen;
 
@@ -12684,6 +12705,117 @@ walk(n.children); }); })(node.children || []);
     } catch (e) { return '—'; }
   }
   window.gpWho = gpWho;  window.gpOpen = gpOpen;
+
+  /* ---------- الفضة جوه شاشة أسعار الذهب (الربع الشمال) ---------- */
+  var SV_KARATS = ['999', '925', '900', '800', '600'];
+  window.__svLive = null;
+  function gpSilverVal(k, base) {
+    var lv = window.__svLive && window.__svLive[String(k)];
+    if (lv && Number(lv.sellCents) > 0) return Number(lv.sellCents) / 100;
+    return Math.round(Number(base || 0) * Number(k) / 1000 * 100) / 100;
+  }
+  function gpSilverDerive() {
+    var el = document.getElementById('svBase999');
+    var box = document.getElementById('svDerived');
+    if (!el || !box) return;
+    var base = Number(el.value || 0);
+    if (!(base > 0) && !window.__svLive) { box.innerHTML = '<span style="color:#8b96a0">اكتب سعر 999 وباقي العيارات هتتحسب.</span>'; return; }
+    box.innerHTML = SV_KARATS.filter(function (k) { return k !== '999'; }).map(function (k) {
+      var live = window.__svLive && window.__svLive[String(k)];
+      return '<div style="display:flex;justify-content:space-between"><span>عيار ' + k + (live ? ' <span style="color:#1e7d4a;font-size:10.5px">حي</span>' : '') + '</span><b dir="ltr" style="color:#1b262c">' + gpSilverVal(k, base) + '</b></div>';
+    }).join('');
+  }
+
+  /* جلب سعر الفضة من نفس مصدر الذهب: market.isagha.com/prices/silver */
+  async function gpSilverFetch() {
+    var btn = document.getElementById('svFetch');
+    if (btn) { btn.disabled = true; btn.textContent = 'جارٍ الجلب…'; }
+    try {
+      var r = await fetch('https://market.isagha.com/prices/silver?_=' + Date.now(), { cache: 'no-store' });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      var t = await r.text();
+      var parsed = parseIsaghaTiles(t) || {};
+      var any = false;
+      SV_KARATS.forEach(function (k) { if (parsed[String(k)] && Number(parsed[String(k)].sellCents) > 0) any = true; });
+      if (!any) throw new Error('مفيش أسعار فضة في الصفحة');
+      window.__svLive = parsed;
+      var p999 = parsed['999'] || parsed['925'] || parsed['800'] || null;
+      var el = document.getElementById('svBase999');
+      if (el && p999) el.value = Number(p999.sellCents) / 100;
+      gpSilverDerive();
+      if (window.toast) toast('اتجاب سعر الفضة من iSagha — راجع واضغط «اعتماد سعر الفضة».', true);
+    } catch (e) {
+      if (window.toast) toast('مش قادر أجيب سعر الفضة من iSagha: ' + (e && e.message ? e.message : e), false);
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = 'تحديث سعر الفضة من iSagha'; }
+    }
+  }
+  window.gpSilverFetch = gpSilverFetch;
+
+  async function gpSilverLoad() {
+    var el = document.getElementById('svBase999');
+    if (el) {
+      var r0 = await SB.from('gold_prices').select('karat,sell_price,created_at').eq('shop_id', APP.shopId).eq('metal', 'silver').eq('karat', 999).eq('approved', true).order('created_at', { ascending: false }).limit(1);
+      var last = (r0.data || [])[0];
+      if (last && !el.value) el.value = last.sell_price;
+      gpSilverDerive();
+    }
+    gpSilverLog();
+  }
+
+  async function gpSilverSave() {
+    var el = document.getElementById('svBase999');
+    var base = Number(el ? el.value : 0);
+    var msg = document.getElementById('gpMsg');
+    if (!(base > 0)) {
+      if (window.toast) toast('اكتب سعر جرام الفضة 999 الأول.', false);
+      return;
+    }
+    var rows = SV_KARATS.map(function (k) {
+      var v = gpSilverVal(k, base);
+      var lv = window.__svLive && window.__svLive[String(k)];
+      var bv = (lv && Number(lv.buyCents) > 0) ? Number(lv.buyCents) / 100 : v;
+      return { shop_id: APP.shopId, karat: parseInt(k, 10), sell_price: v, buy_price: bv, source: (lv ? 'isagha' : 'manual'), approved: true, metal: 'silver', updated_by: gpWho() };
+    });
+    var r = await SB.from('gold_prices').insert(rows);
+    if (r.error) { if (window.toast) toast('فشل حفظ سعر الفضة: ' + r.error.message, false); return; }
+    if (window.loadSilverPrices) { try { await window.loadSilverPrices(); } catch (e) {} }
+    if (window.toast) toast('اتحفظ سعر الفضة 999 (' + base + ') و' + (SV_KARATS.length - 1) + ' عيار محسوب.', true);
+    gpSilverLog();
+  }
+
+  async function gpSilverLog() {
+    var box = document.getElementById('svLogBox');
+    if (!box) return;
+    var r = await SB.from('gold_prices').select('id,karat,sell_price,created_at,updated_by').eq('shop_id', APP.shopId).eq('metal', 'silver').eq('karat', 999).order('created_at', { ascending: false }).limit(30);
+    if (r.error) { box.innerHTML = '<div style="color:#c82346;font-size:12px">' + r.error.message + '</div>'; return; }
+    var rows = r.data || [];
+    box.innerHTML = '<div style="font-weight:800;font-size:12.5px;color:#2c3f4e;margin-bottom:4px">سجل الفضة (' + rows.length + ')</div>'
+      + '<div class="tbl-scroll" style="border:1px solid #eef0f2;border-radius:8px"><table style="width:100%;border-collapse:collapse;font-size:11.5px">'
+      + '<thead><tr style="background:#fafafb;color:#5a666d"><th style="padding:5px;text-align:center">المستخدم</th><th style="text-align:center">الوقت</th><th style="text-align:center">999</th><th style="text-align:center">حذف</th></tr></thead><tbody>'
+      + (rows.map(function (x) {
+          return '<tr style="border-top:1px solid #f0f2f4">'
+            + '<td style="padding:5px;text-align:center;font-weight:700">' + (x.updated_by || '—') + '</td>'
+            + '<td style="text-align:center" dir="ltr">' + gpFmt(x.created_at) + '</td>'
+            + '<td style="text-align:center" dir="ltr">' + money(x.sell_price) + '</td>'
+            + '<td style="text-align:center"><button data-svdel="' + x.id + '" type="button" style="border:1px solid #f0c6cf;background:#fff;color:#c82346;border-radius:6px;padding:2px 7px;font-size:11px;font-weight:800;cursor:pointer">حذف</button></td></tr>';
+        }).join('') || '<tr><td colspan="4" style="padding:10px;text-align:center;color:#6b7780">مفيش سجل لسه</td></tr>')
+      + '</tbody></table></div>';
+    Array.prototype.forEach.call(box.querySelectorAll('[data-svdel]'), function (b) {
+      b.onclick = async function () {
+        b.disabled = true; b.textContent = '…';
+        var d = await SB.from('gold_prices').delete().eq('id', b.getAttribute('data-svdel')).eq('shop_id', APP.shopId).select('id');
+        var gone = (d && d.data) ? d.data.length : 0;
+        if (d.error || !gone) {
+          if (window.toast) toast('مش قادر أحذف السطر: ' + (d.error ? d.error.message : 'القاعدة رفضت الحذف'), false);
+          b.disabled = false; b.textContent = 'حذف'; return;
+        }
+        gpSilverLog();
+      };
+    });
+  }
+  window.gpSilverLoad = gpSilverLoad;
+
 
   /* سجل الأسعار: كل حفظ سعر ينزل سطر — المستخدم، الوقت بالظبط، سعر 21، وزرار حذف.
      السعر الشغال هو آخر سعر محفوظ (اللي فوق على الشاشة) — الحذف بيأثر على السجل بس. */
@@ -12710,9 +12842,10 @@ walk(n.children); }); })(node.children || []);
       b.onclick = async function () {
         var id = b.getAttribute('data-gpdel');
         b.disabled = true; b.textContent = '…';
-        var d = await SB.from('gold_prices').delete().eq('id', id).eq('shop_id', APP.shopId);
-        if (d.error) {
-          if (window.toast) toast('مش قادر أحذف السطر: ' + d.error.message, false);
+        var d = await SB.from('gold_prices').delete().eq('id', id).eq('shop_id', APP.shopId).select('id');
+        var gone = (d && d.data) ? d.data.length : 0;
+        if (d.error || !gone) {
+          if (window.toast) toast('مش قادر أحذف السطر: ' + (d.error ? d.error.message : 'القاعدة رفضت الحذف'), false);
           b.disabled = false; b.textContent = 'حذف'; return;
         }
         await gpLogRender();
@@ -12735,13 +12868,13 @@ walk(n.children); }); })(node.children || []);
     var IN = 'width:100%;box-sizing:border-box;padding:10px 4px;border:1px solid #d8dde2;border-radius:8px;font-size:15px;font-weight:800;text-align:center;color:#1b262c;background:#fff';
     var OUT = 'width:100%;box-sizing:border-box;padding:10px 4px;border:1px solid #eceff2;border-radius:8px;font-size:14.5px;text-align:center;color:#4a5560;background:#f7f8f9;font-weight:700';
     var rows = '<tr style="border-top:1px solid #eef0f2;background:#fdf9ec">'
-      + '<td style="padding:8px 4px;text-align:center;vertical-align:middle"><div dir="ltr" style="text-align:center;font-weight:900;color:#1b262c;font-size:16px;line-height:1.1">21K</div><div style="text-align:center;font-size:10.5px;color:#8a6408;margin-top:2px">الأساس</div></td>'
+      + '<td style="padding:8px 4px;text-align:center;vertical-align:middle"><div style="text-align:center;font-weight:900;color:#1b262c;font-size:15px;line-height:1.2">عيار 21</div><div style="text-align:center;font-size:10.5px;color:#8a6408;margin-top:2px">الأساس</div></td>'
       + '<td style="padding:8px 4px;text-align:center"><input id="gpBuy21" type="number" inputmode="decimal" step="0.01" min="0" dir="ltr" placeholder="سعر الشراء" value="' + (p21 ? p21.buy_price : '') + '" style="' + IN + '" /></td>'
       + '<td style="padding:8px 4px;text-align:center"><input id="gpSell21" type="number" inputmode="decimal" step="0.01" min="0" dir="ltr" placeholder="سعر البيع" value="' + (p21 ? p21.sell_price : '') + '" style="' + IN + '" /></td>'
       + '<td style="padding:8px 4px;text-align:center;font-size:11.5px;color:#6b7780;white-space:nowrap" dir="ltr">' + (p21 ? gpFmt(p21.created_at) : '—') + '</td></tr>';
     ['24', '18'].forEach(function (k) {
       rows += '<tr style="border-top:1px solid #eef0f2">'
-        + '<td style="padding:7px 4px;text-align:center;vertical-align:middle"><div dir="ltr" style="text-align:center;font-weight:800;color:#1b262c;font-size:15px;line-height:1.1">' + k + 'K</div></td>'
+        + '<td style="padding:7px 4px;text-align:center;vertical-align:middle"><div style="text-align:center;font-weight:800;color:#1b262c;font-size:14.5px;line-height:1.2">عيار ' + k + '</div></td>'
         + '<td style="padding:7px 4px;text-align:center"><input id="gpBuy' + k + '" type="text" readonly tabindex="-1" dir="ltr" value="" style="' + OUT + '" /></td>'
         + '<td style="padding:7px 4px;text-align:center"><input id="gpSell' + k + '" type="text" readonly tabindex="-1" dir="ltr" value="" style="' + OUT + '" /></td>'
         + '<td style="padding:7px 4px;text-align:center;font-size:11px;color:#8b96a0">محسوب من 21</td></tr>';
@@ -12754,7 +12887,7 @@ walk(n.children); }); })(node.children || []);
       + '<th style="background:#f6f2e6;color:#5a4a1c;padding:8px 4px;font-size:11.5px;text-align:center;width:22%;border-bottom:1px solid #e3dcc6">آخر تحديث</th>'
       + '</tr></thead><tbody>' + rows + '</tbody></table>'
       + '<div class="gp-caption" style="margin-top:8px;font-size:13px;font-weight:800">' + (p21 ? ('آخر تحديث: ' + gpFmt(p21.approved_at || p21.created_at) + ' — بواسطة ' + (p21.updated_by || '—')) : 'مفيش سعر محفوظ لسه — اكتب سعر عيار 21 واحفظ.') + '</div>'
-      + '<div class="gp-hint" style="margin-top:6px;font-size:12px">بتدخل عيار 21 بس — شراء على اليمين، بيع على الشمال. باقي العيارات بتتحسب بنسبة العيار (18 = 21 × 18 ÷ 21) مش بالنقاء.</div>' + '<div id="gpLogBox" style="margin-top:6px"></div>';
+      + '<div class="gp-hint" style="margin-top:6px;font-size:12px">بتدخل عيار 21 بس — شراء على اليمين، بيع على الشمال. باقي العيارات بتتحسب بنسبة العيار (18 = 21 × 18 ÷ 21) مش بالنقاء.</div>';
     var b21 = document.getElementById('gpBuy21'), s21 = document.getElementById('gpSell21');
     if (b21) b21.oninput = function () { window.__gpPriceSource = 'manual'; gpRecalc(); };
     if (s21) s21.oninput = function () { window.__gpPriceSource = 'manual'; gpRecalc(); };
