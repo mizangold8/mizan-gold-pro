@@ -4372,7 +4372,7 @@ walk(n.children); }); })(node.children || []);
     <button id="installBtn" type="button" onclick="if(window.gsInstall){window.gsInstall();}return false;"
       style="display:none;width:100%;margin-top:10px;padding:11px;border:1px solid #2a5a3c;border-radius:10px;background:#12301f;color:#bfe6cd;font-size:13.5px;font-weight:800;cursor:pointer">تثبيت البرنامج على الجهاز</button>
     <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px">
-      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-22 12:05</span>
+      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-22 12:15</span>
       <button id="lgHardRefresh" type="button" style="border:1px solid #3a4a55;background:#22303a;color:#c9d3d8;border-radius:9px;padding:7px 10px;font-size:12px;font-weight:800;cursor:pointer">تحديث النسخة</button>
     </div>
   </div>
@@ -5204,7 +5204,7 @@ walk(n.children); }); })(node.children || []);
   });
 
   (function(){
-    var BUILD = '2026-12-22 12:05';
+    var BUILD = '2026-12-22 12:15';
     async function hardRefresh(){
       try { var rs = await navigator.serviceWorker.getRegistrations(); for (var i=0;i<rs.length;i++) await rs[i].unregister(); } catch(e){}
       try { var ks = await caches.keys(); for (var j=0;j<ks.length;j++) await caches.delete(ks[j]); } catch(e){}
@@ -7977,6 +7977,8 @@ walk(n.children); }); })(node.children || []);
       var chkRows = (chkItems && chkItems.data) || [];
       var badItems = chkRows.filter(function (x) { return (x.status !== 'available' && !(x.status === 'reserved' && window.__rvConvertItem === x.id)) || (x.shop_id && APP.shopId && x.shop_id !== APP.shopId); });
       if (chkItems.error || chkRows.length !== stockLines.length || badItems.length) { saleMsg('في قطعة اتباعت أو اتحجزت من جهاز تاني — افتح شاشة البيع من جديد قبل الحفظ.', false); return; }
+      var custAcc = null;
+      try { custAcc = await ensurePartyAccount(name, 'asset', 'ar_party'); } catch (eCa) {}
       var cust = await SB.from('customers').select('id,name,phone').eq('phone', phone).eq('shop_id', APP.shopId).maybeSingle();
       var customerId = cust.data ? cust.data.id : null;
       if (!customerId) {
@@ -8057,7 +8059,7 @@ walk(n.children); }); })(node.children || []);
           invLines.push(jl(invAcct, 0, cost, x.karat, Number(x.weight || 0), 'صرف من المخزن'));
           invLines.push(jl(acct('cogs'), cost, 0, null, null, 'تكلفة مبيعات'));
         }
-        var postLines = [jl(acct('ar'), total, 0, null, null, 'فاتورة ' + inv.data.number)];
+        var postLines = [jl(custAcc || acct('ar'), total, 0, null, null, 'فاتورة ' + inv.data.number + ' — ' + name)];
         postLines.push(jl(acct('sales'), 0, (goldC + dmC) / 100, null, null, 'مبيعات'));
         postLines.push(jl(acct('making_rev'), 0, mkC / 100, null, null, 'مصنعية'));
         postLines = postLines.concat(invLines);
@@ -8065,7 +8067,7 @@ walk(n.children); }); })(node.children || []);
           for (var pq = 0; pq < pays.length; pq++) {
             postLines.push(jl(acct('cash', null, pays[pq].treasury_id), pays[pq].amount, 0, null, null, 'تحصيل ' + pays[pq].method + ' — ' + inv.data.number));
           }
-          postLines.push(jl(acct('ar'), 0, paid, null, null, 'تحصيل مع الفاتورة'));
+          postLines.push(jl(custAcc || acct('ar'), 0, paid, null, null, 'تحصيل مع الفاتورة — ' + inv.data.number));
         }
         var pj = await postJE(GoldMath.localToday(), 'sale', inv.data.id, 'فاتورة ' + inv.data.number + ' — ' + name, postLines);
         if (!pj.ok) {
