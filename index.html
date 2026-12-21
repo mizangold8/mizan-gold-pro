@@ -4372,7 +4372,7 @@ walk(n.children); }); })(node.children || []);
     <button id="installBtn" type="button" onclick="if(window.gsInstall){window.gsInstall();}return false;"
       style="display:none;width:100%;margin-top:10px;padding:11px;border:1px solid #2a5a3c;border-radius:10px;background:#12301f;color:#bfe6cd;font-size:13.5px;font-weight:800;cursor:pointer">تثبيت البرنامج على الجهاز</button>
     <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px">
-      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-22 12:25</span>
+      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-22 13:40</span>
       <button id="lgHardRefresh" type="button" style="border:1px solid #3a4a55;background:#22303a;color:#c9d3d8;border-radius:9px;padding:7px 10px;font-size:12px;font-weight:800;cursor:pointer">تحديث النسخة</button>
     </div>
   </div>
@@ -5138,7 +5138,13 @@ walk(n.children); }); })(node.children || []);
   #rvModal .rv-lbl{color:#4a5560}
   body.mz-dark #rvModal .rv-lbl{color:#a9cde4!important}
   @media (max-width:480px){
-    #rvList table{min-width:0!important;width:100%!important;font-size:10.5px!important}
+    #rvList table{min-width:0!important;width:100%!important;font-size:10.5px!important;table-layout:fixed}
+    #rvList th:nth-child(1),#rvList td:nth-child(1){width:37%!important;white-space:normal!important;overflow-wrap:break-word}
+    #rvList th:nth-child(2),#rvList td:nth-child(2){width:16%!important;white-space:normal!important}
+    #rvList th:nth-child(3),#rvList td:nth-child(3){width:17%!important;white-space:normal!important;font-size:9px!important;overflow-wrap:anywhere;letter-spacing:-0.2px}
+    #rvList th:nth-child(4),#rvList td:nth-child(4){width:10%!important}
+    #rvList th:nth-child(5),#rvList td:nth-child(5){width:11%!important;font-size:9.5px!important}
+    #rvList th:nth-child(6),#rvList td:nth-child(6){width:10%!important}
     #rvList th,#rvList td{padding:4px 3px!important;white-space:normal!important;line-height:1.35}
     #rvList td button{display:block!important;width:100%!important;margin:0 0 3px!important;padding:3px 4px!important;font-size:10px!important}
   }
@@ -5204,7 +5210,7 @@ walk(n.children); }); })(node.children || []);
   });
 
   (function(){
-    var BUILD = '2026-12-22 12:25';
+    var BUILD = '2026-12-22 13:40';
     async function hardRefresh(){
       try { var rs = await navigator.serviceWorker.getRegistrations(); for (var i=0;i<rs.length;i++) await rs[i].unregister(); } catch(e){}
       try { var ks = await caches.keys(); for (var j=0;j<ks.length;j++) await caches.delete(ks[j]); } catch(e){}
@@ -12153,7 +12159,10 @@ var ce = await SB.rpc('cancel_entry', { p_entry: jeId, p_password: pass });
           + '<td style="padding:6px 5px;text-align:center;border-bottom:1px solid #f0f2f4" dir="ltr">' + (x.reserved_until || '—') + '</td>'
           + '<td style="padding:6px 5px;text-align:center;border-bottom:1px solid #f0f2f4;font-weight:800;color:' + (cols[x.status] || '#1b262c') + '">' + (labels[x.status] || x.status) + '</td>'
           + '<td style="padding:6px 5px;text-align:center;border-bottom:1px solid #f0f2f4">'
-          + (x.status !== 'canceled' ? ('<button data-rvinv="' + x.id + '" type="button" style="border:1px solid #cfd8e3;background:#eef3f9;color:#2c3f4e;border-radius:7px;padding:4px 7px;font-size:11.5px;font-weight:800;cursor:pointer;white-space:nowrap">فاتورة بيع</button>' + (x.status === 'active' ? ' <button data-rvcancel="' + x.id + '" type="button" style="border:1px solid #f5c2cd;background:#fdecef;color:#c82346;border-radius:7px;padding:4px 7px;font-size:11.5px;font-weight:700;cursor:pointer">إلغاء</button>' : '')) : '')
+          + (x.status !== 'canceled'
+              ? '<button data-rvinv="' + x.id + '" type="button" style="border:1px solid #cfd8e3;background:#eef3f9;color:#2c3f4e;border-radius:7px;padding:4px 7px;font-size:11.5px;font-weight:800;cursor:pointer;white-space:nowrap">فاتورة بيع</button>'
+                + ' <button data-rvcancel="' + x.id + '" type="button" style="border:1px solid #f5c2cd;background:#fdecef;color:#c82346;border-radius:7px;padding:4px 7px;font-size:11.5px;font-weight:700;cursor:pointer">إلغاء</button>'
+              : '<span style="color:#6b7780;font-weight:800">ملغي</span>')
           + '</td></tr>';
       }).join('') || '<tr><td colspan="7" style="padding:12px;text-align:center;color:#6b7780">مفيش حجوزات</td></tr>')
       + '</tbody></table></div>';
@@ -12171,7 +12180,7 @@ var ce = await SB.rpc('cancel_entry', { p_entry: jeId, p_password: pass });
         var refunded = 0;
         if (row && Number(row.deposit || 0) > 0) { refunded = await rvRefundDeposit(row); }
         await SB.from('reservations').update({ status: 'canceled' }).eq('id', id);
-        if (row && row.item_id) await SB.from('inventory_items').update({ status: 'available' }).eq('id', row.item_id);
+        if (row && row.item_id) { await SB.from('inventory_items').update({ status: 'available' }).eq('id', row.item_id).eq('status', 'reserved'); }
         rvMsg(refunded > 0 ? ('اتلغى الحجز والقطعة رجعت متاحة، واترد للعميل عربون ' + money(refunded) + ' ج.م.') : 'اتلغى الحجز والقطعة رجعت للمخزن متاحة.', true);
         await rvLoad();
       };
@@ -15882,7 +15891,8 @@ var busy = items.filter(function (x) { return x.status !== 'available'; });
   }
 
   btn.addEventListener('click',doLogin);
-  passEl.addEventListener('keydown',function(ev){if(ev.key==='Enter'){ev.preventDefault();doLogin();}});
+  /* الدخول بزرار «دخول» بس — Enter في خانة الباسورد مكان بيعمل لوجين تلقائي على الموبايل */
+  passEl.addEventListener('keydown',function(ev){if(ev.key==='Enter'){ev.preventDefault();}});
   emailEl.addEventListener('keydown',function(ev){if(ev.key==='Enter'){ev.preventDefault();passEl.focus();}});
   boot();
 })();
