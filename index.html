@@ -4231,7 +4231,7 @@ walk(n.children); }); })(node.children || []);
     <button id="installBtn" type="button" onclick="if(window.gsInstall){window.gsInstall();}return false;"
       style="display:none;width:100%;margin-top:10px;padding:11px;border:1px solid #2a5a3c;border-radius:10px;background:#12301f;color:#bfe6cd;font-size:13.5px;font-weight:800;cursor:pointer">تثبيت البرنامج على الجهاز</button>
     <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px">
-      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-21 13:32</span>
+      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-21 13:34</span>
       <button id="lgHardRefresh" type="button" style="border:1px solid #3a4a55;background:#22303a;color:#c9d3d8;border-radius:9px;padding:7px 10px;font-size:12px;font-weight:800;cursor:pointer">تحديث النسخة</button>
     </div>
   </div>
@@ -4964,7 +4964,7 @@ walk(n.children); }); })(node.children || []);
   });
 
   (function(){
-    var BUILD = '2026-12-21 13:32';
+    var BUILD = '2026-12-21 13:34';
     async function hardRefresh(){
       try { var rs = await navigator.serviceWorker.getRegistrations(); for (var i=0;i<rs.length;i++) await rs[i].unregister(); } catch(e){}
       try { var ks = await caches.keys(); for (var j=0;j<ks.length;j++) await caches.delete(ks[j]); } catch(e){}
@@ -8994,8 +8994,8 @@ walk(n.children); }); })(node.children || []);
         + '<td style="padding:7px 5px;text-align:right">' + nm + '</td>'
         + '<td style="padding:7px 5px;text-align:center" dir="ltr">' + (x.karat || '—') + '</td>'
         + '<td style="padding:7px 5px;text-align:center" dir="ltr">' + money(x.weight_g) + '</td>'
-        + '<td style="padding:7px 5px;text-align:center" dir="ltr">' + money(x.price_per_g) + '</td>'
         + '<td style="padding:7px 5px;text-align:center" dir="ltr">' + money(x.making_value) + '</td>'
+        + '<td style="padding:7px 5px;text-align:center" dir="ltr">' + money(x.price_per_g) + '</td>'
         + '<td style="padding:7px 5px;text-align:center;font-weight:800" dir="ltr">' + money(x.line_total) + '</td></tr>';
     }).join('') || '<tr><td colspan="6" style="padding:14px;text-align:center;color:#6b7780">مفيش بنود</td></tr>';
     var cust = cu.data || {};
@@ -9013,7 +9013,7 @@ walk(n.children); }); })(node.children || []);
       + (canceled ? '<div style="margin-top:6px;font-size:12.5px;color:#c82346;font-weight:800">الفاتورة ملغاة' + (je.canceled_at ? ' — ' + mzDate(je.canceled_at) : '') + ' — القيد الأصلي موجود وقيد العكس بجانبه.</div>' : '')
       + '</div>'
       + '<div style="border:1px solid #e6e9ec;border-radius:10px;overflow-x:auto"><table style="width:100%;min-width:620px;border-collapse:collapse;font-size:12.5px">'
-      + '<thead><tr>' + ['الصنف', 'العيار', 'الوزن', 'سعر الجرام', 'المصنعية', 'الإجمالي'].map(function (h) {
+      + '<thead><tr>' + ['الصنف', 'العيار', 'الوزن', 'المصنعية', 'سعر الجرام', 'الإجمالي'].map(function (h) {
         return '<th style="background:#f2f4f6;color:#5a666d;padding:7px 5px;font-size:11.5px;border-bottom:1px solid #e6e9ec">' + h + '</th>';
       }).join('') + '</tr></thead><tbody>' + lrows + '</tbody></table></div>'
       + '<div style="display:flex;gap:16px;flex-wrap:wrap;justify-content:flex-end;margin-top:10px;font-size:13px;font-weight:800">'
@@ -11298,8 +11298,8 @@ walk(n.children); }); })(node.children || []);
         + '<td style="padding:7px 5px;text-align:right;font-weight:700">' + (it2.name || it2.kind || '—') + (it2.barcode ? '<div style="font-size:11px;color:#6b7780;font-weight:600" dir="ltr">' + it2.barcode + '</div>' : '') + '</td>'
         + '<td style="padding:7px 5px;text-align:center" dir="ltr">' + ((it2.metal === 'silver' ? 'فضة ' : '') + (x.karat || '—')) + '</td>'
         + '<td style="padding:7px 5px;text-align:center" dir="ltr">' + money(x.weight_g) + '</td>'
-        + '<td style="padding:7px 5px;text-align:center" dir="ltr">' + money(x.price_per_g) + '</td>'
         + '<td style="padding:7px 5px;text-align:center" dir="ltr">' + money(x.making_value) + '</td>'
+        + '<td style="padding:7px 5px;text-align:center" dir="ltr">' + money(x.price_per_g) + '</td>'
         + '<td style="padding:7px 5px;text-align:center;font-weight:800" dir="ltr">' + money(x.line_total) + '</td></tr>';
     }).join('') || '<tr><td colspan="6" style="padding:14px;text-align:center;color:#6b7780">مفيش بنود</td></tr>';
     var methodLbl = { cash: 'نقدي', wallet: 'محفظة إلكترونية', transfer: 'تحويل بنكي' };
@@ -11317,7 +11317,7 @@ walk(n.children); }); })(node.children || []);
       + '</div>'
       + '<div style="font-weight:800;color:#2c3f4e;margin-bottom:6px">بنود الفاتورة</div>'
       + '<div class="tbl-scroll" style="border:1px solid #e6e9ec;border-radius:10px;margin-bottom:12px"><table style="width:100%;min-width:560px;border-collapse:collapse;font-size:12.5px">'
-      + '<thead><tr>' + ['الصنف', 'العيار', 'الوزن', 'سعر الجرام', 'المصنعية', 'الإجمالي'].map(function (h) { return '<th style="background:#f2f4f6;color:#5a666d;padding:7px 5px;font-size:11.5px;border-bottom:1px solid #e6e9ec">' + h + '</th>'; }).join('') + '</tr></thead><tbody>' + lrows + '</tbody></table></div>'
+      + '<thead><tr>' + ['الصنف', 'العيار', 'الوزن', 'المصنعية', 'سعر الجرام', 'الإجمالي'].map(function (h) { return '<th style="background:#f2f4f6;color:#5a666d;padding:7px 5px;font-size:11.5px;border-bottom:1px solid #e6e9ec">' + h + '</th>'; }).join('') + '</tr></thead><tbody>' + lrows + '</tbody></table></div>'
       + '<div style="display:flex;gap:18px;flex-wrap:wrap;justify-content:flex-end;font-size:13.5px;font-weight:800;margin-bottom:12px">'
       + '<span>الإجمالي: <span dir="ltr">' + money(total) + '</span> ج.م</span>'
       + '<span style="color:#229655">المدفوع: <span dir="ltr">' + money(paid) + '</span> ج.م</span>'
