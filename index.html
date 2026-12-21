@@ -3192,7 +3192,12 @@ var qrcode = function() {
   }
   function composedItemName() {
     /* الاسم من الشجرة بس (جد - أب - ابن) — مفيش اسم بيتكتب بالإيد */
-    if (treeModeNow()) return treePathNames().join(' - ');
+    if (treeModeNow()) {
+      var path = treePathNames().join(' - ');
+      /* في وضع التعديل: لو المستخدم ماختارش مسار جديد، الاسم القديم يفضل زي ما هو */
+      if (!path && window.__editName) return window.__editName;
+      return path;
+    }
     return (els.name && els.name.value || '').trim();
   }
   function refreshComposedItemNamePreview() {
@@ -3754,6 +3759,16 @@ walk(n.children); }); })(node.children || []);
     var sid = await window.ensureShopId();
     if (!sid) return queueIt("offline");
     row.shop_id = sid;
+    if (window.__editingItemId) {
+      /* وضع التعديل: بنحدّث نفس القطعة. لو التحديث ماوصلش لسطر، بنقولها صريح —
+         مش بنضيف قطعة جديدة بالغلط. */
+      var up = await SB.from("inventory_items").update(row).eq("id", window.__editingItemId).eq("shop_id", sid).select("id");
+      if (up.error) return { ok: false, why: up.error.message };
+      if (!up.data || !up.data.length) return { ok: false, why: "القطعة مش موجودة أو مش مسموح تعدّلها" };
+      var doneId = window.__editingItemId;
+      window.__editingItemId = null; window.__editName = null;
+      return { ok: true, id: doneId, updated: true };
+    }
     var r = await SB.from("inventory_items").insert(row).select("id").single();
     if (r.error) return queueIt(r.error.message);
     return { ok: true, id: r.data.id };
@@ -4193,6 +4208,7 @@ walk(n.children); }); })(node.children || []);
     refreshItemTreeOptions();
     els.pieces.value = "1";
     els.minMaking.value = "0"; try { delete els.minMaking.dataset.dirty; } catch (e) {}
+    window.__editingItemId = null; window.__editName = null;
     els.entryDate.value = todayISO();
     els.thumb.style.display = "none";
     els.thumb.removeAttribute("src");
@@ -4209,6 +4225,7 @@ walk(n.children); }); })(node.children || []);
     setTimeout(function () {
       els.pieces.value = "1";
       els.minMaking.value = "0"; try { delete els.minMaking.dataset.dirty; } catch (e) {}
+    window.__editingItemId = null; window.__editName = null;
       els.entryDate.value = todayISO();
       els.thumb.style.display = "none";
       els.thumb.removeAttribute("src");
@@ -4303,7 +4320,7 @@ walk(n.children); }); })(node.children || []);
     <button id="installBtn" type="button" onclick="if(window.gsInstall){window.gsInstall();}return false;"
       style="display:none;width:100%;margin-top:10px;padding:11px;border:1px solid #2a5a3c;border-radius:10px;background:#12301f;color:#bfe6cd;font-size:13.5px;font-weight:800;cursor:pointer">تثبيت البرنامج على الجهاز</button>
     <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px">
-      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-22 03:00</span>
+      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-22 03:20</span>
       <button id="lgHardRefresh" type="button" style="border:1px solid #3a4a55;background:#22303a;color:#c9d3d8;border-radius:9px;padding:7px 10px;font-size:12px;font-weight:800;cursor:pointer">تحديث النسخة</button>
     </div>
   </div>
@@ -5059,7 +5076,7 @@ walk(n.children); }); })(node.children || []);
   });
 
   (function(){
-    var BUILD = '2026-12-22 03:00';
+    var BUILD = '2026-12-22 03:20';
     async function hardRefresh(){
       try { var rs = await navigator.serviceWorker.getRegistrations(); for (var i=0;i<rs.length;i++) await rs[i].unregister(); } catch(e){}
       try { var ks = await caches.keys(); for (var j=0;j<ks.length;j++) await caches.delete(ks[j]); } catch(e){}
@@ -8664,6 +8681,43 @@ walk(n.children); }); })(node.children || []);
 
 
   /* تعديل مصنعية صنف موجود: القيمة الافتراضية من الشجرة، والتعديل بيتحفظ على الصنف ده بس */
+  /* «تعديل الصنف» بيفتح صفحة الصنف الكاملة (نفس شاشة الإدخال) بكل أقسامها:
+     بيانات الصنف، الأجور والمصنعية، المصدر وبيانات إضافية، والصورة.
+     الحفظ بعد كده بيحدّث نفس القطعة بدل ما يضيف واحدة جديدة. */
+  window.itemEditFull = async function (id) {
+    if (!id) return;
+    if (!window.SB || !window.APP || !APP.shopId) { toast('الجلسة مش جاهزة — سجّل دخول تاني.'); return; }
+    var r = await SB.from('inventory_items').select('*').eq('id', id).eq('shop_id', APP.shopId).single();
+    if (r.error || !r.data) { toast('مش قادر أفتح الصنف: ' + (r.error ? r.error.message : 'مش موجود')); return; }
+    var it = r.data;
+    var nav = Array.prototype.slice.call(document.querySelectorAll('.nav-item')).filter(function (a) { return a.textContent.trim() === 'إدخال صنف'; })[0];
+    if (nav) nav.click();
+    await new Promise(function (res) { setTimeout(res, 350); });
+    window.__editingItemId = it.id;
+    window.__editName = it.name || '';
+    try {
+      if (els.weight) els.weight.value = Number(it.weight_g) || 0;
+      if (els.pieces) els.pieces.value = it.pieces || 1;
+      if (els.wages) els.wages.value = Number(it.wages_paid) || 0;
+      if (els.making) { els.making.value = Number(it.making_per_g) || 0; els.making.dataset.dirty = '1'; }
+      if (els.minMaking) { els.minMaking.value = Number(it.min_making_per_g) || 0; els.minMaking.dataset.dirty = '1'; }
+      if (els.cover) els.cover.value = Number(it.cover_mils) || 0;
+      if (els.barcode) els.barcode.value = it.barcode || '';
+      var bcManual = document.getElementById('bcManualInput'); if (bcManual) bcManual.value = it.barcode || '';
+      if (els.entryDate) els.entryDate.value = it.entry_date || todayISO();
+      if (els.notes) els.notes.value = it.note || '';
+      if (els.status) els.status.value = it.status || 'available';
+      var mEl = document.querySelector('input[name="metal"][value="' + (it.metal || 'gold') + '"]');
+      if (mEl) { mEl.checked = true; mEl.dispatchEvent(new Event('change', { bubbles: true })); }
+      var kName = (it.metal === 'silver') ? 'skarat' : 'karat';
+      var kEl = document.querySelector('input[name="' + kName + '"][value="' + String(it.karat) + '"]');
+      if (kEl) { kEl.checked = true; kEl.dispatchEvent(new Event('change', { bubbles: true })); }
+    } catch (e) {}
+    var note = document.getElementById('saveNote');
+    if (note) note.textContent = 'تعديل الصنف: ' + (it.name || '') + ' — الحفظ هيحدّث نفس القطعة، مش هيضيف واحدة جديدة.';
+    toast('تعديل الصنف: ' + (it.name || ''));
+  };
+
   function itemEditOpen(id) {
     var it = (stkCache || []).filter(function (x) { return x.id === id; })[0];
     if (!it) return;
@@ -8760,7 +8814,7 @@ walk(n.children); }); })(node.children || []);
     var w = availG.reduce(function (a, x) { return a + Number(x.weight_g || 0); }, 0);
     var ws = availS.reduce(function (a, x) { return a + Number(x.weight_g || 0); }, 0);
     Array.prototype.forEach.call(document.querySelectorAll('[data-stkedit]'), function (b) {
-      b.onclick = function () { itemEditOpen(b.getAttribute('data-stkedit')); };
+      b.onclick = function () { window.itemEditFull(b.getAttribute('data-stkedit')); };
     });
     document.getElementById('stkTotals').innerHTML = 'الأصناف: ' + rows.length + ' — المتاح: ' + avail.length + ' قطعة — ذهب <span dir="ltr" style="color:#229655">' + money(w) + '</span> جم'
       + (availS.length ? ' — فضة <span dir="ltr" style="color:#2c3f4e">' + money(ws) + '</span> جم' : '');
