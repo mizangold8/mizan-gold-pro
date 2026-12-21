@@ -4231,7 +4231,7 @@ walk(n.children); }); })(node.children || []);
     <button id="installBtn" type="button" onclick="if(window.gsInstall){window.gsInstall();}return false;"
       style="display:none;width:100%;margin-top:10px;padding:11px;border:1px solid #2a5a3c;border-radius:10px;background:#12301f;color:#bfe6cd;font-size:13.5px;font-weight:800;cursor:pointer">تثبيت البرنامج على الجهاز</button>
     <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px">
-      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-21 12:27</span>
+      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-21 12:30</span>
       <button id="lgHardRefresh" type="button" style="border:1px solid #3a4a55;background:#22303a;color:#c9d3d8;border-radius:9px;padding:7px 10px;font-size:12px;font-weight:800;cursor:pointer">تحديث النسخة</button>
     </div>
   </div>
@@ -4959,7 +4959,7 @@ walk(n.children); }); })(node.children || []);
   });
 
   (function(){
-    var BUILD = '2026-12-21 12:27';
+    var BUILD = '2026-12-21 12:30';
     async function hardRefresh(){
       try { var rs = await navigator.serviceWorker.getRegistrations(); for (var i=0;i<rs.length;i++) await rs[i].unregister(); } catch(e){}
       try { var ks = await caches.keys(); for (var j=0;j<ks.length;j++) await caches.delete(ks[j]); } catch(e){}
@@ -11889,14 +11889,18 @@ walk(n.children); }); })(node.children || []);
       await loadAccts();
       var metal = row.metal === 'silver' ? 'silver' : 'gold';
       var invAcc = acct(metal === 'silver' ? 'silver_inv' : 'gold_inv', row.karat);
-      var other = acct('ap');
+      /* إدخال صنف من غير شراء مش مستحق لمورد: لو الصنف مش مربوط بطرف، الطرف الدائن يبقى
+         رصيد افتتاحي (حقوق ملكية) مش الموردين — كان بيعمل قيد غلط على 2100. */
+      var hasParty = !!(row.supplier_id || row.party_id || row.trader_id);
+      var other = hasParty ? acct('ap') : (acct('opening_equity') || acct('ap'));
+      var otherMemo = hasParty ? 'موردون' : 'رصيد افتتاحي';
       var w = Number(row.weight_g || 0);
       var unit = Number(row.buy_price_at_entry || 0);
       if (!(unit > 0)) unit = await buyPriceOf(metal, row.karat);
       var cost = ((window.GoldMath && GoldMath.weightRateCents && GoldMath.gramsToMils) ? GoldMath.weightRateCents(GoldMath.gramsToMils(w), unit) : Math.round(unit * w * 100)) / 100;
       if (!invAcc || !other || !(cost > 0) || !(w > 0)) return;
       var pji = await postJE(row.entry_date || GoldMath.localToday(), 'item_entry', row.id || null, 'إدخال صنف — ' + (row.name || ''),
-        [jl(invAcc, cost, 0, row.karat, w, 'مخزون جديد'), jl(other, 0, cost, null, null, 'موردون')]);
+        [jl(invAcc, cost, 0, row.karat, w, 'مخزون جديد'), jl(other, 0, cost, null, null, otherMemo)]);
       if (!pji.ok) { try { window.__itemPostErr = pji.why; } catch (e2) {} }
     } catch (e) {}
   });
