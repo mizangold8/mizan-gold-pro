@@ -10347,16 +10347,16 @@ var ce = await SB.rpc('cancel_entry', { p_entry: jeId, p_password: pass });
       });
       b[2] += foot;
       /* «أرقام البرنامج» اتشال بقرار المالك: منظر بس ومالوش وظيفة — وكل الأرقام إنجليزي في كل الشاشات */
-      /* كود الأبونيه — خانة تصميم مقفولة، بدون زرار وبدون أي ربط */
+      /* جهات الأبونيه: سجل حقيقي في القاعدة — اسم + كود + المحل */
       b[3] += ''
-        + '<div style="font-weight:800;color:#2c3f4e;margin:16px 0 6px">كود الأبونيه <span style="display:inline-block;font-size:10px;font-weight:800;border-radius:20px;padding:2px 8px;background:#eef2f6;color:#43566b;border:1px solid #d3dde6;margin-inline-start:6px">تصميم مبدئي — غير مفعّل</span></div>'
-        + '<div style="border:1px solid #e6e9ec;border-radius:10px;padding:10px;margin-bottom:14px;opacity:.62">'
-        + '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px">'
-        + '<input type="text" placeholder="اسم جهة الأبونيه" disabled style="flex:1 1 170px;padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:14px" />'
-        + '<input type="text" placeholder="كود" maxlength="2" dir="ltr" disabled style="width:90px;padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:14px;text-align:center" />'
+        + '<div style="font-weight:800;color:#2c3f4e;margin:16px 0 6px">جهات الأبونيه</div>'
+        + '<div style="display:grid;grid-template-columns:minmax(0,1fr) 84px 84px;gap:8px;margin-bottom:8px">'
+        + '<input id="vpName" placeholder="اسم جهة الأبونيه" style="width:100%;min-width:0;box-sizing:border-box;padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:14px" />'
+        + '<input id="vpCode" placeholder="كود" maxlength="2" dir="ltr" style="width:100%;min-width:0;box-sizing:border-box;padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:14px;text-align:center" />'
+        + '<button id="vpAdd" type="button" style="width:100%;min-width:0;border:0;border-radius:9px;background:#2c3f4e;color:#fff;font-weight:700;cursor:pointer">إضافة</button>'
         + '</div>'
-        + ''
-        + '</div>';
+        + '<div id="vpMsg" style="display:none;border-radius:9px;padding:8px 10px;font-size:12.5px;margin-bottom:8px"></div>'
+        + '<div id="vpList" style="border:1px solid #e6e9ec;border-radius:10px;padding:8px;margin-bottom:14px;font-size:13px;color:#5a666d">جارٍ التحميل…</div>';
       var ITEMS = [
         [1, 'تنسيق شكل البرنامج'], [2, 'سياسة المستندات'], [3, 'كود المصنع والأبونيه'],
         [4, 'التصنيفات'], [5, 'احتساب المصنعية'], [6, 'ظهور الأعمدة'],
@@ -10932,6 +10932,107 @@ var ce = await SB.rpc('cancel_entry', { p_entry: jeId, p_password: pass });
       };
       renderKarats();
     })();
+    /* ---------- جهات الأبونيه: السجل في الإدارة + فتح الجهة ---------- */
+    (function () {
+      var listEl = document.getElementById('vpList'), msgEl = document.getElementById('vpMsg');
+      function say(t, ok) {
+        if (!msgEl) return;
+        msgEl.textContent = t; msgEl.style.display = 'block';
+        msgEl.style.background = ok ? '#e9f7ef' : '#fdecef';
+        msgEl.style.color = ok ? '#1e7d4a' : '#c82346';
+        msgEl.style.border = '1px solid ' + (ok ? '#bfe6ce' : '#f5c2cd');
+        if (window.toast) window.toast(t);
+      }
+      async function loadVP() {
+        if (!listEl) return;
+        var r = await loadAll(function () { return SB.from('voucher_parties').select('id,name,code').eq('shop_id', APP.shopId).order('code'); });
+        var rows = (r && r.data) || [];
+        if (!rows.length) { listEl.innerHTML = '<div style="padding:6px;color:#6b7780">مفيش جهات أبونيه مسجلة</div>'; return; }
+        listEl.innerHTML = rows.map(function (x) {
+          return '<div style="display:flex;align-items:center;gap:6px;padding:6px 4px;border-bottom:1px solid #f0f2f4">'
+            + '<span dir="ltr" style="font-weight:800;color:#c82346;min-width:30px">' + esc(x.code || '') + '</span>'
+            + '<span style="flex:1;min-width:0">' + esc(x.name || '') + '</span>'
+            + '<button type="button" data-vprcv="' + x.id + '" style="border:1px solid #cfd8e3;background:#eef3f9;color:#2c3f4e;border-radius:7px;padding:4px 8px;font-size:11.5px;font-weight:800;cursor:pointer">استلام</button>'
+            + '<button type="button" data-vpst="' + x.id + '" style="border:1px solid #cfd8e3;background:#fff;color:#2c3f4e;border-radius:7px;padding:4px 8px;font-size:11.5px;font-weight:700;cursor:pointer">كشف الحساب</button>'
+            + '<button type="button" data-vpdel="' + x.id + '" style="border:1px solid #f0c6cf;background:#fff;color:#c82346;border-radius:7px;padding:4px 8px;font-size:11.5px;font-weight:800;cursor:pointer">حذف</button>'
+            + '</div>';
+        }).join('');
+        var byId = {};
+        rows.forEach(function (x) { byId[x.id] = x; });
+        Array.prototype.forEach.call(listEl.querySelectorAll('[data-vprcv]'), function (b) {
+          b.onclick = function () { vchOpen(byId[b.getAttribute('data-vprcv')]); };
+        });
+        Array.prototype.forEach.call(listEl.querySelectorAll('[data-vpst]'), function (b) {
+          b.onclick = function () { vpStatement(byId[b.getAttribute('data-vpst')]); };
+        });
+        Array.prototype.forEach.call(listEl.querySelectorAll('[data-vpdel]'), function (b) {
+          b.onclick = async function () {
+            var id = b.getAttribute('data-vpdel');
+            var used = await SB.from('customer_vouchers').select('id').eq('party_id', id).limit(1);
+            if (used && used.data && used.data.length) { say('مينفعش تحذف جهة عليها سندات — امسح سنداتها الأول.', false); return; }
+            var d = await SB.from('voucher_parties').delete().eq('id', id).eq('shop_id', APP.shopId);
+            if (d.error) { say('فشل الحذف: ' + d.error.message, false); return; }
+            say('اتحذفت الجهة.', true); loadVP();
+          };
+        });
+      }
+      var add = document.getElementById('vpAdd');
+      if (add) add.onclick = async function () {
+        var nm = (document.getElementById('vpName').value || '').trim();
+        var cd = (document.getElementById('vpCode').value || '').trim().toUpperCase();
+        if (!nm) { say('اكتب اسم جهة الأبونيه.', false); return; }
+        if (cd.length !== 2) { say('الكود لازم حرفين أو رقمين (مثال AB أو 06).', false); return; }
+        var chk = await SB.from('voucher_parties').select('id').eq('shop_id', APP.shopId).ilike('code', cd).limit(1);
+        if (chk && chk.data && chk.data.length) { say('الكود ده مستخدم بالفعل.', false); return; }
+        var ins = await SB.from('voucher_parties').insert({ shop_id: APP.shopId, name: nm, code: cd });
+        if (ins.error) { say('فشل الحفظ: ' + ins.error.message, false); return; }
+        document.getElementById('vpName').value = '';
+        document.getElementById('vpCode').value = '';
+        say('اتحفظت جهة الأبونيه: ' + cd + ' — ' + nm, true);
+        loadVP();
+      };
+      loadVP();
+      window.__vpReload = loadVP;
+    })();
+
+    /* كشف حساب جهة الأبونيه: الاستلامات + الإجماليات (التسديد لسه — مستني فيديو عادل) */
+    async function vpStatement(p) {
+      var m = document.getElementById('vpStModal');
+      if (m) m.remove();
+      m = document.createElement('div');
+      m.id = 'vpStModal'; m.dir = 'rtl';
+      m.style.cssText = 'position:fixed;inset:0;z-index:99996;background:rgba(20,28,33,.55);display:flex;align-items:flex-start;justify-content:center;padding:12px;overflow:auto;box-sizing:border-box';
+      m.innerHTML = '<div style="background:#fff;border-radius:14px;width:100%;max-width:760px;padding:14px;box-sizing:border-box">'
+        + '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">'
+        + '<div style="font-size:17px;font-weight:800">كشف حساب — ' + esc(p.code || '') + ' ' + esc(p.name || '') + '</div>'
+        + '<button id="vpStClose" type="button" style="border:0;background:#f0f2f4;border-radius:8px;padding:7px 12px;font-weight:700;cursor:pointer">إغلاق</button></div>'
+        + '<div id="vpStBody" style="font-size:13px;color:#5a666d">جارٍ التحميل…</div></div>';
+      document.body.appendChild(m);
+      m.querySelector('#vpStClose').onclick = function () { m.remove(); };
+      var r = await loadAll(function () { return SB.from('customer_vouchers').select('id,number,voucher_date,total_weight,total_pieces,total_cash').eq('party_id', p.id).order('created_at'); });
+      var rows = (r && r.data) || [];
+      var tw = 0, tc = 0, tp = 0;
+      rows.forEach(function (x) { tw += Number(x.total_weight || 0); tc += Number(x.total_cash || 0); tp += Number(x.total_pieces || 0); });
+      var body = '<div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:10px">'
+        + '<div style="border:1px solid #e6e9ec;border-radius:10px;padding:8px"><div style="font-size:11.5px;color:#6b7780">عدد الاستلامات</div><div style="font-weight:800;color:#1b262c" dir="ltr">' + rows.length + '</div></div>'
+        + '<div style="border:1px solid #e6e9ec;border-radius:10px;padding:8px"><div style="font-size:11.5px;color:#6b7780">إجمالي الوزن</div><div style="font-weight:800;color:#1b262c" dir="ltr">' + fmt2(tw) + ' جم</div></div>'
+        + '<div style="border:1px solid #e6e9ec;border-radius:10px;padding:8px"><div style="font-size:11.5px;color:#6b7780">إجمالي القيمة</div><div style="font-weight:800;color:#1b262c" dir="ltr">' + money(tc) + ' ج.م</div></div>'
+        + '<div style="border:1px solid #e6e9ec;border-radius:10px;padding:8px"><div style="font-size:11.5px;color:#6b7780">عدد القطع</div><div style="font-weight:800;color:#1b262c" dir="ltr">' + tp + '</div></div>'
+        + '</div>';
+      body += '<div class="tbl-scroll" style="border:1px solid #e6e9ec;border-radius:10px"><table style="width:100%;min-width:420px;border-collapse:collapse;font-size:12.5px">'
+        + '<thead><tr style="background:#fafafb;color:#5a666d">' + ['رقم السند', 'التاريخ', 'الوزن', 'القطع', 'القيمة'].map(function (h) { return '<th style="padding:7px;text-align:right">' + h + '</th>'; }).join('') + '</tr></thead><tbody>'
+        + (rows.map(function (x) {
+            return '<tr><td style="padding:6px;border-top:1px solid #f0f2f4">' + esc(x.number || '') + '</td>'
+              + '<td style="padding:6px;border-top:1px solid #f0f2f4" dir="ltr">' + esc(x.voucher_date || '') + '</td>'
+              + '<td style="padding:6px;border-top:1px solid #f0f2f4" dir="ltr">' + fmt2(x.total_weight) + '</td>'
+              + '<td style="padding:6px;border-top:1px solid #f0f2f4" dir="ltr">' + (x.total_pieces || 0) + '</td>'
+              + '<td style="padding:6px;border-top:1px solid #f0f2f4" dir="ltr">' + money(x.total_cash) + '</td></tr>';
+          }).join('') || '<tr><td colspan="5" style="padding:10px;text-align:center;color:#6b7780">مفيش استلامات على الجهة دي</td></tr>')
+        + '</tbody></table></div>'
+        + '<div style="margin-top:8px;font-size:12px;color:#6b7780">التسديد لسه مش مبني — مستني فيديو عادل.</div>';
+      document.getElementById('vpStBody').innerHTML = body;
+    }
+
     document.getElementById('mfrAdd').onclick = async function () {
       var nm = (document.getElementById('mfrName').value || '').trim();
       var cd = (document.getElementById('mfrCode').value || '').trim().toUpperCase();
@@ -12662,8 +12763,9 @@ var ce = await SB.rpc('cancel_entry', { p_entry: jeId, p_password: pass });
     vchRender();
   }
 
-  async function vchOpen() {
+  async function vchOpen(party) {
     openPage(vchModal());
+    vchCache.party = party || null;
     document.getElementById('vchMsg').style.display = 'none';
     var af = document.getElementById('vchAfter'); if (af) { af.style.display = 'none'; af.innerHTML = ''; }
     vchCache.lines = []; vchCache.pickedCustomer = null; vchCache.current = null; vchCache.custBal = null; vchCache.scanned = false;
@@ -12673,7 +12775,11 @@ var ce = await SB.rpc('cancel_entry', { p_entry: jeId, p_password: pass });
     vchResetLine();
     var cs = await loadAll(function () { return SB.from('customers').select('id,name,phone').eq('shop_id', APP.shopId).order('name'); });
     vchCache.customers = (cs && cs.data) || [];
-    var vs = await loadAll(function () { return SB.from('customer_vouchers').select('id,number,voucher_name,customer_name').order('created_at', { ascending: false }).limit(200); });
+    var vs = await loadAll(function () {
+      var q = SB.from('customer_vouchers').select('id,number,voucher_name,customer_name,party_id').order('created_at', { ascending: false }).limit(200);
+      if (party && party.id) q = q.eq('party_id', party.id);
+      return q;
+    });
     var pick = document.getElementById('vchPick');
     if (pick) {
       var vlist0 = (vs && vs.data) || [];
@@ -12710,9 +12816,11 @@ var ce = await SB.rpc('cancel_entry', { p_entry: jeId, p_password: pass });
     var cu = vchCache.pickedCustomer;
     var typedNo = (document.getElementById('vchNo').value || '').trim();
     var vName = (document.getElementById('vchVName').value || '').trim();
+    var vp = vchCache.party || null;
     var hdr = {
-      shop_id: APP.shopId, voucher_date: date, customer_id: cu ? cu.id : null,
-      customer_name: name, customer_phone: phone, voucher_name: vName || null, note: note,
+      shop_id: APP.shopId, voucher_date: date, customer_id: null,
+      customer_name: null, customer_phone: null, voucher_name: vName || null, note: note,
+      party_id: vp ? vp.id : null, party_code: vp ? vp.code : null, party_name: vp ? vp.name : null,
       total_weight: t.w, total_weight_18: t.w18, total_weight_21: t.w21, total_weight_24: t.w24,
       total_pieces: t.pieces, total_cash: t.cash, status: 'open'
     };
