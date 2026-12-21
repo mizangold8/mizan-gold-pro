@@ -4299,7 +4299,7 @@ walk(n.children); }); })(node.children || []);
     <button id="installBtn" type="button" onclick="if(window.gsInstall){window.gsInstall();}return false;"
       style="display:none;width:100%;margin-top:10px;padding:11px;border:1px solid #2a5a3c;border-radius:10px;background:#12301f;color:#bfe6cd;font-size:13.5px;font-weight:800;cursor:pointer">تثبيت البرنامج على الجهاز</button>
     <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px">
-      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-22 00:30</span>
+      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-22 00:45</span>
       <button id="lgHardRefresh" type="button" style="border:1px solid #3a4a55;background:#22303a;color:#c9d3d8;border-radius:9px;padding:7px 10px;font-size:12px;font-weight:800;cursor:pointer">تحديث النسخة</button>
     </div>
   </div>
@@ -5055,7 +5055,7 @@ walk(n.children); }); })(node.children || []);
   });
 
   (function(){
-    var BUILD = '2026-12-22 00:30';
+    var BUILD = '2026-12-22 00:45';
     async function hardRefresh(){
       try { var rs = await navigator.serviceWorker.getRegistrations(); for (var i=0;i<rs.length;i++) await rs[i].unregister(); } catch(e){}
       try { var ks = await caches.keys(); for (var j=0;j<ks.length;j++) await caches.delete(ks[j]); } catch(e){}
@@ -15288,10 +15288,17 @@ input[type=number]{-moz-appearance:textfield}
       try{
         var u32 = new Uint32Array(img.data.buffer, img.data.byteOffset, dw * dh);
         var src = new window.ZXing.RGBLuminanceSource(u32, dw, dh, dw, dh, 0, 0);
-        var bmp = new window.ZXing.BinaryBitmap(new window.ZXing.HybridBinarizer(src));
-        var zres = zxReader.decode(bmp);
-        lastCrop = { sx: sx, sy: sy, zoom: zoom };
-        return zres;
+        /* محاولتين تحويل للأسود/أبيض: HybridHistogram بيفشل أحيانًا مع Data Matrix صغير،
+           وGlobalHistogram بيلقطه. لو الاتنين فشلوا، نجرب PURE_BARCODE (الكود لوحده في القص). */
+        try{
+          var zres = zxReader.decode(new window.ZXing.BinaryBitmap(new window.ZXing.HybridBinarizer(src)));
+          if(zres && zres.getText && zres.getText()){ lastCrop = { sx: sx, sy: sy, zoom: zoom }; return zres; }
+        }catch(e1){}
+        try{
+          var zres2 = zxReader.decode(new window.ZXing.BinaryBitmap(new window.ZXing.GlobalHistogramBinarizer(src)));
+          if(zres2 && zres2.getText && zres2.getText()){ lastCrop = { sx: sx, sy: sy, zoom: zoom }; return zres2; }
+        }catch(e2){}
+        return null;
       }catch(e){ return null; }
     }
     /* كل تمريرة: نسبة قص + تكبير. بنلف عليهم بالتبادل (تمريرة كل فريم) عشان
@@ -15314,8 +15321,9 @@ input[type=number]{-moz-appearance:textfield}
         var sw = Math.max(1, Math.round(w * p.w)), sh = Math.max(1, Math.round(h * p.h));
         var res = decodeCanvasRegion(sx, sy, sw, sh, p.z);
         if(res && tryFinish(res, { x: sx, y: sy, zoom: p.z })) return true;
-        /* jsQR على نفس القص — احتياطي للـQR اللي zxing بيتلخبط فيه */
-        if(window.jsQR){
+        /* jsQR مرة واحدة في الفريم على القص الأول — احتياطي للـQR بس (jsQR مش بيقرا
+           Data Matrix ولا باركود خطي، فتشغيله على كل القصص بيضيّع وقت من غير فايدة) */
+        if(window.jsQR && pi === 0){
           try{
             var im2 = ctx.getImageData(0, 0, canvas.width, canvas.height);
             var q = window.jsQR(im2.data, canvas.width, canvas.height, { inversionAttempts: 'attemptBoth' });
