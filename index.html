@@ -4320,7 +4320,7 @@ walk(n.children); }); })(node.children || []);
     <button id="installBtn" type="button" onclick="if(window.gsInstall){window.gsInstall();}return false;"
       style="display:none;width:100%;margin-top:10px;padding:11px;border:1px solid #2a5a3c;border-radius:10px;background:#12301f;color:#bfe6cd;font-size:13.5px;font-weight:800;cursor:pointer">تثبيت البرنامج على الجهاز</button>
     <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px">
-      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-22 03:20</span>
+      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-22 03:35</span>
       <button id="lgHardRefresh" type="button" style="border:1px solid #3a4a55;background:#22303a;color:#c9d3d8;border-radius:9px;padding:7px 10px;font-size:12px;font-weight:800;cursor:pointer">تحديث النسخة</button>
     </div>
   </div>
@@ -5076,7 +5076,7 @@ walk(n.children); }); })(node.children || []);
   });
 
   (function(){
-    var BUILD = '2026-12-22 03:20';
+    var BUILD = '2026-12-22 03:35';
     async function hardRefresh(){
       try { var rs = await navigator.serviceWorker.getRegistrations(); for (var i=0;i<rs.length;i++) await rs[i].unregister(); } catch(e){}
       try { var ks = await caches.keys(); for (var j=0;j<ks.length;j++) await caches.delete(ks[j]); } catch(e){}
@@ -8696,17 +8696,20 @@ walk(n.children); }); })(node.children || []);
     window.__editingItemId = it.id;
     window.__editName = it.name || '';
     try {
-      if (els.weight) els.weight.value = Number(it.weight_g) || 0;
-      if (els.pieces) els.pieces.value = it.pieces || 1;
-      if (els.wages) els.wages.value = Number(it.wages_paid) || 0;
-      if (els.making) { els.making.value = Number(it.making_per_g) || 0; els.making.dataset.dirty = '1'; }
-      if (els.minMaking) { els.minMaking.value = Number(it.min_making_per_g) || 0; els.minMaking.dataset.dirty = '1'; }
-      if (els.cover) els.cover.value = Number(it.cover_mils) || 0;
-      if (els.barcode) els.barcode.value = it.barcode || '';
-      var bcManual = document.getElementById('bcManualInput'); if (bcManual) bcManual.value = it.barcode || '';
-      if (els.entryDate) els.entryDate.value = it.entry_date || todayISO();
-      if (els.notes) els.notes.value = it.note || '';
-      if (els.status) els.status.value = it.status || 'available';
+      /* بنجيب الحقول من الصفحة نفسها مش من els: الصفحة بتتبني من جديد لما نتنقّل،
+         وels ممكن تشاور على عناصر قديمة مش اللي على الشاشة. */
+      var g = function (id) { return document.getElementById(id); };
+      var setV = function (id, v) { var e2 = g(id); if (e2) { e2.value = v; e2.dispatchEvent(new Event('input', { bubbles: true })); } };
+      setV('weight', Number(it.weight_g) || 0);
+      setV('pieces', it.pieces || 1);
+      setV('wages', Number(it.wages_paid) || 0);
+      setV('cover', Number(it.cover_mils) || 0);
+      setV('entryDate', it.entry_date || todayISO());
+      setV('notes', it.note || '');
+      setV('bcManualInput', it.barcode || '');
+      var mk = g('making'); if (mk) { mk.value = Number(it.making_per_g) || 0; mk.dataset.dirty = '1'; mk.dispatchEvent(new Event('input', { bubbles: true })); }
+      var mn2 = g('minMaking'); if (mn2) { mn2.value = Number(it.min_making_per_g) || 0; mn2.dataset.dirty = '1'; mn2.dispatchEvent(new Event('input', { bubbles: true })); }
+      var st2 = g('status'); if (st2) { st2.value = it.status || 'available'; st2.dispatchEvent(new Event('change', { bubbles: true })); }
       var mEl = document.querySelector('input[name="metal"][value="' + (it.metal || 'gold') + '"]');
       if (mEl) { mEl.checked = true; mEl.dispatchEvent(new Event('change', { bubbles: true })); }
       var kName = (it.metal === 'silver') ? 'skarat' : 'karat';
