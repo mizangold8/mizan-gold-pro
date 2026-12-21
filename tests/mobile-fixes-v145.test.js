@@ -7,7 +7,7 @@ const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
 
 describe("قايمة الأقسام جوه الشاشة — v145", () => {
   it("القايمة بتتزحلق جوه الشاشة لو هتطلع بره الشمال", () => {
-    assert.ok(html.includes("if (window.innerWidth - pr - pw < 8) { p.style.right = '8px';"), "مفيش ضبط لحدود الشاشة");
-    assert.ok(html.includes("if (p.getBoundingClientRect().left < 0) p.style.right = '8px';"), "مفيش فحص الحد الشمال");
+    assert.ok(html.includes("if (pr + pw > vw - 8) pr = vw - 8 - pw;"), "مفيش ضبط لحدود الشاشة");
+    assert.ok(html.includes("if (pr < 8) pr = 8;"), "مفيش فحص الحد الشمال");
   });
 });

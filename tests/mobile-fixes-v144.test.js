@@ -22,6 +22,6 @@ describe("قايمة الأقسام على الموبايل — v144", () => {
     assert.ok(seg.includes("ddClose()"), "openPage مش بتقفل القايمة");
   });
   it("عرض القايمة على الموبايل محدود", () => {
-    assert.ok(html.includes("#navDrop{max-width:min(240px,72vw)!important}"), "مفيش قاعدة عرض القايمة");
+    assert.ok(html.includes("#navDrop{max-width:calc(100vw - 16px)!important}"), "مفيش قاعدة عرض القايمة");
   });
 });
