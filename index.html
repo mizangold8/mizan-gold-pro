@@ -4231,7 +4231,7 @@ walk(n.children); }); })(node.children || []);
     <button id="installBtn" type="button" onclick="if(window.gsInstall){window.gsInstall();}return false;"
       style="display:none;width:100%;margin-top:10px;padding:11px;border:1px solid #2a5a3c;border-radius:10px;background:#12301f;color:#bfe6cd;font-size:13.5px;font-weight:800;cursor:pointer">تثبيت البرنامج على الجهاز</button>
     <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px">
-      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-21 12:36</span>
+      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-21 13:32</span>
       <button id="lgHardRefresh" type="button" style="border:1px solid #3a4a55;background:#22303a;color:#c9d3d8;border-radius:9px;padding:7px 10px;font-size:12px;font-weight:800;cursor:pointer">تحديث النسخة</button>
     </div>
   </div>
@@ -4964,7 +4964,7 @@ walk(n.children); }); })(node.children || []);
   });
 
   (function(){
-    var BUILD = '2026-12-21 12:36';
+    var BUILD = '2026-12-21 13:32';
     async function hardRefresh(){
       try { var rs = await navigator.serviceWorker.getRegistrations(); for (var i=0;i<rs.length;i++) await rs[i].unregister(); } catch(e){}
       try { var ks = await caches.keys(); for (var j=0;j<ks.length;j++) await caches.delete(ks[j]); } catch(e){}
@@ -9159,7 +9159,8 @@ walk(n.children); }); })(node.children || []);
       + '.grand b{font-weight:900}'
       + '.cn{color:#111;font-weight:900;margin-top:10px;font-size:15px;border:1px solid #000;border-radius:6px;padding:8px 10px;background:#fdf2f5}'
       + '@media (max-width:520px){body{padding:8px}table{font-size:11.5px}th,td{padding:6px 2px}th{font-size:10px}td.num{font-size:11px;letter-spacing:-.2px}td.strong{font-size:12px}h2{font-size:17px}.meta{font-size:13px}.grand{font-size:14px;padding:9px 8px}}'
-      + '@media print{.no-print{display:none!important}body{padding:0}}'
+      + '@page{size:A4 portrait;margin:10mm}'
+      + '@media print{.no-print{display:none!important}body{padding:0}html,body{width:100%;max-width:100%}*{box-sizing:border-box;max-width:100%}table{width:100%}}'
       + '</style></head><body>'
       + '<div class="no-print" style="text-align:center;margin-bottom:14px"><button onclick="window.print()" style="padding:12px 30px;border:1px solid #000;border-radius:10px;background:#fff;color:#000;font-size:16px;font-weight:800;cursor:pointer;font-family:inherit">طباعة الفاتورة</button></div>'
       + '<h2>' + shop + '</h2>'
