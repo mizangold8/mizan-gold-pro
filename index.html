@@ -10896,8 +10896,9 @@ var ce = await SB.rpc('cancel_entry', { p_entry: jeId, p_password: pass });
       }
       async function loadVP() {
         if (!listEl) return;
-        var r = await loadAll(function () { return SB.from('voucher_parties').select('id,name,code').eq('shop_id', APP.shopId).order('code'); });
+        var r = await SB.from('voucher_parties').select('id,name,code').eq('shop_id', APP.shopId).order('code');
         var rows = (r && r.data) || [];
+        if (r && r.error) { listEl.innerHTML = '<div style="padding:6px;color:#c82346">فشل تحميل الجهات: ' + esc(r.error.message) + '</div>'; return; }
         if (!rows.length) { listEl.innerHTML = '<div style="padding:6px;color:#6b7780">مفيش جهات أبونيه مسجلة</div>'; return; }
         listEl.innerHTML = rows.map(function (x) {
           return '<div style="display:flex;align-items:center;gap:6px;padding:6px 4px;border-bottom:1px solid #f0f2f4">'
@@ -10928,7 +10929,15 @@ var ce = await SB.rpc('cancel_entry', { p_entry: jeId, p_password: pass });
         });
       }
       var add = document.getElementById('vpAdd');
-      if (add) add.onclick = async function () {
+      /* قسم الإدارة بيتبني لما البند يتفتح — نستنى لحد ما يبقى في الصفحة */
+      (function waitFor() {
+        if (!document.getElementById('vpList')) { setTimeout(waitFor, 400); return; }
+        listEl = document.getElementById('vpList'); msgEl = document.getElementById('vpMsg');
+        var a2 = document.getElementById('vpAdd');
+        if (a2 && !a2.dataset.hooked) { a2.dataset.hooked = '1'; a2.onclick = addHandler; }
+        loadVP();
+      })();
+      async function addHandler() {
         var nm = (document.getElementById('vpName').value || '').trim();
         var cd = (document.getElementById('vpCode').value || '').trim().toUpperCase();
         if (!nm) { say('اكتب اسم جهة الأبونيه.', false); return; }
@@ -10941,9 +10950,13 @@ var ce = await SB.rpc('cancel_entry', { p_entry: jeId, p_password: pass });
         document.getElementById('vpCode').value = '';
         say('اتحفظت جهة الأبونيه: ' + cd + ' — ' + nm, true);
         loadVP();
-      };
-      loadVP();
+      }
       window.__vpReload = loadVP;
+      /* القسم بيترسم من جديد كل مرة الشاشة تتفتح — نعيد التحميل لو القايمة لسه فاضية */
+      if (!window.__vpTimer) window.__vpTimer = setInterval(function () {
+        var el = document.getElementById('vpList');
+        if (el && /جارٍ التحميل/.test(el.textContent || '')) loadVP();
+      }, 900);
     })();
 
     /* كشف حساب جهة الأبونيه: الاستلامات + الإجماليات (التسديد لسه — مستني فيديو عادل) */
