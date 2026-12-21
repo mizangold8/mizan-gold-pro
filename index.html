@@ -4229,7 +4229,7 @@ walk(n.children); }); })(node.children || []);
     <button id="installBtn" type="button" onclick="if(window.gsInstall){window.gsInstall();}return false;"
       style="display:none;width:100%;margin-top:10px;padding:11px;border:1px solid #2a5a3c;border-radius:10px;background:#12301f;color:#bfe6cd;font-size:13.5px;font-weight:800;cursor:pointer">تثبيت البرنامج على الجهاز</button>
     <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px">
-      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-21 14:17</span>
+      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-21 14:20</span>
       <button id="lgHardRefresh" type="button" style="border:1px solid #3a4a55;background:#22303a;color:#c9d3d8;border-radius:9px;padding:7px 10px;font-size:12px;font-weight:800;cursor:pointer">تحديث النسخة</button>
     </div>
   </div>
@@ -4985,7 +4985,7 @@ walk(n.children); }); })(node.children || []);
   });
 
   (function(){
-    var BUILD = '2026-12-21 14:17';
+    var BUILD = '2026-12-21 14:20';
     async function hardRefresh(){
       try { var rs = await navigator.serviceWorker.getRegistrations(); for (var i=0;i<rs.length;i++) await rs[i].unregister(); } catch(e){}
       try { var ks = await caches.keys(); for (var j=0;j<ks.length;j++) await caches.delete(ks[j]); } catch(e){}
@@ -5037,7 +5037,7 @@ walk(n.children); }); })(node.children || []);
     var tries = 0;
     var boot = setInterval(function () {
       tries++;
-      if (shopId()) { beat(); clearInterval(boot); }
+      if (shopId()) { beat(); if (window.loadSubStrip) window.loadSubStrip(); clearInterval(boot); }
       else if (tries > 40) clearInterval(boot);
     }, 15000);
     setTimeout(function () { if (shopId()) beat(); }, 3000);
@@ -5766,6 +5766,13 @@ walk(n.children); }); })(node.children || []);
       + '<span id="connDot" title="بيتحقق من الاتصال…" style="flex:0 0 auto;width:10px;height:10px;border-radius:50%;background:#9aa5ac;margin-inline-end:6px"></span>'
       + '<button id="logoutTop" type="button" style="flex:0 0 auto;padding:9px 12px;border-radius:9px;border:1px solid #5a2020;background:#2a1414;color:#f0b0b0;font-size:12.5px;font-weight:800;cursor:pointer;white-space:nowrap">خروج</button>';
     topbar.parentNode.insertBefore(bar, topbar.nextSibling);
+    /* شريط الاشتراك: سطر رفيع تحت الشريط، مخفي افتراضيًا لحد ما مفتاح المحل يفعّله */
+    if (!document.getElementById('subStrip')) {
+      var ss = document.createElement('div');
+      ss.id = 'subStrip'; ss.dir = 'rtl';
+      ss.style.cssText = 'display:none;padding:3px 10px;background:#12181c;border-bottom:1px solid #223;color:#e0b64a;font-size:11px;font-weight:800;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis';
+      bar.parentNode.insertBefore(ss, bar.nextSibling);
+    }
     /* زرار ☰ على الموبايل: يفتح/يقفل قايمة كل الأقسام فوق المحتوى */
     var navTog = document.createElement('button');
     navTog.id = 'navToggle'; navTog.type = 'button'; navTog.setAttribute('aria-label', 'القايمة');
@@ -5955,7 +5962,9 @@ walk(n.children); }); })(node.children || []);
     }
     document.body.style.paddingRight = '0px';
     if (sub) sub.style.top = h + 'px';
-    document.body.style.paddingTop = (h + sh) + 'px';
+    var ssEl = document.getElementById('subStrip');
+    var ssH = (ssEl && ssEl.style.display !== 'none') ? ssEl.offsetHeight : 0;
+    document.body.style.paddingTop = (h + sh + ssH) + 'px';
     if (typeof stickActions === 'function') stickActions();
   }
   window.syncHeaderSpace = syncHeaderSpace;
@@ -6076,6 +6085,29 @@ walk(n.children); }); })(node.children || []);
     }
     if (avail.length) clickNav(avail[0]);
   }
+
+  /* شريط انتهاء الاشتراك عند العميل: بيظهر بس لو مفتاح sub_show:<shop_id> في إعدادات البرنامج = 1 */
+  async function loadSubStrip() {
+    var el = document.getElementById('subStrip');
+    if (!el) return;
+    var shop = (window.APP && APP.shopId) ? APP.shopId : null;
+    if (!shop) { el.style.display = 'none'; return; }
+    var show = false;
+    try {
+      var r = await SB.from('program_settings').select('value').eq('key', 'sub_show:' + shop);
+      if (!r.error && r.data && r.data.length) show = !!Number(r.data[0].value);
+    } catch (e) {}
+    if (!show) { el.style.display = 'none'; return; }
+    var cyc = null, end = null;
+    try {
+      var s2 = await SB.from('shops').select('subscription_cycle,subscription_end').eq('id', shop);
+      if (s2 && s2.data && s2.data.length) { cyc = s2.data[0].subscription_cycle; end = s2.data[0].subscription_end; }
+    } catch (e) {}
+    el.textContent = (cyc === 'lifetime') ? 'الاشتراك: مدى الحياه' : ('الاشتراك لحد: ' + (end || '—'));
+    el.style.display = 'block';
+    if (typeof syncHeaderSpace === 'function') syncHeaderSpace();
+  }
+  window.loadSubStrip = loadSubStrip;
 
   function refreshGroupBar() {
     buildGroupBar();
@@ -6209,6 +6241,10 @@ walk(n.children); }); })(node.children || []);
       var map = {};
       (pr.data || []).forEach(function (x) { map[x.key] = x.value; });
       ADM.prices = map;
+      ADM.shops.forEach(function (sh) {
+        var v = map['sub_show:' + sh.id];
+        sh.sub_show = (v === undefined || v === null) ? 0 : Number(v);
+      });
     } catch (e) {}
     admRender();
   }
@@ -6289,6 +6325,7 @@ walk(n.children); }); })(node.children || []);
         + '<td style="padding:7px 5px;text-align:center;white-space:nowrap">'
         + '<button type="button" data-renew2="' + s.id + '" style="border:0;border-radius:7px;background:#b8860b;color:#fff;padding:5px 7px;font-size:10.5px;font-weight:800;cursor:pointer">تمديد</button> '
         + '<button type="button" data-msg="' + s.id + '" style="border:0;border-radius:7px;background:#2c6fb0;color:#fff;padding:5px 7px;font-size:10.5px;font-weight:800;cursor:pointer">رسالة</button> '
+        + '<button type="button" data-subshow="' + s.id + '" data-on="' + (Number(s.sub_show) ? '1' : '0') + '" style="border:0;border-radius:7px;background:' + (Number(s.sub_show) ? '#229655' : '#6b7780') + ';color:#fff;padding:5px 7px;font-size:10.5px;font-weight:800;cursor:pointer">' + (Number(s.sub_show) ? 'الاشتراك ظاهر للعميل' : 'إظهار الاشتراك للعميل') + '</button> '
         + '<button type="button" data-int="' + s.id + '" data-on="' + (s.interaction_on === false ? '0' : '1') + '" style="border:0;border-radius:7px;background:' + (s.interaction_on === false ? '#229655' : '#c82346') + ';color:#fff;padding:5px 7px;font-size:10.5px;font-weight:800;cursor:pointer">' + (s.interaction_on === false ? 'تفعيل التفاعل' : 'إيقاف التفاعل') + '</button>'
         + '</td></tr>';
     }).join('') || '<tr><td colspan="11" style="padding:14px;text-align:center;color:#6b7780">مفيش محلات لسه — اضغط «إضافة محل جديد»</td></tr>';
@@ -6314,6 +6351,16 @@ walk(n.children); }); })(node.children || []);
         var r = await SB.rpc('admin_shop_flags', { p_shop: b.getAttribute('data-int'), p_key: 'interaction', p_value: on ? 'off' : 'on' });
         if (r.error) return admMsg(r.error.message, false);
         admMsg(on ? 'اتوقف التفاعل للمحل.' : 'اتفعل التفاعل للمحل.', true); admLoad();
+      };
+    });
+    Array.prototype.forEach.call(box.querySelectorAll('[data-subshow]'), function (b) {
+      b.onclick = async function () {
+        var id = b.getAttribute('data-subshow');
+        var on = b.getAttribute('data-on') === '1';
+        var r = await SB.from('program_settings').upsert({ key: 'sub_show:' + id, value: on ? 0 : 1 }, { onConflict: 'key' });
+        if (r.error) return admMsg('تعذر حفظ المفتاح: ' + r.error.message, false);
+        admMsg(on ? 'الاشتراك بقى مخفي عن العميل.' : 'الاشتراك بقى ظاهر للعميل.', true);
+        admLoad();
       };
     });
     Array.prototype.forEach.call(box.querySelectorAll('[data-renew2]'), function (b) {
