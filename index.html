@@ -12408,7 +12408,7 @@ var ce = await SB.rpc('cancel_entry', { p_entry: jeId, p_password: pass });
       + '<div id="vchMsg" style="display:none;border-radius:9px;padding:9px 11px;font-size:13px;margin-bottom:8px"></div>'
       + '<div class="vch-f" style="margin-bottom:6px"><div class="vch-lbl">أبونيه مسجل</div><select id="vchPick"></select></div>'
       + '<div class="vch-g3">'
-      + '<div class="vch-f"><div class="vch-lbl">كود الأبونيه</div><div style="display:flex;gap:6px"><input id="vchNo" autocomplete="off" placeholder="كود أو مسح" style="flex:1 1 auto;min-width:0" /><button id="vchScanBtn" type="button" class="vch-btn vch-dark" style="flex:0 0 auto;padding:9px 10px;font-size:12px" title="مسح ضوئي للسند">مسح</button></div></div>'
+      + '<div class="vch-f"><div class="vch-lbl">كود الأبونيه</div><input id="vchNo" autocomplete="off" placeholder="كود الأبونيه" /></div>'
       + '<div class="vch-f"><div class="vch-lbl">اسم الأبونيه</div><input id="vchVName" autocomplete="off" placeholder="اسم الأبونيه" /></div>'
       + '<div class="vch-f"><div class="vch-lbl">بتاريخ</div><input id="vchDate" type="date" /></div>'
       + '</div>'
@@ -12456,7 +12456,6 @@ var ce = await SB.rpc('cancel_entry', { p_entry: jeId, p_password: pass });
     document.getElementById('vchC').oninput = vchCalcF;
     document.getElementById('vchF').oninput = vchCalcC;
     vchWireCust();
-    vchWireScan();
     vchWireVoucherId();
     return m;
   }
@@ -12499,39 +12498,6 @@ var ce = await SB.rpc('cancel_entry', { p_entry: jeId, p_password: pass });
       }, 500);
     };
     if (pick) pick.onchange = function () { if (this.value) vchLoadVoucher(this.value); };
-  }
-
-  /* سؤال المسح قبل الحفظ: اختياري — «لأ» يكمل، «أيوه» يفتح الماسح ويلزم مسح فعلي */
-  function vchAskScan() {
-    return new Promise(function (resolve) {
-      var m = document.getElementById('vchScanAsk');
-      if (!m) {
-        m = document.createElement('div');
-        m.id = 'vchScanAsk'; m.dir = 'rtl';
-        m.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(20,28,33,.62);display:none;align-items:center;justify-content:center;padding:16px;box-sizing:border-box';
-        m.innerHTML = '<div style="background:#fff;border-radius:14px;width:100%;max-width:360px;padding:18px;box-sizing:border-box;text-align:center;box-shadow:0 18px 50px rgba(0,0,0,.35)">'
-          + '<div style="font-size:16px;font-weight:900;color:#1b262c;margin-bottom:6px">عايز تمسح السند؟</div>'
-          + '<div style="font-size:13px;color:#5a666d;line-height:1.7;margin-bottom:14px">المسح اختياري — لو مسحت، رقم السند هييجي من الكود على طول.</div>'
-          + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">'
-          + '<button id="vchAskYes" type="button" class="vch-btn vch-green">أيوه</button>'
-          + '<button id="vchAskNo" type="button" class="vch-btn vch-grey">لأ</button></div></div>';
-        document.body.appendChild(m);
-      }
-      m.style.display = 'flex';
-      document.getElementById('vchAskNo').onclick = function () { m.style.display = 'none'; resolve('no'); };
-      document.getElementById('vchAskYes').onclick = function () { m.style.display = 'none'; resolve('yes'); };
-    });
-  }
-
-  function vchScanOnce() {
-    return new Promise(function (resolve) {
-      if (!window.openBarcodeScanner) { resolve(null); return; }
-      var done = false;
-      try {
-        window.openBarcodeScanner(function (code) { done = true; resolve(String(code || '').trim() || null); });
-      } catch (e) { resolve(null); return; }
-      setTimeout(function () { if (!done) resolve(null); }, 120000);
-    });
   }
 
   async function vchFindByNumber(no) {
@@ -12774,16 +12740,7 @@ var ce = await SB.rpc('cancel_entry', { p_entry: jeId, p_password: pass });
     var note = (document.getElementById('vchNote').value || '').trim();
 
     if (!vchCache.lines.length) { vchMsg('ضيف سطر واحد على الأقل.', false); return; }
-    /* المسح اختياري: لو مامسحش، نسأله — «لأ» يكمل، «أيوه» لازم يمسح فعلًا */
-    var noEl = document.getElementById('vchNo');
-    if (!vchCache.scanned && !(noEl && String(noEl.value || '').trim())) {
-      var ans = await vchAskScan();
-      if (ans === 'yes') {
-        var code = await vchScanOnce();
-        if (!code) { vchMsg('لازم تمسح السند قبل الحفظ — أو اختار «لأ» عشان تكمل من غير مسح.', false); return; }
-        noEl.value = code; vchCache.scanned = true;
-      }
-    }
+    /* مفيش مسح في الاستلام — بنستلم عدد قطع ووزن، والسند بيتكتب بكوده */
     var t = vchTotals();
     var cu = vchCache.pickedCustomer;
     var typedNo = (document.getElementById('vchNo').value || '').trim();
