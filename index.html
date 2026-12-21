@@ -4218,7 +4218,7 @@ walk(n.children); }); })(node.children || []);
     <button id="installBtn" type="button" onclick="if(window.gsInstall){window.gsInstall();}return false;"
       style="display:none;width:100%;margin-top:10px;padding:11px;border:1px solid #2a5a3c;border-radius:10px;background:#12301f;color:#bfe6cd;font-size:13.5px;font-weight:800;cursor:pointer">تثبيت البرنامج على الجهاز</button>
     <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px">
-      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-21 02:03</span>
+      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-21 02:04</span>
       <button id="lgHardRefresh" type="button" style="border:1px solid #3a4a55;background:#22303a;color:#c9d3d8;border-radius:9px;padding:7px 10px;font-size:12px;font-weight:800;cursor:pointer">تحديث النسخة</button>
     </div>
   </div>
@@ -4872,7 +4872,7 @@ walk(n.children); }); })(node.children || []);
   });
 
   (function(){
-    var BUILD = '2026-12-21 02:03';
+    var BUILD = '2026-12-21 02:04';
     async function hardRefresh(){
       try { var rs = await navigator.serviceWorker.getRegistrations(); for (var i=0;i<rs.length;i++) await rs[i].unregister(); } catch(e){}
       try { var ks = await caches.keys(); for (var j=0;j<ks.length;j++) await caches.delete(ks[j]); } catch(e){}
@@ -13247,14 +13247,30 @@ walk(n.children); }); })(node.children || []);
     var labels = {};
     MOVES.forEach(function (m2) { labels[m2[0]] = m2[1]; });
     labels['settle'] = 'تسوية حساب';
-    box.innerHTML = '<div style="font-weight:800;margin-bottom:4px">آخر الحركات</div>' + ((r.data || []).map(function (x) {
-      var qty = x.gold_g ? money(x.gold_g) + ' جم ذهب' : (x.scrap_g ? money(x.scrap_g) + ' جم كسر' : money(x.cash) + ' ج.م');
-      return '<div style="display:flex;justify-content:space-between;border-top:1px solid #eef0f2;padding:5px 0">'
-        + '<span>' + (labels[x.kind] || x.kind) + (x.karat ? ' (عيار ' + x.karat + ')' : '') + (x.note ? ' — ' + x.note : '') + '</span>'
-        + '<span dir="ltr" style="font-weight:700">' + qty + '</span>'
-        + (x.item_id ? ' <button data-ret-item="' + x.id + '" type="button" style="border:1px solid #dfe3e6;background:#fff;border-radius:7px;padding:3px 7px;font-size:11.5px;font-weight:700;cursor:pointer">إرجاع القطعة</button>' : '')
-        + '</div>';
-    }).join('') || '<div style="color:#6b7780">مفيش حركات</div>');
+    var sign = {};
+    MOVES.forEach(function (m2) { sign[m2[0]] = m2[3]; });
+    var rows2 = (r.data || []).map(function (x) {
+      var sg = sign[x.kind];
+      var dirOut = (sg === 1), dirIn = (sg === -1);
+      var nm = x.note || (labels[x.kind] || x.kind) || '—';
+      var dt = (x.created_at || '').slice(0, 10);
+      function cell(v) { return '<td style="text-align:center" dir="ltr">' + (Number(v || 0) ? money(v) : '—') + '</td>'; }
+      return '<tr style="border-top:1px solid #eef0f2">'
+        + '<td style="padding:6px;text-align:right;font-weight:700">' + nm + (x.karat ? ' — عيار ' + x.karat : '')
+        + (x.item_id ? ' <button data-ret-item="' + x.id + '" type="button" style="border:1px solid #dfe3e6;background:#fff;border-radius:7px;padding:2px 6px;font-size:11px;font-weight:700;cursor:pointer">إرجاع</button>' : '')
+        + '</td>'
+        + '<td style="text-align:center" dir="ltr">' + dt + '</td>'
+        + cell(dirOut ? x.gold_g : 0) + cell(dirIn ? x.gold_g : 0)
+        + cell(dirOut ? x.scrap_g : 0) + cell(dirIn ? x.scrap_g : 0)
+        + cell(dirOut ? x.cash : 0) + cell(dirIn ? x.cash : 0)
+        + '</tr>';
+    }).join('') || '<tr><td colspan="8" style="padding:12px;text-align:center;color:#6b7780">مفيش حركات</td></tr>';
+    box.innerHTML = '<div style="font-weight:800;margin-bottom:6px">الحركات (بالجرام والنقدية — ليه / عليه)</div>'
+      + '<div class="tbl-scroll" style="border:1px solid #e6e9ec;border-radius:10px"><table style="min-width:640px;width:100%;border-collapse:collapse;font-size:12.5px">'
+      + '<thead><tr style="background:#fafafb;color:#5a666d">'
+      + '<th style="padding:6px;text-align:right">الصنف</th><th>التاريخ</th>'
+      + '<th>ذهب ليه</th><th>ذهب عليه</th><th>كسر ليه</th><th>كسر عليه</th><th>نقدية ليه</th><th>نقدية عليه</th>'
+      + '</tr></thead><tbody>' + rows2 + '</tbody></table></div>';
     Array.prototype.forEach.call(box.querySelectorAll('[data-ret-item]'), function (b) {
       b.onclick = function () { returnPiece(b.getAttribute('data-ret-item')); };
     });
