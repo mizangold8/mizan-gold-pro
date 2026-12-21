@@ -4295,7 +4295,7 @@ walk(n.children); }); })(node.children || []);
     <button id="installBtn" type="button" onclick="if(window.gsInstall){window.gsInstall();}return false;"
       style="display:none;width:100%;margin-top:10px;padding:11px;border:1px solid #2a5a3c;border-radius:10px;background:#12301f;color:#bfe6cd;font-size:13.5px;font-weight:800;cursor:pointer">تثبيت البرنامج على الجهاز</button>
     <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px">
-      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-21 22:24</span>
+      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-21 22:30</span>
       <button id="lgHardRefresh" type="button" style="border:1px solid #3a4a55;background:#22303a;color:#c9d3d8;border-radius:9px;padding:7px 10px;font-size:12px;font-weight:800;cursor:pointer">تحديث النسخة</button>
     </div>
   </div>
@@ -5051,7 +5051,7 @@ walk(n.children); }); })(node.children || []);
   });
 
   (function(){
-    var BUILD = '2026-12-21 22:24';
+    var BUILD = '2026-12-21 22:30';
     async function hardRefresh(){
       try { var rs = await navigator.serviceWorker.getRegistrations(); for (var i=0;i<rs.length;i++) await rs[i].unregister(); } catch(e){}
       try { var ks = await caches.keys(); for (var j=0;j<ks.length;j++) await caches.delete(ks[j]); } catch(e){}
@@ -13992,15 +13992,27 @@ var busy = items.filter(function (x) { return x.status !== 'available'; });
   window.gpLogRender = gpLogRender;
 
   async function gpLoad() {
-
-    /* حماية: من غير shopId الاستعلام بيروح بـnull ويرجع خطأ uuid — نوقف بهدوء */
-    if (!(window.APP && APP.shopId)) return;
     var box = document.getElementById('gpBox');
+    /* بعد refresh الشاشة ممكن تتفتح قبل ما معرف المحل يجهز — بنستنى لحد ١٢ ثانية،
+       وبعدها رسالة واضحة بدل ما تفضل «جارٍ التحميل» للأبد (ده اللي اتشاف على 1366). */
+    var waited = 0;
+    while (!(window.APP && APP.shopId) && waited < 12000) {
+      await new Promise(function (res) { setTimeout(res, 150); });
+      waited += 150;
+    }
+    if (!(window.APP && APP.shopId)) {
+      if (box) box.innerHTML = '<div style="padding:12px;border:1px solid #f5c2cd;background:#fdecef;color:#c82346;border-radius:10px;font-weight:800;font-size:13px">لسه بيسجّل الدخول — اقفل الشاشة وافتحها تاني بعد ثانية.</div>';
+      return;
+    }
     if (!metalOn('gold')) {
       box.innerHTML = '<div style="padding:10px;color:#8a6408;font-weight:800">المحل على نشاط «فضة» — أسعار الذهب مخفية. غيّر النشاط من الإعدادات لو حبيت ترجّعها.</div>';
       return;
     }
     var r = await loadAll(function () { return SB.from('gold_prices').select('karat,sell_price,buy_price,created_at,approved_at,updated_by').eq('metal', 'gold').eq('approved', true).order('created_at', { ascending: false }); });
+    if (r && r.error) {
+      if (box) box.innerHTML = '<div style="padding:12px;border:1px solid #f5c2cd;background:#fdecef;color:#c82346;border-radius:10px;font-weight:800;font-size:13px">تعذّر تحميل الأسعار: ' + String(r.error.message || r.error) + '<button type="button" onclick="if(window.gpLoad)window.gpLoad()" style="margin-inline-start:8px;padding:6px 10px;border:0;border-radius:8px;background:#c82346;color:#fff;font-weight:800;cursor:pointer">حاول تاني</button></div>';
+      return;
+    }
     var latest = {};
     (r.data || []).forEach(function (x) { if (!latest[x.karat]) latest[x.karat] = x; });
     var p21 = latest[21] || null;

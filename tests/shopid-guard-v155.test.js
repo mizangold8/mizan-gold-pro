@@ -11,8 +11,11 @@ describe("حماية shopId في شاشة الأسعار — v155", () => {
     fns.forEach(function (f) {
       const i = html.indexOf(f);
       assert.ok(i > 0, "مفيش " + f);
-      const seg = html.slice(i, i + 400);
-      assert.ok(seg.includes("if (!(window.APP && APP.shopId)) return;"), "مفيش حماية في " + f);
+      const seg = html.slice(i, i + 900);
+      /* v194: gpLoad بيستنى معرف المحل بدل ما يرجع على طول، وبعدها بيوقف برسالة */
+      const okGuard = seg.includes("if (!(window.APP && APP.shopId)) return;")
+        || (seg.includes("waited < 12000") && seg.includes("if (!(window.APP && APP.shopId)) {"));
+      assert.ok(okGuard, "مفيش حماية في " + f);
     });
   });
 });
