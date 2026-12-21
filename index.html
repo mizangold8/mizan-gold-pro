@@ -459,7 +459,6 @@
     <div class="pricebar" id="priceBar"><button id="pbGoldBtn" type="button" onclick="if(window.gpOpen){window.gpOpen();}return false;" title="أسعار الذهب" style="flex:0 0 auto;align-self:center;background:#111;color:#f6d36b;border:1.5px solid #b8860b;border-radius:10px;padding:9px 13px;font-weight:900;font-size:12.5px;cursor:pointer;font-family:inherit;white-space:nowrap">أسعار الذهب</button>
       <div class="pc pending" data-k="21"><div class="k">عيار 21</div><div class="v sell"><span>بيع</span><b dir="ltr">—</b></div><div class="v buy"><span>شراء</span><b dir="ltr">—</b></div></div>
       <div class="pc pending" data-k="24"><div class="k">عيار 24</div><div class="v sell"><span>بيع</span><b dir="ltr">—</b></div><div class="v buy"><span>شراء</span><b dir="ltr">—</b></div></div>
-      <div class="pc pending" data-k="22"><div class="k">عيار 22</div><div class="v sell"><span>بيع</span><b dir="ltr">—</b></div><div class="v buy"><span>شراء</span><b dir="ltr">—</b></div></div>
       <div class="pc pending" data-k="18"><div class="k">عيار 18</div><div class="v sell"><span>بيع</span><b dir="ltr">—</b></div><div class="v buy"><span>شراء</span><b dir="ltr">—</b></div></div>
     </div>
 
@@ -539,7 +538,6 @@
               <div class="karats" id="karats">
                 <input type="radio" name="karat" id="k21" value="21" data-metal="gold"><label for="k21" data-metal="gold">21</label>
                 <input type="radio" name="karat" id="k18" value="18" data-metal="gold"><label for="k18" data-metal="gold">18</label>
-                <input type="radio" name="karat" id="k22" value="22" data-metal="gold"><label for="k22" data-metal="gold">22</label>
                 <input type="radio" name="karat" id="k24" value="24" data-metal="gold"><label for="k24" data-metal="gold">24</label>
               </div>
               <div class="karats" id="skarats" style="display:none">
@@ -3100,7 +3098,6 @@ var qrcode = function() {
   /* أسعار iSagha بعد الاعتماد — بيع وشراء لكل عيار */
   var ISAGHA = {
     "24": { sell: 6640.00, buy: 6583.00 },
-    "22": { sell: 6087.00, buy: 6034.00 },
     "21": { sell: 5810.00, buy: 5760.00 },
     "18": { sell: 4980.00, buy: 4937.00 }
   };
@@ -3559,7 +3556,7 @@ walk(n.children); }); })(node.children || []);
       else if (name.length < 3) fail("name", "الاسم قصير — 3 حروف على الأقل.");
       if (!els.type.value) fail("type", "اختار نوع الصنف.");
     }
-    if (!karat()) fail("karat", "اختار العيار (18 / 21 / 22 / 24).");
+    if (!karat()) fail("karat", "اختار العيار (18 / 21 / 24).");
 
     if (els.weight.value.trim() === "" || !(num(els.weight) > 0)) {
       fail("weight", "الوزن لازم يكون أكبر من صفر.");
@@ -4218,7 +4215,7 @@ walk(n.children); }); })(node.children || []);
     <button id="installBtn" type="button" onclick="if(window.gsInstall){window.gsInstall();}return false;"
       style="display:none;width:100%;margin-top:10px;padding:11px;border:1px solid #2a5a3c;border-radius:10px;background:#12301f;color:#bfe6cd;font-size:13.5px;font-weight:800;cursor:pointer">تثبيت البرنامج على الجهاز</button>
     <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px">
-      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-21 02:18</span>
+      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-21 02:21</span>
       <button id="lgHardRefresh" type="button" style="border:1px solid #3a4a55;background:#22303a;color:#c9d3d8;border-radius:9px;padding:7px 10px;font-size:12px;font-weight:800;cursor:pointer">تحديث النسخة</button>
     </div>
   </div>
@@ -4878,7 +4875,7 @@ walk(n.children); }); })(node.children || []);
   });
 
   (function(){
-    var BUILD = '2026-12-21 02:18';
+    var BUILD = '2026-12-21 02:21';
     async function hardRefresh(){
       try { var rs = await navigator.serviceWorker.getRegistrations(); for (var i=0;i<rs.length;i++) await rs[i].unregister(); } catch(e){}
       try { var ks = await caches.keys(); for (var j=0;j<ks.length;j++) await caches.delete(ks[j]); } catch(e){}
@@ -8183,7 +8180,7 @@ walk(n.children); }); })(node.children || []);
   function dashKaratTable(rows, title, icon) {
     var map = {};
     rows.forEach(function (r) { map[String(r.k)] = r; });
-    var ks = ['24', '22', '21', '18'];
+    var ks = ['24', '21', '18'];
     var totW = 0, totV = 0;
     var body = ks.map(function (k) {
       var r = map[k] || { w: 0, v: 0 };
@@ -8258,7 +8255,7 @@ walk(n.children); }); })(node.children || []);
       var scrapRows = agg((scr.data || []).filter(function (x) { return x.direction === 'in'; }), 'weight_g', 'cost_total');
       var scrapByK = {};
       (scrStock.data || []).forEach(function (x) { var k = String(x.karat || '—'); scrapByK[k] = (scrapByK[k] || 0) + Number(x.weight_g || 0); });
-      var chips = ['24', '22', '21', '18'].map(function (k) {
+      var chips = ['24', '21', '18'].map(function (k) {
         return '<div class="mzK"><span>عيار ' + k + '</span><b dir="ltr">' + money(perKarat[k] || 0) + '</b><i>جرام</i></div>';
       }).join('');
       body.innerHTML =
@@ -8925,7 +8922,7 @@ walk(n.children); }); })(node.children || []);
       + '</div>'
       + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px" id="purchLine">'
       + '<input id="plName" placeholder="اسم الصنف" style="padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px" />'
-      + '<select id="plKarat" style="padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px"><option value="21">عيار 21</option><option value="22">عيار 22</option><option value="24">عيار 24</option><option value="18">عيار 18</option></select>'
+      + '<select id="plKarat" style="padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px"><option value="21">عيار 21</option><option value="24">عيار 24</option><option value="18">عيار 18</option></select>'
       + '<input id="plWeight" type="number" step="0.001" min="0" dir="ltr" placeholder="الوزن (جرام)" style="padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px;text-align:left" />'
       + '<input id="plPieces" type="number" step="1" min="1" value="1" dir="ltr" placeholder="العدد" style="padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px;text-align:left" />'
       + '<input id="plMaking" type="number" step="0.01" min="0" dir="ltr" placeholder="المصنعية للجرام" style="padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px;text-align:left" />'
@@ -9563,7 +9560,7 @@ walk(n.children); }); })(node.children || []);
           + '<div style="border:1px solid #e6e9ec;border-radius:10px;padding:8px;margin-bottom:14px">'
           + '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px">'
           + '<select id="setRuleNode" style="flex:1 1 200px;padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:14px"><option value="">— اختار نوع (ابن/أب/جد=مجموعة) —</option></select>'
-          + '<select id="setRuleKarat" style="padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:14px"><option value="">أي عيار</option><option value="21">عيار 21</option><option value="18">عيار 18</option><option value="22">عيار 22</option><option value="24">عيار 24</option><option value="999">فضة 999</option><option value="925">فضة 925</option><option value="900">فضة 900</option><option value="800">فضة 800</option><option value="600">فضة 600</option></select>'
+          + '<select id="setRuleKarat" style="padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:14px"><option value="">أي عيار</option><option value="21">عيار 21</option><option value="18">عيار 18</option><option value="24">عيار 24</option><option value="999">فضة 999</option><option value="925">فضة 925</option><option value="900">فضة 900</option><option value="800">فضة 800</option><option value="600">فضة 600</option></select>'
           + '<input id="setRuleAmount" type="text" inputmode="decimal" dir="ltr" placeholder="المصنعية الثابتة ج.م/جرام" style="flex:1 1 150px;padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:14px" />'
           + '<input id="setRuleMinAmount" type="text" inputmode="decimal" dir="ltr" placeholder="الحد الأدنى ج.م/جرام" style="flex:1 1 150px;padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:14px" />'
           + '<button id="setRuleAdd" type="button" style="border:0;border-radius:9px;background:#2c3f4e;color:#fff;font-weight:700;cursor:pointer;padding:10px 14px">إضافة</button>'
@@ -10895,7 +10892,7 @@ walk(n.children); }); })(node.children || []);
       + '<input id="rpName" placeholder="اسم العميل" style="padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px" />'
       + '<input id="rpPhone" type="tel" dir="ltr" placeholder="التليفون" style="padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px;text-align:left" />'
       + '<input id="rpDesc" placeholder="وصف القطعة والعيب" style="padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px" />'
-      + '<select id="rpKarat" style="padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px"><option value="21">عيار 21</option><option value="22">عيار 22</option><option value="24">عيار 24</option><option value="18">عيار 18</option></select>'
+      + '<select id="rpKarat" style="padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px"><option value="21">عيار 21</option><option value="24">عيار 24</option><option value="18">عيار 18</option></select>'
       + '<input id="rpWeight" type="number" step="0.001" min="0" dir="ltr" placeholder="الوزن (جم)" style="padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px;text-align:left" />'
       + '<input id="rpCost" type="number" step="0.01" min="0" dir="ltr" placeholder="تكلفة المرمة (ج.م)" style="padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px;text-align:left" />'
       + '<input id="rpDue" type="date" style="padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px" />'
@@ -12314,7 +12311,7 @@ walk(n.children); }); })(node.children || []);
   }
 
   /* ---------- مخزون الكسر ---------- */
-  var KARATS_G = ['24', '22', '21', '18'];
+  var KARATS_G = ['24', '21', '18'];
   var SCRAP_SRC = [['customer', 'من عميل'], ['trader', 'من تاجر'], ['broker', 'من مسواقجي'], ['melting', 'للمصهر / الأبونيه'], ['manual', 'تسوية يدوية']];
 
   function scModal() {
@@ -12628,7 +12625,7 @@ walk(n.children); }); })(node.children || []);
   }
 
   /* ---------- أسعار الذهب (إدخال يدوي) ---------- */
-  var GOLD_KARATS = ['24', '22', '21', '18'];
+  var GOLD_KARATS = ['24', '21', '18'];
   function gpFmt(ts) {
     if (!ts) return '—';
     try {
@@ -12686,6 +12683,43 @@ walk(n.children); }); })(node.children || []);
   }
   window.gpWho = gpWho;  window.gpOpen = gpOpen;
 
+  /* سجل الأسعار: كل حفظ سعر ينزل سطر — المستخدم، الوقت بالظبط، سعر 21، وزرار حذف.
+     السعر الشغال هو آخر سعر محفوظ (اللي فوق على الشاشة) — الحذف بيأثر على السجل بس. */
+  async function gpLogRender() {
+    var box = document.getElementById('gpLogBox');
+    if (!box) return;
+    box.innerHTML = '<div style="padding:8px;color:#6b7780;font-size:12.5px">جارٍ تحميل السجل…</div>';
+    var r = await SB.from('gold_prices').select('id,karat,buy_price,sell_price,approved_at,created_at,updated_by').eq('shop_id', APP.shopId).eq('metal', 'gold').eq('karat', 21).order('created_at', { ascending: false }).limit(40);
+    if (r.error) { box.innerHTML = '<div style="padding:8px;color:#c82346">' + r.error.message + '</div>'; return; }
+    var rows = r.data || [];
+    box.innerHTML = '<div style="font-weight:900;margin:12px 0 6px;color:#2c3f4e">سجل الأسعار (' + rows.length + ')</div>'
+      + '<div class="tbl-scroll" style="border:1px solid #e6e9ec;border-radius:10px"><table style="min-width:520px;width:100%;border-collapse:collapse;font-size:12.5px">'
+      + '<thead><tr style="background:#fafafb;color:#5a666d"><th style="padding:7px;text-align:center">المستخدم</th><th style="text-align:center">التاريخ والوقت</th><th style="text-align:center">شراء 21</th><th style="text-align:center">بيع 21</th><th style="text-align:center">حذف</th></tr></thead><tbody>'
+      + (rows.map(function (x) {
+          return '<tr style="border-top:1px solid #eef0f2">'
+            + '<td style="padding:7px;text-align:center;font-weight:700">' + (x.updated_by || '—') + '</td>'
+            + '<td style="text-align:center" dir="ltr">' + gpFmt(x.approved_at || x.created_at) + '</td>'
+            + '<td style="text-align:center" dir="ltr">' + money(x.buy_price) + '</td>'
+            + '<td style="text-align:center" dir="ltr">' + money(x.sell_price) + '</td>'
+            + '<td style="text-align:center"><button data-gpdel="' + x.id + '" type="button" style="border:1px solid #f0c6cf;background:#fff;color:#c82346;border-radius:7px;padding:3px 9px;font-size:11.5px;font-weight:800;cursor:pointer">حذف</button></td></tr>';
+        }).join('') || '<tr><td colspan="5" style="padding:12px;text-align:center;color:#6b7780">مفيش سجل لسه</td></tr>')
+      + '</tbody></table></div>';
+    Array.prototype.forEach.call(box.querySelectorAll('[data-gpdel]'), function (b) {
+      b.onclick = async function () {
+        var id = b.getAttribute('data-gpdel');
+        b.disabled = true; b.textContent = '…';
+        var d = await SB.from('gold_prices').delete().eq('id', id).eq('shop_id', APP.shopId);
+        if (d.error) {
+          if (window.toast) toast('مش قادر أحذف السطر: ' + d.error.message, false);
+          b.disabled = false; b.textContent = 'حذف'; return;
+        }
+        await gpLogRender();
+        if (document.getElementById('gpBox')) { try { await gpLoad(); } catch (e) {} }
+      };
+    });
+  }
+  window.gpLogRender = gpLogRender;
+
   async function gpLoad() {
     var box = document.getElementById('gpBox');
     if (!metalOn('gold')) {
@@ -12703,7 +12737,7 @@ walk(n.children); }); })(node.children || []);
       + '<td style="padding:8px 4px;text-align:center"><input id="gpBuy21" type="number" inputmode="decimal" step="0.01" min="0" dir="ltr" placeholder="سعر الشراء" value="' + (p21 ? p21.buy_price : '') + '" style="' + IN + '" /></td>'
       + '<td style="padding:8px 4px;text-align:center"><input id="gpSell21" type="number" inputmode="decimal" step="0.01" min="0" dir="ltr" placeholder="سعر البيع" value="' + (p21 ? p21.sell_price : '') + '" style="' + IN + '" /></td>'
       + '<td style="padding:8px 4px;text-align:center;font-size:11.5px;color:#6b7780;white-space:nowrap" dir="ltr">' + (p21 ? gpFmt(p21.created_at) : '—') + '</td></tr>';
-    ['24', '22', '18'].forEach(function (k) {
+    ['24', '18'].forEach(function (k) {
       rows += '<tr style="border-top:1px solid #eef0f2">'
         + '<td style="padding:7px 4px;text-align:center;vertical-align:middle"><div dir="ltr" style="text-align:center;font-weight:800;color:#1b262c;font-size:15px;line-height:1.1">' + k + 'K</div></td>'
         + '<td style="padding:7px 4px;text-align:center"><input id="gpBuy' + k + '" type="text" readonly tabindex="-1" dir="ltr" value="" style="' + OUT + '" /></td>'
@@ -12718,11 +12752,12 @@ walk(n.children); }); })(node.children || []);
       + '<th style="background:#f6f2e6;color:#5a4a1c;padding:8px 4px;font-size:11.5px;text-align:center;width:22%;border-bottom:1px solid #e3dcc6">آخر تحديث</th>'
       + '</tr></thead><tbody>' + rows + '</tbody></table>'
       + '<div class="gp-caption" style="margin-top:8px;font-size:13px;font-weight:800">' + (p21 ? ('آخر تحديث: ' + gpFmt(p21.approved_at || p21.created_at) + ' — بواسطة ' + (p21.updated_by || '—')) : 'مفيش سعر محفوظ لسه — اكتب سعر عيار 21 واحفظ.') + '</div>'
-      + '<div class="gp-hint" style="margin-top:6px;font-size:12px">بتدخل عيار 21 بس — شراء على اليمين، بيع على الشمال. باقي العيارات بتتحسب بنسبة العيار (18 = 21 × 18 ÷ 21) مش بالنقاء.</div>';
+      + '<div class="gp-hint" style="margin-top:6px;font-size:12px">بتدخل عيار 21 بس — شراء على اليمين، بيع على الشمال. باقي العيارات بتتحسب بنسبة العيار (18 = 21 × 18 ÷ 21) مش بالنقاء.</div>' + '<div id="gpLogBox" style="margin-top:6px"></div>';
     var b21 = document.getElementById('gpBuy21'), s21 = document.getElementById('gpSell21');
     if (b21) b21.oninput = function () { window.__gpPriceSource = 'manual'; gpRecalc(); };
     if (s21) s21.oninput = function () { window.__gpPriceSource = 'manual'; gpRecalc(); };
     gpRecalc();
+    try { gpLogRender(); } catch (eLog) {}
   }
 
   function gpDerive(base, k) { var b = Number(base || 0); if (!(b > 0)) return 0; if (window.GoldMath) return window.GoldMath.derivePrice21(b, k); return Math.round(b * Number(k) / 21 * 100) / 100; }
@@ -12730,7 +12765,7 @@ walk(n.children); }); })(node.children || []);
   function gpRecalc() {
     var b21 = document.getElementById('gpBuy21'), s21 = document.getElementById('gpSell21');
     var bv = b21 ? b21.value : '', sv = s21 ? s21.value : '';
-    ['24', '22', '18'].forEach(function (k) {
+    ['24', '18'].forEach(function (k) {
       var be = document.getElementById('gpBuy' + k), se = document.getElementById('gpSell' + k);
       if (be) be.value = Number(bv) > 0 ? gpDerive(bv, k).toFixed(2) : '';
       if (se) se.value = Number(sv) > 0 ? gpDerive(sv, k).toFixed(2) : '';
@@ -12754,7 +12789,7 @@ walk(n.children); }); })(node.children || []);
     var who = gpWho();
     var priceSrc = (window.__gpPriceSource === 'isagha') ? 'isagha' : 'manual';
     var rows = [{ shop_id: APP.shopId, karat: 21, buy_price: Math.round(buy21 * 100) / 100, sell_price: Math.round(sell21 * 100) / 100, source: priceSrc, approved: true, approved_at: approvedAt, updated_by: who, metal: 'gold' }];
-    ['24', '22', '18'].forEach(function (k) {
+    ['24', '18'].forEach(function (k) {
       rows.push({ shop_id: APP.shopId, karat: parseInt(k, 10), buy_price: gpDerive(buy21, k), sell_price: gpDerive(sell21, k), source: priceSrc, approved: true, approved_at: approvedAt, updated_by: who, metal: 'gold' });
     });
     var btn = document.getElementById('gpSave');
@@ -12969,12 +13004,12 @@ walk(n.children); }); })(node.children || []);
       var who = gpWho();
       var rows;
       if (window.GoldMath && GoldMath.buildGoldRowsCents && Number(live.buyCents) > 0 && Number(live.sellCents) > 0) {
-        rows = GoldMath.buildGoldRowsCents(live.buyCents, live.sellCents, [24, 22, 18]).map(function (r) {
+        rows = GoldMath.buildGoldRowsCents(live.buyCents, live.sellCents, [24, 18]).map(function (r) {
           return { shop_id: shopId, karat: r.karat, buy_price: r.buyCents / 100, sell_price: r.sellCents / 100, source: 'isagha', approved: true, approved_at: approvedAt, updated_by: who, metal: 'gold' };
         });
       } else {
         rows = [{ shop_id: shopId, karat: 21, buy_price: live.buy, sell_price: live.sell, source: 'isagha', approved: true, approved_at: approvedAt, updated_by: who, metal: 'gold' }];
-        [24, 22, 18].forEach(function (k) {
+        [24, 18].forEach(function (k) {
           rows.push({ shop_id: shopId, karat: k, buy_price: gpDerive(live.buy, k), sell_price: gpDerive(live.sell, k), source: 'isagha', approved: true, approved_at: approvedAt, updated_by: who, metal: 'gold' });
         });
       }
@@ -13095,7 +13130,7 @@ walk(n.children); }); })(node.children || []);
       + '<div id="trdBalance" style="font-size:13px;font-weight:800;color:#2c3f4e;margin-bottom:10px"></div>'
       + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px" id="trdMoveGrid">'
       + '<select id="movKind" style="padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px"></select>'
-      + '<select id="movKarat" style="padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px"><option value="21">عيار 21</option><option value="22">عيار 22</option><option value="24">عيار 24</option><option value="18">عيار 18</option></select>'
+      + '<select id="movKarat" style="padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px"><option value="21">عيار 21</option><option value="24">عيار 24</option><option value="18">عيار 18</option></select>'
       + '<input id="movQty" type="number" step="0.001" min="0" dir="ltr" placeholder="الكمية (جرام أو مبلغ)" style="padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px;text-align:left" />'
       + '<input id="movNote2" placeholder="ملاحظات" style="padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px" />'
       + '<select id="movItem" style="padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px"><option value="">بدون قطعة (ذهب حر)</option></select>'
@@ -13317,7 +13352,7 @@ walk(n.children); }); })(node.children || []);
       + '<div><label style="font-size:12.5px;font-weight:700;color:#4a575f">يوم التسوية</label>'
       + '<input id="stDate" type="date" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px" /></div>'
       + '<div><label style="font-size:12.5px;font-weight:700;color:#4a575f">العيار</label>'
-      + '<select id="stKarat" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px"><option value="21">عيار 21</option><option value="22">عيار 22</option><option value="24">عيار 24</option><option value="18">عيار 18</option></select></div>'
+      + '<select id="stKarat" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px"><option value="21">عيار 21</option><option value="24">عيار 24</option><option value="18">عيار 18</option></select></div>'
       + '</div>'
       + '<div id="stPreview" style="border:1px solid #e6e9ec;border-radius:10px;padding:10px;font-size:13.5px;color:#26333a;margin-bottom:10px"></div>'
       + '<label style="display:flex;align-items:center;gap:8px;font-size:13px;color:#4a575f;margin-bottom:10px"><input id="stZero" type="checkbox" checked style="width:18px;height:18px" /> تصفير رصيد الذهب والكسر بعد التسوية</label>'
