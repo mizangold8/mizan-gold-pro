@@ -4295,7 +4295,7 @@ walk(n.children); }); })(node.children || []);
     <button id="installBtn" type="button" onclick="if(window.gsInstall){window.gsInstall();}return false;"
       style="display:none;width:100%;margin-top:10px;padding:11px;border:1px solid #2a5a3c;border-radius:10px;background:#12301f;color:#bfe6cd;font-size:13.5px;font-weight:800;cursor:pointer">تثبيت البرنامج على الجهاز</button>
     <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px">
-      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-21 22:44</span>
+      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-21 22:52</span>
       <button id="lgHardRefresh" type="button" style="border:1px solid #3a4a55;background:#22303a;color:#c9d3d8;border-radius:9px;padding:7px 10px;font-size:12px;font-weight:800;cursor:pointer">تحديث النسخة</button>
     </div>
   </div>
@@ -5051,7 +5051,7 @@ walk(n.children); }); })(node.children || []);
   });
 
   (function(){
-    var BUILD = '2026-12-21 22:44';
+    var BUILD = '2026-12-21 22:52';
     async function hardRefresh(){
       try { var rs = await navigator.serviceWorker.getRegistrations(); for (var i=0;i<rs.length;i++) await rs[i].unregister(); } catch(e){}
       try { var ks = await caches.keys(); for (var j=0;j<ks.length;j++) await caches.delete(ks[j]); } catch(e){}
@@ -15133,6 +15133,7 @@ input[type=number]{-moz-appearance:textfield}
 })();
 </script>
 <script src="jsqr.min.js"></script>
+<script src="zxing.min.js"></script>
 <script>
 /* ماسح الباركود: BarcodeDetector لو متاح (أندرويد)، وإلا jsQR كخطة بديلة (آيفون/سفاري) */
 (function(){
@@ -15186,7 +15187,7 @@ input[type=number]{-moz-appearance:textfield}
     function diag(){
       if(!msg || done) return;
       var secs=Math.round((Date.now()-startedAt)/1000);
-      var path=jsqrOnly?'jsQR':(detTried?'BarcodeDetector + jsQR':'BarcodeDetector');
+      var path=(window.ZXing?'zxing':(jsqrOnly?'jsQR':(detTried?'BarcodeDetector + jsQR':'BarcodeDetector')));
       msg.textContent='الكاميرا شغالة — بقرا… (' + path + ')' + (secs>8?' — ' + secs + ' ثانية من غير قراءة، قرّب الكود وخلّي الإضاءة أحسن':'');
     }
     canvas=document.createElement('canvas'); ctx=canvas.getContext('2d',{ willReadFrequently:true });
@@ -15222,6 +15223,45 @@ input[type=number]{-moz-appearance:textfield}
       var xs=pts.map(function(p){return p.x;}), ys=pts.map(function(p){return p.y;});
       var x0=Math.min.apply(null,xs), y0=Math.min.apply(null,ys), x1=Math.max.apply(null,xs), y1=Math.max.apply(null,ys);
       return { x:x0, y:y0, width:(x1-x0), height:(y1-y0) };
+    }
+    /* zxing هو القارئ الأساسي: بيقرا Data Matrix (لابل المصانع) + QR + Code128/EAN.
+       jsQR فاضل احتياطي لو zxing مش محمّل. */
+    var zxReader = null;
+    function zxInit(){
+      if(!window.ZXing) return false;
+      if(zxReader) return true;
+      try{
+        var B = window.ZXing.BarcodeFormat;
+        var h = new Map();
+        h.set(window.ZXing.DecodeHintType.POSSIBLE_FORMATS, [B.DATA_MATRIX, B.QR_CODE, B.CODE_128, B.CODE_39, B.EAN_13, B.EAN_8, B.UPC_A, B.UPC_E, B.ITF, B.CODE_93, B.PDF_417, B.AZTEC]);
+        h.set(window.ZXing.DecodeHintType.TRY_HARDER, true);
+        zxReader = new window.ZXing.MultiFormatReader();
+        zxReader.setHints(h);
+        return true;
+      }catch(e){ zxReader = null; return false; }
+    }
+    function runZXing(){
+      if(!zxInit()) return false;
+      var w = video.videoWidth, h = video.videoHeight;
+      if(!w || !h) return false;
+      canvas.width = w; canvas.height = h; ctx.drawImage(video, 0, 0, w, h);
+      var img = ctx.getImageData(0, 0, w, h);
+      try{
+        var src = new window.ZXing.RGBLuminanceSource(img.data, w, h);
+        var bmp = new window.ZXing.BinaryBitmap(new window.ZXing.HybridBinarizer(src));
+        var res = zxReader.decode(bmp);
+        var txt = res && res.getText ? res.getText() : (res ? String(res) : '');
+        if(!txt) return false;
+        var pts = (res.getResultPoints ? res.getResultPoints() : []) || [];
+        var rect = null;
+        if(pts.length){
+          var xs = [], ys = [];
+          pts.forEach(function(p){ if(p && isFinite(p.getX ? p.getX() : p.x)){ xs.push(p.getX ? p.getX() : p.x); ys.push(p.getY ? p.getY() : p.y); } });
+          if(xs.length) rect = { x: Math.min.apply(null, xs), y: Math.min.apply(null, ys), width: Math.max.apply(null, xs) - Math.min.apply(null, xs), height: Math.max.apply(null, ys) - Math.min.apply(null, ys) };
+        }
+        finish(txt, rect);
+        return true;
+      }catch(e){ return false; }
     }
     function runJsQR(){
       if(!window.jsQR) return false;
@@ -15270,7 +15310,8 @@ input[type=number]{-moz-appearance:textfield}
               finish(codes[0].rawValue, bb?{ x:bb.x, y:bb.y, width:bb.width, height:bb.height }:null);
               return;
             }
-            if(frames % 3 === 0) runJsQR();
+            if(frames % 2 === 0 && window.ZXing) { if(runZXing()) return; }
+            if(frames % 6 === 0) runJsQR();
           }).catch(function(){
             if(settled) return;
             settled=true; clearTimeout(to);
@@ -15278,6 +15319,9 @@ input[type=number]{-moz-appearance:textfield}
             if(detFailed>=2) jsqrOnly=true;
             if(!done) runJsQR();
           });
+        } else if(window.ZXing){
+          if(frames % 2 === 0 && runZXing()) return;
+          if(frames % 6 === 0) runJsQR();
         } else if(window.jsQR){
           runJsQR();
         } else {

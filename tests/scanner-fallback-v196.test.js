@@ -17,7 +17,7 @@ describe("ماسح الباركود: تحويل من BarcodeDetector لـjsQR �
     assert.ok(body.includes("}, 1500);"), "مفيش مهلة للكشف");
   });
   it("بيجرب jsQR حتى لو الكشف شغال (كل تالت فريم)", () => {
-    assert.ok(body.includes("frames % 3 === 0"), "مفيش قراءة موازية");
+    assert.ok(body.includes("frames % 6 === 0"), "مفيش قراءة موازية");
   });
   it("الكاميرا الخلفية مع رجوع للافتراضية", () => {
     assert.ok(body.includes("facingMode: { ideal: 'environment' }"), "مش بيطلب الخلفية");
