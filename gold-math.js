@@ -113,13 +113,13 @@
       var sc = (Number(o.sellCents) > 0) ? Math.round(Number(o.sellCents)) : (Number(o.sell) > 0 ? toCents(o.sell) : 0);
       return { buyCents: bc, sellCents: sc };
     }
-    var l = sides(live);
-    if (l && l.buyCents > 0 && l.sellCents > 0) {
-      return { buyCents: l.buyCents, sellCents: l.sellCents, buy: fromCents(l.buyCents), sell: fromCents(l.sellCents), source: "live" };
-    }
     var s = sides(shop);
     if (s && (s.buyCents > 0 || s.sellCents > 0)) {
       return { buyCents: s.buyCents, sellCents: s.sellCents, buy: fromCents(s.buyCents), sell: fromCents(s.sellCents), source: "shop" };
+    }
+    var l = sides(live);
+    if (l && l.buyCents > 0 && l.sellCents > 0) {
+      return { buyCents: l.buyCents, sellCents: l.sellCents, buy: fromCents(l.buyCents), sell: fromCents(l.sellCents), source: "live" };
     }
     return null;
   }

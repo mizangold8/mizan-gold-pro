@@ -75,11 +75,11 @@ describe("parseIsaghaTiles - قراءة بلاطات أسعار iSagha", () => {
 describe("stripDisplayPrice - الشريط الفسفوري مصدره iSagha الحي أولًا", () => {
   const live = { buyCents: 575000, sellCents: 580000, buy: 5750, sell: 5800 };
   const shop = { buy: 1111, sell: 2222 };
-  it("لايف وشوب موجودين: اللايف بيكسب (مش سعر المستخدم اليدوي)", () => {
+  it("سعر المحل المعتمد بيكسب اللايف (الفاتورة بتاخد رقم الشريط)", () => {
     const d = GM.stripDisplayPrice(live, shop);
-    assert.equal(d.source, "live");
-    assert.equal(d.buyCents, 575000);
-    assert.equal(d.sellCents, 580000);
+    assert.equal(d.source, "shop");
+    assert.equal(d.buyCents, 111100);
+    assert.equal(d.sellCents, 222200);
   });
   it("من غير لايف: بيظهر سعر المحل المعتمد كاحتياطي", () => {
     const d = GM.stripDisplayPrice(null, shop);
