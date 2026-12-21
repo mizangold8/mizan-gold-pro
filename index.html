@@ -4218,7 +4218,7 @@ walk(n.children); }); })(node.children || []);
     <button id="installBtn" type="button" onclick="if(window.gsInstall){window.gsInstall();}return false;"
       style="display:none;width:100%;margin-top:10px;padding:11px;border:1px solid #2a5a3c;border-radius:10px;background:#12301f;color:#bfe6cd;font-size:13.5px;font-weight:800;cursor:pointer">تثبيت البرنامج على الجهاز</button>
     <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px">
-      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-21 02:11</span>
+      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-21 02:15</span>
       <button id="lgHardRefresh" type="button" style="border:1px solid #3a4a55;background:#22303a;color:#c9d3d8;border-radius:9px;padding:7px 10px;font-size:12px;font-weight:800;cursor:pointer">تحديث النسخة</button>
     </div>
   </div>
@@ -4393,13 +4393,15 @@ walk(n.children); }); })(node.children || []);
   body.mz-dark table th{background:rgba(212,175,55,.10)!important;color:#f0dfa4!important;border-bottom:1px solid var(--mz-line)!important}
   body.mz-dark table td{color:var(--mz-text)!important;border-bottom:1px solid rgba(255,255,255,.07)!important}
   body.mz-dark tbody tr:hover{background:rgba(212,175,55,.06)!important}
+  /* الوضع الغامق: كل خانة كتابة بيضا والكتابة جواها سودا واضحة — في كل الشاشات */
   body.mz-dark input,body.mz-dark select,body.mz-dark textarea,
   body.mz-dark input[style],body.mz-dark select[style],body.mz-dark textarea[style]{
-    background:#123c57!important;color:#f2f8fc!important;border:1px solid rgba(255,255,255,.28)!important;caret-color:#f6e3a1!important}
-  body.mz-dark select option{background:#174a68!important;color:#f2f8fc!important}
-  body.mz-dark input::placeholder,body.mz-dark textarea::placeholder{color:#9fc3da!important;opacity:1}
+    background:#ffffff!important;color:#111827!important;border:1px solid rgba(255,255,255,.45)!important;caret-color:#111827!important;font-weight:700!important}
+  body.mz-dark select option{background:#ffffff!important;color:#111827!important}
+  body.mz-dark input::placeholder,body.mz-dark textarea::placeholder{color:#6b7280!important;opacity:1}
   body.mz-dark input:focus,body.mz-dark select:focus,body.mz-dark textarea:focus{
-    outline:none!important;border-color:#d4af37!important;box-shadow:0 0 0 3px rgba(212,175,55,.30)!important;background:#164a6d!important;color:#ffffff!important}
+    outline:none!important;border-color:#d4af37!important;box-shadow:0 0 0 3px rgba(212,175,55,.30)!important;background:#ffffff!important;color:#111827!important}
+  body.mz-dark input:-webkit-autofill,body.mz-dark input:-webkit-autofill:focus{-webkit-text-fill-color:#111827!important;-webkit-box-shadow:0 0 0 1000px #ffffff inset!important}
   body.mz-light input,body.mz-light select,body.mz-light textarea{color:#111827!important;background:#fff!important}
   body.mz-light input::placeholder,body.mz-light textarea::placeholder{color:#6b7280!important}
   body.mz-light input:focus,body.mz-light select:focus,body.mz-light textarea:focus{outline:none!important;border-color:#b8860b!important;box-shadow:0 0 0 3px rgba(184,134,11,.18)!important}
@@ -4876,7 +4878,7 @@ walk(n.children); }); })(node.children || []);
   });
 
   (function(){
-    var BUILD = '2026-12-21 02:11';
+    var BUILD = '2026-12-21 02:15';
     async function hardRefresh(){
       try { var rs = await navigator.serviceWorker.getRegistrations(); for (var i=0;i<rs.length;i++) await rs[i].unregister(); } catch(e){}
       try { var ks = await caches.keys(); for (var j=0;j<ks.length;j++) await caches.delete(ks[j]); } catch(e){}
