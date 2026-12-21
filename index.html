@@ -4231,7 +4231,7 @@ walk(n.children); }); })(node.children || []);
     <button id="installBtn" type="button" onclick="if(window.gsInstall){window.gsInstall();}return false;"
       style="display:none;width:100%;margin-top:10px;padding:11px;border:1px solid #2a5a3c;border-radius:10px;background:#12301f;color:#bfe6cd;font-size:13.5px;font-weight:800;cursor:pointer">تثبيت البرنامج على الجهاز</button>
     <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px">
-      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-21 13:47</span>
+      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-21 13:48</span>
       <button id="lgHardRefresh" type="button" style="border:1px solid #3a4a55;background:#22303a;color:#c9d3d8;border-radius:9px;padding:7px 10px;font-size:12px;font-weight:800;cursor:pointer">تحديث النسخة</button>
     </div>
   </div>
@@ -4978,7 +4978,7 @@ walk(n.children); }); })(node.children || []);
   });
 
   (function(){
-    var BUILD = '2026-12-21 13:47';
+    var BUILD = '2026-12-21 13:48';
     async function hardRefresh(){
       try { var rs = await navigator.serviceWorker.getRegistrations(); for (var i=0;i<rs.length;i++) await rs[i].unregister(); } catch(e){}
       try { var ks = await caches.keys(); for (var j=0;j<ks.length;j++) await caches.delete(ks[j]); } catch(e){}
@@ -8850,7 +8850,6 @@ walk(n.children); }); })(node.children || []);
       + '<div id="invMsg" style="display:none;border-radius:9px;padding:9px 11px;font-size:13px;margin-bottom:10px"></div>'
       + '<div id="invTabs" style="display:flex;gap:6px;margin-bottom:10px">'
       + '<button id="invTabInv" type="button" style="padding:8px 16px;border:1px solid #d8dde2;border-radius:9px;background:#2c3f4e;color:#fff;font-weight:800;font-size:13px;cursor:pointer">فواتير</button>'
-      + '<button id="invTabSold" type="button" style="padding:8px 16px;border:1px solid #d8dde2;border-radius:9px;background:#f0f2f4;color:#1b262c;font-weight:800;font-size:13px;cursor:pointer">قطع مباعة</button></div>'
       + '<div id="invTools" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px"><input id="invSearch" type="text" placeholder="بحث حر: رقم الفاتورة أو اسم العميل أو التليفون أو الباركود…" style="padding:10px 12px;border:1px solid #d8dde2;border-radius:9px;font-size:14px" /><label style="font-size:12.5px;font-weight:800;color:#2c3f4e">من</label><input id="invFrom" type="date" style="padding:9px 10px;border:1px solid #d8dde2;border-radius:9px;font-size:14px" /><label style="font-size:12.5px;font-weight:800;color:#2c3f4e">إلى</label><input id="invTo" type="date" style="padding:9px 10px;border:1px solid #d8dde2;border-radius:9px;font-size:14px" /><button id="invSearchClear" type="button" style="border:1px solid #d8dde2;background:#f7f9fa;border-radius:8px;padding:9px 14px;font-weight:800;cursor:pointer">مسح البحث</button></div>'
       + '<div id="invBody"></div>'
       + '</div>';
@@ -8974,7 +8973,7 @@ walk(n.children); }); })(node.children || []);
         + '<td style="padding:7px 5px;text-align:center"><button type="button" data-open="' + x.id + '" style="border:1px solid #d8dde2;background:#f7f9fa;border-radius:7px;padding:4px 9px;font-size:11.5px;font-weight:800;cursor:pointer">فتح</button></td></tr>';
     }).join('') || '<tr><td colspan="8" style="padding:16px;text-align:center;color:#6b7780">' + (q ? 'مفيش فواتير مطابقة للبحث عن «' + fsEsc(q) + '» — جرّب رقم فاتورة تاني أو اسم عميل' : hasDates ? 'مفيش فواتير في الفترة دي' : 'مفيش فواتير لسه') + '</td></tr>';
     box.innerHTML = head + '<div style="border:1px solid #e6e9ec;border-radius:10px;overflow-x:auto"><table style="width:100%;min-width:700px;border-collapse:collapse;font-size:12.5px">'
-      + '<thead><tr>' + ['التاريخ', 'الرقم', 'العميل', 'الإجمالي', 'المدفوع', 'المتبقي', 'الحالة', ''].map(function (h) {
+      + '<thead><tr>' + ['التاريخ', 'الرقم', 'العميل', 'الإجمالي', 'المدفوع', 'الحالة', ''].map(function (h) {
         return '<th style="background:#f2f4f6;color:#5a666d;padding:7px 5px;font-size:11.5px;border-bottom:1px solid #e6e9ec">' + h + '</th>';
       }).join('') + '</tr></thead><tbody>' + rows + '</tbody></table></div>';
     Array.prototype.forEach.call(box.querySelectorAll('[data-inv]'), function (tr) {
@@ -9038,7 +9037,6 @@ walk(n.children); }); })(node.children || []);
       + '<div style="display:flex;gap:16px;flex-wrap:wrap;justify-content:flex-end;margin-top:10px;font-size:13px;font-weight:800">'
       + '<span>الإجمالي: <span dir="ltr">' + money(inv.total) + '</span></span>'
       + '<span>المدفوع: <span dir="ltr" style="color:#229655">' + money(inv.paid) + '</span></span>'
-      + '<span>المتبقي: <span dir="ltr" style="color:' + (Number(inv.due || 0) > 0 ? '#229655' : '#1b262c') + '">' + money(inv.due) + '</span></span></div>';
     document.getElementById('invBack').onclick = function () { var __is = document.getElementById('invSearch'); if (__is) __is.value = ''; var __f3 = document.getElementById('invFrom'); if (__f3) __f3.value = ''; var __t3 = document.getElementById('invTo'); if (__t3) __t3.value = ''; invRefresh(); };
     document.getElementById('invPrint').onclick = function () { invPrint(inv, lines, imap, cust, canceled); };
     var cb = document.getElementById('invCancelBtn');
