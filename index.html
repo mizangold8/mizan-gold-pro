@@ -5055,7 +5055,7 @@ walk(n.children); }); })(node.children || []);
   });
 
   (function(){
-    var BUILD = '2026-12-21 23:08';
+    var BUILD = '2026-12-21 23:20';
     async function hardRefresh(){
       try { var rs = await navigator.serviceWorker.getRegistrations(); for (var i=0;i<rs.length;i++) await rs[i].unregister(); } catch(e){}
       try { var ks = await caches.keys(); for (var j=0;j<ks.length;j++) await caches.delete(ks[j]); } catch(e){}
@@ -15252,8 +15252,13 @@ input[type=number]{-moz-appearance:textfield}
       canvas.width = sw; canvas.height = sh;
       ctx.drawImage(video, sx, sy, sw, sh, 0, 0, sw, sh);
       var img = ctx.getImageData(0, 0, sw, sh);
+      /* مهم: نسخة zxing اللي عندنا بتاخد Uint32Array (RGBA مضغوط) و٧ باراميتر
+         (data, w, h, dataWidth, dataHeight, left, top). لو اتبعتت Uint8ClampedArray
+         أو ٣ باراميتر بس، الصفوف بتتقرا غلط ومفيش أي كود بيتفك — لا QR ولا
+         Data Matrix ولا باركود خطي. ده كان سبب إن الماسح مكانش بيقرا غير بـ jsQR. */
       try{
-        var src = new window.ZXing.RGBLuminanceSource(img.data, sw, sh);
+        var u32 = new Uint32Array(img.data.buffer, img.data.byteOffset, sw * sh);
+        var src = new window.ZXing.RGBLuminanceSource(u32, sw, sh, sw, sh, 0, 0);
         var bmp = new window.ZXing.BinaryBitmap(new window.ZXing.HybridBinarizer(src));
         return zxReader.decode(bmp);
       }catch(e){ return null; }
