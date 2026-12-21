@@ -4299,7 +4299,7 @@ walk(n.children); }); })(node.children || []);
     <button id="installBtn" type="button" onclick="if(window.gsInstall){window.gsInstall();}return false;"
       style="display:none;width:100%;margin-top:10px;padding:11px;border:1px solid #2a5a3c;border-radius:10px;background:#12301f;color:#bfe6cd;font-size:13.5px;font-weight:800;cursor:pointer">تثبيت البرنامج على الجهاز</button>
     <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px">
-      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-22 01:35</span>
+      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-22 01:50</span>
       <button id="lgHardRefresh" type="button" style="border:1px solid #3a4a55;background:#22303a;color:#c9d3d8;border-radius:9px;padding:7px 10px;font-size:12px;font-weight:800;cursor:pointer">تحديث النسخة</button>
     </div>
   </div>
@@ -5055,7 +5055,7 @@ walk(n.children); }); })(node.children || []);
   });
 
   (function(){
-    var BUILD = '2026-12-22 01:35';
+    var BUILD = '2026-12-22 01:50';
     async function hardRefresh(){
       try { var rs = await navigator.serviceWorker.getRegistrations(); for (var i=0;i<rs.length;i++) await rs[i].unregister(); } catch(e){}
       try { var ks = await caches.keys(); for (var j=0;j<ks.length;j++) await caches.delete(ks[j]); } catch(e){}
@@ -15169,7 +15169,7 @@ input[type=number]{-moz-appearance:textfield}
       + '<div id="bcVideoWrap" style="position:relative;width:100%;max-width:420px">'
       + '<video id="bcVideo" playsinline muted style="width:100%;display:block;border-radius:14px;background:#000;aspect-ratio:3/4;object-fit:cover"></video>'
       + '<canvas id="bcBox" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;border-radius:14px"></canvas>'
-      + '<div id="bcGuide" style="position:absolute;left:18%;top:26%;width:64%;height:26%;border:2px dashed rgba(46,224,106,.75);border-radius:10px;pointer-events:none"></div>'
+      + '<div id="bcGuide" style="position:absolute;left:32.5%;top:40%;width:35%;height:20%;border:2px dashed rgba(46,224,106,.75);border-radius:10px;pointer-events:none"></div>'
       + '</div>'
       + '<div id="bcMsg" style="color:#9fb3c4;font-size:12.5px;text-align:center;min-height:18px"></div>'
       + '<button type="button" id="bcClose" style="padding:10px 16px;border:0;border-radius:10px;background:#22303a;color:#dbe4e8;font-weight:800">إلغاء</button>';
@@ -15197,8 +15197,10 @@ input[type=number]{-moz-appearance:textfield}
         var tr = s.getVideoTracks && s.getVideoTracks()[0];
         var caps = tr && tr.getCapabilities ? tr.getCapabilities() : null;
         if(caps && caps.zoom){
-          var zt = Math.min(caps.zoom.max || 2, Math.max(caps.zoom.min || 1, 2));
-          if(zt > (caps.zoom.min || 1)) tr.applyConstraints({ advanced: [{ zoom: zt }] }).catch(function(){});
+          var zmax = caps.zoom.max || 2, zmin = caps.zoom.min || 1;
+          var zt = Math.min(zmax, Math.max(zmin, 3));
+          if(zt > zmin) tr.applyConstraints({ advanced: [{ zoom: zt }] }).catch(function(){});
+          if(zt < 3 && zmax > zt){ tr.applyConstraints({ advanced: [{ zoom: zmax }] }).catch(function(){}); }
         }
       }catch(e){}
       start(video,msg,cb);
@@ -15221,7 +15223,7 @@ input[type=number]{-moz-appearance:textfield}
       var secs=Math.round((Date.now()-startedAt)/1000);
       var path=(window.ZXing?'zxing':(jsqrOnly?'jsQR':(detTried?'BarcodeDetector + jsQR':'BarcodeDetector')));
       var res=(video.videoWidth||0)+'×'+(video.videoHeight||0);
-      msg.textContent='الكاميرا شغالة — فريم ' + frames + ' — ' + res + ' — مفيش قراءة (' + path + ')' + (secs>10?' — قرّب الكود وخلّي الإضاءة أحسن':'') + (lastErr?' — '+lastErr:'');
+      msg.textContent='الكاميرا شغالة — فريم ' + frames + ' — ' + res + ' — مفيش قراءة (' + path + ')' + (secs>10?' — قرّب الكاميرا أكتر من الكود':'') + (lastErr?' — '+lastErr:'');
     }
     canvas=document.createElement('canvas'); ctx=canvas.getContext('2d',{ willReadFrequently:true });
     var done=false, holdTimer=null;
@@ -15276,7 +15278,7 @@ input[type=number]{-moz-appearance:textfield}
     /* إحداثيات نتيجة zxing بتبقى نسبة للقص (الوسط) مش للفريم كامل،
        فبنسجّل القص اللي نجح فيه عشان المربع الأخضر يترسم في مكانه الصح. */
     var lastCrop = { sx: 0, sy: 0, zoom: 1 };
-    function decodeCanvasRegion(sx, sy, sw, sh, zoom){
+    function decodeCanvasRegion(sx, sy, sw, sh, zoom, smooth){
       if(!zxInit()) return null;
       if(!(sw > 0) || !(sh > 0)) return null;
       zoom = zoom || 1;
@@ -15284,7 +15286,7 @@ input[type=number]{-moz-appearance:textfield}
          لأن zxing بيدوّر على وحدات بحد أدنى من البكسل. */
       var dw = Math.round(sw * zoom), dh = Math.round(sh * zoom);
       canvas.width = dw; canvas.height = dh;
-      try{ ctx.imageSmoothingEnabled = true; }catch(e){}
+      try{ ctx.imageSmoothingEnabled = (smooth !== false); }catch(e){}
       ctx.drawImage(video, sx, sy, sw, sh, 0, 0, dw, dh);
       var img = ctx.getImageData(0, 0, dw, dh);
       /* مهم: نسخة zxing اللي عندنا بتاخد Uint32Array (RGBA مضغوط) و٧ باراميتر
@@ -15323,7 +15325,9 @@ input[type=number]{-moz-appearance:textfield}
     function framePasses(){
       var out = [
         { x: 0.32, y: 0.32, w: 0.36, h: 0.36, z: 2.0 },   /* الوسط المكبّر — أول محاولة */
-        { x: 0.38, y: 0.38, w: 0.24, h: 0.24, z: 3.0 }    /* وسط أضيق مكبّر ٣× */
+        { x: 0.33, y: 0.40, w: 0.34, h: 0.20, z: 6.0, nn: true },  /* جوّه مربع التوجيه مكبّر ٦× بدون تنعيم */
+        { x: 0.38, y: 0.38, w: 0.24, h: 0.24, z: 3.0 },   /* وسط أضيق مكبّر ٣× */
+        { x: 0.35, y: 0.42, w: 0.30, h: 0.16, z: 8.0, nn: true }   /* المربع نفسه مكبّر ٨× بدون تنعيم */
       ];
       for(var k=0; k<4; k++){ out.push(TILES[(tileIdx + k) % TILES.length]); }
       tileIdx = (tileIdx + 4) % TILES.length;
@@ -15341,7 +15345,7 @@ input[type=number]{-moz-appearance:textfield}
         var p = passes[pi];
         var sx = Math.round(w * p.x), sy = Math.round(h * p.y);
         var sw = Math.max(1, Math.round(w * p.w)), sh = Math.max(1, Math.round(h * p.h));
-        var res = decodeCanvasRegion(sx, sy, sw, sh, p.z);
+        var res = decodeCanvasRegion(sx, sy, sw, sh, p.z, p.nn === true ? false : true);
         if(res && tryFinish(res, { x: sx, y: sy, zoom: p.z })) return true;
         /* jsQR مرة واحدة في الفريم على القص الأول — احتياطي للـQR بس (jsQR مش بيقرا
            Data Matrix ولا باركود خطي، فتشغيله على كل القصص بيضيّع وقت من غير فايدة) */
