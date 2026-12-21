@@ -4231,7 +4231,7 @@ walk(n.children); }); })(node.children || []);
     <button id="installBtn" type="button" onclick="if(window.gsInstall){window.gsInstall();}return false;"
       style="display:none;width:100%;margin-top:10px;padding:11px;border:1px solid #2a5a3c;border-radius:10px;background:#12301f;color:#bfe6cd;font-size:13.5px;font-weight:800;cursor:pointer">تثبيت البرنامج على الجهاز</button>
     <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px">
-      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-21 08:03</span>
+      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-21 08:09</span>
       <button id="lgHardRefresh" type="button" style="border:1px solid #3a4a55;background:#22303a;color:#c9d3d8;border-radius:9px;padding:7px 10px;font-size:12px;font-weight:800;cursor:pointer">تحديث النسخة</button>
     </div>
   </div>
@@ -4904,7 +4904,7 @@ walk(n.children); }); })(node.children || []);
   });
 
   (function(){
-    var BUILD = '2026-12-21 08:03';
+    var BUILD = '2026-12-21 08:09';
     async function hardRefresh(){
       try { var rs = await navigator.serviceWorker.getRegistrations(); for (var i=0;i<rs.length;i++) await rs[i].unregister(); } catch(e){}
       try { var ks = await caches.keys(); for (var j=0;j<ks.length;j++) await caches.delete(ks[j]); } catch(e){}
@@ -9596,6 +9596,7 @@ walk(n.children); }); })(node.children || []);
         + '</div>'
         + '</div>'
         + '<div style="border:1px solid #e6e9ec;border-radius:10px;padding:10px;margin-bottom:10px">'
+        + '<button id="devInstall" type="button" onclick="if(window.gsInstall){window.gsInstall();}return false;" style="width:100%;padding:11px;margin-bottom:8px;border:1px solid #d4a63a;border-radius:10px;background:linear-gradient(#e0b64a,#b8860b);color:#12181c;font-size:14px;font-weight:900;cursor:pointer">ثبّت على الموبايل</button>'
         + '<button id="devEmpAdd" type="button" style="width:100%;padding:11px;border:1px solid #cddbe8;border-radius:10px;background:#eef3f8;color:#1b3a5c;font-size:14px;font-weight:900;cursor:pointer">إضافة موظف</button>'
         + '<div id="devEmpList" style="font-size:12.5px;margin-top:8px;color:#5a666d">…</div>'
         + '</div>'
