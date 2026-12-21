@@ -3660,9 +3660,11 @@ walk(n.children); }); })(node.children || []);
 
   async function dbLoad() {
     if (!window.SB || !window.APP || !APP.shopId) return false;
-    var r = await SB.from("inventory_items")
-      .select("id,name,item_code,karat,weight_g,cover_mils,pieces,making_per_g,min_making_per_g,wages_paid,status,barcode,entry_date,note,created_at")
-      .order("created_at", { ascending: false }).limit(300);
+    var r = await loadAll(function () {
+      return SB.from("inventory_items")
+        .select("id,name,item_code,karat,weight_g,cover_mils,pieces,making_per_g,min_making_per_g,wages_paid,status,barcode,entry_date,note,created_at")
+        .order("created_at", { ascending: false });
+    });
     if (r.error) { toast("تعذر تحميل المخزن من القاعدة: " + r.error.message); return false; }
     var pendingLocal = items.filter(function (it) { return it && !it.dbId; });
     var dbItems = (r.data || []).map(mapRow);
@@ -4229,7 +4231,7 @@ walk(n.children); }); })(node.children || []);
     <button id="installBtn" type="button" onclick="if(window.gsInstall){window.gsInstall();}return false;"
       style="display:none;width:100%;margin-top:10px;padding:11px;border:1px solid #2a5a3c;border-radius:10px;background:#12301f;color:#bfe6cd;font-size:13.5px;font-weight:800;cursor:pointer">تثبيت البرنامج على الجهاز</button>
     <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px">
-      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-21 08:00</span>
+      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-21 08:03</span>
       <button id="lgHardRefresh" type="button" style="border:1px solid #3a4a55;background:#22303a;color:#c9d3d8;border-radius:9px;padding:7px 10px;font-size:12px;font-weight:800;cursor:pointer">تحديث النسخة</button>
     </div>
   </div>
@@ -4902,7 +4904,7 @@ walk(n.children); }); })(node.children || []);
   });
 
   (function(){
-    var BUILD = '2026-12-21 08:00';
+    var BUILD = '2026-12-21 08:03';
     async function hardRefresh(){
       try { var rs = await navigator.serviceWorker.getRegistrations(); for (var i=0;i<rs.length;i++) await rs[i].unregister(); } catch(e){}
       try { var ks = await caches.keys(); for (var j=0;j<ks.length;j++) await caches.delete(ks[j]); } catch(e){}
@@ -5260,6 +5262,21 @@ walk(n.children); }); })(node.children || []);
     if (go) go.onclick = function () { devClaim(); };
     if (cd) cd.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); devClaim(); } });
   })();
+  /* تحميل كل الصفوف على صفحات — مفيش حد أقصى ثابت على القوايم */
+  async function loadAll(build, pageSize) {
+    var page = pageSize || 1000;
+    var out = [], from = 0, guard = 0;
+    while (guard++ < 500) {
+      var r = await build().range(from, from + page - 1);
+      if (r && r.error) return { data: out, error: r.error };
+      var rows = (r && r.data) || [];
+      for (var i = 0; i < rows.length; i++) out.push(rows[i]);
+      if (rows.length < page) break;
+      from += page;
+    }
+    return { data: out, error: null };
+  }
+  window.loadAll = loadAll;
   async function boot(){
     try { var tc = localStorage.getItem('goldshop_theme_v2'); if (tc) { window.THEME = tc; if (window.applyTheme) window.applyTheme(); } } catch (e0) {}
     /* الجلسة محفوظة على الجهاز (persistSession:true): تحديث الصفحة أو قفل المتصفح وإعادة فتحه بيرجّعوا
@@ -7000,7 +7017,7 @@ walk(n.children); }); })(node.children || []);
     if (stk.error) { saleMsg('تعذر تحميل المخزن: ' + stk.error.message, false); return; }
     sale.stock = stk.rows || [];
     salePickClear(false);
-    var custR = await SB.from('customers').select('id,name,phone').eq('shop_id', APP.shopId).order('name').limit(1000);
+    var custR = await loadAll(function () { return SB.from('customers').select('id,name,phone').eq('shop_id', APP.shopId).order('name'); });
     sale.customers = (custR && custR.data) || [];
     var tresSale = await ensureSaleTreasury();
     window.__saleTres = tresSale.filter(function (x) { return ((x.kind || 'cash') === 'cash'); });
@@ -7049,7 +7066,7 @@ walk(n.children); }); })(node.children || []);
   var __saleTraders = [];
   async function saleTradersFill() {
     try {
-      var r = await SB.from('traders').select('id,name').eq('shop_id', APP.shopId).order('name').limit(500);
+      var r = await loadAll(function () { return SB.from('traders').select('id,name').eq('shop_id', APP.shopId).order('name'); });
       __saleTraders = (r && r.data) || [];
     } catch (e) { __saleTraders = []; }
     var dl = document.getElementById('saleTraderList');
@@ -7729,8 +7746,8 @@ walk(n.children); }); })(node.children || []);
   async function custOpen() {
     openPage(custModal());
     document.getElementById('custBody').innerHTML = '<tr><td colspan="5" style="padding:14px;text-align:center;color:#6b7780">جارٍ التحميل…</td></tr>';
-    var c = await SB.from('customers').select('id,name,phone').order('created_at', { ascending: false }).limit(500);
-    var i = await SB.from('invoices').select('customer_id,total,due').limit(1000);
+    var c = await loadAll(function () { return SB.from('customers').select('id,name,phone').order('created_at', { ascending: false }); });
+    var i = await loadAll(function () { return SB.from('invoices').select('customer_id,total,due'); });
     if (c.error) { document.getElementById('custBody').innerHTML = '<tr><td colspan="5" style="padding:14px;color:#c82346">' + c.error.message + '</td></tr>'; return; }
     var byCust = {};
     (i.data || []).forEach(function (v) {
@@ -8111,7 +8128,7 @@ walk(n.children); }); })(node.children || []);
     if (kind) window.__stkKind = kind;
     openPage(stockModal());
     document.getElementById('stkBody').innerHTML = '<tr><td colspan="7" style="padding:14px;text-align:center;color:#6b7780">جارٍ التحميل…</td></tr>';
-    var sq = SB.from('inventory_items').select('id,name,karat,metal,weight_g,making_per_g,wage_per_g,status,barcode,entry_date,note').in('status', ['available', 'reserved']).order('created_at', { ascending: false }).limit(500);
+    var sq = loadAll(function () { return SB.from('inventory_items').select('id,name,karat,metal,weight_g,making_per_g,wage_per_g,status,barcode,entry_date,note').in('status', ['available', 'reserved']).order('created_at', { ascending: false }); });
     if (window.APP && APP.shopId) sq = sq.eq('shop_id', APP.shopId);
     var r = await sq;
     if (r.error) { document.getElementById('stkBody').innerHTML = '<tr><td colspan="7" style="padding:14px;color:#c82346">' + r.error.message + '</td></tr>'; return; }
@@ -8166,7 +8183,7 @@ walk(n.children); }); })(node.children || []);
   var __stkSearchSeq = 0, __stkSearchTmr = null;
 
   async function stockLoadDefault() {
-    var sq = SB.from('inventory_items').select('id,name,karat,metal,weight_g,making_per_g,wage_per_g,status,barcode,entry_date,note').in('status', ['available', 'reserved']).order('created_at', { ascending: false }).limit(500);
+    var sq = loadAll(function () { return SB.from('inventory_items').select('id,name,karat,metal,weight_g,making_per_g,wage_per_g,status,barcode,entry_date,note').in('status', ['available', 'reserved']).order('created_at', { ascending: false }); });
     if (window.APP && APP.shopId) sq = sq.eq('shop_id', APP.shopId);
     var r = await sq;
     if (r.error) { document.getElementById('stkBody').innerHTML = '<tr><td colspan="7" style="padding:14px;color:#c82346">' + r.error.message + '</td></tr>'; return; }
@@ -8188,7 +8205,7 @@ walk(n.children); }); })(node.children || []);
     var q = (typeof enDigits === 'function' ? enDigits(String(rawQ || '')) : String(rawQ || '')).replace(/[%_(),]/g, '').trim();
     if (!q) { await stockLoadDefault(); return; }
     var like = '%' + q + '%';
-    var sq = SB.from('inventory_items').select('id,name,karat,metal,weight_g,making_per_g,wage_per_g,status,barcode,entry_date,note').in('status', ['available', 'reserved']).or('name.ilike.' + like + ',barcode.ilike.' + like).order('created_at', { ascending: false }).limit(500);
+    var sq = loadAll(function () { return SB.from('inventory_items').select('id,name,karat,metal,weight_g,making_per_g,wage_per_g,status,barcode,entry_date,note').in('status', ['available', 'reserved']).or('name.ilike.' + like + ',barcode.ilike.' + like).order('created_at', { ascending: false }); });
     if (window.APP && APP.shopId) sq = sq.eq('shop_id', APP.shopId);
     var r = await sq;
     if (seq !== __stkSearchSeq) return;
@@ -8379,19 +8396,19 @@ walk(n.children); }); })(node.children || []);
     try {
       /* كل استعلامات اللوحة مستقلة فبتتبعت بالتوازي مرة واحدة بدل ما تستنى كل واحد يخلص (بطء ملحوظ على الشبكة البطيئة) */
       var batch = await Promise.all([
-        SB.from('treasuries').select('id,name,balance').limit(200),
-        SB.from('inventory_items').select('weight_g,status,metal,karat,entry_date,buy_price_at_entry').limit(3000),
-        SB.from('invoices').select('id,total,due,invoice_date').eq('invoice_date', today).limit(1000),
-        SB.from('scrap_movements').select('direction,karat,weight_g,cost_total,created_at').gte('created_at', today + 'T00:00:00').limit(500),
+        loadAll(function () { return SB.from('treasuries').select('id,name,balance'); }),
+        loadAll(function () { return SB.from('inventory_items').select('weight_g,status,metal,karat,entry_date,buy_price_at_entry'); }),
+        loadAll(function () { return SB.from('invoices').select('id,total,due,invoice_date').eq('invoice_date', today); }),
+        loadAll(function () { return SB.from('scrap_movements').select('direction,karat,weight_g,cost_total,created_at').gte('created_at', today + 'T00:00:00'); }),
         SB.from('payments').select('amount,method,note,created_at').order('created_at', { ascending: false }).limit(6),
-        SB.from('scrap_stock').select('karat,weight_g').limit(200),
+        loadAll(function () { return SB.from('scrap_stock').select('karat,weight_g'); }),
         SB.from('invoices').select('number,invoice_date,total,due').neq('status', 'canceled').order('invoice_date', { ascending: false }).limit(6)
       ]);
       var tre = batch[0], items = batch[1], invs = batch[2], scr = batch[3], pay = batch[4], scrStock = batch[5], lastInv = batch[6];
       var lines = [];
       var ids = (invs.data || []).map(function (x) { return x.id; });
       if (ids.length) {
-        var ln = await SB.from('invoice_lines').select('invoice_id,karat,weight_g,line_total,metal').in('invoice_id', ids).limit(2000);
+        var ln = await loadAll(function () { return SB.from('invoice_lines').select('invoice_id,karat,weight_g,line_total,metal').in('invoice_id', ids); });
         lines = ln.data || [];
       }
       var cash = 0, bank = 0, wallet = 0;
@@ -8685,34 +8702,34 @@ walk(n.children); }); })(node.children || []);
     var invs = null;
     if (q) {
       var like = '%' + q + '%';
-      var byNum = await invDateFilter(SB.from('invoices').select('id,number,invoice_date,total,paid,due,status,customer_id').ilike('number', like)).order('invoice_date', { ascending: false }).limit(500);
+      var byNum = await loadAll(function () { return invDateFilter(SB.from('invoices').select('id,number,invoice_date,total,paid,due,status,customer_id').ilike('number', like)).order('invoice_date', { ascending: false }); });
       if (byNum.error) { box.innerHTML = '<div style="padding:12px;color:#c82346">' + byNum.error.message + '</div>'; return; }
       invs = byNum.data || [];
-      var cusQ = await SB.from('customers').select('id').or('name.ilike.' + like + ',phone.ilike.' + like).limit(200);
+      var cusQ = await loadAll(function () { return SB.from('customers').select('id').or('name.ilike.' + like + ',phone.ilike.' + like); });
       var custIds = (cusQ.data || []).map(function (x) { return x.id; });
       if (custIds.length) {
-        var byCust = await invDateFilter(SB.from('invoices').select('id,number,invoice_date,total,paid,due,status,customer_id').in('customer_id', custIds)).order('invoice_date', { ascending: false }).limit(500);
+        var byCust = await loadAll(function () { return invDateFilter(SB.from('invoices').select('id,number,invoice_date,total,paid,due,status,customer_id').in('customer_id', custIds)).order('invoice_date', { ascending: false }); });
         if (!byCust.error) (byCust.data || []).forEach(function (x) { if (!invs.some(function (y) { return y.id === x.id; })) invs.push(x); });
       }
       /* بحث بالباركود: القطعة ← الفواتير اللي فيها */
       var bcR = await SB.from('inventory_items').select('id').ilike('barcode', like).limit(50);
       var bcItems = (bcR.data || []).map(function (x) { return x.id; });
       if (bcItems.length) {
-        var lnR = await SB.from('invoice_lines').select('invoice_id').in('item_id', bcItems).limit(500);
+        var lnR = await loadAll(function () { return SB.from('invoice_lines').select('invoice_id').in('item_id', bcItems); });
         var bcInvIds = [];
         (lnR.data || []).forEach(function (x) { if (x.invoice_id && bcInvIds.indexOf(x.invoice_id) < 0) bcInvIds.push(x.invoice_id); });
         if (bcInvIds.length) {
-          var byBc = await invDateFilter(SB.from('invoices').select('id,number,invoice_date,total,paid,due,status,customer_id').in('id', bcInvIds)).order('invoice_date', { ascending: false }).limit(500);
+          var byBc = await loadAll(function () { return invDateFilter(SB.from('invoices').select('id,number,invoice_date,total,paid,due,status,customer_id').in('id', bcInvIds)).order('invoice_date', { ascending: false }); });
           if (!byBc.error) (byBc.data || []).forEach(function (x) { if (!invs.some(function (y) { return y.id === x.id; })) invs.push(x); });
         }
       }
       invs.sort(function (a, b) { return String(b.invoice_date || '').localeCompare(String(a.invoice_date || '')); });
     } else if (hasDates) {
-      var rd = await invDateFilter(SB.from('invoices').select('id,number,invoice_date,total,paid,due,status,customer_id')).order('invoice_date', { ascending: false }).limit(1000);
+      var rd = await loadAll(function () { return invDateFilter(SB.from('invoices').select('id,number,invoice_date,total,paid,due,status,customer_id')).order('invoice_date', { ascending: false }); });
       if (rd.error) { box.innerHTML = '<div style="padding:12px;color:#c82346">' + rd.error.message + '</div>'; return; }
       invs = rd.data || [];
     } else {
-      var r = await SB.from('invoices').select('id,number,invoice_date,total,paid,due,status,customer_id').order('invoice_date', { ascending: false }).limit(200);
+      var r = await loadAll(function () { return SB.from('invoices').select('id,number,invoice_date,total,paid,due,status,customer_id').order('invoice_date', { ascending: false }); });
       if (r.error) { box.innerHTML = '<div style="padding:12px;color:#c82346">' + r.error.message + '</div>'; return; }
       invs = r.data || [];
     }
@@ -9013,12 +9030,12 @@ walk(n.children); }); })(node.children || []);
     var body = document.getElementById('invBody');
     if (!body) return;
     body.innerHTML = '<div style="padding:16px;text-align:center;color:#6b7780">جارٍ التحميل...</div>';
-    var r = await SB.from('inventory_items').select('id,name,karat,metal,weight_g,status').eq('status', 'sold').order('created_at', { ascending: false }).limit(500);
+    var r = await loadAll(function () { return SB.from('inventory_items').select('id,name,karat,metal,weight_g,status').eq('status', 'sold').order('created_at', { ascending: false }); });
     if (r.error) { body.innerHTML = '<div style="padding:12px;color:#c82346">' + r.error.message + '</div>'; return; }
     var rows = r.data || [];
     var invMap = {};
     if (rows.length) {
-      var ln = await SB.from('invoice_lines').select('item_id,invoice_id').in('item_id', rows.map(function (x) { return x.id; })).limit(1000);
+      var ln = await loadAll(function () { return SB.from('invoice_lines').select('item_id,invoice_id').in('item_id', rows.map(function (x) { return x.id; })); });
       var ids = [];
       (ln.data || []).forEach(function (x) { if (x.item_id && invMap[x.item_id] === undefined) { invMap[x.item_id] = x.invoice_id; if (ids.indexOf(x.invoice_id) < 0) ids.push(x.invoice_id); } });
       if (ids.length) {
@@ -9152,7 +9169,7 @@ walk(n.children); }); })(node.children || []);
     if (isScrap) return;
     var list = document.getElementById('purchPartyList');
     if (!list || list.getAttribute('data-loaded') === '1') return;
-    var r = await SB.from('traders').select('id,name,kind,code,cash').order('name').limit(500);
+    var r = await loadAll(function () { return SB.from('traders').select('id,name,kind,code,cash').order('name'); });
     purchParties = r.data || [];
     list.innerHTML = purchParties.map(function (t) {
       var kk = t.kind === 'company' ? 'أبونيه' : (t.kind === 'broker' ? 'مسواقجي' : 'تاجر');
@@ -9452,7 +9469,7 @@ walk(n.children); }); })(node.children || []);
     var to = document.getElementById('repTo').value;
     var body = document.getElementById('repBody');
     body.innerHTML = '<tr><td colspan="5" style="padding:14px;text-align:center;color:#6b7780">جارٍ التحميل…</td></tr>';
-    var q = SB.from('invoices').select('id,number,invoice_date,total,paid,due,status').gte('invoice_date', from).lte('invoice_date', to).neq('status', 'canceled').order('invoice_date', { ascending: false }).limit(500);
+    var q = loadAll(function () { return SB.from('invoices').select('id,number,invoice_date,total,paid,due,status').gte('invoice_date', from).lte('invoice_date', to).neq('status', 'canceled').order('invoice_date', { ascending: false }); });
     var r = await q;
     if (r.error) { body.innerHTML = '<tr><td colspan="5" style="padding:14px;color:#c82346">' + r.error.message + '</td></tr>'; return; }
     var rows = r.data || [];
@@ -10844,7 +10861,7 @@ walk(n.children); }); })(node.children || []);
         return;
       }
       btn.textContent = 'جارٍ تجهيز الملف…';
-      var q = SB.from(cfg.table).select('*').order(cfg.order, { ascending: false }).limit(5000);
+      var q = loadAll(function () { return SB.from(cfg.table).select('*').order(cfg.order, { ascending: false }); });
       if (cfg.filter) Object.keys(cfg.filter).forEach(function (k) { q = q.eq(k, cfg.filter[k]); });
       var r = await q;
       if (r.error) { exMsg('فشل قراءة البيانات: ' + r.error.message, false); btn.disabled = false; btn.textContent = 'تصدير الملف'; return; }
@@ -10928,7 +10945,7 @@ walk(n.children); }); })(node.children || []);
   async function crmOpen() {
     openPage(crmModal());
     document.getElementById('crmMsg').style.display = 'none';
-    var c = await SB.from('customers').select('id,name,phone').order('name').limit(1000);
+    var c = await loadAll(function () { return SB.from('customers').select('id,name,phone').order('name'); });
     crmCache.customers = c.data || [];
     var sel = document.getElementById('crmCust');
     sel.innerHTML = '<option value="">اختار عميل</option>' + crmCache.customers.map(function (x) {
@@ -10943,11 +10960,11 @@ walk(n.children); }); })(node.children || []);
     var cu = crmCache.customers.filter(function (x) { return x.id === id; })[0];
     crmCache.current = cu || null;
     if (!cu) { document.getElementById('crmHead').textContent = ''; document.getElementById('crmBody').innerHTML = ''; return; }
-    var iv = await SB.from('invoices').select('id,number,invoice_date,total,paid,due,status').eq('customer_id', id).order('invoice_date').limit(1000);
+    var iv = await loadAll(function () { return SB.from('invoices').select('id,number,invoice_date,total,paid,due,status').eq('customer_id', id).order('invoice_date'); });
     crmCache.inv = iv.data || [];
     var ids = crmCache.inv.map(function (x) { return x.id; });
     var pay = { data: [] };
-    if (ids.length) pay = await SB.from('payments').select('invoice_id,amount,note,paid_at').in('invoice_id', ids).order('paid_at').limit(2000);
+    if (ids.length) pay = await loadAll(function () { return SB.from('payments').select('invoice_id,amount,note,paid_at').in('invoice_id', ids).order('paid_at'); });
     crmCache.pay = pay.data || [];
     crmRender();
   }
@@ -11190,7 +11207,7 @@ walk(n.children); }); })(node.children || []);
   async function rvOpen() {
     openPage(rvModal());
     document.getElementById('rvMsg').style.display = 'none';
-    var it = await SB.from('inventory_items').select('id,name,karat,metal,weight_g').eq('status', 'available').limit(300);
+    var it = await loadAll(function () { return SB.from('inventory_items').select('id,name,karat,metal,weight_g').eq('status', 'available'); });
     rvCache.items = it.data || [];
     document.getElementById('rvItem').innerHTML = '<option value="">اختار قطعة من المخزن</option>' + rvCache.items.map(function (x) {
       return '<option value="' + x.id + '">' + (x.name || '—') + ' — ' + (x.metal === 'silver' ? 'فضة ' : '') + (x.karat || '') + ' — ' + x.weight_g + ' جم</option>';
@@ -11201,7 +11218,7 @@ walk(n.children); }); })(node.children || []);
   }
 
   async function rvLoad() {
-    var r = await SB.from('reservations').select('id,item_id,item_label,customer_name,customer_phone,deposit,status,reserved_until,note').order('created_at', { ascending: false }).limit(100);
+    var r = await loadAll(function () { return SB.from('reservations').select('id,item_id,item_label,customer_name,customer_phone,deposit,status,reserved_until,note').order('created_at', { ascending: false }); });
     rvCache.rows = r.data || [];
     var labels = { active: 'محجوز', done: 'تم', canceled: 'ملغي' };
     var cols = { active: '#c82346', done: '#229655', canceled: '#6b7780' };
@@ -11332,7 +11349,7 @@ walk(n.children); }); })(node.children || []);
   }
 
   async function rpLoad() {
-    var r = await SB.from('repairs').select('id,customer_name,customer_phone,description,karat,weight_g,cost,status,due_date,note').order('created_at', { ascending: false }).limit(100);
+    var r = await loadAll(function () { return SB.from('repairs').select('id,customer_name,customer_phone,description,karat,weight_g,cost,status,due_date,note').order('created_at', { ascending: false }); });
     rpCache.rows = r.data || [];
     document.getElementById('rpList').innerHTML = '<div style="border:1px solid #e6e9ec;border-radius:10px;overflow-x:auto"><table style="width:100%;min-width:600px;border-collapse:collapse;font-size:12.5px">'
       + '<thead><tr>' + ['العميل', 'الوصف', 'العيار', 'الوزن', 'التكلفة', 'لحد', 'الحالة'].map(function (h) { return '<th style="background:#f2f4f6;color:#5a666d;padding:7px 5px;font-size:11.5px;border-bottom:1px solid #e6e9ec">' + h + '</th>'; }).join('') + '</tr></thead><tbody>'
@@ -11425,7 +11442,7 @@ walk(n.children); }); })(node.children || []);
     openPage(dmModal());
     document.getElementById('dmMsg').style.display = 'none';
     document.getElementById('dmDate').value = GoldMath.localToday();
-    var it = await SB.from('inventory_items').select('id,name,karat,metal,weight_g,status').in('status', ['available', 'reserved']).limit(300);
+    var it = await loadAll(function () { return SB.from('inventory_items').select('id,name,karat,metal,weight_g,status').in('status', ['available', 'reserved']); });
     document.getElementById('dmItem').innerHTML = '<option value="">اختار قطعة من المخزن</option>' + (it.data || []).map(function (x) {
       return '<option value="' + x.id + '">' + (x.name || '—') + ' — ' + (x.metal === 'silver' ? 'فضة ' : '') + (x.karat || '') + ' — ' + x.weight_g + ' جم</option>';
     }).join('');
@@ -11433,7 +11450,7 @@ walk(n.children); }); })(node.children || []);
   }
 
   async function dmLoad() {
-    var r = await SB.from('damages').select('id,label,karat,weight_g,cost_value,reason,happened_on').order('created_at', { ascending: false }).limit(100);
+    var r = await loadAll(function () { return SB.from('damages').select('id,label,karat,weight_g,cost_value,reason,happened_on').order('created_at', { ascending: false }); });
     var rows = r.data || [];
     var tot = rows.reduce(function (a, x) { return a + Number(x.cost_value || 0); }, 0);
     document.getElementById('dmList').innerHTML = '<div style="font-size:13px;font-weight:800;color:#c82346;margin-bottom:6px">إجمالي الهوالك: <span dir="ltr">' + money(tot) + '</span> ج.م</div>'
@@ -11541,14 +11558,14 @@ walk(n.children); }); })(node.children || []);
   }
 
   async function hrLoad() {
-    var r = await SB.from('employees').select('id,name,phone,role,salary,active').order('created_at').limit(300);
+    var r = await loadAll(function () { return SB.from('employees').select('id,name,phone,role,salary,active').order('created_at'); });
     if (r.error) { document.getElementById('hrList').textContent = r.error.message; return; }
     hrCache.emps = r.data || [];
     var opts = hrCache.emps.map(function (x) { return '<option value="' + x.id + '">' + x.name + '</option>'; }).join('') || '<option value="">مفيش موظفين</option>';
     document.getElementById('hrEmpPay').innerHTML = opts;
     var month = (document.getElementById('hrMonth').value || GoldMath.localToday().slice(0, 7));
     /* سلف الشهر بس: مجموع السلفة لكل موظف في الشهر المختار */
-    var pay = await SB.from('hr_payments').select('employee_id,kind,amount,for_month').eq('kind', 'advance').eq('for_month', month).limit(2000);
+    var pay = await loadAll(function () { return SB.from('hr_payments').select('employee_id,kind,amount,for_month').eq('kind', 'advance').eq('for_month', month); });
     var advBy = {};
     /* التجميع بالقروش الصحيحة (egpToCentsExact) — جمع جنيهات float بيتراكم فيه خطأ تقريب */
     (pay.data || []).forEach(function (x) { advBy[x.employee_id] = (advBy[x.employee_id] || 0) + GoldMath.egpToCentsExact(x.amount || 0); });
@@ -11643,9 +11660,9 @@ walk(n.children); }); })(node.children || []);
   async function ensureCashAccounts() {
     if (!window.APP || !APP.shopId) return;
     try {
-      var tr = await SB.from('treasuries').select('id,name').eq('shop_id', APP.shopId).limit(200);
+      var tr = await loadAll(function () { return SB.from('treasuries').select('id,name').eq('shop_id', APP.shopId); });
       if (tr.error || !tr.data || !tr.data.length) return;
-      var acc = await SB.from('accounts').select('id,treasury_id').eq('role', 'cash').eq('shop_id', APP.shopId).limit(500);
+      var acc = await loadAll(function () { return SB.from('accounts').select('id,treasury_id').eq('role', 'cash').eq('shop_id', APP.shopId); });
       var have = {};
       (acc.data || []).forEach(function (a) { if (a.treasury_id) have[a.treasury_id] = true; });
       var parent = await SB.from('accounts').select('id').eq('code', '1010').eq('shop_id', APP.shopId).maybeSingle();
@@ -12151,7 +12168,7 @@ walk(n.children); }); })(node.children || []);
     await loadAccts(true);
     var accById = {};
     (ACCTS || []).forEach(function (a) { accById[a.id] = a; });
-    var jl = await SB.from('journal_lines').select('account_id,debit,credit,karat,qty_g').limit(50000);
+    var jl = await loadAll(function () { return SB.from('journal_lines').select('account_id,debit,credit,karat,qty_g'); });
     if (jl.error) { document.getElementById('recBody').textContent = jl.error.message; return; }
     var L = jl.data || [];
     var byAcct = {};
@@ -12188,11 +12205,11 @@ walk(n.children); }); })(node.children || []);
     document.getElementById('recHead').innerHTML = 'إجمالي المدين <span dir="ltr">' + money(td) + '</span> — إجمالي الدائن <span dir="ltr">' + money(tc) + '</span> — '
       + (diff === 0 ? '<span style="color:#229655">القيد متوازن</span>' : '<span style="color:#c82346">فرق ' + money(diff) + '</span>');
 
-    var tre = await SB.from('treasuries').select('id,name,balance').limit(200);
-    var inv = await SB.from('invoices').select('id,due').limit(5000);
-    var items = await SB.from('inventory_items').select('karat,metal,weight_g,status').limit(5000);
-    var scrap = await SB.from('scrap_stock').select('karat,weight_g,cost_total').limit(200);
-    var traders = await SB.from('traders').select('gold_g,scrap_g,cash').limit(500);
+    var tre = await loadAll(function () { return SB.from('treasuries').select('id,name,balance'); });
+    var inv = await loadAll(function () { return SB.from('invoices').select('id,due'); });
+    var items = await loadAll(function () { return SB.from('inventory_items').select('karat,metal,weight_g,status'); });
+    var scrap = await loadAll(function () { return SB.from('scrap_stock').select('karat,weight_g,cost_total'); });
+    var traders = await loadAll(function () { return SB.from('traders').select('gold_g,scrap_g,cash'); });
 
     var rows = '';
     rows += recRow('النقدية: القيود ضد أرصدة الخزائن', ledgerOf('cash'), (tre.data || []).reduce(function (a, x) { return a + Number(x.balance || 0); }, 0), 'مجموع حسابات الخزائن في الدفتر ضد جدول الخزائن');
@@ -12218,13 +12235,13 @@ walk(n.children); }); })(node.children || []);
     var trCash = (traders.data || []).reduce(function (a, x) { return a + Number(x.cash || 0); }, 0);
     rows += recRow('التجار (نقدية فقط)', ledgerOf('trader'), trCash, 'رصيد حساب التجار في الدفتر ضد نقدية التجار');
 
-    var eb = await SB.from('journal_lines').select('entry_id,debit,credit').limit(50000);
+    var eb = await loadAll(function () { return SB.from('journal_lines').select('entry_id,debit,credit'); });
     var em = {};
     (eb.data || []).forEach(function (x) { var e = em[x.entry_id] = em[x.entry_id] || { d: 0, c: 0 }; e.d += Number(x.debit || 0); e.c += Number(x.credit || 0); });
     var unb = Object.keys(em).filter(function (k) { return Math.round((em[k].d - em[k].c) * 100) / 100 !== 0; }).length;
     rows += recRow('قيود مش متوازنة (عدد)', unb, 0, 'كل قيد لازم مدين = دائن لوحده، مش بس الإجمالي');
 
-    var entNow = await SB.from('journal_entries').select('ref_id,ref_type').not('ref_id', 'is', null).limit(20000);
+    var entNow = await loadAll(function () { return SB.from('journal_entries').select('ref_id,ref_type').not('ref_id', 'is', null); });
     var postedNow = {};
     (entNow.data || []).forEach(function (e) { postedNow[e.ref_type + ':' + e.ref_id] = true; });
     var unpostedNow = (inv.data || []).filter(function (x) { return !postedNow['sale:' + x.id]; }).length;
@@ -12234,7 +12251,7 @@ walk(n.children); }); })(node.children || []);
       + '<thead><tr>' + ['البند', 'من القيود', 'من المستندات', 'الفرق', 'الحالة'].map(function (h) { return '<th style="background:#f2f4f6;color:#5a666d;padding:7px 5px;font-size:11.5px;border-bottom:1px solid #e6e9ec">' + h + '</th>'; }).join('') + '</tr></thead>'
       + '<tbody>' + rows + '</tbody></table></div>';
 
-    var ent = await SB.from('journal_entries').select('ref_id,ref_type').not('ref_id', 'is', null).limit(20000);
+    var ent = await loadAll(function () { return SB.from('journal_entries').select('ref_id,ref_type').not('ref_id', 'is', null); });
     var posted = {};
     (ent.data || []).forEach(function (e) { posted[e.ref_type + ':' + e.ref_id] = true; });
     var unpostedInv = (inv.data || []).filter(function (x) { return !posted['sale:' + x.id]; }).length;
@@ -12284,7 +12301,7 @@ walk(n.children); }); })(node.children || []);
     await loadAccts(true);
     var accs = {};
     (ACCTS || []).forEach(function (a) { accs[a.id] = a; });
-    var lines = await SB.from('journal_lines').select('entry_id,account_id,debit,credit,karat,qty_g').limit(20000);
+    var lines = await loadAll(function () { return SB.from('journal_lines').select('entry_id,account_id,debit,credit,karat,qty_g'); });
     if (lines.error) { document.getElementById('jvTB').textContent = lines.error.message; return; }
     var rows = lines.data || [];
     var byAcct = {};
@@ -12313,7 +12330,7 @@ walk(n.children); }); })(node.children || []);
     var ents = await SB.from('journal_entries').select('id,entry_no,entry_date,ref_type,ref_id,memo,reverses,reversal_of,status,canceled_at').order('created_at', { ascending: false }).limit(30);
     var ids = (ents.data || []).map(function (e) { return e.id; });
     var ln = { data: [] };
-    if (ids.length) ln = await SB.from('journal_lines').select('entry_id,account_id,debit,credit,memo').in('entry_id', ids).limit(3000);
+    if (ids.length) ln = await loadAll(function () { return SB.from('journal_lines').select('entry_id,account_id,debit,credit,memo').in('entry_id', ids); });
     var byEntry = {};
     (ln.data || []).forEach(function (x) { (byEntry[x.entry_id] = byEntry[x.entry_id] || []).push(x); });
     var labels = { sale: 'فاتورة بيع', receipt: 'تحصيل', expense: 'مصروف', income: 'قبض', purchase: 'شراء', return: 'مرتجع', refund: 'رد مبلغ', trader_move: 'حركة تاجر', settlement: 'تسوية تاجر', salary: 'راتب', advance: 'سلفة', damage: 'هالك', opening: 'جرد افتتاحي', manual: 'قيد يدوي', reversal: 'عكس قيد' };
@@ -12534,7 +12551,7 @@ walk(n.children); }); })(node.children || []);
   async function osShowClosed() {
     var st = document.getElementById('osState');
     st.innerHTML = '<span style="background:#e9f7ef;color:#1e7d4a;border:1px solid #bfe6ce;border-radius:8px;padding:5px 9px;font-weight:800">مقفول</span> <span style="color:#6b7780">— اتقفل بتاريخ ' + mzDate(openCache.row.closed_at) + '، مينفعش يتعدل غير بباسورد مالك المحل.</span>';
-    var lr = await SB.from('opening_stock_lines').select('kind,label,karat,weight_g,pieces,cash,gold_g,scrap_g,note').eq('opening_id', openCache.row.id).limit(2000);
+    var lr = await loadAll(function () { return SB.from('opening_stock_lines').select('kind,label,karat,weight_g,pieces,cash,gold_g,scrap_g,note').eq('opening_id', openCache.row.id); });
     if (lr.error) { document.getElementById('osBody').textContent = lr.error.message; return; }
     var lines = lr.data || [];
     var byKind = {};
@@ -12576,23 +12593,23 @@ walk(n.children); }); })(node.children || []);
 
   async function osBuildPreview() {
     var p = { customers: [], traders: [], treasuries: [], scrap: [], gold: [], silver: [] };
-    var cu = await SB.from('customers').select('id,name,phone').limit(2000);
-    var iv = await SB.from('invoices').select('customer_id,due').limit(5000);
+    var cu = await loadAll(function () { return SB.from('customers').select('id,name,phone'); });
+    var iv = await loadAll(function () { return SB.from('invoices').select('customer_id,due'); });
     var byCust = {};
     (iv.data || []).forEach(function (x) { if (x.customer_id) byCust[x.customer_id] = (byCust[x.customer_id] || 0) + Number(x.due || 0); });
     (cu.data || []).forEach(function (c) {
       var d = Math.round((byCust[c.id] || 0) * 100) / 100;
       if (d !== 0) p.customers.push({ id: c.id, label: c.name || '—', phone: c.phone || '', due: d });
     });
-    var tr = await SB.from('traders').select('id,name,kind,gold_g,scrap_g,cash').limit(500);
+    var tr = await loadAll(function () { return SB.from('traders').select('id,name,kind,gold_g,scrap_g,cash'); });
     (tr.data || []).forEach(function (t) {
       if (Number(t.gold_g || 0) !== 0 || Number(t.scrap_g || 0) !== 0 || Number(t.cash || 0) !== 0) p.traders.push(t);
     });
-    var te = await SB.from('treasuries').select('id,name,balance').limit(200);
+    var te = await loadAll(function () { return SB.from('treasuries').select('id,name,balance'); });
     (te.data || []).forEach(function (t) { if (Number(t.balance || 0) !== 0) p.treasuries.push(t); });
-    var sc = await SB.from('scrap_stock').select('karat,weight_g,cost_total').limit(200);
+    var sc = await loadAll(function () { return SB.from('scrap_stock').select('karat,weight_g,cost_total'); });
     (sc.data || []).forEach(function (x) { if (Number(x.weight_g || 0) !== 0) p.scrap.push(x); });
-    var it = await SB.from('inventory_items').select('karat,metal,weight_g,status').limit(5000);
+    var it = await loadAll(function () { return SB.from('inventory_items').select('karat,metal,weight_g,status'); });
     var gold = {}, silver = {};
     (it.data || []).forEach(function (x) {
       if (x.status !== 'available' && x.status !== 'reserved') return;
@@ -12779,7 +12796,7 @@ walk(n.children); }); })(node.children || []);
         if (!pct.value) pct.value = (st.scrapDiscount !== undefined ? st.scrapDiscount : 2);
         var lst = document.getElementById('scCustList');
         if (lst && lst.getAttribute('data-loaded') !== '1') {
-          SB.from('customers').select('name,phone').order('name').limit(500).then(function (r) {
+          loadAll(function () { return SB.from('customers').select('name,phone').order('name'); }).then(function (r) {
             lst.innerHTML = (r.data || []).map(function (c) { return '<option value="' + String(c.name).replace(/"/g, '&quot;') + '"></option>'; }).join('');
             lst.setAttribute('data-loaded', '1');
           });
@@ -13313,7 +13330,7 @@ walk(n.children); }); })(node.children || []);
       box.innerHTML = '<div style="padding:10px;color:#8a6408;font-weight:800">المحل على نشاط «فضة» — أسعار الذهب مخفية. غيّر النشاط من الإعدادات لو حبيت ترجّعها.</div>';
       return;
     }
-    var r = await SB.from('gold_prices').select('karat,sell_price,buy_price,created_at,approved_at,updated_by').eq('metal', 'gold').eq('approved', true).order('created_at', { ascending: false }).limit(200);
+    var r = await loadAll(function () { return SB.from('gold_prices').select('karat,sell_price,buy_price,created_at,approved_at,updated_by').eq('metal', 'gold').eq('approved', true).order('created_at', { ascending: false }); });
     var latest = {};
     (r.data || []).forEach(function (x) { if (!latest[x.karat]) latest[x.karat] = x; });
     var p21 = latest[21] || null;
@@ -13755,7 +13772,7 @@ walk(n.children); }); })(node.children || []);
     if (!box) return;
     if (!traderId) { box.innerHTML = ''; return; }
     box.innerHTML = '<div style="padding:10px;text-align:center;color:#6b7780">جارٍ التحميل…</div>';
-    var r = await SB.from('inventory_items').select('id,name,karat,weight_g,entry_date,note').eq('shop_id', APP.shopId).ilike('note', '%[trader:' + traderId + ']%').order('entry_date', { ascending: false }).limit(200);
+    var r = await loadAll(function () { return SB.from('inventory_items').select('id,name,karat,weight_g,entry_date,note').eq('shop_id', APP.shopId).ilike('note', '%[trader:' + traderId + ']%').order('entry_date', { ascending: false }); });
     if (r.error) { box.innerHTML = '<div style="padding:10px;color:#c82346">' + r.error.message + '</div>'; return; }
     var rows = r.data || [];
     box.innerHTML = '<div style="font-weight:800;color:#2c3f4e;margin:10px 0 6px">قطع اتقالعت من التاجر (' + rows.length + ')</div>'
@@ -13855,7 +13872,7 @@ walk(n.children); }); })(node.children || []);
     } else {
       document.getElementById('movKind').innerHTML = MOVES.map(function (m2) { return '<option value="' + m2[0] + '">' + m2[1] + '</option>'; }).join('');
     }
-    var items = await SB.from('inventory_items').select('id,name,karat,weight_g').eq('status', 'available').limit(200);
+    var items = await loadAll(function () { return SB.from('inventory_items').select('id,name,karat,weight_g').eq('status', 'available'); });
     var sel = document.getElementById('movItem');
     if (sel) {
       sel.innerHTML = '<option value="">بدون قطعة (ذهب حر)</option>' + ((items.data || []).map(function (x) {
