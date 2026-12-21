@@ -481,8 +481,8 @@
           <div class="grp-body">
           <div class="fields">
             <div id="treeEmptyNote" title="اسم الصنف بيتكوّن من الشجرة. افتح «الإعدادات ← شجرة الأصناف» وحدّد التصنيفات، وكل الأجهزة هتشوفها بعد كده." style="display:none;grid-column:1 / -1;align-items:center;gap:8px;border:1px solid #ecd6a8;background:#fffaf0;border-radius:9px;padding:6px 10px;font-size:12px;font-weight:800;color:#7a5a08">
-              <span style="flex:1 1 auto;min-width:0;font-size:11.5px;line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">شجرة الأصناف مش متاحة</span>
-              <button type="button" id="treeEmptyGo" class="tree-empty-go" style="flex:0 0 auto;padding:5px 9px;border:1px solid #d8b25a;background:#fff;color:#7a5a08;border-radius:7px;font-size:11.5px;font-weight:800;cursor:pointer;white-space:nowrap">افتح الشجرة</button>
+              <span style="flex:1 1 auto;min-width:0;font-size:11.5px;line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">التصنيفات مش متاحة</span>
+              <button type="button" id="treeEmptyGo" class="tree-empty-go" style="flex:0 0 auto;padding:5px 9px;border:1px solid #d8b25a;background:#fff;color:#7a5a08;border-radius:7px;font-size:11.5px;font-weight:800;cursor:pointer;white-space:nowrap">افتح التصنيفات</button>
             </div>
             <button type="button" class="tree-mob-btn" id="treeMobBtn" aria-expanded="true" aria-controls="treeMobRow" aria-label="اختيارات التصنيف" title="اختيارات التصنيف"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg></button>
             <div class="tree-mob" id="treeMob">
@@ -4231,7 +4231,7 @@ walk(n.children); }); })(node.children || []);
     <button id="installBtn" type="button" onclick="if(window.gsInstall){window.gsInstall();}return false;"
       style="display:none;width:100%;margin-top:10px;padding:11px;border:1px solid #2a5a3c;border-radius:10px;background:#12301f;color:#bfe6cd;font-size:13.5px;font-weight:800;cursor:pointer">تثبيت البرنامج على الجهاز</button>
     <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px">
-      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-21 11:50</span>
+      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-21 12:07</span>
       <button id="lgHardRefresh" type="button" style="border:1px solid #3a4a55;background:#22303a;color:#c9d3d8;border-radius:9px;padding:7px 10px;font-size:12px;font-weight:800;cursor:pointer">تحديث النسخة</button>
     </div>
   </div>
@@ -4283,7 +4283,7 @@ walk(n.children); }); })(node.children || []);
     #groupBar #logoutTop{padding:5px 8px!important;font-size:11px!important}
   }
   @media (max-width:760px){
-    /* على الموبايل: السطر يفضل كلام بس — مفيش زرار «افتح الشجرة» */
+    /* على الموبايل: السطر يفضل كلام بس — مفيش زرار فتح التصنيفات */
     #treeEmptyGo{display:none!important}
   }
   @media (max-width:395px){
@@ -4737,6 +4737,10 @@ walk(n.children); }); })(node.children || []);
   .sale-inv-table{min-width:700px;width:100%;border-collapse:collapse;font-size:15px;border:2px solid #8a97a3;background:#fff}
   .sale-inv-table th,.sale-inv-table td{border:1px solid #c9d2da;padding:11px 9px;text-align:center;vertical-align:middle;line-height:1.5}
   .sale-inv-table thead th{font-size:14px;font-weight:800}
+  /* راس الجدول لبني فاتح والكتابة أزرق غامق، والسعر في سطر واحد مش سطر كبير */
+  .sale-inv-table thead th{background:#eef3f8!important;color:#1b3a5c!important;white-space:nowrap}
+  .sale-inv-table td{white-space:nowrap}
+  .sale-inv-table td:nth-child(5),.sale-inv-table td:nth-child(6),.sale-inv-table td:nth-child(7){font-size:13.5px;letter-spacing:0}
   .sale-inv-table tbody tr:nth-child(even) td{background:#fafbfc}
   .sale-inv-table td.num{font-size:16px;font-weight:700;color:#1b262c}
   .sale-inv-table td.line-total{font-size:17px;font-weight:900;color:#1b262c}
@@ -4929,7 +4933,7 @@ walk(n.children); }); })(node.children || []);
   });
 
   (function(){
-    var BUILD = '2026-12-21 11:50';
+    var BUILD = '2026-12-21 12:07';
     async function hardRefresh(){
       try { var rs = await navigator.serviceWorker.getRegistrations(); for (var i=0;i<rs.length;i++) await rs[i].unregister(); } catch(e){}
       try { var ks = await caches.keys(); for (var j=0;j<ks.length;j++) await caches.delete(ks[j]); } catch(e){}
@@ -5600,7 +5604,7 @@ walk(n.children); }); })(node.children || []);
   var NAV_GROUPS = [
     { key: 'stock', label: 'المخزن', items: ['إدخال صنف', 'أسعار الذهب', 'الأصناف والمخزن', 'الجرد الافتتاحي', 'مخزون الكسر'] },
     { key: 'sell', label: 'البيع', items: ['فواتير المبيعات', 'فواتير المشتريات', 'استعلام عن الفواتير', 'الحجوزات', 'المرمات'] },
-    { key: 'parties', label: 'الأطراف', items: ['العملاء', 'التجار', 'الأبونيه', 'المسوقجيه', 'الفضة'] },
+    { key: 'parties', label: 'الأطراف', items: ['العملاء', 'التجار', 'الأبونيه', 'الفضة'] },
     { key: 'acc', label: 'المحاسبة', items: ['دفتر اليومية', 'المطابقة', 'الخزينة', 'التقارير', 'تصدير Excel'] },
     { key: 'admin', label: 'الإدارة', items: ['الموظفين', 'حسابات الموظفين', 'الهوالك', 'الإعدادات', 'البحث الحر', 'حسابي'] }
   ];
@@ -6917,7 +6921,7 @@ walk(n.children); }); })(node.children || []);
     el.style.background = dueC > 0 ? '#fdf6e0' : (dueC < 0 ? '#fdecef' : '#e9f7ef');
     el.style.color = dueC > 0 ? '#7a6531' : (dueC < 0 ? '#c82346' : '#1e7d4a');
     el.textContent = dueC > 0
-      ? 'المتبقي على العميل: ' + money(dueC / 100) + ' ج.م'
+      ? money(dueC / 100) + ' ج.م'
       : (dueC < 0 ? 'المدفوع أكبر من الإجمالي بـ ' + money(-dueC / 100) + ' ج.م — عدّل مبالغ الدفع قبل الحفظ' : 'الفاتورة مدفوعة بالكامل');
   }
 
@@ -7702,13 +7706,17 @@ walk(n.children); }); })(node.children || []);
     var paidN = Number(paid || 0);
     var dueN = Math.round((Number(total || 0) - paidN) * 100) / 100;
     var payLine = paidN > 0
-      ? 'المدفوع: <b dir="ltr">' + money(paidN) + '</b> ج.م' + (dueN > 0 ? ' — المتبقي على العميل: <b dir="ltr">' + money(dueN) + '</b> ج.م' : ' — الفاتورة مسددة بالكامل')
-      : 'غير مدفوع — المتبقي على العميل: <b dir="ltr">' + money(total) + '</b> ج.م';
+      ? 'المدفوع: <b dir="ltr">' + money(paidN) + '</b> ج.م' + (dueN > 0 ? ' — <b dir="ltr">' + money(dueN) + '</b> ج.م' : ' — الفاتورة مسددة بالكامل')
+      : 'غير مدفوع — <b dir="ltr">' + money(total) + '</b> ج.م';
     return {
       title: number,
-      css: 'table{table-layout:fixed;border-collapse:collapse;width:100%;font-size:15px;border:2px solid #8a97a3}'
+      css: '@page{size:A4 portrait;margin:10mm}'
+        + 'html,body{margin:0;padding:0;width:100%;max-width:100%}'
+        + '*{box-sizing:border-box;max-width:100%}'
+        + 'table{table-layout:fixed;border-collapse:collapse;width:100%;font-size:15px;border:2px solid #8a97a3}'
         + 'th,td{border:1px solid #c9d2da;padding:10px 8px;text-align:center;vertical-align:middle}'
-        + 'th{background:#2c3f4e;color:#fff;font-weight:800;font-size:14px;-webkit-print-color-adjust:exact;print-color-adjust: exact}'
+        + 'th{background:#eef3f8;color:#1b3a5c;font-weight:800;font-size:14px;-webkit-print-color-adjust:exact;print-color-adjust: exact;white-space:normal;word-break:break-word}'
+        + 'td{white-space:normal;word-break:break-word;overflow-wrap:anywhere}'
         + 'td.num{font-size:16px;font-weight:700}'
         + 'td.tot{font-size:17px;font-weight:900}'
         + 'tbody tr:nth-child(even) td{background:#fafbfc}'
@@ -8197,8 +8205,11 @@ walk(n.children); }); })(node.children || []);
     if (kind) window.__stkKind = kind;
     openPage(stockModal());
     document.getElementById('stkBody').innerHTML = '<tr><td colspan="7" style="padding:14px;text-align:center;color:#6b7780">جارٍ التحميل…</td></tr>';
-    var sq = loadAll(function () { return SB.from('inventory_items').select('id,name,karat,metal,weight_g,making_per_g,wage_per_g,status,barcode,entry_date,note').in('status', ['available', 'reserved']).order('created_at', { ascending: false }); });
-    if (window.APP && APP.shopId) sq = sq.eq('shop_id', APP.shopId);
+    var sq = loadAll(function () {
+      var q = SB.from('inventory_items').select('id,name,karat,metal,weight_g,making_per_g,wage_per_g,status,barcode,entry_date,note').in('status', ['available', 'reserved']).order('created_at', { ascending: false });
+      if (window.APP && APP.shopId) q = q.eq('shop_id', APP.shopId);
+      return q;
+    });
     var r = await sq;
     if (r.error) { document.getElementById('stkBody').innerHTML = '<tr><td colspan="7" style="padding:14px;color:#c82346">' + r.error.message + '</td></tr>'; return; }
     stkCache = r.data || [];
@@ -8252,8 +8263,11 @@ walk(n.children); }); })(node.children || []);
   var __stkSearchSeq = 0, __stkSearchTmr = null;
 
   async function stockLoadDefault() {
-    var sq = loadAll(function () { return SB.from('inventory_items').select('id,name,karat,metal,weight_g,making_per_g,wage_per_g,status,barcode,entry_date,note').in('status', ['available', 'reserved']).order('created_at', { ascending: false }); });
-    if (window.APP && APP.shopId) sq = sq.eq('shop_id', APP.shopId);
+    var sq = loadAll(function () {
+      var q = SB.from('inventory_items').select('id,name,karat,metal,weight_g,making_per_g,wage_per_g,status,barcode,entry_date,note').in('status', ['available', 'reserved']).order('created_at', { ascending: false });
+      if (window.APP && APP.shopId) q = q.eq('shop_id', APP.shopId);
+      return q;
+    });
     var r = await sq;
     if (r.error) { document.getElementById('stkBody').innerHTML = '<tr><td colspan="7" style="padding:14px;color:#c82346">' + r.error.message + '</td></tr>'; return; }
     stkCache = r.data || [];
@@ -8274,8 +8288,11 @@ walk(n.children); }); })(node.children || []);
     var q = (typeof enDigits === 'function' ? enDigits(String(rawQ || '')) : String(rawQ || '')).replace(/[%_(),]/g, '').trim();
     if (!q) { await stockLoadDefault(); return; }
     var like = '%' + q + '%';
-    var sq = loadAll(function () { return SB.from('inventory_items').select('id,name,karat,metal,weight_g,making_per_g,wage_per_g,status,barcode,entry_date,note').in('status', ['available', 'reserved']).or('name.ilike.' + like + ',barcode.ilike.' + like).order('created_at', { ascending: false }); });
-    if (window.APP && APP.shopId) sq = sq.eq('shop_id', APP.shopId);
+    var sq = loadAll(function () {
+      var q = SB.from('inventory_items').select('id,name,karat,metal,weight_g,making_per_g,wage_per_g,status,barcode,entry_date,note').in('status', ['available', 'reserved']).or('name.ilike.' + like + ',barcode.ilike.' + like).order('created_at', { ascending: false });
+      if (window.APP && APP.shopId) q = q.eq('shop_id', APP.shopId);
+      return q;
+    });
     var r = await sq;
     if (seq !== __stkSearchSeq) return;
     if (r.error) { document.getElementById('stkBody').innerHTML = '<tr><td colspan="7" style="padding:14px;color:#c82346">' + r.error.message + '</td></tr>'; return; }

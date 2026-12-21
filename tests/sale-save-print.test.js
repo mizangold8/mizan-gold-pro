@@ -72,7 +72,7 @@ describe("تنسيق طباعة الفاتورة: أعمدة متساوية وش
     const end = html.indexOf("function hookSalesNav(", start);
     const block = html.slice(start, end);
     assert.ok(block.includes("المدفوع"), "سطر المدفوع في الطباعة ناقص");
-    assert.ok(block.includes("المتبقي"), "سطر المتبقي في الطباعة ناقص");
+    assert.ok(/المدفوع: <b dir="ltr">/.test(block), "سطر المدفوع في الطباعة ناقص");
     assert.ok(/function salePrint\(number, customer, phone, total, paid, win\)/.test(html), "salePrint لازم تستقبل المدفوع ونافذة الطباعة");
   });
   it("طباعة الفاتورة من صفحة العميل كمان بأعمدة متساوية", () => {
