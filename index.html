@@ -588,7 +588,7 @@
         </section>
 
         <section class="card grp" id="sec-making" data-open="1">
-          <button type="button" class="grp-head grp-fixed" aria-expanded="true"><span class="dot"></span><span class="grp-t">الأجور والمصنعية</span><span class="grp-x">متعبّية من التصنيفات وبتتعدل هنا</span><span class="chev">▾</span></button>
+          <button type="button" class="grp-head grp-fixed" aria-expanded="true"><span class="dot"></span><span class="grp-t">الأجور والمصنعية</span><span class="chev">▾</span></button>
           <div class="grp-body">
           <div class="fields" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px">
             <div class="field" data-field="wages">
@@ -4231,7 +4231,7 @@ walk(n.children); }); })(node.children || []);
     <button id="installBtn" type="button" onclick="if(window.gsInstall){window.gsInstall();}return false;"
       style="display:none;width:100%;margin-top:10px;padding:11px;border:1px solid #2a5a3c;border-radius:10px;background:#12301f;color:#bfe6cd;font-size:13.5px;font-weight:800;cursor:pointer">تثبيت البرنامج على الجهاز</button>
     <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px">
-      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-21 11:46</span>
+      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-21 11:50</span>
       <button id="lgHardRefresh" type="button" style="border:1px solid #3a4a55;background:#22303a;color:#c9d3d8;border-radius:9px;padding:7px 10px;font-size:12px;font-weight:800;cursor:pointer">تحديث النسخة</button>
     </div>
   </div>
@@ -4854,6 +4854,14 @@ walk(n.children); }); })(node.children || []);
     #saleModal #salePickCard>div{flex-wrap:wrap!important}
     #saleModal #salePickCard input,#saleModal #salePickCard select{min-width:0!important;max-width:100%!important}
     #saleModal #saleTotals .inv-grand{flex-wrap:wrap!important}
+    #saleModal #saleTreeGrid{grid-template-columns:minmax(0,1fr)!important;gap:6px!important;width:100%!important;max-width:100%!important}
+    #saleModal #saleTreeGrid select{width:100%!important;min-width:0!important;max-width:100%!important}
+    #saleModal #salePickCard{overflow:hidden!important}
+    #saleModal #salePickCard>div{max-width:100%!important}
+    /* إدخال الصنف على الموبايل: التصنيفات التلاتة تحت بعض مش مضغوطة في سطر */
+    #itemForm #sec-item .field[data-field="treeRoot"],#itemForm #sec-item .field[data-field="treeParent"],#itemForm #sec-item .field[data-field="treeChild"]{grid-column:1/-1!important;width:100%!important;min-width:0!important}
+    #itemForm #sec-item select{width:100%!important;max-width:100%!important;min-width:0!important}
+    #itemForm #sec-item .field[data-field="treeNamePreview"]{grid-column:1/-1!important}
   }
   /* طرق الدفع مضغوطة وبتكبر في مساحتها هي بس (سكرول داخلي) — زرار الحفظ بيفضل ظاهر وملزوق تحت */
   #saleModal #saleExtraPays{grid-column:2;grid-row:7;max-height:30vh;overflow:auto;margin-top:6px!important}
@@ -4921,7 +4929,7 @@ walk(n.children); }); })(node.children || []);
   });
 
   (function(){
-    var BUILD = '2026-12-21 11:46';
+    var BUILD = '2026-12-21 11:50';
     async function hardRefresh(){
       try { var rs = await navigator.serviceWorker.getRegistrations(); for (var i=0;i<rs.length;i++) await rs[i].unregister(); } catch(e){}
       try { var ks = await caches.keys(); for (var j=0;j<ks.length;j++) await caches.delete(ks[j]); } catch(e){}

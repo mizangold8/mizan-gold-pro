@@ -131,7 +131,9 @@ describe("نموذج إدخال الصنف: اختيار جد/أب/ابن ووص
     for (const id of ["sec-item", "sec-making", "sec-source", "calcCard", "diamondsBlock", "listCard"]) {
       assert.ok(html.includes('id="' + id + '"'), id + " ناقصة");
     }
-    assert.equal((html.match(/class="grp-head"/g) || []).length, 6, "كل مجموعة لازم يكون ليها عنوان بيفتحها");
+    /* طلب عادل: بيانات الصنف والأجور والمصنعية ثابتين مفتوحين، واللي بيتفتح ويتقفل بس المصدر والفصوص */
+    assert.ok(html.includes('class="grp-head grp-fixed"'), "الأقسام الثابتة لازم تبقى grp-fixed");
+    assert.ok(!/class="grp-head" aria-expanded="true" data-grp-toggle><span class="dot"><\/span><span class="grp-t">بيانات الصنف/.test(html), "بيانات الصنف متتقفلش");
     assert.ok(html.includes("data-open=\"0\""), "لازم توجد مجموعات مقفولة افتراضيًا");
     assert.ok(html.includes('[data-grp-toggle]'), "سكربت فتح وقفل المجموعات ناقص");
   });

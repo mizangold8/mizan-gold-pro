@@ -128,7 +128,7 @@
     var b = Math.round(Number(buy21Cents || 0));
     var s = Math.round(Number(sell21Cents || 0));
     var rows = [{ karat: 21, buyCents: b, sellCents: s }];
-    (karats || [24, 22, 18]).forEach(function (k) {
+    (karats || [24, 18]).forEach(function (k) {
       var kk = Math.round(Number(k || 0));
       if (!(kk > 0) || kk === 21) return;
       rows.push({ karat: kk, buyCents: derivePrice21Cents(b, kk), sellCents: derivePrice21Cents(s, kk) });

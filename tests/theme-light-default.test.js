@@ -30,13 +30,13 @@ describe("الوضع الفاتح هو الأساسي والغامق احترا�
     assert.ok(html.includes("classList.toggle('mz-royal'"), "applyTheme/applyLook لازم يبدّلوا كلاس mz-royal");
   });
   it("applyLook والاختيارات في الإعدادات fallback بتاعها فاتح", () => {
-    assert.ok(html.includes("var __th = window.THEME || st.theme || 'light'"), "applyLook fallback لازم light");
+    assert.ok(html.includes("var __th = window.THEME || 'light'"), "applyLook لازم يقرا من window.THEME وfallback فاتح");
+    assert.ok(!html.includes("window.THEME || st.theme"), "st.theme القديم ممنوع يبقى مصدر للمظهر — بيقلب الثيم");
     assert.ok(html.includes("((window.THEME || 'light') === v)"), "راديوهات الثيم fallback لازم light");
     assert.ok(html.includes("(window.THEME || 'light')"), "قيمة الحفظ الافتراضية لازم light");
   });
-  it("نص توضيح الإعدادات بيقول إن الفاتح هو الأساسي", () => {
-    assert.ok(html.includes("لبنى فاتح جدًا) هو الأساسي"), "النص لازم يوضّح إن الفاتح اللبني أساسي");
-    assert.ok(!html.includes("الوضع الداكن هو الشكل الأساسي"), "النص القديم (الداكن أساسي) لازم يتشال");
+  it("مفيش سطر شرح تحت اختيار الوضع (عادل رافض أي سطر شرح)", () => {
+    assert.ok(!html.includes("لبنى فاتح جدًا) هو الأساسي"), "سطر الشرح لازم يتشال من شاشة الإعدادات");
   });
   it("حفظ الثيم على المحل بيتنفذ وبيظهر خطأ لو فشل (مش بيضيع في الهوا)", () => {
     assert.ok(
@@ -93,7 +93,8 @@ describe("وضوح الكتابة والخط وتوسيط الأرقام", () =>
     assert.ok(html.includes("table th{text-align:center!important"), "رؤوس الجداول لازم تتوسط في كل الشاشات");
   });
   it("في الغامق والملكي الكتابة العامة أبيض ناصع مش ذهبي (الذهبي للعناوين والأزرار بس)", () => {
-    assert.ok(html.includes("body.mz-royal input,body.mz-royal select,body.mz-royal textarea{background:#0f2c47!important;color:#ffffff"), "خانات الملكي لازم كتابتها بيضا ناصعة");
+    /* طلب عادل: خانات الكتابة بيضا ونصها أسود غامق في كل الأوضاع (غامق/ذهبي/فاتح) */
+    assert.ok(html.includes("body.mz-royal input,body.mz-royal select,body.mz-royal textarea,") && html.includes("background:#f7fbff!important;color:#2b1d05!important;border-color:rgba(184,134,11,.55)!important"), "خانات الملكي لازم خلفيتها لبني فاتح ونصها سمراء غامقة");
     assert.ok(!html.includes("color:#f2cf72!important"), "النصوص الذهبية العامة في الغامق لازم تتشال من الخريطة العامة");
   });
   it("لوجو الملكي ميزان ذهبي وعناوين صفحاته ذهبية", () => {
@@ -160,7 +161,7 @@ describe("تخطيط فاتورة البيع والشراء: الجدول وال
   });
 });
 
-describe("رقم الفاتورة في تبويب «الفواتير» بيفتح الفاتورة كاملة زي «المباع»", () => {
+describe("رقم الفاتورة في تبويب «الفواتير» بيفتح الفاتورة كاملة زي وضع «قطع مباعة»", () => {
   it("رقم الفاتورة زرار قابل للضغط (data-invbtn) بيفتح مودال الفاتورة الكاملة", () => {
     assert.ok(html.includes("data-invbtn"), "زرار رقم الفاتورة ناقص");
     assert.ok(/querySelectorAll\('\[data-invbtn\]'\)/.test(html), "معالج ضغط رقم الفاتورة ناقص");

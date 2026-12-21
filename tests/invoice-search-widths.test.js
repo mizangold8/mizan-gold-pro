@@ -32,10 +32,11 @@ describe("شاشة الفواتير: بحث حر برقم الفاتورة بي�
     const s = seg("async function invList(", "async function invView(");
     assert.ok(s.includes("enDigits("), "invList لازم تطبع الأرقام المشرقية بـ enDigits");
   });
-  it("من غير بحث الشاشة بترجع لآخر الفواتير، والرجوع من عرض الفاتورة بيصفر البحث", () => {
-    assert.ok(html.includes("order('invoice_date', { ascending: false }).limit(200)"), "العرض الافتراضي آخر ٢٠٠ فاتورة لازم يفضل");
+  it("من غير بحث الشاشة بترجع لكل الفواتير على صفحات (مفيش حد أقصى)، والرجوع من عرض الفاتورة بيصفر البحث", () => {
+    assert.ok(html.includes("async function loadAll("), "لازم محمّل على صفحات loadAll");
+    assert.ok(html.includes("order('invoice_date', { ascending: false })") && !html.includes("order('invoice_date', { ascending: false }).limit(200)"), "قايمة الفواتير الافتراضية لازم تتحمل كلها على صفحات مش تتقفل على ٢٠٠");
     const v = seg("async function invView(", "function invPrint(");
-    assert.ok(v.includes("invList('')") || v.includes('invList("")'), "الرجوع للقائمة لازم ينادي invList('')");
+    assert.ok(v.includes("invList('')") || v.includes('invList("")') || v.includes("invRefresh()"), "الرجوع للقائمة لازم ينادي invList('') أو invRefresh()");
   });
 });
 

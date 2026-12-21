@@ -80,7 +80,7 @@ describe("فتح الفاتورة كاملة من صفحة العميل في ك�
   });
 });
 
-describe("ظهور الفاتورة في تبويب «المباع» بعد قبولها", () => {
+describe("ظهور الفاتورة في وضع «قطع مباعة» جوه «استعلام عن الفواتير» بعد قبولها", () => {
   it("الحفظ بيتحقق فعليًا إن كل قطعة اتعلمت «مباع» قبل اعتماد الفاتورة", () => {
     const start = html.indexOf("async function saleSave(");
     const end = html.indexOf("var INV_COLS", start);
@@ -89,19 +89,26 @@ describe("ظهور الفاتورة في تبويب «المباع» بعد قب
     assert.ok(block.includes("status !== 'sold'"), "التحقق من حالة «مباع» ناقص");
     assert.ok(block.includes("اترجعت الفاتورة كلها"), "التراجع عند فشل تأكيد البيع ناقص");
   });
-  it("رقم الفاتورة في تبويب المباع قابل للفتح كاملًا ومعاه اسم العميل", () => {
-    const start = html.indexOf("async function soldOpen(");
-    const end = html.indexOf("function addSoldEntry(", start);
-    assert.ok(start > -1 && end > start, "بلوك soldOpen مش كامل");
-    const block = html.slice(start, end);
-    assert.ok(block.includes("data-soldinv"), "فتح الفاتورة من المباع ناقص");
+  it("رقم الفاتورة في وضع «قطع مباعة» قابل للفتح كاملًا ومعاه اسم العميل", () => {
+    const start = html.indexOf("async function invSoldList(");
+    const hook = html.indexOf("sbody.querySelectorAll('[data-soldinv]')", start);
+    assert.ok(start > -1 && hook > start, "بلوك invSoldList مش كامل");
+    const block = html.slice(start, hook + 200);
+    assert.ok(block.includes("data-soldinv"), "فتح الفاتورة من «قطع مباعة» ناقص");
     assert.ok(block.includes("crmInvView("), "الفتح لازم يروح لمودال الفاتورة الكاملة");
-    assert.ok(block.includes("customer_name"), "اسم العميل في تبويب المباع ناقص");
+    assert.ok(block.includes("customer_name"), "اسم العميل في «قطع مباعة» ناقص");
   });
-  it("تبويب المباع مرتب بالأحدث بيعًا فوق", () => {
-    const start = html.indexOf("async function soldOpen(");
-    const end = html.indexOf("function addSoldEntry(", start);
+  it("وضع «قطع مباعة» مرتب بالأحدث بيعًا فوق", () => {
+    const start = html.indexOf("async function invSoldList(");
+    const end = html.indexOf("sbody.querySelectorAll('[data-soldinv]')", start);
     const block = html.slice(start, end);
     assert.ok(block.includes("invoice_date"), "الترتيب بتاريخ البيع ناقص");
+  });
+  it("وضع «قطع مباعة» جوّه شاشة الاستعلام ومفيش زرار مباع مستقل", () => {
+    assert.ok(html.includes('id="invTabSold"'), "تبديل «قطع مباعة» ناقص");
+    assert.ok(html.includes("function invSetMode("), "دالة تبديل الوضع ناقصة");
+    assert.ok(!html.includes("soldNavBtn"), "زرار المباع القديم لسه موجود");
+    assert.ok(!html.includes("addSoldEntry"), "addSoldEntry لسه موجودة");
+    assert.ok(!html.includes("'استعلام عن الفواتير', 'المباع'"), "المباع لسه في NAV_GROUPS");
   });
 });

@@ -42,7 +42,7 @@ describe("عدم تجميد الواجهة بعد حفظ الفاتورة", () =
     assert.ok(!html.includes("w.focus(); w.print(); } catch (e) {} }, 400"), "الطباعة الفورية القديمة لسه موجودة");
   });
   it("كل نافذة طباعة فيها زرار طباعة احتياطي جوه المستند", () => {
-    assert.ok((html.match(/onclick="window\.print\(\)"/g) || []).length >= 4, "أزرار الطباعة الاحتياطية ناقصة");
+    assert.ok((html.match(/onclick="window\.print\(\)"/g) || []).length >= 3, "أزرار الطباعة الاحتياطية ناقصة");
   });
   it("الـfinally لسه بيرجع الزر في كل المسارات", () => {
     const block = saleSaveBlock();
@@ -80,7 +80,11 @@ describe("تنسيق طباعة الفاتورة: أعمدة متساوية وش
     const end = html.indexOf("async function crmRollback(", start);
     assert.ok(start > -1 && end > start, "بلوك crmInvPrint مش كامل");
     const block = html.slice(start, end);
-    assert.ok(block.includes("table-layout:fixed"), "crmInvPrint محتاج table-layout:fixed");
-    assert.ok(block.includes("colgroup"), "crmInvPrint محتاج colgroup");
+    assert.ok(block.includes("invPrintHtml("), "crmInvPrint لازم تستخدم الباني الموحد invPrintHtml");
+    const bs = html.indexOf("function invPrintHtml(");
+    const be = html.indexOf("function invPrint(", bs);
+    const shared = html.slice(bs, be);
+    assert.ok(shared.includes("table-layout:fixed"), "invPrintHtml محتاج table-layout:fixed");
+    assert.ok(shared.includes("colgroup"), "invPrintHtml محتاج colgroup");
   });
 });
