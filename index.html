@@ -4231,7 +4231,7 @@ walk(n.children); }); })(node.children || []);
     <button id="installBtn" type="button" onclick="if(window.gsInstall){window.gsInstall();}return false;"
       style="display:none;width:100%;margin-top:10px;padding:11px;border:1px solid #2a5a3c;border-radius:10px;background:#12301f;color:#bfe6cd;font-size:13.5px;font-weight:800;cursor:pointer">تثبيت البرنامج على الجهاز</button>
     <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px">
-      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-21 12:07</span>
+      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-21 12:19</span>
       <button id="lgHardRefresh" type="button" style="border:1px solid #3a4a55;background:#22303a;color:#c9d3d8;border-radius:9px;padding:7px 10px;font-size:12px;font-weight:800;cursor:pointer">تحديث النسخة</button>
     </div>
   </div>
@@ -4285,6 +4285,21 @@ walk(n.children); }); })(node.children || []);
   @media (max-width:760px){
     /* على الموبايل: السطر يفضل كلام بس — مفيش زرار فتح التصنيفات */
     #treeEmptyGo{display:none!important}
+    /* الإعدادات على الموبايل: مفيش عنصر أوسع من الشاشة ولا قايمة متراكبة */
+    #settingsModal #setLook{grid-template-columns:minmax(0,1fr)!important}
+    #settingsModal input,#settingsModal select{max-width:100%!important;box-sizing:border-box!important}
+    #settingsModal #setKaratNew,#settingsModal #mfrName,#settingsModal #mfrCode{width:100%!important;min-width:0!important}
+    #settingsModal #setKaratAdd,#settingsModal #mfrAdd{width:100%!important;min-width:0!important}
+    /* أسعار الذهب والفضة على الموبايل: الذهب الأول بعرض كامل، الفضة تحته، والسجل تحتهم */
+    #gpModal #gpGrid{grid-template-columns:minmax(0,1fr)!important}
+    #gpModal #gpGrid>div,#gpModal #gpGrid>button{min-width:0!important;max-width:100%!important}
+    #gpModal #gpLogBox,#gpModal #svLogBox{width:100%!important;min-width:0!important}
+    #gpModal #gpLogBox .tbl-scroll,#gpModal #svLogBox .tbl-scroll{max-width:100%!important}
+    #gpModal #gpLogBox th,#gpModal #gpLogBox td,#gpModal #svLogBox th,#gpModal #svLogBox td{white-space:nowrap!important}
+    /* شراء وإضافة للمخزن على الموبايل: عمود واحد، كل خانة بعرض الشاشة */
+    #purchModal #purchHead,#purchModal #purchLine,#purchModal #purchTreeGrid{grid-template-columns:minmax(0,1fr)!important}
+    #purchModal input,#purchModal select{width:100%!important;min-width:0!important;max-width:100%!important;box-sizing:border-box!important}
+    #purchModal>div{padding:12px!important}
   }
   @media (max-width:395px){
     /* سطر إجراءات الصفحة يفضل كامل جوه الشاشة عند 360: تصغير بسيط بدل أي قص */
@@ -4933,7 +4948,7 @@ walk(n.children); }); })(node.children || []);
   });
 
   (function(){
-    var BUILD = '2026-12-21 12:07';
+    var BUILD = '2026-12-21 12:19';
     async function hardRefresh(){
       try { var rs = await navigator.serviceWorker.getRegistrations(); for (var i=0;i<rs.length;i++) await rs[i].unregister(); } catch(e){}
       try { var ks = await caches.keys(); for (var j=0;j<ks.length;j++) await caches.delete(ks[j]); } catch(e){}
@@ -9187,7 +9202,7 @@ walk(n.children); }); })(node.children || []);
       + '<div style="font-size:18px;font-weight:800;color:#1b262c">شراء وإضافة للمخزن</div>'
       + '<button id="purchClose" type="button" style="border:0;background:#f0f2f4;border-radius:8px;padding:8px 12px;font-weight:700;cursor:pointer">إغلاق</button></div>'
       + '<div id="purchMsg" style="display:none;border-radius:9px;padding:9px 11px;font-size:13px;margin-bottom:10px"></div>'
-      + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px" id="purchHead">'
+      + '<div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-bottom:10px" id="purchHead">'
       + '<select id="purchSource" style="padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px"><option value="تاجر">من تاجر</option><option value="ورشة">من ورشة</option><option value="أبونيه">أبونيه / شركة</option><option value="شراء كسر">شراء كسر</option></select>'
       + '<select id="purchPlace" style="padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px"></select>'
       + '</div>'
@@ -9196,10 +9211,9 @@ walk(n.children); }); })(node.children || []);
       + '<input id="purchParty" list="purchPartyList" placeholder="اكتب كود الأبونيه أو اسم التاجر / الورشة / الشركة" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px" />'
       + '<datalist id="purchPartyList"></datalist>'
       + '<div id="purchPartyMatch" style="display:none;margin-top:6px;padding:8px 10px;border:1px solid #e0d3a8;background:#fdf7e4;border-radius:9px;font-size:13px;font-weight:800;color:#7a5a08"></div>'
-      + '<div id="purchPartyHint" style="font-size:11.5px;color:#6b7780;margin-top:4px">اكتب الكود (زي AB) أو الاسم — الكود بيجيب الاسم لوحده عشان تتأكد. الاسم الجديد هيتفتح له حساب.</div>'
       + '<div id="purchPartyErr" style="display:none;color:#c82346;font-size:12px;margin-top:4px"></div>'
       + '</div>'
-      + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px" id="purchLine">'
+      + '<div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-bottom:8px" id="purchLine">'
       + '<input id="plName" placeholder="اسم الصنف" style="padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px" />'
       + '<select id="plKarat" style="padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px"><option value="21">عيار 21</option><option value="24">عيار 24</option><option value="18">عيار 18</option></select>'
       + '<input id="plWeight" type="number" step="0.001" min="0" dir="ltr" placeholder="الوزن (جرام)" style="padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px;text-align:left" />'
@@ -9208,7 +9222,7 @@ walk(n.children); }); })(node.children || []);
       + '<input id="plMinMaking" type="number" step="0.01" min="0" dir="ltr" placeholder="الحد الأدنى للمصنعية" style="padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px;text-align:left" />'
       + '<input id="plWages" type="number" step="0.01" min="0" dir="ltr" placeholder="الأجرة لكل جرام" style="padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px;text-align:left" />'
       + '</div>'
-      + '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:8px" id="purchTreeGrid">'
+      + '<div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:6px;margin-bottom:8px" id="purchTreeGrid">'
       + '<select id="purchTreeRoot" style="padding:8px;border:1px solid #d8dde2;border-radius:8px;font-size:13px"><option value="">كل</option></select>'
       + '<select id="purchTreeParent" style="padding:8px;border:1px solid #d8dde2;border-radius:8px;font-size:13px"><option value="">كل</option></select>'
       + '<select id="purchTreeChild" style="padding:8px;border:1px solid #d8dde2;border-radius:8px;font-size:13px"><option value="">كل</option></select>'
@@ -9854,26 +9868,26 @@ walk(n.children); }); })(node.children || []);
       + '</div>'
       + ''
       + '<div style="font-weight:800;color:#2c3f4e;margin-bottom:6px">إضافة عيار</div>'
-      + '<div style="display:grid;grid-template-columns:1fr 100px;gap:8px;margin-bottom:8px">'
-      + '<input id="setKaratNew" inputmode="numeric" dir="ltr" placeholder="مثال 14" style="padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:14px;text-align:center" />'
-      + '<button id="setKaratAdd" type="button" style="border:0;border-radius:9px;background:#2c3f4e;color:#fff;font-weight:700;cursor:pointer">إضافة</button>'
+      + '<div style="display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:8px;margin-bottom:8px">'
+      + '<input id="setKaratNew" inputmode="numeric" dir="ltr" placeholder="مثال 14" style="width:100%;min-width:0;box-sizing:border-box;padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:14px;text-align:center" />'
+      + '<button id="setKaratAdd" type="button" style="width:100%;min-width:0;border:0;border-radius:9px;background:#2c3f4e;color:#fff;font-weight:700;cursor:pointer">إضافة</button>'
       + '</div>'
       + '<div id="setKaratList" style="border:1px solid #e6e9ec;border-radius:10px;padding:8px;margin-bottom:14px;font-size:13px;color:#5a666d">جارٍ التحميل…</div>'
       + '<div style="font-weight:800;color:#2c3f4e;margin-bottom:6px">سياسة المستندات لكل نوع حركة</div>'
       + '<div class="tbl-scroll" style="border:1px solid #e6e9ec;border-radius:10px;margin-bottom:14px"><table style="min-width:420px;width:100%;border-collapse:collapse;font-size:13.5px">'
       + '<thead><tr style="background:#fafafb;color:#5a666d"><th style="padding:8px;text-align:right">نوع الحركة</th><th>المستند المطلوب</th></tr></thead><tbody>' + rows + '</tbody></table></div>'
       + '<div style="font-weight:800;color:#2c3f4e;margin-bottom:6px">المصنّعين (كود المصنّع = أول حرفين في الباركود)</div>'
-      + '<div style="display:grid;grid-template-columns:1fr 90px 90px;gap:8px;margin-bottom:8px">'
-      + '<input id="mfrName" placeholder="اسم المصنّع" style="padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:14px" />'
-      + '<input id="mfrCode" placeholder="كود" maxlength="2" dir="ltr" style="padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:14px;text-align:center" />'
-      + '<button id="mfrAdd" type="button" style="border:0;border-radius:9px;background:#2c3f4e;color:#fff;font-weight:700;cursor:pointer">إضافة</button>'
+      + '<div style="display:grid;grid-template-columns:minmax(0,1fr) 64px 64px;gap:8px;margin-bottom:8px">'
+      + '<input id="mfrName" placeholder="اسم المصنّع" style="width:100%;min-width:0;box-sizing:border-box;padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:14px" />'
+      + '<input id="mfrCode" placeholder="كود" maxlength="2" dir="ltr" style="width:100%;min-width:0;box-sizing:border-box;padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:14px;text-align:center" />'
+      + '<button id="mfrAdd" type="button" style="width:100%;min-width:0;border:0;border-radius:9px;background:#2c3f4e;color:#fff;font-weight:700;cursor:pointer">إضافة</button>'
       + '</div>'
       + '<div id="mfrMsg" style="display:none;border-radius:9px;padding:8px 10px;font-size:12.5px;margin-bottom:8px"></div>'
       + '<div id="mfrList" style="border:1px solid #e6e9ec;border-radius:10px;padding:8px;margin-bottom:14px;font-size:13px;color:#5a666d">جارٍ التحميل…</div>'
       + '<div style="font-weight:800;color:#2c3f4e;margin-bottom:6px">نسبة خصم شراء الكسر من الزبون (%)</div>'
       + '<div style="display:flex;gap:8px;align-items:center;margin-bottom:14px">'
       + '<input id="setScrapDiscount" type="number" step="0.01" min="0" max="100" dir="ltr" placeholder="مثال 2" value="' + (function () { var st0 = settingsGet(); var v = st0.scrapDiscount; return (v === undefined || v === null || v === '') ? '' : v; })() + '" style="width:120px;padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px;text-align:left" />'
-      + '<span style="font-size:12.5px;color:#6b7780">بتتخصم من سعر شراء الكسر لما يكون من زبون — وتقدر تعدلها على الفاتورة نفسها.</span></div>'
+      + '</div>'
       + '<div style="font-weight:800;color:#2c3f4e;margin-bottom:6px">احتساب مكسب فرق سعر الذهب</div>'
       + '<div style="margin-bottom:14px">'
       + '<select id="setGoldGain" style="width:100%;padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px">'
@@ -10223,7 +10237,7 @@ walk(n.children); }); })(node.children || []);
                 + '<b dir="ltr" style="color:#1b262c">' + k + '</b>'
                 + '<button type="button" data-kdel="' + k + '" style="border:1px solid #f0c6cf;background:#fff;color:#c82346;border-radius:7px;padding:3px 9px;font-size:11.5px;font-weight:800;cursor:pointer">حذف</button></div>';
             }).join('')
-          : 'مفيش عيارات مضافة — الافتراضي 18 و21 و24.';
+          : '';
         Array.prototype.forEach.call(box.querySelectorAll('[data-kdel]'), function (b) {
           b.onclick = async function () {
             var k = b.getAttribute('data-kdel');
@@ -13234,7 +13248,7 @@ walk(n.children); }); })(node.children || []);
       + '<div style="font-size:18px;font-weight:800;color:#1b262c">أسعار الذهب والفضة</div>'
       + '<button id="gpClose" type="button" style="border:0;background:#f0f2f4;border-radius:8px;padding:8px 12px;font-weight:700;cursor:pointer">إغلاق</button></div>'
       + '<div id="gpMsg" style="display:none;border-radius:9px;padding:9px 11px;font-size:13px;margin-bottom:10px"></div>'
-      + '<div style="display:grid;grid-template-columns:minmax(0,1fr) 264px;gap:10px 12px;align-items:start">'
+      + '<div id="gpGrid" style="display:grid;grid-template-columns:minmax(0,1fr) 264px;gap:10px 12px;align-items:start">'
       + '<div id="gpBox" style="border:1px solid #e6e9ec;border-radius:10px;padding:10px;font-size:13px;color:#5a666d">جارٍ التحميل…</div>'
       + '<div style="border:1px solid #e6e9ec;border-radius:10px;padding:10px;box-sizing:border-box">'
       +   '<div style="font-weight:900;color:#1b262c;margin-bottom:8px">الفضة</div>'
