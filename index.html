@@ -4299,7 +4299,7 @@ walk(n.children); }); })(node.children || []);
     <button id="installBtn" type="button" onclick="if(window.gsInstall){window.gsInstall();}return false;"
       style="display:none;width:100%;margin-top:10px;padding:11px;border:1px solid #2a5a3c;border-radius:10px;background:#12301f;color:#bfe6cd;font-size:13.5px;font-weight:800;cursor:pointer">تثبيت البرنامج على الجهاز</button>
     <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px">
-      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-21 23:40</span>
+      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-21 23:55</span>
       <button id="lgHardRefresh" type="button" style="border:1px solid #3a4a55;background:#22303a;color:#c9d3d8;border-radius:9px;padding:7px 10px;font-size:12px;font-weight:800;cursor:pointer">تحديث النسخة</button>
     </div>
   </div>
@@ -5055,7 +5055,7 @@ walk(n.children); }); })(node.children || []);
   });
 
   (function(){
-    var BUILD = '2026-12-21 23:40';
+    var BUILD = '2026-12-21 23:55';
     async function hardRefresh(){
       try { var rs = await navigator.serviceWorker.getRegistrations(); for (var i=0;i<rs.length;i++) await rs[i].unregister(); } catch(e){}
       try { var ks = await caches.keys(); for (var j=0;j<ks.length;j++) await caches.delete(ks[j]); } catch(e){}
@@ -6916,7 +6916,7 @@ walk(n.children); }); })(node.children || []);
       + '<div id="saleItemResults" style="display:none"></div></div></div>'
       + '<div style="flex:0 1 110px"><label class="sale-pick-lbl">العيار</label><input id="salePickKarat" readonly placeholder="—" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px" /></div>'
       + '<div style="flex:0 1 130px"><label class="sale-pick-lbl">الوزن</label><input id="salePickWeight" readonly placeholder="—" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px" /></div>'
-      + '<div style="flex:1 1 180px;min-width:160px"><label class="sale-pick-lbl" for="saleBarcode">الباركود</label><div style="display:flex;gap:6px;align-items:center"><input id="saleBarcode" dir="ltr" placeholder="امسح الباركود أو اكتبه" style="flex:1 1 auto;min-width:0;box-sizing:border-box;padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px;text-align:center" /><button id="saleCameraBtn" type="button" aria-label="مسح الباركود بالكاميرا" title="مسح الباركود بالكاميرا" style="display:none;flex:0 0 auto;width:42px;height:42px;align-items:center;justify-content:center;border:1px solid #d8dde2;border-radius:9px;background:#fff;color:#2c3f4e;cursor:pointer"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 8V5h3M17 5h3v3M20 16v3h-3M7 19H4v-3"/><rect x="8" y="9" width="8" height="6" rx="1"/></svg></button></div></div>'
+      + '<div style="flex:1 1 180px;min-width:160px"><label class="sale-pick-lbl" for="saleBarcode">الباركود</label><div style="display:flex;gap:6px;align-items:center"><input id="saleBarcode" dir="ltr" placeholder="امسح الباركود أو اكتبه" style="flex:1 1 auto;min-width:0;box-sizing:border-box;padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px;text-align:center" /><button id="saleCameraBtn" type="button" aria-label="مسح الباركود بالكاميرا" title="مسح الباركود بالكاميرا" style="display:inline-flex;flex:0 0 auto;width:42px;height:42px;align-items:center;justify-content:center;border:1px solid #d8dde2;border-radius:9px;background:#fff;color:#2c3f4e;cursor:pointer"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 8V5h3M17 5h3v3M20 16v3h-3M7 19H4v-3"/><rect x="8" y="9" width="8" height="6" rx="1"/></svg></button></div></div>'
       + '<button id="saleScanBtn" type="button" style="padding:10px 14px;border:0;border-radius:9px;background:#2c3f4e;color:#fff;font-weight:700;cursor:pointer">إضافة بالباركود</button>'
       + '<button id="saleAddBtn" type="button" style="padding:10px 16px;border:0;border-radius:9px;background:#229655;color:#fff;font-weight:800;cursor:pointer">إضافة</button>'
       + '</div>'
@@ -7103,7 +7103,7 @@ walk(n.children); }); })(node.children || []);
       var hit = sale.stock.filter(function (x) { return (x.barcode || '') === code; })[0];
       /* القطعة ممكن تكون خارج الصفحة المحمّلة — بنجيبها من السيرفر بالباركود */
       if (!hit) hit = await saleBarcodeLookup(code);
-      if (!hit) { saleMsg('مفيش قطعة متاحة بالباركود ده في محلك.', false); return; }
+      if (!hit) { saleMsg('الصنف مش موجود في المخزون بالباركود: ' + code + ' — تقدر تضيفه من «المخزن ← إدخال صنف».', false); return; }
       document.getElementById('saleBarcode').value = '';
       saleAddById(hit.id);
       salePickedId = hit.id;
@@ -9098,7 +9098,7 @@ walk(n.children); }); })(node.children || []);
       + '<button id="invTabInv" type="button" style="flex:1 1 0;min-width:0;padding:9px 10px;border:1px solid #d8dde2;border-radius:9px;background:#2c3f4e;color:#fff;font-weight:800;font-size:13px;cursor:pointer;white-space:nowrap">فواتير المبيعات</button>'
 
       + '<button id="invTabPurch" type="button" style="flex:1 1 0;min-width:0;padding:9px 10px;border:1px solid #d8dde2;border-radius:9px;background:#f0f2f4;color:#1b262c;font-weight:800;font-size:13px;cursor:pointer;white-space:nowrap">فواتير المشتريات</button>'
-      + '<div id="invTools" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px"><input id="invSearch" type="text" placeholder="بحث حر: رقم الفاتورة أو اسم العميل أو التليفون أو الباركود…" style="padding:10px 12px;border:1px solid #d8dde2;border-radius:9px;font-size:14px" /><label style="font-size:12.5px;font-weight:800;color:#2c3f4e">من</label><input id="invFrom" type="date" style="padding:9px 10px;border:1px solid #d8dde2;border-radius:9px;font-size:14px" /><label style="font-size:12.5px;font-weight:800;color:#2c3f4e">إلى</label><input id="invTo" type="date" style="padding:9px 10px;border:1px solid #d8dde2;border-radius:9px;font-size:14px" /><button id="invSearchClear" type="button" style="border:1px solid #d8dde2;background:#f7f9fa;border-radius:8px;padding:9px 14px;font-weight:800;cursor:pointer">مسح البحث</button></div>'
+      + '<div id="invTools" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px"><input id="invSearch" type="text" placeholder="بحث حر: رقم الفاتورة أو اسم العميل أو التليفون أو الباركود…" style="padding:10px 12px;border:1px solid #d8dde2;border-radius:9px;font-size:14px" /><label style="font-size:12.5px;font-weight:800;color:#2c3f4e">من</label><input id="invFrom" type="date" style="padding:9px 10px;border:1px solid #d8dde2;border-radius:9px;font-size:14px" /><label style="font-size:12.5px;font-weight:800;color:#2c3f4e">إلى</label><input id="invTo" type="date" style="padding:9px 10px;border:1px solid #d8dde2;border-radius:9px;font-size:14px" /><button id="invSearchClear" type="button" style="border:1px solid #d8dde2;background:#f7f9fa;border-radius:8px;padding:9px 14px;font-weight:800;cursor:pointer">مسح البحث</button><button id="invScanBtn" type="button" title="امسح باركود القطعة" style="border:1px solid #d8dde2;background:#fff;border-radius:8px;padding:9px 12px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;gap:6px">📷 مسح الباركود</button></div>'
       + '<div id="invBody"></div>'
       + '</div>';
     document.body.appendChild(m);
@@ -9112,6 +9112,18 @@ walk(n.children); }); })(node.children || []);
     function invListFromUI() { var f = document.getElementById('invFrom'), t = document.getElementById('invTo'); invList(invSearchEl ? invSearchEl.value : '', f ? f.value : '', t ? t.value : ''); }
     if (invSearchEl) invSearchEl.addEventListener('input', function () { clearTimeout(invSearchTmr); invSearchTmr = setTimeout(function () { invListFromUI(); }, 300); });
     ['invFrom', 'invTo'].forEach(function (id) { var el = document.getElementById(id); if (el) el.addEventListener('change', function () { invListFromUI(); }); });
+    var invScanBtn = document.getElementById('invScanBtn');
+    if (invScanBtn) invScanBtn.onclick = function () {
+      if (!window.openBarcodeScanner) { toast('المسح الضوئي مش متاح على الجهاز ده.'); return; }
+      window.openBarcodeScanner(function (code) {
+        code = String(code || '').trim();
+        if (!code) return;
+        if (invSearchEl) invSearchEl.value = code;
+        invListFromUI();
+        var mEl = document.getElementById('invMsg');
+        if (mEl) { mEl.style.display = 'block'; mEl.style.background = '#eef6ff'; mEl.style.color = '#1b4b7a'; mEl.textContent = 'بحث بالباركود: ' + code; }
+      });
+    };
     var invSearchClearBtn = document.getElementById('invSearchClear');
     if (invSearchClearBtn) invSearchClearBtn.onclick = function () { if (invSearchEl) { invSearchEl.value = ''; } var f2 = document.getElementById('invFrom'), t2 = document.getElementById('invTo'); if (f2) f2.value = ''; if (t2) t2.value = ''; invList(''); if (invSearchEl) invSearchEl.focus(); };
     return m;
