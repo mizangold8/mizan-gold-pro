@@ -4218,7 +4218,7 @@ walk(n.children); }); })(node.children || []);
     <button id="installBtn" type="button" onclick="if(window.gsInstall){window.gsInstall();}return false;"
       style="display:none;width:100%;margin-top:10px;padding:11px;border:1px solid #2a5a3c;border-radius:10px;background:#12301f;color:#bfe6cd;font-size:13.5px;font-weight:800;cursor:pointer">تثبيت البرنامج على الجهاز</button>
     <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px">
-      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-21 02:02</span>
+      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-21 02:03</span>
       <button id="lgHardRefresh" type="button" style="border:1px solid #3a4a55;background:#22303a;color:#c9d3d8;border-radius:9px;padding:7px 10px;font-size:12px;font-weight:800;cursor:pointer">تحديث النسخة</button>
     </div>
   </div>
@@ -4872,7 +4872,7 @@ walk(n.children); }); })(node.children || []);
   });
 
   (function(){
-    var BUILD = '2026-12-21 02:02';
+    var BUILD = '2026-12-21 02:03';
     async function hardRefresh(){
       try { var rs = await navigator.serviceWorker.getRegistrations(); for (var i=0;i<rs.length;i++) await rs[i].unregister(); } catch(e){}
       try { var ks = await caches.keys(); for (var j=0;j<ks.length;j++) await caches.delete(ks[j]); } catch(e){}
@@ -13064,7 +13064,8 @@ walk(n.children); }); })(node.children || []);
       + '<div style="font-size:18px;font-weight:800;color:#1b262c">التجار</div>'
       + '<button id="trdClose" type="button" style="border:0;background:#f0f2f4;border-radius:8px;padding:8px 12px;font-weight:700;cursor:pointer">إغلاق</button></div>'
       + '<div id="trdMsg" style="display:none;border-radius:9px;padding:9px 11px;font-size:13px;margin-bottom:10px"></div>'
-      + '<div class="tbl-scroll" style="border:1px solid #e6e9ec;border-radius:10px"><table style="min-width:600px;width:100%;border-collapse:collapse;font-size:13px">'
+      + '<div id="trdCards" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px"></div>'
+      + '<div class="tbl-scroll" style="display:none"><table style="min-width:600px;width:100%;border-collapse:collapse;font-size:13px">'
       + '<thead><tr style="background:#fafafb;color:#5a666d"><th style="padding:8px;text-align:right">الاسم</th><th>الكود</th><th>النوع</th><th>ذهب (جم)</th><th>كسر (جم)</th><th>نقدية</th><th></th></tr></thead>'
       + '<tbody id="trdBody"></tbody></table></div>'
       + '<div id="trdItemsBox"></div>'
@@ -13082,6 +13083,7 @@ walk(n.children); }); })(node.children || []);
       + '</div></div></div>'
       + '<div id="trdAccount" style="display:none;border-top:1px solid #e6e9ec;padding-top:12px">'
       + '<div id="trdAccTitle" style="font-weight:800;color:#1b262c;margin-bottom:8px"></div>'
+      + '<div id="trdBalance" style="font-size:13px;font-weight:800;color:#2c3f4e;margin-bottom:10px"></div>'
       + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px" id="trdMoveGrid">'
       + '<select id="movKind" style="padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px"></select>'
       + '<select id="movKarat" style="padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px"><option value="21">عيار 21</option><option value="22">عيار 22</option><option value="24">عيار 24</option><option value="18">عيار 18</option></select>'
@@ -13158,6 +13160,24 @@ walk(n.children); }); })(node.children || []);
         + '<td style="text-align:center">' + money3(x.cash) + '</td>'
         + '<td style="text-align:center"><button data-tr="' + x.id + '" type="button" style="border:1px solid #dfe3e6;background:#fff;border-radius:7px;padding:5px 9px;font-size:12px;font-weight:700;cursor:pointer">الحساب</button></td></tr>';
     }).join('') || '<tr><td colspan="6" style="padding:14px;text-align:center;color:#6b7780">مفيش حسابات</td></tr>';
+    var cards = document.getElementById('trdCards');
+    if (cards) {
+      cards.innerHTML = trdCache.traders.map(function (x) {
+        var kindLbl = x.kind === 'broker' ? 'مسواقجي' : (x.kind === 'company' ? 'أبونيه / شركة' : 'تاجر');
+        return '<div data-trcard="' + x.id + '" title="دبل كليك يفتح صفحة التاجر" style="cursor:pointer;border:1px solid #e6e9ec;border-radius:11px;padding:10px;background:#fff">'
+          + '<div style="font-weight:800;color:#1b262c;font-size:13.5px;margin-bottom:3px">' + (x.name || '—') + '</div>'
+          + '<div style="font-size:11.5px;color:#6b7780;margin-bottom:6px">' + kindLbl + (x.code ? ' — كود ' + x.code : '') + '</div>'
+          + '<div style="font-size:12px;font-weight:700;color:#2c3f4e">ذهب <span dir="ltr">' + money(x.gold_g) + '</span> جم</div>'
+          + '<div style="font-size:12px;font-weight:700;color:#2c3f4e">كسر <span dir="ltr">' + money(x.scrap_g) + '</span> جم</div>'
+          + '<div style="font-size:12px;font-weight:700;color:' + (Number(x.cash || 0) < 0 ? '#c82346' : '#229655') + '">نقدية <span dir="ltr">' + money(x.cash) + '</span></div>'
+          + '</div>';
+      }).join('') || '<div style="padding:14px;text-align:center;color:#6b7780">مفيش تجار</div>';
+      Array.prototype.forEach.call(cards.querySelectorAll('[data-trcard]'), function (cd) {
+        var openIt = function () { trdSelect(cd.getAttribute('data-trcard')); try { trdItemsShow(cd.getAttribute('data-trcard')); } catch (eTI) {} };
+        cd.onclick = openIt;
+        cd.ondblclick = openIt;
+      });
+    }
     Array.prototype.forEach.call(body.querySelectorAll('[data-tr]'), function (b) {
       b.onclick = function () { trdSelect(b.getAttribute('data-tr')); try { trdItemsShow(b.getAttribute('data-tr')); } catch (eTI) {} };
     });
@@ -13191,6 +13211,13 @@ walk(n.children); }); })(node.children || []);
     if (!t) return;
     trdCache.current = t;
     document.getElementById('trdAccount').style.display = 'block';
+    var __cash = Number(t.cash || 0);
+    var __bal = document.getElementById('trdBalance');
+    if (__bal) {
+      __bal.innerHTML = 'أنا عليه: <span dir="ltr" style="color:' + (__cash < 0 ? '#c82346' : '#229655') + ';font-weight:900">' + money(Math.abs(__cash)) + '</span> ج.م '
+        + (__cash < 0 ? '(عليه ليّا)' : (__cash > 0 ? '(ليّا عنده)' : '(الحساب مقفول)'))
+        + ' — ذهب <span dir="ltr">' + money(t.gold_g) + '</span> جم / كسر <span dir="ltr">' + money(t.scrap_g) + '</span> جم';
+    }
     document.getElementById('trdAccTitle').textContent = t.name + ' — ذهب ' + money(t.gold_g) + ' جم / كسر ' + money(t.scrap_g) + ' جم / نقدية ' + money(t.cash);
     if (t.kind === 'broker') {
       document.getElementById('movKind').innerHTML = MOVES.filter(function (m2) { return m2[2] !== 'gold'; }).map(function (m2) { return '<option value="' + m2[0] + '">' + m2[1] + '</option>'; }).join('');
