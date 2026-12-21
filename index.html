@@ -4292,7 +4292,7 @@ walk(n.children); }); })(node.children || []);
     <button id="installBtn" type="button" onclick="if(window.gsInstall){window.gsInstall();}return false;"
       style="display:none;width:100%;margin-top:10px;padding:11px;border:1px solid #2a5a3c;border-radius:10px;background:#12301f;color:#bfe6cd;font-size:13.5px;font-weight:800;cursor:pointer">تثبيت البرنامج على الجهاز</button>
     <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px">
-      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-21 15:46</span>
+      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-21 15:54</span>
       <button id="lgHardRefresh" type="button" style="border:1px solid #3a4a55;background:#22303a;color:#c9d3d8;border-radius:9px;padding:7px 10px;font-size:12px;font-weight:800;cursor:pointer">تحديث النسخة</button>
     </div>
   </div>
@@ -5048,7 +5048,7 @@ walk(n.children); }); })(node.children || []);
   });
 
   (function(){
-    var BUILD = '2026-12-21 15:46';
+    var BUILD = '2026-12-21 15:54';
     async function hardRefresh(){
       try { var rs = await navigator.serviceWorker.getRegistrations(); for (var i=0;i<rs.length;i++) await rs[i].unregister(); } catch(e){}
       try { var ks = await caches.keys(); for (var j=0;j<ks.length;j++) await caches.delete(ks[j]); } catch(e){}
@@ -13574,6 +13574,11 @@ walk(n.children); }); })(node.children || []);
       var k = SILVER[i];
       var sell = Number(document.getElementById('svSell' + k).value || 0);
       var buy = Number(document.getElementById('svBuy' + k).value || 0);
+      if ((sell > 0 || buy > 0) && sell > 0 && buy > 0 && buy >= sell) {
+        msg.textContent = 'سعر الشراء لازم يكون أقل من سعر البيع (عيار ' + k + ').';
+        msg.style.display = 'block'; msg.style.background = '#fdecef'; msg.style.color = '#c82346'; msg.style.border = '1px solid #f5c2cd';
+        return;
+      }
       if (sell > 0 || buy > 0) rows.push({ shop_id: APP.shopId, karat: parseInt(k, 10), sell_price: sell, buy_price: buy, source: 'manual', approved: true, metal: 'silver' });
     }
     if (!rows.length) {
@@ -13750,8 +13755,13 @@ walk(n.children); }); })(node.children || []);
       var flat = String(t).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ');
       SV_KARATS.forEach(function (k) {
         if (parsed[k]) return;
-        var m = flat.match(new RegExp('عيار\\s*' + k + '\\s*([0-9]+(?:\\.[0-9]+)?)\\s*ج\\.م[\\s\\S]{0,80}?([0-9]+(?:\\.[0-9]+)?)\\s*ج\\.م'));
-        if (m) parsed[k] = { sellCents: Math.round(Number(m[1]) * 100), buyCents: Math.round(Number(m[2]) * 100) };
+        var m = flat.match(new RegExp('عيار\\s*' + k + '\\s*([0-9]+(?:\\.[0-9]+)?)\\s*ج\\.م\\s*([0-9]+(?:\\.[0-9]+)?)\\s*ج\\.م\\s*([0-9]+(?:\\.[0-9]+)?)\\s*ج\\.م'));
+        if (m) {
+          var sellV = Number(m[1]), buyV = Number(m[3]);
+          if (sellV > 0 && buyV > 0 && buyV < sellV && sellV < 1000) {
+            parsed[k] = { sellCents: Math.round(sellV * 100), buyCents: Math.round(buyV * 100) };
+          }
+        }
       });
       var any = false;
       SV_KARATS.forEach(function (k) { if (parsed[String(k)] && Number(parsed[String(k)].sellCents) > 0) any = true; });
