@@ -12,9 +12,9 @@ describe("حماية إلغاء فاتورة الشراء — v153", () => {
   });
   it("الفحص قبل القيد العكسي مش بعده", () => {
     const i = html.indexOf("async function purchCancelDo");
-    const seg = html.slice(i, i + 2600);
+    const seg = html.slice(i, i + 4200);
     const guard = seg.indexOf("مينفعش إلغاء");
-    const rpc = seg.indexOf("cancel_entry");
+    const rpc = seg.indexOf("SB.rpc('cancel_entry'");
     assert.ok(guard > 0 && rpc > guard, "الفحص لازم يسبق cancel_entry");
   });
   it("تأكيد لحظي قبل العكس", () => {

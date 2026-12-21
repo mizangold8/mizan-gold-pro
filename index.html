@@ -4233,7 +4233,7 @@ walk(n.children); }); })(node.children || []);
     <button id="installBtn" type="button" onclick="if(window.gsInstall){window.gsInstall();}return false;"
       style="display:none;width:100%;margin-top:10px;padding:11px;border:1px solid #2a5a3c;border-radius:10px;background:#12301f;color:#bfe6cd;font-size:13.5px;font-weight:800;cursor:pointer">تثبيت البرنامج على الجهاز</button>
     <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px">
-      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-21 13:50</span>
+      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-21 13:56</span>
       <button id="lgHardRefresh" type="button" style="border:1px solid #3a4a55;background:#22303a;color:#c9d3d8;border-radius:9px;padding:7px 10px;font-size:12px;font-weight:800;cursor:pointer">تحديث النسخة</button>
     </div>
   </div>
@@ -4980,7 +4980,7 @@ walk(n.children); }); })(node.children || []);
   });
 
   (function(){
-    var BUILD = '2026-12-21 13:50';
+    var BUILD = '2026-12-21 13:56';
     async function hardRefresh(){
       try { var rs = await navigator.serviceWorker.getRegistrations(); for (var i=0;i<rs.length;i++) await rs[i].unregister(); } catch(e){}
       try { var ks = await caches.keys(); for (var j=0;j<ks.length;j++) await caches.delete(ks[j]); } catch(e){}
@@ -9093,6 +9093,11 @@ walk(n.children); }); })(node.children || []);
     if (!why) { say('اكتب سبب الإلغاء الأول.', false); return; }
     if (!pass) { say('اكتب باسورد مالك المحل.', false); return; }
     go.disabled = true;
+    /* الإلغاء لباسورد صاحب المحل بس — التحقق على السيرفر (مش أي باسورد موظف) */
+    try {
+      var ovp = await SB.rpc('verify_shop_owner_password', { p_password: pass });
+      if (ovp.error || ovp.data !== true) { say('الإلغاء محتاج باسورد صاحب المحل — الباسورد ده مش بتاع صاحب المحل.', false); go.disabled = false; return; }
+    } catch (eOV) {}
     try {
       var invR = await SB.from('invoices').select('*').eq('id', invId).maybeSingle();
       if (invR.error || !invR.data) { say('تعذر تحميل الفاتورة: ' + ((invR.error && invR.error.message) || 'مش موجودة'), false); go.disabled = false; return; }
@@ -12661,6 +12666,11 @@ walk(n.children); }); })(node.children || []);
     if (!why) { say('اكتب سبب الإلغاء الأول.', false); return; }
     if (!pass) { say('اكتب باسورد مالك المحل.', false); return; }
     go.disabled = true;
+    /* الإلغاء لباسورد صاحب المحل بس — التحقق على السيرفر (مش أي باسورد موظف) */
+    try {
+      var ovp = await SB.rpc('verify_shop_owner_password', { p_password: pass });
+      if (ovp.error || ovp.data !== true) { say('الإلغاء محتاج باسورد صاحب المحل — الباسورد ده مش بتاع صاحب المحل.', false); go.disabled = false; return; }
+    } catch (eOV) {}
     try {
       var items = [], movs = [];
       /* الفحص قبل أي قيد عكسي — ومطابقة وسم الفاتورة بالظبط، والقطع كلها لازم تكون متاحة. */
