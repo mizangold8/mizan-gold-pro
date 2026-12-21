@@ -4231,7 +4231,7 @@ walk(n.children); }); })(node.children || []);
     <button id="installBtn" type="button" onclick="if(window.gsInstall){window.gsInstall();}return false;"
       style="display:none;width:100%;margin-top:10px;padding:11px;border:1px solid #2a5a3c;border-radius:10px;background:#12301f;color:#bfe6cd;font-size:13.5px;font-weight:800;cursor:pointer">تثبيت البرنامج على الجهاز</button>
     <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px">
-      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-21 13:45</span>
+      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-21 13:47</span>
       <button id="lgHardRefresh" type="button" style="border:1px solid #3a4a55;background:#22303a;color:#c9d3d8;border-radius:9px;padding:7px 10px;font-size:12px;font-weight:800;cursor:pointer">تحديث النسخة</button>
     </div>
   </div>
@@ -4978,7 +4978,7 @@ walk(n.children); }); })(node.children || []);
   });
 
   (function(){
-    var BUILD = '2026-12-21 13:45';
+    var BUILD = '2026-12-21 13:47';
     async function hardRefresh(){
       try { var rs = await navigator.serviceWorker.getRegistrations(); for (var i=0;i<rs.length;i++) await rs[i].unregister(); } catch(e){}
       try { var ks = await caches.keys(); for (var j=0;j<ks.length;j++) await caches.delete(ks[j]); } catch(e){}
@@ -13484,6 +13484,9 @@ walk(n.children); }); })(node.children || []);
   window.gpSilverFetch = gpSilverFetch;
 
   async function gpSilverLoad() {
+
+    /* حماية: من غير shopId الاستعلام بيروح بـnull ويرجع خطأ uuid — نوقف بهدوء */
+    if (!(window.APP && APP.shopId)) return;
     var bEl = document.getElementById('svBuy999'), sEl = document.getElementById('svSell999');
     if (bEl && sEl) {
       var r0 = await SB.from('gold_prices').select('karat,sell_price,buy_price,created_at').eq('shop_id', APP.shopId).eq('metal', 'silver').eq('karat', 999).eq('approved', true).order('created_at', { ascending: false }).limit(1);
@@ -13518,6 +13521,9 @@ walk(n.children); }); })(node.children || []);
   }
 
   async function gpSilverLog() {
+
+    /* حماية: من غير shopId الاستعلام بيروح بـnull ويرجع خطأ uuid — نوقف بهدوء */
+    if (!(window.APP && APP.shopId)) return;
     var box = document.getElementById('svLogBox');
     if (!box) return;
     var r = await SB.from('gold_prices').select('id,karat,sell_price,buy_price,created_at,updated_by').eq('shop_id', APP.shopId).eq('metal', 'silver').eq('karat', 999).order('created_at', { ascending: false }).limit(30);
@@ -13554,6 +13560,9 @@ walk(n.children); }); })(node.children || []);
   /* سجل الأسعار: كل حفظ سعر ينزل سطر — المستخدم، الوقت بالظبط، سعر 21، وزرار حذف.
      السعر الشغال هو آخر سعر محفوظ (اللي فوق على الشاشة) — الحذف بيأثر على السجل بس. */
   async function gpLogRender() {
+
+    /* حماية: من غير shopId الاستعلام بيروح بـnull ويرجع خطأ uuid — نوقف بهدوء */
+    if (!(window.APP && APP.shopId)) return;
     var box = document.getElementById('gpLogBox');
     if (!box) return;
     box.innerHTML = '<div style="padding:8px;color:#6b7780;font-size:12.5px">جارٍ تحميل السجل…</div>';
@@ -13590,6 +13599,9 @@ walk(n.children); }); })(node.children || []);
   window.gpLogRender = gpLogRender;
 
   async function gpLoad() {
+
+    /* حماية: من غير shopId الاستعلام بيروح بـnull ويرجع خطأ uuid — نوقف بهدوء */
+    if (!(window.APP && APP.shopId)) return;
     var box = document.getElementById('gpBox');
     if (!metalOn('gold')) {
       box.innerHTML = '<div style="padding:10px;color:#8a6408;font-weight:800">المحل على نشاط «فضة» — أسعار الذهب مخفية. غيّر النشاط من الإعدادات لو حبيت ترجّعها.</div>';
