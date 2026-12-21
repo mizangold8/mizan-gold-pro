@@ -4231,7 +4231,7 @@ walk(n.children); }); })(node.children || []);
     <button id="installBtn" type="button" onclick="if(window.gsInstall){window.gsInstall();}return false;"
       style="display:none;width:100%;margin-top:10px;padding:11px;border:1px solid #2a5a3c;border-radius:10px;background:#12301f;color:#bfe6cd;font-size:13.5px;font-weight:800;cursor:pointer">تثبيت البرنامج على الجهاز</button>
     <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px">
-      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-21 08:09</span>
+      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-21 08:18</span>
       <button id="lgHardRefresh" type="button" style="border:1px solid #3a4a55;background:#22303a;color:#c9d3d8;border-radius:9px;padding:7px 10px;font-size:12px;font-weight:800;cursor:pointer">تحديث النسخة</button>
     </div>
   </div>
@@ -4904,7 +4904,7 @@ walk(n.children); }); })(node.children || []);
   });
 
   (function(){
-    var BUILD = '2026-12-21 08:09';
+    var BUILD = '2026-12-21 08:18';
     async function hardRefresh(){
       try { var rs = await navigator.serviceWorker.getRegistrations(); for (var i=0;i<rs.length;i++) await rs[i].unregister(); } catch(e){}
       try { var ks = await caches.keys(); for (var j=0;j<ks.length;j++) await caches.delete(ks[j]); } catch(e){}
@@ -6386,7 +6386,7 @@ walk(n.children); }); })(node.children || []);
       + '<button id="empAdd" type="button" style="width:100%;padding:12px;border:0;border-radius:10px;background:#229655;color:#fff;font-weight:800;cursor:pointer">إضافة الموظف</button>'
       + '</div>';
     document.body.appendChild(m);
-    var perms = [['entry', 'إدخال صنف'], ['stock', 'الأصناف والمخزن'], ['sales', 'المبيعات'], ['purchases', 'المشتريات'], ['invoices', 'الفواتير'], ['customers', 'العملاء'], ['traders', 'التجار'], ['treasury', 'الخزينة'], ['journal', 'دفتر اليومية'], ['reports', 'التقارير'], ['money', 'يشوف المبالغ والأرصدة'], ['cancel', 'إلغاء القيود']];
+    var perms = [['entry', 'إدخال صنف'], ['stock', 'الأصناف والمخزن'], ['sales', 'المبيعات'], ['purchases', 'المشتريات'], ['invoices', 'الفواتير'], ['customers', 'العملاء'], ['traders', 'التجار'], ['treasury', 'الخزينة'], ['journal', 'دفتر اليومية'], ['reports', 'التقارير'], ['money', 'يشوف المبالغ والأرصدة'], ['cancel', 'إلغاء القيود'], ['photos', 'صور المصوغات'], ['scanner', 'سكانر بس']];
     document.getElementById('empPerms').innerHTML = perms.map(function (p) {
       return '<label style="display:flex;align-items:center;gap:6px;font-size:12.5px;color:#2c3f4e;border:1px solid #e6e9ec;border-radius:8px;padding:7px 9px">'
         + '<input type="checkbox" data-perm="' + p[0] + '" style="width:16px;height:16px" /> ' + p[1] + '</label>';
@@ -9892,7 +9892,7 @@ walk(n.children); }); })(node.children || []);
       if (!box) return;
       var codeTimer = null;
       var EMP = {};
-      var PERM_LABELS = [['sales', 'بيع'], ['purchases', 'شراء'], ['invoices', 'فواتير'], ['customers', 'عملاء'], ['stock', 'مخزن'], ['treasury', 'خزينة'], ['reports', 'تقارير'], ['journal', 'دفتر اليومية'], ['entry', 'إدخال صنف'], ['traders', 'تجار'], ['money', 'المبالغ'], ['cancel', 'إلغاء القيود']];
+      var PERM_LABELS = [['sales', 'بيع'], ['purchases', 'شراء'], ['invoices', 'فواتير'], ['customers', 'عملاء'], ['stock', 'مخزن'], ['treasury', 'خزينة'], ['reports', 'تقارير'], ['journal', 'دفتر اليومية'], ['entry', 'إدخال صنف'], ['traders', 'تجار'], ['money', 'المبالغ'], ['cancel', 'إلغاء القيود'], ['photos', 'صور المصوغات'], ['scanner', 'سكانر بس']];
       function devMsg(t, ok) {
         var m = document.getElementById('devMsg');
         if (!m) return;
@@ -9965,13 +9965,29 @@ walk(n.children); }); })(node.children || []);
         }).join('');
         m.innerHTML = '<div style="background:#fff;border-radius:12px;padding:14px;width:100%;max-width:380px;box-sizing:border-box">'
           + '<div style="font-weight:900;color:#1b262c;margin-bottom:8px">' + (dev.name || 'جهاز') + '</div>'
+          + '<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:8px">'
+          + ['كامل', 'قراءة', 'صور بس', 'سكانر بس'].map(function (t, i) { return '<button type="button" data-dpre="' + i + '" style="padding:8px 4px;border:1px solid #cddbe8;border-radius:8px;background:#eef3f8;color:#1b3a5c;font-size:12px;font-weight:800;cursor:pointer">' + t + '</button>'; }).join('')
+          + '</div>'
           + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">' + (items || '<div style="color:#8b96a0">الموظف مالوش صلاحيات</div>') + '</div>'
           + '<div style="display:flex;gap:8px;margin-top:10px">'
           + '<button id="devPermSave" type="button" style="flex:1;padding:10px;border:0;border-radius:9px;background:#229655;color:#fff;font-weight:800;cursor:pointer">حفظ</button>'
           + '<button id="devPermClose" type="button" style="flex:1;padding:10px;border:1px solid #d8dde2;border-radius:9px;background:#fff;color:#5b6b75;font-weight:800;cursor:pointer">إلغاء</button>'
           + '</div></div>';
         document.body.appendChild(m);
-        document.getElementById('devPermClose').onclick = function () { m.remove(); };
+        Array.prototype.forEach.call(m.querySelectorAll('[data-dpre]'), function (b) {
+          b.onclick = function () {
+            var lvl = Number(b.getAttribute('data-dpre'));
+            var all = m.querySelectorAll('[data-dperm]');
+            Array.prototype.forEach.call(all, function (c) {
+              var k = c.getAttribute('data-dperm');
+              if (lvl === 0) c.checked = true;
+              else if (lvl === 1) c.checked = (k !== 'cancel' && k !== 'entry' && k !== 'sales' && k !== 'purchases' && k !== 'scanner');
+              else if (lvl === 2) c.checked = (k === 'photos');
+              else c.checked = (k === 'scanner');
+            });
+          };
+        });
+                document.getElementById('devPermClose').onclick = function () { m.remove(); };
         document.getElementById('devPermSave').onclick = async function () {
           var perms = {};
           Array.prototype.forEach.call(m.querySelectorAll('[data-dperm]'), function (c) { perms[c.getAttribute('data-dperm')] = !!c.checked; });
