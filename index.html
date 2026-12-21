@@ -4299,7 +4299,7 @@ walk(n.children); }); })(node.children || []);
     <button id="installBtn" type="button" onclick="if(window.gsInstall){window.gsInstall();}return false;"
       style="display:none;width:100%;margin-top:10px;padding:11px;border:1px solid #2a5a3c;border-radius:10px;background:#12301f;color:#bfe6cd;font-size:13.5px;font-weight:800;cursor:pointer">تثبيت البرنامج على الجهاز</button>
     <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px">
-      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-21 23:55</span>
+      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-22 00:05</span>
       <button id="lgHardRefresh" type="button" style="border:1px solid #3a4a55;background:#22303a;color:#c9d3d8;border-radius:9px;padding:7px 10px;font-size:12px;font-weight:800;cursor:pointer">تحديث النسخة</button>
     </div>
   </div>
@@ -5055,7 +5055,7 @@ walk(n.children); }); })(node.children || []);
   });
 
   (function(){
-    var BUILD = '2026-12-21 23:55';
+    var BUILD = '2026-12-22 00:05';
     async function hardRefresh(){
       try { var rs = await navigator.serviceWorker.getRegistrations(); for (var i=0;i<rs.length;i++) await rs[i].unregister(); } catch(e){}
       try { var ks = await caches.keys(); for (var j=0;j<ks.length;j++) await caches.delete(ks[j]); } catch(e){}
@@ -15260,34 +15260,57 @@ input[type=number]{-moz-appearance:textfield}
     }
     /* إحداثيات نتيجة zxing بتبقى نسبة للقص (الوسط) مش للفريم كامل،
        فبنسجّل القص اللي نجح فيه عشان المربع الأخضر يترسم في مكانه الصح. */
-    var lastCrop = { sx: 0, sy: 0 };
-    function decodeCanvasRegion(sx, sy, sw, sh){
+    var lastCrop = { sx: 0, sy: 0, zoom: 1 };
+    function decodeCanvasRegion(sx, sy, sw, sh, zoom){
       if(!zxInit()) return null;
       if(!(sw > 0) || !(sh > 0)) return null;
-      canvas.width = sw; canvas.height = sh;
-      ctx.drawImage(video, sx, sy, sw, sh, 0, 0, sw, sh);
-      var img = ctx.getImageData(0, 0, sw, sh);
+      zoom = zoom || 1;
+      /* التكبير قبل القراءة: الأكواد الصغيرة على اللابل بتتفك لما القص يتكبّر ٢×،
+         لأن zxing بيدوّر على وحدات بحد أدنى من البكسل. */
+      var dw = Math.round(sw * zoom), dh = Math.round(sh * zoom);
+      canvas.width = dw; canvas.height = dh;
+      try{ ctx.imageSmoothingEnabled = true; }catch(e){}
+      ctx.drawImage(video, sx, sy, sw, sh, 0, 0, dw, dh);
+      var img = ctx.getImageData(0, 0, dw, dh);
       /* مهم: نسخة zxing اللي عندنا بتاخد Uint32Array (RGBA مضغوط) و٧ باراميتر
          (data, w, h, dataWidth, dataHeight, left, top). لو اتبعتت Uint8ClampedArray
          أو ٣ باراميتر بس، الصفوف بتتقرا غلط ومفيش أي كود بيتفك — لا QR ولا
          Data Matrix ولا باركود خطي. ده كان سبب إن الماسح مكانش بيقرا غير بـ jsQR. */
       try{
-        var u32 = new Uint32Array(img.data.buffer, img.data.byteOffset, sw * sh);
-        var src = new window.ZXing.RGBLuminanceSource(u32, sw, sh, sw, sh, 0, 0);
+        var u32 = new Uint32Array(img.data.buffer, img.data.byteOffset, dw * dh);
+        var src = new window.ZXing.RGBLuminanceSource(u32, dw, dh, dw, dh, 0, 0);
         var bmp = new window.ZXing.BinaryBitmap(new window.ZXing.HybridBinarizer(src));
         var zres = zxReader.decode(bmp);
-        lastCrop = { sx: sx, sy: sy };
+        lastCrop = { sx: sx, sy: sy, zoom: zoom };
         return zres;
       }catch(e){ return null; }
     }
-    function runZXing(){
+    /* كل تمريرة: نسبة قص + تكبير. بنلف عليهم بالتبادل (تمريرة كل فريم) عشان
+       الفريم الحقيقي بكود صغير أو مايل يتقرا من غير ما نبطّأ الحلقة. */
+    var PASSES = [
+      { x: 0.22, y: 0.22, w: 0.56, h: 0.56, z: 2.0 },   /* الوسط مكبّر ٢× — الحالة الغالبة */
+      { x: 0.30, y: 0.30, w: 0.40, h: 0.40, z: 2.6 },   /* وسط أضيق مكبّر أكتر */
+      { x: 0.00, y: 0.00, w: 1.00, h: 1.00, z: 1.0 },   /* الفريم كامل (كود كبير/قريب) */
+      { x: 0.15, y: 0.15, w: 0.70, h: 0.70, z: 1.4 },
+      { x: 0.35, y: 0.35, w: 0.30, h: 0.30, z: 3.0 }
+    ];
+    var passIdx = 0;
+    function runZXingPass(){
       if(!zxInit()) return false;
       var w = video.videoWidth, h = video.videoHeight;
       if(!w || !h) return false;
-      /* الأول بنقرا وسط الإطار (الكود عادةً في النص) — ده أسرع وأدق على الموبايل،
-         ولو ملقاش بنقرا الفريم كله. */
-      var res = decodeCanvasRegion(Math.round(w * 0.2), Math.round(h * 0.2), Math.round(w * 0.6), Math.round(h * 0.6))
-             || decodeCanvasRegion(0, 0, w, h);
+      var p = PASSES[passIdx % PASSES.length]; passIdx++;
+      var sx = Math.round(w * p.x), sy = Math.round(h * p.y);
+      var sw = Math.max(1, Math.round(w * p.w)), sh = Math.max(1, Math.round(h * p.h));
+      var res = decodeCanvasRegion(sx, sy, sw, sh, p.z);
+      /* jsQR على نفس القص (لو zxing مرجّعش) — بيكمّل QR اللي zxing بيتلخبط فيه */
+      if(!res && window.jsQR){
+        try{
+          var im2 = ctx.getImageData(0, 0, canvas.width, canvas.height);
+          var q = window.jsQR(im2.data, canvas.width, canvas.height, { inversionAttempts: 'attemptBoth' });
+          if(q && q.data){ finish(q.data, rectFromCorners(q.location), { x: sx, y: sy, zoom: p.z }); return true; }
+        }catch(e){}
+      }
       try{
         if(!res) return false;
         var txt = res && res.getText ? res.getText() : (res ? String(res) : '');
@@ -15296,11 +15319,10 @@ input[type=number]{-moz-appearance:textfield}
         var rect = null;
         if(pts.length){
           var xs = [], ys = [];
-          pts.forEach(function(p){ if(p && isFinite(p.getX ? p.getX() : p.x)){ xs.push(p.getX ? p.getX() : p.x); ys.push(p.getY ? p.getY() : p.y); } });
+          pts.forEach(function(pt){ if(pt && isFinite(pt.getX ? pt.getX() : pt.x)){ xs.push(pt.getX ? pt.getX() : pt.x); ys.push(pt.getY ? pt.getY() : pt.y); } });
           if(xs.length) rect = { x: Math.min.apply(null, xs), y: Math.min.apply(null, ys), width: Math.max.apply(null, xs) - Math.min.apply(null, xs), height: Math.max.apply(null, ys) - Math.min.apply(null, ys) };
         }
-        if(rect){ rect.x += (lastCrop.sx||0); rect.y += (lastCrop.sy||0); }
-        finish(txt, rect);
+        finish(txt, rect, { x: sx, y: sy, zoom: p.z });
         return true;
       }catch(e){ lastErr = (e && e.message) ? e.message : ''; return false; }
     }
@@ -15315,8 +15337,12 @@ input[type=number]{-moz-appearance:textfield}
       if(r && r.data){ finish(r.data, rectFromCorners(r.location)); return true; }
       return false;
     }
-    function finish(code, rect){
+    function finish(code, rect, crop){
       if(done) return;
+      if(rect && crop){
+        var z = crop.zoom || 1;
+        rect = { x: crop.x + rect.x / z, y: crop.y + rect.y / z, width: rect.width / z, height: rect.height / z };
+      }
       if(rect){ try{ drawBox(rect); }catch(e){} }
       if(!holdTimer){
         holdTimer=setTimeout(function(){
@@ -15351,7 +15377,7 @@ input[type=number]{-moz-appearance:textfield}
               finish(codes[0].rawValue, bb?{ x:bb.x, y:bb.y, width:bb.width, height:bb.height }:null);
               return;
             }
-            if(frames % 2 === 0 && window.ZXing) { if(runZXing()) return; }
+            if(window.ZXing) { if(runZXingPass()) return; }
             if(frames % 6 === 0) runJsQR();
           }).catch(function(){
             if(settled) return;
@@ -15361,7 +15387,7 @@ input[type=number]{-moz-appearance:textfield}
             if(!done) runJsQR();
           });
         } else if(window.ZXing){
-          if(frames % 2 === 0 && runZXing()) return;
+          if(runZXingPass()) return;
           /* لو zxing عدّى ٣ ثواني من غير قراءة بنجرب jsQR على نفس الفريم */
           var zxMissMs = Date.now() - startedAt;
           if(frames % 3 === 0 && zxMissMs > 3000) runJsQR();
