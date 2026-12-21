@@ -4295,7 +4295,7 @@ walk(n.children); }); })(node.children || []);
     <button id="installBtn" type="button" onclick="if(window.gsInstall){window.gsInstall();}return false;"
       style="display:none;width:100%;margin-top:10px;padding:11px;border:1px solid #2a5a3c;border-radius:10px;background:#12301f;color:#bfe6cd;font-size:13.5px;font-weight:800;cursor:pointer">تثبيت البرنامج على الجهاز</button>
     <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px">
-      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-21 20:42</span>
+      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-21 21:50</span>
       <button id="lgHardRefresh" type="button" style="border:1px solid #3a4a55;background:#22303a;color:#c9d3d8;border-radius:9px;padding:7px 10px;font-size:12px;font-weight:800;cursor:pointer">تحديث النسخة</button>
     </div>
   </div>
@@ -5051,7 +5051,7 @@ walk(n.children); }); })(node.children || []);
   });
 
   (function(){
-    var BUILD = '2026-12-21 20:42';
+    var BUILD = '2026-12-21 21:50';
     async function hardRefresh(){
       try { var rs = await navigator.serviceWorker.getRegistrations(); for (var i=0;i<rs.length;i++) await rs[i].unregister(); } catch(e){}
       try { var ks = await caches.keys(); for (var j=0;j<ks.length;j++) await caches.delete(ks[j]); } catch(e){}
@@ -9357,16 +9357,7 @@ walk(n.children); }); })(node.children || []);
       if (jeId) {
               /* حماية: لو القيد فيه سطر بفلوس ومن غير كمية على حساب مخزون/ذهب، العكس هيسيب فرق جرامات — نوقف */
       try {
-        var lnQ = await SB.from('journal_lines').select('account_id,debit,credit,qty_g').eq('entry_id', entryId);
-        var accIds = (lnQ.data || []).map(function (x) { return x.account_id; });
-        var accR = accIds.length ? await SB.from('accounts').select('id,code,name,type').in('id', accIds) : { data: [] };
-        var accMap = {}; (accR.data || []).forEach(function (a) { accMap[a.id] = a; });
-        var bad = (lnQ.data || []).filter(function (x) {
-          var a = accMap[x.account_id] || {};
-          var isStock = /^(11|12)/.test(String(a.code || '')) || a.type === 'asset' && /ذهب|مخزون|بضاعة/.test(String(a.name || ''));
-          var amt = Number(x.debit || 0) + Number(x.credit || 0);
-          return isStock && amt > 0 && !(Number(x.qty_g) > 0);
-        });
+        var bad = await stockLinesMissingGrams(entryId, null);
         if (bad.length) { say('القيد ده فيه مبلغ على حساب مخزون من غير كمية جرامات — الإلغاء متوقف لحد ما الكمية تتحدد.', false); go.disabled = false; return; }
       } catch (eQ) {}
 var ce = await SB.rpc('cancel_entry', { p_entry: jeId, p_password: pass });
@@ -12932,6 +12923,33 @@ var ce = await SB.rpc('cancel_entry', { p_entry: jeId, p_password: pass });
     });
   }
 
+  /* ---------- فحص سطور المخزون في القيد قبل العكس ----------
+     القيد العكسي بيرجع الكمية مع المبلغ. لو القيد الأصلي فيه مبلغ على حساب مخزون من غير جرامات،
+     بنحسب الجرامات من قطع الشراء نفسها؛ ولو مش قادرة تتحدد، العكس يتوقف (حالة مجهولة). */
+  function isStockAcct(a) {
+    if (!a) return false;
+    if (/^(11|12)/.test(String(a.code || ''))) return true;
+    return a.type === 'asset' && /ذهب|فضة|مخزون|بضاعة/.test(String(a.name || ''));
+  }
+  async function stockLinesMissingGrams(entryId, gramsByKarat) {
+    var lnR = await SB.from('journal_lines').select('account_id,debit,credit,qty_g,karat').eq('entry_id', entryId);
+    var lines = lnR.data || [];
+    if (!lines.length) return [];
+    var ids = lines.map(function (x) { return x.account_id; });
+    var accR = await SB.from('accounts').select('id,code,name,type').in('id', ids);
+    var map = {}; (accR.data || []).forEach(function (a) { map[a.id] = a; });
+    var g = gramsByKarat || {};
+    return lines.filter(function (x) {
+      if (!isStockAcct(map[x.account_id])) return false;
+      var amt = Number(x.debit || 0) + Number(x.credit || 0);
+      if (!(amt > 0)) return false;
+      if (Number(x.qty_g) > 0) return false;
+      var k = (x.karat === null || x.karat === undefined) ? 0 : Number(x.karat);
+      return !(Number(g[k] || 0) > 0);
+    });
+  }
+  window.stockLinesMissingGrams = stockLinesMissingGrams;
+
   /* ---------- إلغاء عملية شراء: عكس القيد + شيل الأصناف من المخزن + عكس حركة التاجر ---------- */
   function purchCancelEntry(entryId, purchId) {
     var m = document.getElementById('purchCancelModal');
@@ -12984,7 +13002,7 @@ var ce = await SB.rpc('cancel_entry', { p_entry: jeId, p_password: pass });
       if (ovp.error || ovp.data !== true) { say('الإلغاء محتاج باسورد صاحب المحل — الباسورد ده مش بتاع صاحب المحل.', false); go.disabled = false; return; }
     } catch (eOV) {}
     try {
-      var items = [], movs = [];
+      var items = [], movs = [], gramsByKarat = {};
       /* الفحص قبل أي قيد عكسي — ومطابقة وسم الفاتورة بالظبط، والقطع كلها لازم تكون متاحة. */
       if (purchId) {
         var tag = '[purch:' + purchId + ']';
@@ -12996,6 +13014,13 @@ var busy = items.filter(function (x) { return x.status !== 'available'; });
         if (busy.length) { say('مينفعش إلغاء: فيه ' + busy.length + ' قطعة من الشراء ده اتباعت أو اتحجزت — اعمل مرتجع بدل الإلغاء.', false); go.disabled = false; return; }
         var mvR = await SB.from('trader_movements').select('id,trader_id,cash,note').ilike('note', '%' + tag + '%');
         movs = (mvR.data || []).filter(function (x) { return String(x.note || '').indexOf(tag) > -1; });
+        /* جرامات القيد: من سطور القيد نفسه، وإلا من وزن قطع الشراء — العكس بيرجع الكمية مع المبلغ */
+        items.forEach(function (x) {
+          var k = (x.karat === null || x.karat === undefined) ? 0 : Number(x.karat);
+          gramsByKarat[k] = Math.round(((gramsByKarat[k] || 0) + Number(x.weight_g || 0)) * 1000) / 1000;
+        });
+        var missG = await stockLinesMissingGrams(entryId, gramsByKarat);
+        if (missG.length) { say('القيد فيه مبلغ على حساب مخزون من غير كمية، ووزن القطع مش معروف — الإلغاء متوقف لحد ما الكمية تتحدد.', false); go.disabled = false; return; }
       }
       /* تأكيد أخير لحظي قبل العكس: لو حالة أي قطعة اتغيرت في اللحظة دي، منلمسش الدفاتر. */
       if (items.length) {
@@ -13015,23 +13040,31 @@ var busy = items.filter(function (x) { return x.status !== 'available'; });
           flagged = (upR.data || []).length;
         }
       }
-      var movErr = null;
-      for (var i = 0; i < movs.length; i++) {
-        var mv = movs[i];
-        var cash = Number(mv.cash || 0);
-        if (!cash) continue;
-        var ins = await SB.from('trader_movements').insert({
-          shop_id: APP.shopId, trader_id: mv.trader_id, kind: 'cash', cash: -cash,
-          note: 'عكس شراء (إلغاء قيد) — ' + why + ' [purch:' + purchId + ']'
-        });
-        if (ins.error) { movErr = ins.error.message; break; }
-        var trR = await SB.from('traders').select('id,cash').eq('id', mv.trader_id).maybeSingle();
-        if (trR.data) {
-          var newCash = Math.round((Number(trR.data.cash || 0) - cash) * 100) / 100;
-          await SB.from('traders').update({ cash: newCash }).eq('id', mv.trader_id).eq('shop_id', APP.shopId);
+      /* حركة التاجر بقت بتتكتب جوه نفس معاملة القيد العكسي على السيرفر — هنا بنقرا الناتج وبنبلّغ بس */
+      var movErr = null, mvDone = 0, mvSum = 0, revQty = 0, revAmt = 0;
+      try {
+        var revId = (ce && ce.data) ? ce.data : null;
+        if (revId) {
+          var rvR = await SB.from('journal_lines').select('debit,credit,qty_g').eq('entry_id', revId);
+          (rvR.data || []).forEach(function (x) {
+            var dd = Number(x.debit || 0), cc = Number(x.credit || 0);
+            revAmt = Math.round((revAmt + Math.max(dd, cc)) * 100) / 100;
+            if (dd > cc) revQty = Math.round((revQty + Number(x.qty_g || 0)) * 1000) / 1000;
+          });
         }
-      }
-      say('اتلغى الشراء — قيد عكسي' + (removed ? '، و' + removed + ' قطعة اتشالت من المخزن' : (flagged ? '، و' + flagged + ' قطعة اتعلّمت «ملغاة» (المحل مش مسموح له بالحذف)' : '')) + (movs.length ? '، وحركة التاجر اتعكست' : '') + '.' + (movErr ? ' تنبيه: حركة التاجر فشلت: ' + movErr : ''), !movErr);
+        var enR = await SB.from('journal_entries').select('entry_no').eq('id', entryId).maybeSingle();
+        var eno = (enR.data && enR.data.entry_no !== null && enR.data.entry_no !== undefined) ? enR.data.entry_no : null;
+        if (eno !== null) {
+          var mvR2 = await SB.from('trader_movements').select('id,cash,note').ilike('note', 'عكس قيد #' + eno + ' %');
+          var mvRows = mvR2.data || [];
+          mvDone = mvRows.length;
+          mvSum = Math.round(mvRows.reduce(function (a, x) { return a + Number(x.cash || 0); }, 0) * 100) / 100;
+        }
+      } catch (eMv) { movErr = eMv && eMv.message ? eMv.message : String(eMv); }
+      say('اتلغى الشراء — قيد عكسي' + (revAmt ? ' بقيمة ' + money(revAmt) + ' ج.م' : '') + (revQty ? ' و' + revQty + ' جم' : '')
+        + (removed ? '، و' + removed + ' قطعة اتشالت من المخزن' : (flagged ? '، و' + flagged + ' قطعة اتعلّمت «ملغاة» (المحل مش مسموح له بالحذف)' : ''))
+        + (mvDone ? '، و' + mvDone + ' حركة تاجر اتسجلت مع القيد (' + money(mvSum) + ' ج.م)' : '')
+        + '.' + (movErr ? ' تنبيه: قراءة حركة التاجر فشلت: ' + movErr : ''), !movErr);
       setTimeout(function () { m.style.display = 'none'; try { jvLoad(); } catch (e1) {} }, 1500);
     } catch (e) {
       say('خطأ غير متوقع: ' + String(e && e.message ? e.message : e), false);
