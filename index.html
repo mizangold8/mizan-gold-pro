@@ -4231,7 +4231,7 @@ walk(n.children); }); })(node.children || []);
     <button id="installBtn" type="button" onclick="if(window.gsInstall){window.gsInstall();}return false;"
       style="display:none;width:100%;margin-top:10px;padding:11px;border:1px solid #2a5a3c;border-radius:10px;background:#12301f;color:#bfe6cd;font-size:13.5px;font-weight:800;cursor:pointer">تثبيت البرنامج على الجهاز</button>
     <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px">
-      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-21 11:41</span>
+      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-21 11:46</span>
       <button id="lgHardRefresh" type="button" style="border:1px solid #3a4a55;background:#22303a;color:#c9d3d8;border-radius:9px;padding:7px 10px;font-size:12px;font-weight:800;cursor:pointer">تحديث النسخة</button>
     </div>
   </div>
@@ -4838,6 +4838,23 @@ walk(n.children); }); })(node.children || []);
   #saleModal #saleTotals .inv-grand{width:100%;box-sizing:border-box;justify-content:center;flex-wrap:wrap}
   #saleModal #salePayGrid{grid-column:2;grid-row:5;grid-template-columns:minmax(0,1fr)!important;margin-top:0!important}
   #saleModal #saleDueLine{grid-column:2;grid-row:6}
+  /* ===== فاتورة البيع على الموبايل: عمود واحد، مفيش تراكب ولا حاجة بره الشاشة ===== */
+  @media (max-width:760px){
+    #saleModal>div{grid-template-columns:minmax(0,1fr)!important;gap:10px!important;padding:12px!important}
+    #saleModal>div>*{grid-column:1!important;grid-row:auto!important;min-width:0!important;max-width:100%!important}
+    #saleModal #saleSide{max-height:none!important;overflow:visible!important;padding-inline-end:0!important}
+    #saleModal>div>.tbl-scroll{max-height:none!important;overflow-x:auto!important;max-width:100%!important}
+    #saleModal .sale-inv-table{min-width:520px!important;font-size:12.5px!important}
+    #saleModal .sale-inv-table th,#saleModal .sale-inv-table td{padding:7px 5px!important}
+    #saleModal>div>div:first-child{flex-wrap:wrap!important;gap:8px!important}
+    #saleModal>div>div:first-child>div:first-child{flex-wrap:wrap!important;gap:8px!important}
+    #saleModal #saleFromTrader{width:16px!important;height:16px!important}
+    #saleModal label[for="saleFromTrader"]{font-size:12.5px!important;white-space:nowrap}
+    #saleModal #saleCustGrid{grid-template-columns:minmax(0,1fr)!important}
+    #saleModal #salePickCard>div{flex-wrap:wrap!important}
+    #saleModal #salePickCard input,#saleModal #salePickCard select{min-width:0!important;max-width:100%!important}
+    #saleModal #saleTotals .inv-grand{flex-wrap:wrap!important}
+  }
   /* طرق الدفع مضغوطة وبتكبر في مساحتها هي بس (سكرول داخلي) — زرار الحفظ بيفضل ظاهر وملزوق تحت */
   #saleModal #saleExtraPays{grid-column:2;grid-row:7;max-height:30vh;overflow:auto;margin-top:6px!important}
   #saleModal #saleExtraPays [data-payrow]{margin-bottom:4px!important}
@@ -4904,7 +4921,7 @@ walk(n.children); }); })(node.children || []);
   });
 
   (function(){
-    var BUILD = '2026-12-21 11:41';
+    var BUILD = '2026-12-21 11:46';
     async function hardRefresh(){
       try { var rs = await navigator.serviceWorker.getRegistrations(); for (var i=0;i<rs.length;i++) await rs[i].unregister(); } catch(e){}
       try { var ks = await caches.keys(); for (var j=0;j<ks.length;j++) await caches.delete(ks[j]); } catch(e){}
