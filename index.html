@@ -4368,7 +4368,7 @@ walk(n.children); }); })(node.children || []);
     <button id="installBtn" type="button" onclick="if(window.gsInstall){window.gsInstall();}return false;"
       style="display:none;width:100%;margin-top:10px;padding:11px;border:1px solid #2a5a3c;border-radius:10px;background:#12301f;color:#bfe6cd;font-size:13.5px;font-weight:800;cursor:pointer">تثبيت البرنامج على الجهاز</button>
     <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px">
-      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-22 09:05</span>
+      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-22 11:40</span>
       <button id="lgHardRefresh" type="button" style="border:1px solid #3a4a55;background:#22303a;color:#c9d3d8;border-radius:9px;padding:7px 10px;font-size:12px;font-weight:800;cursor:pointer">تحديث النسخة</button>
     </div>
   </div>
@@ -5129,6 +5129,48 @@ walk(n.children); }); })(node.children || []);
     table{min-width:0!important;max-width:100%!important;overflow-x:auto!important;display:block!important;-webkit-overflow-scrolling:touch}
     table th,table td{white-space:nowrap}
   }
+  /* خانات الحجوزات على الموبايل: كل خانة تاخد عرض عمودها مش 300px ثابتة (القاعدة دي على المودال بس) */
+  #rvModal input,#rvModal select,#rvModal textarea{width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important}
+  #rvModal .rv-lbl{color:#4a5560}
+  body.mz-dark #rvModal .rv-lbl{color:#a9cde4!important}
+  @media (max-width:480px){
+    #rvList table{min-width:0!important;width:100%!important;font-size:10.5px!important}
+    #rvList th,#rvList td{padding:4px 3px!important;white-space:normal!important;line-height:1.35}
+    #rvList td button{display:block!important;width:100%!important;margin:0 0 3px!important;padding:3px 4px!important;font-size:10px!important}
+  }
+  /* شاشة الأبونيه والتسكين: خانات وأزرار وجداول (مقصور على المودالين بس) */
+  #vchModal input,#vchModal select,#stkModal input,#stkModal select{width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important;padding:9px;border:1px solid #d8dde2;border-radius:9px;font-size:14px}
+  #vchModal .vch-lbl,#stkModal .vch-lbl{font-size:11.5px;font-weight:800;color:#4a5560;margin-bottom:3px}
+  body.mz-dark #vchModal .vch-lbl,body.mz-dark #stkModal .vch-lbl{color:#a9cde4!important}
+  #vchModal input::placeholder,#stkModal input::placeholder{color:#8a97a0!important;opacity:1!important}
+  body.mz-dark #vchModal input::placeholder,body.mz-dark #stkModal input::placeholder{color:#9fb6c6!important}
+  #vchModal .vch-f,#stkModal .vch-f{position:relative;min-width:0}
+  #vchModal .vch-sug{position:absolute;right:0;left:0;top:calc(100% + 4px);background:#fff;border:1px solid #c9d2da;border-radius:10px;box-shadow:0 10px 30px rgba(27,38,44,.18);max-height:200px;overflow:auto;z-index:80}
+  #vchModal .vch-sug-it{display:flex;justify-content:space-between;gap:8px;padding:8px 10px;border-bottom:1px solid #eef1f3;font-size:13px;cursor:pointer;color:#1b262c}
+  #vchModal .vch-sug-it:last-child{border-bottom:0}
+  body.mz-dark #vchModal .vch-sug{background:#174a68;border-color:rgba(255,255,255,.22)}
+  body.mz-dark #vchModal .vch-sug-it{color:#eaf4fa;border-bottom-color:rgba(255,255,255,.1)}
+  #vchModal .vch-btn,#stkModal .vch-btn{padding:11px;border:0;border-radius:10px;font-weight:800;font-size:14px;cursor:pointer;color:#fff;background:#2c3f4e}
+  #vchModal .vch-green,#stkModal .vch-green{background:#229655}
+  #vchModal .vch-dark,#stkModal .vch-dark{background:#2c3f4e}
+  #vchModal .vch-grey,#stkModal .vch-grey{background:#eef1f4;color:#2c3f4e}
+  #vchModal .vch-tblwrap,#stkModal .vch-tblwrap{border:1px solid #e6e9ec;border-radius:10px;overflow-x:auto;-webkit-overflow-scrolling:touch}
+  #vchModal table.vch-tbl{width:100%;min-width:0;border-collapse:collapse;font-size:11px}
+  #vchModal table.vch-tbl th{background:#f2f4f6;color:#5a666d;padding:6px 4px;font-size:10.5px;border-bottom:1px solid #e6e9ec;white-space:nowrap}
+  #vchModal table.vch-tbl td{padding:5px 4px;text-align:center;border-bottom:1px solid #f0f2f4;white-space:nowrap}
+  #vchModal .vch-mini{border:1px solid #cfd8e3;background:#eef3f9;color:#2c3f4e;border-radius:7px;padding:3px 6px;font-size:10px;font-weight:800;cursor:pointer}
+  #vchModal .vch-mini.vch-red{background:#fdecef;border-color:#f5c2cd;color:#c82346}
+  #vchModal .vch-empty{padding:10px;color:#6b7780;text-align:center}
+  #vchModal .vch-card,#stkModal .vch-card{border:1px solid #e6e9ec;border-radius:10px;padding:8px;margin-bottom:6px}
+  #vchModal .vch-card-t,#stkModal .vch-card-t{font-size:12px;font-weight:800;color:#2c3f4e;margin-bottom:5px}
+  #vchModal .vch-kv,#stkModal .vch-kv{display:flex;justify-content:space-between;gap:8px;font-size:12px;padding:2px 0;color:#41525c}
+  body.mz-dark #vchModal .vch-card,body.mz-dark #stkModal .vch-card{border-color:rgba(255,255,255,.18)}
+  body.mz-dark #vchModal .vch-card-t,body.mz-dark #stkModal .vch-card-t{color:#eaf4fa!important}
+  body.mz-dark #vchModal .vch-kv,body.mz-dark #stkModal .vch-kv{color:#cfe3ef!important}
+  body.mz-dark #vchModal table.vch-tbl th{background:#174a68!important;color:#cfe3ef!important}
+  body.mz-dark #vchModal table.vch-tbl td{color:#eaf4fa!important;border-bottom-color:rgba(255,255,255,.1)!important}
+  #rvModal input::placeholder{color:#8a97a0!important;opacity:1!important}
+  body.mz-dark #rvModal input::placeholder{color:#9fb6c6!important}
 </style>
 
 <script src="gold-math.js"></script>
@@ -5158,7 +5200,7 @@ walk(n.children); }); })(node.children || []);
   });
 
   (function(){
-    var BUILD = '2026-12-22 09:05';
+    var BUILD = '2026-12-22 11:40';
     async function hardRefresh(){
       try { var rs = await navigator.serviceWorker.getRegistrations(); for (var i=0;i<rs.length;i++) await rs[i].unregister(); } catch(e){}
       try { var ks = await caches.keys(); for (var j=0;j<ks.length;j++) await caches.delete(ks[j]); } catch(e){}
@@ -7664,7 +7706,7 @@ walk(n.children); }); })(node.children || []);
     var it = sale.stock.filter(function (x) { return x.id === id; })[0];
     if (!it) { saleMsg('اختار صنف متاح.', false); return; }
     /* المحجوز بيبان في البحث (زي شاشة المخزن) لكن مينفعش يتبيع وهو محجوز */
-    if (it.status && it.status !== 'available') { saleMsg('القطعة دي محجوزة — فك الحجز الأول قبل ما تتبيع.', false); return; }
+    if (it.status && it.status !== 'available' && !(it.status === 'reserved' && window.__rvConvertItem === it.id)) { saleMsg('القطعة دي محجوزة — فك الحجز الأول قبل ما تتبيع.', false); return; }
     var isSilver = (it.metal === 'silver');
     var prices = isSilver ? (window.SILVER_P || {}) : salePrices();
     var k = String(it.karat || (isSilver ? '' : 21));
@@ -7834,7 +7876,7 @@ walk(n.children); }); })(node.children || []);
     document.getElementById('saleTotals').innerHTML = '<span class="inv-grand">الإجمالي: <span class="inv-grand-num" dir="ltr">' + money(tot) + '</span> ج.م</span>' + gainLine;
     salePaidSync(totC);
     Array.prototype.forEach.call(body.querySelectorAll('[data-rm]'), function (b) {
-      b.onclick = function () { sale.items.splice(parseInt(b.getAttribute('data-rm'), 10), 1); saleRender(); };
+      b.onclick = function () { var _rm = sale.items.splice(parseInt(b.getAttribute('data-rm'), 10), 1)[0]; if (_rm && window.__rvConvertItem === _rm.id) { window.__rvConvertItem = null; window.__rvConvert = null; } saleRender(); };
     });
     Array.prototype.forEach.call(body.querySelectorAll('[data-lineprice]'), function (inp) {
       function apply() {
@@ -7929,7 +7971,7 @@ walk(n.children); }); })(node.children || []);
       /* عزل المحلات: العدد لازم يطابق بنود الفاتورة بالظبط، وكل قطعة متاحة وتابعة للمحل الحالي —
          أي نقص معناه قطعة اتباعت/اتحذفت أو من محل تاني، والحفظ بيقف قبل ما يكتب أي حاجة. */
       var chkRows = (chkItems && chkItems.data) || [];
-      var badItems = chkRows.filter(function (x) { return x.status !== 'available' || (x.shop_id && APP.shopId && x.shop_id !== APP.shopId); });
+      var badItems = chkRows.filter(function (x) { return (x.status !== 'available' && !(x.status === 'reserved' && window.__rvConvertItem === x.id)) || (x.shop_id && APP.shopId && x.shop_id !== APP.shopId); });
       if (chkItems.error || chkRows.length !== stockLines.length || badItems.length) { saleMsg('في قطعة اتباعت أو اتحجزت من جهاز تاني — افتح شاشة البيع من جديد قبل الحفظ.', false); return; }
       var cust = await SB.from('customers').select('id,name,phone').eq('phone', phone).eq('shop_id', APP.shopId).maybeSingle();
       var customerId = cust.data ? cust.data.id : null;
@@ -7957,7 +7999,7 @@ walk(n.children); }); })(node.children || []);
       if (li.error) { saleMsg('فشل حفظ بنود الفاتورة: ' + li.error.message, false); return; }
       for (var i = 0; i < sale.items.length; i++) {
         if (sale.items[i].traderLine) continue;
-        await SB.from('inventory_items').update({ status: 'sold' }).eq('id', sale.items[i].id).eq('status', 'available');
+        await SB.from('inventory_items').update({ status: 'sold' }).eq('id', sale.items[i].id).eq('status', (window.__rvConvertItem === sale.items[i].id) ? 'reserved' : 'available');
       }
       /* تأكيد ظهور البيع: كل قطعة لازم تبقى «مباع» فعلًا —
          أي قطعة ما اتعلمتش مباع معناها اتباعت من جهاز تاني وإلا فضلت متاحة، والفاتورة بترجع كلها. */
@@ -7967,7 +8009,7 @@ walk(n.children); }); })(node.children || []);
         try {
           await SB.from('invoice_lines').delete().eq('invoice_id', inv.data.id);
           await SB.from('invoices').delete().eq('id', inv.data.id);
-          for (var rbv = 0; rbv < sale.items.length; rbv++) { await SB.from('inventory_items').update({ status: 'available' }).eq('id', sale.items[rbv].id); }
+          for (var rbv = 0; rbv < sale.items.length; rbv++) { await SB.from('inventory_items').update({ status: (window.__rvConvertItem === sale.items[rbv].id) ? 'reserved' : 'available' }).eq('id', sale.items[rbv].id); }
         } catch (eSv) {}
         saleMsg('تعذر تأكيد بيع بعض القطع في المخزن — اترجعت الفاتورة كلها ومفيش حاجة اتحفظت. حمّل شاشة البيع من جديد وحاول تاني.', false);
         sale.items = []; saleRender();
@@ -8027,7 +8069,7 @@ walk(n.children); }); })(node.children || []);
             await SB.from('payments').delete().eq('invoice_id', inv.data.id);
             await SB.from('invoice_lines').delete().eq('invoice_id', inv.data.id);
             await SB.from('invoices').delete().eq('id', inv.data.id);
-            for (var rb = 0; rb < sale.items.length; rb++) { await SB.from('inventory_items').update({ status: 'available' }).eq('id', sale.items[rb].id); }
+            for (var rb = 0; rb < sale.items.length; rb++) { await SB.from('inventory_items').update({ status: (window.__rvConvertItem === sale.items[rb].id) ? 'reserved' : 'available' }).eq('id', sale.items[rb].id); }
             /* حذف الدفعات بيرجّع أرصدة الخزن تلقائيًا بتريجر السيرفر */
           } catch (eRb) {}
           saleMsg('قيد الفاتورة فشل — اترجعت الفاتورة كلها ومفيش حاجة اتحفظت: ' + pj.why, false);
@@ -8040,7 +8082,7 @@ walk(n.children); }); })(node.children || []);
           await SB.from('payments').delete().eq('invoice_id', inv.data.id);
           await SB.from('invoice_lines').delete().eq('invoice_id', inv.data.id);
           await SB.from('invoices').delete().eq('id', inv.data.id);
-          for (var rb2 = 0; rb2 < sale.items.length; rb2++) { await SB.from('inventory_items').update({ status: 'available' }).eq('id', sale.items[rb2].id); }
+          for (var rb2 = 0; rb2 < sale.items.length; rb2++) { await SB.from('inventory_items').update({ status: (window.__rvConvertItem === sale.items[rb2].id) ? 'reserved' : 'available' }).eq('id', sale.items[rb2].id); }
         } catch (eRb3) {}
         saleMsg('قيد الفاتورة فشل — اترجعت الفاتورة كلها ومفيش حاجة اتحفظت: ' + (eP && eP.message ? eP.message : String(eP)), false);
         sale.items = []; saleRender();
@@ -8052,6 +8094,7 @@ walk(n.children); }); })(node.children || []);
         try { await SB.from('reservations').update({ status: 'done' }).eq('id', window.__rvConvert); } catch (eRv) {}
         window.__rvConvert = null;
       }
+      window.__rvConvertItem = null;
       /* الفاتورة اتحفظت واتقيدت خلاص: الزر بيرجع شغال فورًا —
          الطباعة وإعادة تحميل المخزن بيحصلوا بعد كده من غير ما يجمّدوا الواجهة */
       btn.disabled = false; btn.textContent = 'حفظ الفاتورة وطباعتها';
@@ -8360,7 +8403,7 @@ walk(n.children); }); })(node.children || []);
       var b = document.createElement('button');
       b.id = x[1]; b.type = 'button'; b.className = 'nav-item'; b.dataset.hooked = '1';
       b.textContent = x[0];
-      b.onclick = function () { partySoonModal(x[0]); };
+      b.onclick = function () { if (x[1] === 'aboNavBtn') { vchOpen(); } else { partySoonModal(x[0]); } };
       nav.insertBefore(b, nav.firstChild);
     });
   }
@@ -11923,7 +11966,7 @@ var ce = await SB.rpc('cancel_entry', { p_entry: jeId, p_password: pass });
     m = document.createElement('div');
     m.id = 'rvModal'; m.dir = 'rtl';
     m.style.cssText = 'position:fixed;inset:0;z-index:99996;background:rgba(20,28,33,.55);display:none;align-items:flex-start;justify-content:center;padding:12px;overflow:auto;box-sizing:border-box';
-    m.innerHTML = '<div style="background:#fff;border-radius:14px;width:100%;max-width:calc(100vw - 16px);padding:16px;box-sizing:border-box;box-shadow:0 18px 50px rgba(0,0,0,.35)">'
+    m.innerHTML = '<div style="background:#fff;border-radius:14px;width:100%;max-width:100%;padding:16px;box-sizing:border-box;box-shadow:0 18px 50px rgba(0,0,0,.35)">'
       + '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">'
       + '<div style="font-size:18px;font-weight:800;color:#1b262c">الحجوزات</div>'
       + '<button id="rvClose" type="button" style="border:0;background:#f0f2f4;border-radius:8px;padding:8px 12px;font-weight:700;cursor:pointer">إغلاق</button></div>'
@@ -11931,19 +11974,29 @@ var ce = await SB.rpc('cancel_entry', { p_entry: jeId, p_password: pass });
       + '<div id="rvList"></div>'
       + '<div style="border-top:1px solid #e6e9ec;margin:12px 0 8px"></div>'
       + '<div style="font-weight:800;color:#2c3f4e;font-size:13.5px;margin-bottom:6px">حجز جديد</div>'
+      + '<div class="rv-lbl" style="font-size:12px;font-weight:800;margin-bottom:4px">القطعة من المخزن</div>'
+      + '<div style="position:relative;margin-bottom:8px">'
+      + '<input id="rvItemSearch" autocomplete="off" placeholder="اسم القطعة أو الباركود" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px" />'
+      + '<div id="rvItemResults" style="display:none;position:absolute;right:0;left:0;top:calc(100% + 4px);background:#fff;border:1px solid #c9d2da;border-radius:10px;box-shadow:0 10px 30px rgba(27,38,44,.18);max-height:230px;overflow:auto;z-index:60"></div>'
+      + '</div>'
+      + '<div id="rvItemPicked" style="display:none;margin-bottom:8px;font-size:12.5px;font-weight:800;color:#1e7d4a;background:#e9f7ef;border:1px solid #bfe6ce;border-radius:8px;padding:7px 9px"></div>'
       + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px">'
-      + '<select id="rvItem" style="padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px"></select>'
-      + '<input id="rvName" placeholder="اسم العميل" style="padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px" />'
-      + '<input id="rvPhone" type="tel" dir="ltr" placeholder="التليفون" style="padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px;text-align:left" />'
+      + '<div style="position:relative"><input id="rvName" placeholder="اسم العميل" autocomplete="off" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px" />'
+      + '<div id="rvNameResults" style="display:none;position:absolute;right:0;left:0;top:calc(100% + 4px);background:#fff;border:1px solid #c9d2da;border-radius:10px;box-shadow:0 10px 30px rgba(27,38,44,.18);max-height:200px;overflow:auto;z-index:60"></div></div>'
+      + '<div style="position:relative"><input id="rvPhone" type="tel" dir="ltr" placeholder="التليفون" autocomplete="off" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px;text-align:left" />'
+      + '<div id="rvPhoneResults" style="display:none;position:absolute;right:0;left:0;top:calc(100% + 4px);background:#fff;border:1px solid #c9d2da;border-radius:10px;box-shadow:0 10px 30px rgba(27,38,44,.18);max-height:200px;overflow:auto;z-index:60"></div></div>'
       + '<input id="rvDeposit" type="number" step="0.01" min="0" dir="ltr" placeholder="العربون (ج.م)" style="padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px;text-align:left" />'
       + '<input id="rvUntil" type="date" style="padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px" />'
       + '<input id="rvNote" placeholder="ملاحظات" style="padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px" />'
       + '</div>'
       + '<button id="rvSave" type="button" style="width:100%;padding:11px;border:0;border-radius:10px;background:#229655;color:#fff;font-weight:800;cursor:pointer">تسجيل الحجز</button>'
+      + '<div id="rvAfter" style="display:none;margin-top:8px"></div>'
       + '</div>';
     document.body.appendChild(m);
     document.getElementById('rvClose').onclick = function () { m.style.display = 'none'; };
     document.getElementById('rvSave').onclick = rvSave;
+    rvWireCust();
+    rvWireItem();
     return m;
   }
 
@@ -11955,21 +12008,126 @@ var ce = await SB.rpc('cancel_entry', { p_entry: jeId, p_password: pass });
     el.style.border = '1px solid ' + (ok ? '#bfe6ce' : '#f5c2cd');
   }
 
+  /* ── بحث العميل + ربط الاسم والتليفون في الاتجاهين ── */
+  function rvCustList() { return rvCache.customers || []; }
+  function rvCustByPhone(q) {
+    var d = String(q || '').replace(/\D/g, '');
+    if (d.length < 3) return [];
+    return rvCustList().filter(function (x) { return String(x.phone || '').replace(/\D/g, '').indexOf(d) > -1; }).slice(0, 10);
+  }
+  function rvCustByName(q) {
+    var s = String(q || '').trim().toLowerCase();
+    if (!s) return [];
+    return rvCustList().filter(function (x) { return String(x.name || '').toLowerCase().indexOf(s) > -1; }).slice(0, 10);
+  }
+  function rvCustHide() { ['rvNameResults', 'rvPhoneResults'].forEach(function (id) { var b = document.getElementById(id); if (b) b.style.display = 'none'; }); }
+  function rvCustPaint(source) {
+    var inp = document.getElementById(source === 'phone' ? 'rvPhone' : 'rvName');
+    var box = document.getElementById(source === 'phone' ? 'rvPhoneResults' : 'rvNameResults');
+    if (!inp || !box) return;
+    var hits = source === 'phone' ? rvCustByPhone(inp.value) : rvCustByName(inp.value);
+    if (!hits.length) { box.innerHTML = ''; box.style.display = 'none'; return; }
+    box.innerHTML = hits.map(function (x) {
+      return '<div class="sale-cust-hit" data-rvcust="' + x.id + '"><span style="font-weight:700;color:#1b262c;text-align:right">' + (x.name || 'بدون اسم') + '</span><span dir="ltr" style="color:#6b7780;font-size:12.5px;white-space:nowrap">' + (x.phone || '') + '</span></div>';
+    }).join('');
+    box.style.display = 'block';
+    Array.prototype.forEach.call(box.querySelectorAll('[data-rvcust]'), function (el) {
+      el.onmousedown = function (ev) { ev.preventDefault(); rvCustPick(el.getAttribute('data-rvcust')); };
+    });
+  }
+  function rvCustPick(id) {
+    var cu = rvCustList().filter(function (x) { return x.id === id; })[0];
+    if (!cu) return;
+    rvCache.pickedCustomer = cu;
+    var n = document.getElementById('rvName'), p = document.getElementById('rvPhone');
+    if (n) n.value = cu.name || '';
+    if (p) p.value = cu.phone || '';
+    rvCustHide();
+  }
+  /* الكتابة اليدوية: تليفون كامل يكمّل الاسم، واسم مطابق يكمّل التليفون */
+  function rvCustAutoLink(source) {
+    var n = document.getElementById('rvName'), p = document.getElementById('rvPhone');
+    if (!n || !p) return;
+    if (source === 'phone') {
+      var d = String(p.value || '').replace(/\D/g, '');
+      if (d.length < 8) return;
+      var hit = rvCustList().filter(function (x) { return String(x.phone || '').replace(/\D/g, '') === d; })[0];
+      if (hit) { if (!String(n.value || '').trim()) n.value = hit.name || ''; rvCache.pickedCustomer = hit; }
+    } else {
+      var s = String(n.value || '').trim().toLowerCase();
+      if (s.length < 3) return;
+      var exact = rvCustList().filter(function (x) { return String(x.name || '').trim().toLowerCase() === s; });
+      if (exact.length === 1) { if (!String(p.value || '').replace(/\D/g, '')) p.value = exact[0].phone || ''; rvCache.pickedCustomer = exact[0]; }
+    }
+  }
+  function rvWireCust() {
+    var n = document.getElementById('rvName'), p = document.getElementById('rvPhone');
+    if (!n || !p) return;
+    n.oninput = function () { rvCache.pickedCustomer = null; rvCustAutoLink('name'); rvCustPaint('name'); };
+    n.onfocus = function () { rvCustPaint('name'); };
+    p.oninput = function () { rvCache.pickedCustomer = null; rvCustAutoLink('phone'); rvCustPaint('phone'); };
+    p.onfocus = function () { rvCustPaint('phone'); };
+  }
+
+  /* ── اختيار القطعة من كل المخزون ── */
+  function rvItemPaint(q) {
+    var box = document.getElementById('rvItemResults');
+    if (!box) return;
+    var s = String(q || '').trim().toLowerCase();
+    var list = (rvCache.items || []).filter(function (x) {
+      if (!s) return true;
+      return String(x.name || '').toLowerCase().indexOf(s) > -1 || String(x.barcode || '').toLowerCase().indexOf(s) > -1;
+    }).slice(0, 60);
+    if (!list.length) {
+      box.innerHTML = '<div style="padding:10px 12px;color:#c82346;font-size:13px;text-align:center">مفيش قطعة في المخزون بالاسم ده</div>';
+      box.style.display = 'block'; return;
+    }
+    box.innerHTML = list.map(function (x) {
+      var off = x.status && x.status !== 'available';
+      return '<div class="sale-hit" data-rvitem="' + x.id + '" style="' + (off ? 'opacity:.55;' : '') + '">'
+        + '<span class="hit-name">' + (x.name || 'بدون اسم') + (off ? ' — محجوز' : '') + '</span>'
+        + '<span class="hit-meta">' + (x.metal === 'silver' ? 'فضة ' : 'ذهب ') + (x.karat || '?') + ' — ' + fmt2(x.weight_g) + ' جم' + (x.barcode ? ' — ' + x.barcode : '') + '</span></div>';
+    }).join('');
+    box.style.display = 'block';
+    Array.prototype.forEach.call(box.querySelectorAll('[data-rvitem]'), function (el) {
+      el.onmousedown = function (ev) { ev.preventDefault(); rvItemPick(el.getAttribute('data-rvitem')); };
+    });
+  }
+  function rvItemPick(id) {
+    var it = (rvCache.items || []).filter(function (x) { return x.id === id; })[0];
+    if (!it) return;
+    if (it.status && it.status !== 'available') { rvMsg('القطعة دي محجوزة بالفعل — اختار قطعة متاحة.', false); return; }
+    rvCache.pickedItem = it;
+    var s = document.getElementById('rvItemSearch'); if (s) s.value = it.name || '';
+    var box = document.getElementById('rvItemResults'); if (box) box.style.display = 'none';
+    var pk = document.getElementById('rvItemPicked');
+    if (pk) { pk.style.display = 'block'; pk.textContent = 'القطعة: ' + (it.name || '—') + ' — ' + (it.metal === 'silver' ? 'فضة ' : '') + (it.karat || '') + ' — ' + fmt2(it.weight_g) + ' جم'; }
+  }
+  function rvWireItem() {
+    var s = document.getElementById('rvItemSearch');
+    if (!s) return;
+    s.oninput = function () { rvCache.pickedItem = null; var pk = document.getElementById('rvItemPicked'); if (pk) pk.style.display = 'none'; rvItemPaint(s.value); };
+    s.onfocus = function () { rvItemPaint(s.value); };
+  }
+
   async function rvOpen() {
     openPage(rvModal());
     document.getElementById('rvMsg').style.display = 'none';
-    var it = await loadAll(function () { return SB.from('inventory_items').select('id,name,karat,metal,weight_g').eq('status', 'available'); });
+    var af = document.getElementById('rvAfter'); if (af) { af.style.display = 'none'; af.innerHTML = ''; }
+    rvCache.pickedItem = null; rvCache.pickedCustomer = null;
+    var si = document.getElementById('rvItemSearch'); if (si) si.value = '';
+    var pk = document.getElementById('rvItemPicked'); if (pk) pk.style.display = 'none';
+    var it = await loadAll(function () { return SB.from('inventory_items').select('id,name,karat,metal,weight_g,barcode,status').in('status', ['available', 'reserved']).order('created_at', { ascending: false }); });
     rvCache.items = it.data || [];
-    document.getElementById('rvItem').innerHTML = '<option value="">اختار قطعة من المخزن</option>' + rvCache.items.map(function (x) {
-      return '<option value="' + x.id + '">' + (x.name || '—') + ' — ' + (x.metal === 'silver' ? 'فضة ' : '') + (x.karat || '') + ' — ' + x.weight_g + ' جم</option>';
-    }).join('');
+    var cs = await loadAll(function () { return SB.from('customers').select('id,name,phone').eq('shop_id', APP.shopId).order('name'); });
+    rvCache.customers = (cs && cs.data) || [];
     var d = new Date(); d.setDate(d.getDate() + 7);
     document.getElementById('rvUntil').value = d.toISOString().slice(0, 10);
     await rvLoad();
   }
 
   async function rvLoad() {
-    var r = await loadAll(function () { return SB.from('reservations').select('id,item_id,item_label,customer_name,customer_phone,deposit,status,reserved_until,note').order('created_at', { ascending: false }); });
+    var r = await loadAll(function () { return SB.from('reservations').select('id,item_id,item_label,customer_name,customer_phone,deposit,status,reserved_until,note,deposit_payment_id,deposit_journal_id,deposit_treasury_id').order('created_at', { ascending: false }); });
     rvCache.rows = r.data || [];
     var labels = { active: 'محجوز', done: 'تم', canceled: 'ملغي' };
     var cols = { active: '#c82346', done: '#229655', canceled: '#6b7780' };
@@ -11983,25 +12141,15 @@ var ce = await SB.rpc('cancel_entry', { p_entry: jeId, p_password: pass });
           + '<td style="padding:6px 5px;text-align:center;border-bottom:1px solid #f0f2f4" dir="ltr">' + (x.reserved_until || '—') + '</td>'
           + '<td style="padding:6px 5px;text-align:center;border-bottom:1px solid #f0f2f4;font-weight:800;color:' + (cols[x.status] || '#1b262c') + '">' + (labels[x.status] || x.status) + '</td>'
           + '<td style="padding:6px 5px;text-align:center;border-bottom:1px solid #f0f2f4">'
-          + (x.status === 'active' ? '<button data-rvinv="' + x.id + '" type="button" style="border:1px solid #cfd8e3;background:#eef3f9;color:#2c3f4e;border-radius:7px;padding:4px 7px;font-size:11.5px;font-weight:800;cursor:pointer">فاتورة</button> <button data-rvdone="' + x.id + '" type="button" style="border:1px solid #bfe6ce;background:#e9f7ef;color:#1e7d4a;border-radius:7px;padding:4px 7px;font-size:11.5px;font-weight:700;cursor:pointer">تم</button> <button data-rvcancel="' + x.id + '" type="button" style="border:1px solid #f5c2cd;background:#fdecef;color:#c82346;border-radius:7px;padding:4px 7px;font-size:11.5px;font-weight:700;cursor:pointer">إلغاء</button>' : '')
+          + (x.status === 'active' ? '<button data-rvinv="' + x.id + '" type="button" style="border:1px solid #cfd8e3;background:#eef3f9;color:#2c3f4e;border-radius:7px;padding:4px 7px;font-size:11.5px;font-weight:800;cursor:pointer;white-space:nowrap">فاتورة بيع</button> <button data-rvdone="' + x.id + '" type="button" style="border:1px solid #bfe6ce;background:#e9f7ef;color:#1e7d4a;border-radius:7px;padding:4px 7px;font-size:11.5px;font-weight:700;cursor:pointer">تم</button> <button data-rvcancel="' + x.id + '" type="button" style="border:1px solid #f5c2cd;background:#fdecef;color:#c82346;border-radius:7px;padding:4px 7px;font-size:11.5px;font-weight:700;cursor:pointer">إلغاء</button>' : '')
           + '</td></tr>';
       }).join('') || '<tr><td colspan="7" style="padding:12px;text-align:center;color:#6b7780">مفيش حجوزات</td></tr>')
       + '</tbody></table></div>';
     Array.prototype.forEach.call(document.querySelectorAll('[data-rvinv]'), function (b) {
-      b.onclick = async function () {
+      b.onclick = function () {
         var id = b.getAttribute('data-rvinv');
         var row = rvCache.rows.filter(function (x) { return x.id === id; })[0];
-        if (!row || !row.item_id) { rvMsg('الحجز ده مش مربوط بقطعة في المخزن.', false); return; }
-        var rc = document.getElementById('rvClose'); if (rc) rc.click();
-        await saleOpen();
-        var it = await SB.from('inventory_items').select('id,name,karat,metal,weight_g,cover_mils,making_per_g,min_making_per_g,wage_per_g,diamonds_value,barcode,status,buy_price_at_entry').eq('id', row.item_id).maybeSingle();
-        if (it.error || !it.data) { saleMsg('تعذر تحميل القطعة المحجوزة: ' + (it.error ? it.error.message : 'مش موجودة'), false); return; }
-        sale.stock.push(it.data);
-        saleAddById(it.data.id);
-        var cn = document.getElementById('saleCName'); if (cn) cn.value = row.customer_name || '';
-        var cp = document.getElementById('saleCPhone'); if (cp) cp.value = row.customer_phone || '';
-        window.__rvConvert = row.id;
-        if (Number(row.deposit || 0) > 0) saleMsg('الحجز عليه عربون ' + money(row.deposit) + ' ج.م — احسبه في المدفوع.', true);
+        rvConvert(row);
       };
     });
     Array.prototype.forEach.call(document.querySelectorAll('[data-rvdone]'), function (b) {
@@ -12011,33 +12159,112 @@ var ce = await SB.rpc('cancel_entry', { p_entry: jeId, p_password: pass });
       b.onclick = async function () {
         var id = b.getAttribute('data-rvcancel');
         var row = rvCache.rows.filter(function (x) { return x.id === id; })[0];
+        var refunded = 0;
+        if (row && Number(row.deposit || 0) > 0) { refunded = await rvRefundDeposit(row); }
         await SB.from('reservations').update({ status: 'canceled' }).eq('id', id);
         if (row && row.item_id) await SB.from('inventory_items').update({ status: 'available' }).eq('id', row.item_id);
-        rvMsg('اتلغى الحجز والقطعة رجعت للمخزن متاحة.', true);
+        rvMsg(refunded > 0 ? ('اتلغى الحجز والقطعة رجعت متاحة، واترد للعميل عربون ' + money(refunded) + ' ج.م.') : 'اتلغى الحجز والقطعة رجعت للمخزن متاحة.', true);
         await rvLoad();
       };
     });
   }
 
+  /* تحويل الحجز لفاتورة بيع: العميل والتليفون والقطعة تلقائي، والعربون مدفوع مقدمًا */
+  async function rvConvert(row) {
+    if (!row || !row.item_id) { rvMsg('الحجز ده مش مربوط بقطعة في المخزن.', false); return; }
+    var rc = document.getElementById('rvClose'); if (rc) rc.click();
+    await saleOpen();
+    window.__rvConvert = row.id;
+    window.__rvConvertItem = row.item_id;
+    var it = await SB.from('inventory_items').select('id,name,karat,metal,weight_g,cover_mils,making_per_g,min_making_per_g,wage_per_g,diamonds_value,barcode,status,buy_price_at_entry').eq('id', row.item_id).maybeSingle();
+    if (it.error || !it.data) {
+      window.__rvConvert = null; window.__rvConvertItem = null;
+      saleMsg('تعذر تحميل القطعة المحجوزة: ' + (it.error ? it.error.message : 'مش موجودة'), false);
+      return;
+    }
+    sale.stock.push(it.data);
+    saleAddById(it.data.id);
+    var cn = document.getElementById('saleCName'); if (cn) cn.value = row.customer_name || '';
+    var cp = document.getElementById('saleCPhone'); if (cp) cp.value = row.customer_phone || '';
+    var dep = Number(row.deposit || 0);
+    var paidEl = document.getElementById('salePaid');
+    if (paidEl && dep > 0) { salePaidAuto = false; paidEl.value = dep.toFixed(2); }
+    try {
+      var totC = (window.GoldMath && GoldMath.sumCentsExact) ? GoldMath.sumCentsExact(sale.items.map(function (x) { return x.line_total; })) : Math.round(sale.items.reduce(function (a, x) { return a + x.line_total; }, 0) * 100);
+      saleDueUpdate(totC);
+    } catch (eD) {}
+    saleMsg(dep > 0 ? 'الحجز اتحوّل لفاتورة بيع — العربون ' + money(dep) + ' ج.م مسجل مدفوع، والباقي هو المطلوب.' : 'الحجز اتحوّل لفاتورة بيع — راجع البيانات واحفظ.', true);
+  }
+
+  /* العربون: بيتسجل قبض في الخزينة وعلى حساب العميل، ولما الحجز يتلغي بيترد بنفس الطريقة */
+  async function rvRecordDeposit(resId, dep, custName) {
+    try {
+      var tre = await defaultTreasuryId();
+      var pay = await SB.from('payments').insert({ shop_id: APP.shopId, invoice_id: null, treasury_id: tre, method: 'cash', amount: dep, note: 'عربون حجز — ' + custName }).select('id').single();
+      var payId = (pay && pay.data) ? pay.data.id : null;
+      var custAcc = await ensurePartyAccount(custName, 'liability', 'ap_party');
+      var ls = [];
+      if (tre) ls.push(jl(acct('cash', null, tre), dep, 0, null, null, 'عربون حجز — ' + custName));
+      if (custAcc) ls.push(jl(custAcc, 0, dep, null, null, 'عربون حجز — ' + custName));
+      var pj = ls.length ? await postJE((window.GoldMath && GoldMath.localToday) ? GoldMath.localToday() : null, 'reservation', resId, 'عربون حجز — ' + custName, ls) : { ok: false };
+      await SB.from('reservations').update({ deposit_payment_id: payId, deposit_treasury_id: tre || null, deposit_journal_id: (pj && pj.ok) ? pj.id : null }).eq('id', resId);
+    } catch (e) {}
+  }
+
+  async function rvRefundDeposit(row) {
+    var dep = Number(row.deposit || 0);
+    if (!(dep > 0)) return 0;
+    try {
+      if (row.deposit_payment_id) { await SB.from('payments').delete().eq('id', row.deposit_payment_id); }
+      var tre = row.deposit_treasury_id || await defaultTreasuryId();
+      var custAcc = await ensurePartyAccount(row.customer_name, 'liability', 'ap_party');
+      var ls = [];
+      if (custAcc) ls.push(jl(custAcc, dep, 0, null, null, 'رد عربون حجز — ' + (row.customer_name || '')));
+      if (tre) ls.push(jl(acct('cash', null, tre), 0, dep, null, null, 'رد عربون حجز — ' + (row.customer_name || '')));
+      if (ls.length) await postJE((window.GoldMath && GoldMath.localToday) ? GoldMath.localToday() : null, 'reservation_refund', row.id, 'رد عربون حجز — ' + (row.customer_name || ''), ls);
+      await SB.from('reservations').update({ deposit_payment_id: null, deposit_journal_id: null }).eq('id', row.id);
+      return dep;
+    } catch (e) { return 0; }
+  }
+
   async function rvSave() {
-    var itemId = document.getElementById('rvItem').value;
+    var picked = rvCache.pickedItem;
+    var itemId = picked ? picked.id : '';
     var name = (document.getElementById('rvName').value || '').trim();
     var phone = (document.getElementById('rvPhone').value || '').replace(/[^\d+]/g, '');
     var dep = Number(document.getElementById('rvDeposit').value || 0);
     var until = document.getElementById('rvUntil').value || null;
     var note = (document.getElementById('rvNote').value || '').trim();
-    if (!itemId) { rvMsg('اختار القطعة من المخزن.', false); return; }
+    if (!itemId) { rvMsg('اختار القطعة من المخزن الأول.', false); return; }
     if (!name) { rvMsg('اسم العميل إلزامي.', false); return; }
     if (phone.length < 8) { rvMsg('رقم التليفون إلزامي وصحيح.', false); return; }
-    var it = rvCache.items.filter(function (x) { return x.id === itemId; })[0];
+    var it = picked;
     var label = it ? ((it.name || '—') + ' — ' + (it.metal === 'silver' ? 'فضة ' : '') + (it.karat || '') + ' — ' + fmt2(it.weight_g) + ' جم') : '';
-    var ins = await SB.from('reservations').insert({ shop_id: APP.shopId, item_id: itemId, item_label: label, customer_name: name, customer_phone: phone, deposit: dep, reserved_until: until, note: note, status: 'active' });
+    var cu = rvCache.pickedCustomer;
+    var ins = await SB.from('reservations').insert({ shop_id: APP.shopId, item_id: itemId, item_label: label, customer_id: (cu ? cu.id : null), customer_name: name, customer_phone: phone, deposit: dep, reserved_until: until, note: note, status: 'active' }).select('id').single();
     if (ins.error) { rvMsg('فشل الحجز: ' + ins.error.message, false); return; }
     var up = await SB.from('inventory_items').update({ status: 'reserved' }).eq('id', itemId);
     if (up.error) { rvMsg('اتسجل الحجز بس فشل تغيير حالة القطعة: ' + up.error.message, false); return; }
+    var newId = ins.data ? ins.data.id : null;
+    if (newId && dep > 0) { await rvRecordDeposit(newId, dep, name); }
+    rvCustHide();
+    var irx = document.getElementById('rvItemResults'); if (irx) irx.style.display = 'none';
     rvMsg('اتسجل الحجز والقطعة بقت «محجوز».', true);
+    var af = document.getElementById('rvAfter');
+    if (af && newId) {
+      af.style.display = 'block';
+      af.innerHTML = '<button id="rvGoSale" type="button" style="width:100%;padding:11px;border:0;border-radius:10px;background:#2c3f4e;color:#fff;font-weight:800;cursor:pointer">تحويل على فاتورة البيع</button>';
+      var gb = document.getElementById('rvGoSale');
+      if (gb) gb.onclick = function () {
+        var row = (rvCache.rows || []).filter(function (x) { return x.id === newId; })[0] || { id: newId, item_id: itemId, customer_name: name, customer_phone: phone, deposit: dep };
+        rvConvert(row);
+      };
+    }
     document.getElementById('rvName').value = ''; document.getElementById('rvPhone').value = ''; document.getElementById('rvDeposit').value = ''; document.getElementById('rvNote').value = '';
-    await rvOpen();
+    document.getElementById('rvItemSearch').value = '';
+    document.getElementById('rvItemPicked').style.display = 'none';
+    rvCache.pickedItem = null; rvCache.pickedCustomer = null;
+    await rvLoad();
   }
 
   function addRvEntry() {
@@ -12047,6 +12274,555 @@ var ce = await SB.rpc('cancel_entry', { p_entry: jeId, p_password: pass });
     b.id = 'rvNavBtn'; b.dataset.hooked = '1'; b.type = 'button'; b.className = 'nav-item'; b.textContent = 'الحجوزات';
     b.onclick = rvOpen;
     nav.insertBefore(b, nav.firstChild);
+  }
+
+  /* ---------- الأبونيه (إذن له) ---------- */
+  var vchCache = { customers: [], lines: [], pickedCustomer: null, editIdx: -1, current: null, custBal: null };
+  var VCH_DEFS = ['وزن', 'عدد', 'شراء وزن', 'شراء عدد', 'كسر', 'نقدية تأثر', 'نقدية لا تأثر'];
+
+  function vchModal() {
+    var m = document.getElementById('vchModal');
+    if (m) return m;
+    m = document.createElement('div');
+    m.id = 'vchModal'; m.dir = 'rtl';
+    m.style.cssText = 'position:fixed;inset:0;z-index:99997;background:rgba(20,28,33,.55);display:none;align-items:flex-start;justify-content:center;padding:12px;overflow:auto;box-sizing:border-box';
+    m.innerHTML = '<div style="background:#fff;border-radius:14px;width:100%;max-width:100%;padding:14px;box-sizing:border-box;box-shadow:0 18px 50px rgba(0,0,0,.35)">'
+      + '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">'
+      + '<div style="font-size:18px;font-weight:800;color:#1b262c">الأبونيه</div>'
+      + '<button id="vchClose" type="button" style="border:0;background:#f0f2f4;border-radius:8px;padding:8px 12px;font-weight:700;cursor:pointer">إغلاق</button></div>'
+      + '<div id="vchMsg" style="display:none;border-radius:9px;padding:9px 11px;font-size:13px;margin-bottom:8px"></div>'
+      + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px">'
+      + '<div class="vch-f"><div class="vch-lbl">رقم السند</div><input id="vchNo" readonly style="background:#f4f6f8" /></div>'
+      + '<div class="vch-f"><div class="vch-lbl">بتاريخ</div><input id="vchDate" type="date" /></div>'
+      + '</div>'
+      + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px">'
+      + '<div class="vch-f" style="position:relative"><div class="vch-lbl">للعميل</div><input id="vchName" autocomplete="off" placeholder="اسم العميل" />'
+      + '<div id="vchNameResults" class="vch-sug" style="display:none"></div></div>'
+      + '<div class="vch-f" style="position:relative"><div class="vch-lbl">تليفون</div><input id="vchPhone" dir="ltr" autocomplete="off" placeholder="التليفون" style="text-align:left" />'
+      + '<div id="vchPhoneResults" class="vch-sug" style="display:none"></div></div>'
+      + '</div>'
+      + '<div class="vch-f" style="margin-bottom:8px"><div class="vch-lbl">ملاحظات</div><input id="vchNote" placeholder="ملاحظات" /></div>'
+      + '<div style="border:1px solid #e6e9ec;border-radius:10px;padding:8px;margin-bottom:8px">'
+      + '<div style="font-weight:800;font-size:12.5px;color:#2c3f4e;margin-bottom:6px">إضافة سطر</div>'
+      + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">'
+      + '<div class="vch-f"><div class="vch-lbl">الوزن (جم)</div><input id="vchW" inputmode="decimal" dir="ltr" placeholder="0.00" style="text-align:left" /></div>'
+      + '<div class="vch-f"><div class="vch-lbl">العيار</div><select id="vchK"><option value="18">18</option><option value="21" selected>21</option><option value="24">24</option></select></div>'
+      + '<div class="vch-f"><div class="vch-lbl">العدد</div><input id="vchP" inputmode="numeric" dir="ltr" placeholder="1" style="text-align:left" /></div>'
+      + '<div class="vch-f"><div class="vch-lbl">النقدية</div><input id="vchC" inputmode="decimal" dir="ltr" placeholder="0.00" style="text-align:left" /></div>'
+      + '<div class="vch-f"><div class="vch-lbl">الفيه (نقدية ÷ وزن)</div><input id="vchF" inputmode="decimal" dir="ltr" placeholder="0.00" style="text-align:left" /></div>'
+      + '<div class="vch-f"><div class="vch-lbl">تعريف</div><select id="vchDef"></select></div>'
+      + '<div class="vch-f"><div class="vch-lbl">الصنف</div><input id="vchItem" placeholder="الصنف" /></div>'
+      + '<div class="vch-f"><div class="vch-lbl">البيان</div><input id="vchBayan" placeholder="البيان" /></div>'
+      + '</div>'
+      + '<div style="display:flex;gap:6px;margin-top:8px">'
+      + '<button id="vchAdd" type="button" class="vch-btn vch-green" style="flex:2">إضافة</button>'
+      + '<button id="vchUpd" type="button" class="vch-btn" style="flex:1;display:none">تحديث السطر</button>'
+      + '<button id="vchCancelLine" type="button" class="vch-btn vch-grey" style="flex:1;display:none">إلغاء التعديل</button>'
+      + '</div></div>'
+      + '<div id="vchTable" style="margin-bottom:8px"></div>'
+      + '<div id="vchBlocks"></div>'
+      + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px">'
+      + '<button id="vchSave" type="button" class="vch-btn vch-green">حفظ</button>'
+      + '<button id="vchShow" type="button" class="vch-btn vch-dark">عرض</button>'
+      + '<button id="vchPrint" type="button" class="vch-btn vch-dark">طباعة</button>'
+      + '<button id="vchReset" type="button" class="vch-btn vch-grey">إلغاء</button>'
+      + '</div>'
+      + '<div id="vchAfter" style="display:none;margin-top:8px"></div>'
+      + '</div>';
+    document.body.appendChild(m);
+    document.getElementById('vchClose').onclick = function () { m.style.display = 'none'; };
+    document.getElementById('vchDef').innerHTML = VCH_DEFS.map(function (d) { return '<option value="' + d + '">' + d + '</option>'; }).join('');
+    document.getElementById('vchAdd').onclick = vchAddLine;
+    document.getElementById('vchUpd').onclick = vchUpdateLine;
+    document.getElementById('vchCancelLine').onclick = function () { vchResetLine(); };
+    document.getElementById('vchSave').onclick = vchSave;
+    document.getElementById('vchShow').onclick = vchShowList;
+    document.getElementById('vchPrint').onclick = vchPrint;
+    document.getElementById('vchReset').onclick = function () { vchReset(); };
+    document.getElementById('vchW').oninput = vchCalcF;
+    document.getElementById('vchC').oninput = vchCalcF;
+    document.getElementById('vchF').oninput = vchCalcC;
+    vchWireCust();
+    return m;
+  }
+
+  function vchMsg(t, ok) {
+    var el = document.getElementById('vchMsg');
+    el.style.display = 'block'; el.textContent = t;
+    el.style.background = ok ? '#e9f7ef' : '#fdecef';
+    el.style.color = ok ? '#1e7d4a' : '#c82346';
+    el.style.border = '1px solid ' + (ok ? '#bfe6ce' : '#f5c2cd');
+  }
+  function vchNum(id) { var e = document.getElementById(id); var v = e ? parseFloat(String(e.value || '').replace(/,/g, '')) : NaN; return isFinite(v) ? v : 0; }
+
+  /* الفيه = النقدية ÷ الوزن، وتعديل الفيه يعيد حساب النقدية */
+  function vchCalcF() {
+    var w = vchNum('vchW'), c = vchNum('vchC');
+    var f = document.getElementById('vchF');
+    if (f) f.value = (w > 0) ? (Math.round((c / w) * 100) / 100).toFixed(2) : '';
+  }
+  function vchCalcC() {
+    var w = vchNum('vchW'), f = vchNum('vchF');
+    var c = document.getElementById('vchC');
+    if (c) c.value = (w > 0 && f > 0) ? (Math.round(w * f * 100) / 100).toFixed(2) : '';
+  }
+
+  /* ── عميل الأبونيه: بحث + ربط الاسم والتليفون ── */
+  function vchCustList() { return vchCache.customers || []; }
+  function vchCustHide() { ['vchNameResults', 'vchPhoneResults'].forEach(function (id) { var b = document.getElementById(id); if (b) b.style.display = 'none'; }); }
+  function vchCustPaint(source) {
+    var inp = document.getElementById(source === 'phone' ? 'vchPhone' : 'vchName');
+    var box = document.getElementById(source === 'phone' ? 'vchPhoneResults' : 'vchNameResults');
+    if (!inp || !box) return;
+    var q = String(inp.value || '').trim();
+    if (!q) { box.style.display = 'none'; return; }
+    var hits;
+    if (source === 'phone') {
+      var d = q.replace(/\D/g, '');
+      hits = d ? vchCustList().filter(function (x) { return String(x.phone || '').replace(/\D/g, '').indexOf(d) > -1; }) : [];
+    } else {
+      var s = q.toLowerCase();
+      hits = vchCustList().filter(function (x) { return String(x.name || '').toLowerCase().indexOf(s) > -1; });
+    }
+    hits = hits.slice(0, 8);
+    if (!hits.length) { box.style.display = 'none'; return; }
+    box.innerHTML = hits.map(function (x) {
+      return '<div class="vch-sug-it" data-vcust="' + x.id + '"><span>' + (x.name || 'بدون اسم') + '</span><span dir="ltr">' + (x.phone || '') + '</span></div>';
+    }).join('');
+    box.style.display = 'block';
+    Array.prototype.forEach.call(box.querySelectorAll('[data-vcust]'), function (el) {
+      el.onmousedown = function (ev) { ev.preventDefault(); vchCustPick(el.getAttribute('data-vcust')); };
+    });
+  }
+  function vchCustPick(id) {
+    var cu = vchCustList().filter(function (x) { return x.id === id; })[0];
+    if (!cu) return;
+    vchCache.pickedCustomer = cu;
+    var n = document.getElementById('vchName'), p = document.getElementById('vchPhone');
+    if (n) n.value = cu.name || '';
+    if (p) p.value = cu.phone || '';
+    vchCustHide();
+    vchLoadCustBalance();
+  }
+  function vchCustAutoLink(source) {
+    var n = document.getElementById('vchName'), p = document.getElementById('vchPhone');
+    if (!n || !p) return;
+    if (source === 'phone') {
+      var d = String(p.value || '').replace(/\D/g, '');
+      if (d.length < 8) return;
+      var hit = vchCustList().filter(function (x) { return String(x.phone || '').replace(/\D/g, '') === d; })[0];
+      if (hit) { if (!String(n.value || '').trim()) n.value = hit.name || ''; vchCache.pickedCustomer = hit; vchLoadCustBalance(); }
+    } else {
+      var s = String(n.value || '').trim().toLowerCase();
+      if (s.length < 3) return;
+      var ex = vchCustList().filter(function (x) { return String(x.name || '').trim().toLowerCase() === s; });
+      if (ex.length === 1) { if (!String(p.value || '').replace(/\D/g, '')) p.value = ex[0].phone || ''; vchCache.pickedCustomer = ex[0]; vchLoadCustBalance(); }
+    }
+  }
+  function vchWireCust() {
+    var n = document.getElementById('vchName'), p = document.getElementById('vchPhone');
+    if (!n || !p) return;
+    n.oninput = function () { vchCache.pickedCustomer = null; vchCustAutoLink('name'); vchCustPaint('name'); };
+    n.onfocus = function () { vchCustPaint('name'); };
+    p.oninput = function () { vchCache.pickedCustomer = null; vchCustAutoLink('phone'); vchCustPaint('phone'); };
+    p.onfocus = function () { vchCustPaint('phone'); };
+  }
+
+  /* ── السطور ── */
+  function vchResetLine() {
+    ['vchW', 'vchC', 'vchF', 'vchP', 'vchItem', 'vchBayan'].forEach(function (id) { var e = document.getElementById(id); if (e) e.value = ''; });
+    vchCache.editIdx = -1;
+    var a = document.getElementById('vchAdd'), u = document.getElementById('vchUpd'), c = document.getElementById('vchCancelLine');
+    if (a) a.style.display = '';
+    if (u) u.style.display = 'none';
+    if (c) c.style.display = 'none';
+  }
+  function vchAddLine() {
+    var w = vchNum('vchW'), pcs = Math.max(1, Math.round(vchNum('vchP') || 1)), c = vchNum('vchC');
+    if (!(w > 0)) { vchMsg('اكتب وزن أكبر من صفر.', false); return; }
+    var line = {
+      karat: parseInt(document.getElementById('vchK').value, 10) || 21,
+      weight: w, pieces: pcs, cash: c,
+      perGram: (w > 0) ? Math.round((c / w) * 100) / 100 : 0,
+      definition: document.getElementById('vchDef').value || 'وزن',
+      itemType: (document.getElementById('vchItem').value || '').trim(),
+      note: (document.getElementById('vchBayan').value || '').trim()
+    };
+    vchCache.lines.push(line);
+    vchResetLine();
+    vchRender();
+  }
+  function vchStartEdit(i) {
+    var l = vchCache.lines[i]; if (!l) return;
+    vchCache.editIdx = i;
+    document.getElementById('vchW').value = l.weight;
+    document.getElementById('vchK').value = String(l.karat);
+    document.getElementById('vchP').value = l.pieces;
+    document.getElementById('vchC').value = l.cash;
+    document.getElementById('vchF').value = l.perGram;
+    document.getElementById('vchDef').value = l.definition;
+    document.getElementById('vchItem').value = l.itemType || '';
+    document.getElementById('vchBayan').value = l.note || '';
+    document.getElementById('vchAdd').style.display = 'none';
+    document.getElementById('vchUpd').style.display = '';
+    document.getElementById('vchCancelLine').style.display = '';
+  }
+  function vchUpdateLine() {
+    var i = vchCache.editIdx; if (i < 0) return;
+    var w = vchNum('vchW'), c = vchNum('vchC');
+    if (!(w > 0)) { vchMsg('اكتب وزن أكبر من صفر.', false); return; }
+    vchCache.lines[i] = {
+      karat: parseInt(document.getElementById('vchK').value, 10) || 21,
+      weight: w, pieces: Math.max(1, Math.round(vchNum('vchP') || 1)), cash: c,
+      perGram: (w > 0) ? Math.round((c / w) * 100) / 100 : 0,
+      definition: document.getElementById('vchDef').value || 'وزن',
+      itemType: (document.getElementById('vchItem').value || '').trim(),
+      note: (document.getElementById('vchBayan').value || '').trim()
+    };
+    vchResetLine(); vchRender();
+  }
+  function vchRemoveLine(i) { vchCache.lines.splice(i, 1); vchRender(); }
+
+  function vchTotals() {
+    var t = { w: 0, w18: 0, w21: 0, w24: 0, pieces: 0, cash: 0 };
+    (vchCache.lines || []).forEach(function (l) {
+      t.w += Number(l.weight || 0); t.pieces += Number(l.pieces || 0); t.cash += Number(l.cash || 0);
+      if (l.karat === 18) t.w18 += Number(l.weight || 0);
+      else if (l.karat === 24) t.w24 += Number(l.weight || 0);
+      else t.w21 += Number(l.weight || 0);
+    });
+    return t;
+  }
+
+  function vchRender() {
+    var t = vchTotals();
+    var rows = (vchCache.lines || []).map(function (l, i) {
+      return '<tr>'
+        + '<td>' + fmt2(l.weight) + '</td><td>' + l.karat + '</td><td>' + (l.definition || '') + '</td>'
+        + '<td>' + l.pieces + '</td><td dir="ltr">' + money(l.perGram) + '</td><td dir="ltr">' + money(l.cash) + '</td>'
+        + '<td>' + (l.itemType || '—') + '</td><td>' + (l.note || '—') + '</td>'
+        + '<td><button data-vedit="' + i + '" type="button" class="vch-mini">تعديل</button> <button data-vdel="' + i + '" type="button" class="vch-mini vch-red">حذف</button></td></tr>';
+    }).join('') || '<tr><td colspan="9" class="vch-empty">مفيش سطور</td></tr>';
+    document.getElementById('vchTable').innerHTML = '<div class="vch-tblwrap"><table class="vch-tbl"><thead><tr>'
+      + ['وزن', 'عيار', 'تعريف', 'عدد', 'فيه', 'نقدية', 'صنف', 'بيان', ''].map(function (h) { return '<th>' + h + '</th>'; }).join('')
+      + '</tr></thead><tbody>' + rows + '</tbody></table></div>';
+    Array.prototype.forEach.call(document.querySelectorAll('[data-vedit]'), function (b) { b.onclick = function () { vchStartEdit(parseInt(b.getAttribute('data-vedit'), 10)); }; });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-vdel]'), function (b) { b.onclick = function () { vchRemoveLine(parseInt(b.getAttribute('data-vdel'), 10)); }; });
+
+    var cb = vchCache.custBal || { w18: 0, w21: 0, w24: 0, cash: 0, p18: 0, p21: 0, p24: 0 };
+    document.getElementById('vchBlocks').innerHTML = ''
+      + '<div class="vch-card"><div class="vch-card-t">رصيد العميل</div>'
+      + '<div class="vch-kv"><span>عيار 18</span><b dir="ltr">' + fmt2(cb.w18) + ' جم / ' + (cb.p18 || 0) + ' ق</b></div>'
+      + '<div class="vch-kv"><span>عيار 21</span><b dir="ltr">' + fmt2(cb.w21) + ' جم / ' + (cb.p21 || 0) + ' ق</b></div>'
+      + '<div class="vch-kv"><span>عيار 24</span><b dir="ltr">' + fmt2(cb.w24) + ' جم / ' + (cb.p24 || 0) + ' ق</b></div>'
+      + '<div class="vch-kv"><span>نقدية</span><b dir="ltr">' + money(cb.cash) + ' ج.م</b></div></div>'
+      + '<div class="vch-card"><div class="vch-card-t">إجماليات الأبونيه</div>'
+      + '<div class="vch-kv"><span>وزن 18 / 21 / 24</span><b dir="ltr">' + fmt2(t.w18) + ' / ' + fmt2(t.w21) + ' / ' + fmt2(t.w24) + '</b></div>'
+      + '<div class="vch-kv"><span>إجمالي الوزن</span><b dir="ltr">' + fmt2(t.w) + ' جم</b></div>'
+      + '<div class="vch-kv"><span>إجمالي العدد</span><b dir="ltr">' + t.pieces + ' قطعة</b></div>'
+      + '<div class="vch-kv"><span>إجمالي النقدية</span><b dir="ltr">' + money(t.cash) + ' ج.م</b></div></div>';
+  }
+
+  async function vchLoadCustBalance() {
+    var cu = vchCache.pickedCustomer;
+    if (!cu) { vchCache.custBal = null; vchRender(); return; }
+    var r = await loadAll(function () {
+      return SB.from('customer_vouchers').select('id,total_weight_18,total_weight_21,total_weight_24,total_cash,total_pieces').eq('customer_id', cu.id);
+    });
+    var b = { w18: 0, w21: 0, w24: 0, cash: 0, p18: 0, p21: 0, p24: 0 };
+    var ids = [];
+    ((r && r.data) || []).forEach(function (x) {
+      b.w18 += Number(x.total_weight_18 || 0); b.w21 += Number(x.total_weight_21 || 0); b.w24 += Number(x.total_weight_24 || 0);
+      b.cash += Number(x.total_cash || 0); ids.push(x.id);
+    });
+    if (ids.length) {
+      var lr = await loadAll(function () { return SB.from('customer_voucher_lines').select('karat,pieces').in('voucher_id', ids); });
+      ((lr && lr.data) || []).forEach(function (l) {
+        var pcs = Number(l.pieces || 0);
+        if (l.karat === 18) b.p18 += pcs; else if (l.karat === 24) b.p24 += pcs; else b.p21 += pcs;
+      });
+    }
+    vchCache.custBal = b;
+    vchRender();
+  }
+
+  async function vchOpen() {
+    openPage(vchModal());
+    document.getElementById('vchMsg').style.display = 'none';
+    var af = document.getElementById('vchAfter'); if (af) { af.style.display = 'none'; af.innerHTML = ''; }
+    vchCache.lines = []; vchCache.pickedCustomer = null; vchCache.current = null; vchCache.custBal = null;
+    document.getElementById('vchNo').value = 'تلقائي';
+    document.getElementById('vchDate').value = (window.GoldMath && GoldMath.localToday) ? GoldMath.localToday() : new Date().toISOString().slice(0, 10);
+    ['vchName', 'vchPhone', 'vchNote'].forEach(function (id) { var e = document.getElementById(id); if (e) e.value = ''; });
+    vchResetLine();
+    var cs = await loadAll(function () { return SB.from('customers').select('id,name,phone').eq('shop_id', APP.shopId).order('name'); });
+    vchCache.customers = (cs && cs.data) || [];
+    vchRender();
+  }
+
+  function vchReset() { vchOpen(); }
+
+  async function vchSave() {
+    var name = (document.getElementById('vchName').value || '').trim();
+    var phone = (document.getElementById('vchPhone').value || '').replace(/[^\d+]/g, '');
+    var date = document.getElementById('vchDate').value || null;
+    var note = (document.getElementById('vchNote').value || '').trim();
+    if (!name) { vchMsg('اسم العميل إلزامي.', false); return; }
+    if (!vchCache.lines.length) { vchMsg('ضيف سطر واحد على الأقل.', false); return; }
+    var t = vchTotals();
+    var cu = vchCache.pickedCustomer;
+    var hdr = {
+      shop_id: APP.shopId, voucher_date: date, customer_id: cu ? cu.id : null,
+      customer_name: name, customer_phone: phone, note: note,
+      total_weight: t.w, total_weight_18: t.w18, total_weight_21: t.w21, total_weight_24: t.w24,
+      total_pieces: t.pieces, total_cash: t.cash, status: 'open'
+    };
+    var vres;
+    if (vchCache.current && vchCache.current.id) {
+      vres = await SB.from('customer_vouchers').update(hdr).eq('id', vchCache.current.id).select('id,number').single();
+      if (!vres.error) await SB.from('customer_voucher_lines').delete().eq('voucher_id', vchCache.current.id);
+    } else {
+      var noR = await SB.rpc('next_voucher_no');
+      hdr.number = (!noR.error && noR.data) ? String(noR.data) : ('AV-' + Date.now().toString().slice(-6));
+      vres = await SB.from('customer_vouchers').insert(hdr).select('id,number').single();
+    }
+    if (vres.error) { vchMsg('فشل حفظ الأبونيه: ' + vres.error.message, false); return; }
+    var vid = vres.data.id;
+    var lines = vchCache.lines.map(function (l) {
+      return { shop_id: APP.shopId, voucher_id: vid, karat: l.karat, weight_g: l.weight, pieces: l.pieces, cash: l.cash, per_gram: l.perGram, definition: l.definition, item_type: l.itemType || null, note: l.note || null };
+    });
+    var li = await SB.from('customer_voucher_lines').insert(lines);
+    if (li.error) { vchMsg('اتحفظ السند بس فشل حفظ السطور: ' + li.error.message, false); return; }
+    /* الترحيل: مخزون الذهب (بالوزن) مقابل مستحق العميل */
+    try {
+      var jlines = [];
+      var perK = {};
+      vchCache.lines.forEach(function (l) { perK[l.karat] = (perK[l.karat] || 0) + Number(l.weight || 0); });
+      var custAcc = await ensurePartyAccount(name, 'liability', 'ap_party');
+      var totalVal = 0;
+      Object.keys(perK).forEach(function (k) {
+        var kg = Number(perK[k] || 0);
+        if (!(kg > 0)) return;
+        var val = 0;
+        vchCache.lines.forEach(function (l) { if (String(l.karat) === String(k)) val += Number(l.cash || 0); });
+        totalVal += val;
+        var acc = acct('gold_inv', parseInt(k, 10));
+        if (acc) jlines.push(jl(acc, val, 0, parseInt(k, 10), kg, 'أبونيه ' + (vres.data.number || '') + ' — وزن ' + fmt2(kg) + ' جم'));
+      });
+      if (custAcc && totalVal > 0) jlines.push(jl(custAcc, 0, totalVal, null, null, 'مستحق للعميل — أبونيه ' + (vres.data.number || '')));
+      if (jlines.length) {
+        var pj = await postJE(date || (window.GoldMath && GoldMath.localToday()), 'voucher', vid, 'أبونيه ' + (vres.data.number || '') + ' — ' + name, jlines);
+        if (pj.ok && pj.id) { try { await SB.from('customer_vouchers').update({ journal_entry_id: pj.id }).eq('id', vid); } catch (e2) {} }
+        if (!pj.ok) vchMsg('اتحفظ السند بس القيد ما اترحّلش: ' + pj.why, false);
+      }
+    } catch (eJ) {}
+    vchCache.current = { id: vid, number: vres.data.number };
+    document.getElementById('vchNo').value = vres.data.number || '';
+    vchMsg('اتحفظ الأبونيه ' + (vres.data.number || '') + ' — إجمالي ' + fmt2(t.w) + ' جم و' + money(t.cash) + ' ج.م.', true);
+    var af = document.getElementById('vchAfter');
+    if (af) {
+      af.style.display = 'block';
+      af.innerHTML = '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">'
+        + '<button id="vchSettle" type="button" class="vch-btn vch-dark">تسكين المصوغات</button>'
+        + '<button id="vchSame" type="button" class="vch-btn vch-green">إذن جديد لنفس العميل</button></div>';
+      var sb2 = document.getElementById('vchSettle');
+      if (sb2) sb2.onclick = function () { stkOpen(vid); };
+      var sm = document.getElementById('vchSame');
+      if (sm) sm.onclick = function () {
+        var nm = document.getElementById('vchName').value, ph = document.getElementById('vchPhone').value, cu2 = vchCache.pickedCustomer;
+        vchOpen().then(function () {
+          document.getElementById('vchName').value = nm; document.getElementById('vchPhone').value = ph;
+          vchCache.pickedCustomer = cu2; vchLoadCustBalance();
+        });
+      };
+    }
+  }
+
+  async function vchShowList() {
+    var r = await loadAll(function () { return SB.from('customer_vouchers').select('id,number,voucher_date,customer_name,total_weight,total_cash,total_pieces').order('created_at', { ascending: false }).limit(30); });
+    var rows = ((r && r.data) || []).map(function (x) {
+      return '<tr><td>' + (x.number || '') + '</td><td dir="ltr">' + (x.voucher_date || '') + '</td><td>' + (x.customer_name || '') + '</td>'
+        + '<td dir="ltr">' + fmt2(x.total_weight) + '</td><td dir="ltr">' + (x.total_pieces || 0) + '</td><td dir="ltr">' + money(x.total_cash) + '</td>'
+        + '<td><button data-vload="' + x.id + '" type="button" class="vch-mini">فتح</button></td></tr>';
+    }).join('') || '<tr><td colspan="7" class="vch-empty">مفيش أذونات</td></tr>';
+    document.getElementById('vchTable').innerHTML = '<div class="vch-tblwrap"><table class="vch-tbl"><thead><tr>'
+      + ['رقم', 'تاريخ', 'عميل', 'وزن', 'عدد', 'نقدية', ''].map(function (h) { return '<th>' + h + '</th>'; }).join('')
+      + '</tr></thead><tbody>' + rows + '</tbody></table></div>';
+    Array.prototype.forEach.call(document.querySelectorAll('[data-vload]'), function (b) {
+      b.onclick = function () { vchLoadVoucher(b.getAttribute('data-vload')); };
+    });
+  }
+
+  async function vchLoadVoucher(id) {
+    var v = await SB.from('customer_vouchers').select('id,number,voucher_date,customer_id,customer_name,customer_phone,note').eq('id', id).maybeSingle();
+    if (v.error || !v.data) { vchMsg('تعذر فتح الأبونيه.', false); return; }
+    var ls = await loadAll(function () { return SB.from('customer_voucher_lines').select('karat,weight_g,pieces,cash,per_gram,definition,item_type,note').eq('voucher_id', id); });
+    vchCache.current = { id: v.data.id, number: v.data.number };
+    vchCache.lines = ((ls && ls.data) || []).map(function (l) {
+      return { karat: l.karat, weight: Number(l.weight_g || 0), pieces: l.pieces, cash: Number(l.cash || 0), perGram: Number(l.per_gram || 0), definition: l.definition, itemType: l.item_type, note: l.note };
+    });
+    document.getElementById('vchNo').value = v.data.number || '';
+    document.getElementById('vchDate').value = v.data.voucher_date || '';
+    document.getElementById('vchName').value = v.data.customer_name || '';
+    document.getElementById('vchPhone').value = v.data.customer_phone || '';
+    document.getElementById('vchNote').value = v.data.note || '';
+    vchCache.pickedCustomer = vchCache.customers.filter(function (x) { return x.id === v.data.customer_id; })[0] || null;
+    if (vchCache.pickedCustomer) vchLoadCustBalance(); else vchRender();
+    vchMsg('اتفتح الأبونيه ' + (v.data.number || '') + ' — تقدر تعدّل وتحفظ تاني.', true);
+  }
+
+  function vchPrint() {
+    var t = vchTotals();
+    var rows = (vchCache.lines || []).map(function (l) {
+      return '<tr><td>' + fmt2(l.weight) + '</td><td>' + l.karat + '</td><td>' + (l.definition || '') + '</td><td>' + l.pieces + '</td><td>' + money(l.perGram) + '</td><td>' + money(l.cash) + '</td><td>' + (l.itemType || '') + '</td><td>' + (l.note || '') + '</td></tr>';
+    }).join('');
+    var w = window.open('', '_blank');
+    if (!w) { vchMsg('المتصفح مانع النوافذ — اسمح بالنوافذ للطباعة.', false); return; }
+    w.document.write('<html dir="rtl"><head><meta charset="utf-8"><title>أبونيه</title><style>body{font-family:Tahoma,Arial;padding:16px}table{width:100%;border-collapse:collapse;font-size:12px}th,td{border:1px solid #999;padding:4px}h2{font-size:16px}</style></head><body>'
+      + '<h2>أبونيه ' + (document.getElementById('vchNo').value || '') + '</h2>'
+      + '<div>العميل: ' + (document.getElementById('vchName').value || '') + ' — تليفون: ' + (document.getElementById('vchPhone').value || '') + '</div>'
+      + '<div>التاريخ: ' + (document.getElementById('vchDate').value || '') + '</div>'
+      + '<table><thead><tr><th>وزن</th><th>عيار</th><th>تعريف</th><th>عدد</th><th>فيه</th><th>نقدية</th><th>صنف</th><th>بيان</th></tr></thead><tbody>' + rows + '</tbody></table>'
+      + '<div style="margin-top:8px">إجمالي الوزن: ' + fmt2(t.w) + ' جم — إجمالي العدد: ' + t.pieces + ' — إجمالي النقدية: ' + money(t.cash) + '</div>'
+      + '</body></html>');
+    w.document.close(); w.focus(); try { w.print(); } catch (e) {}
+  }
+
+  /* ---------- التسكين: تسكين قطع الأبونيه في المخزون ---------- */
+  var stkCache = { voucher: null, lines: [], pieces: [], idx: 0, saved: 0 };
+
+  function stkModal() {
+    var m = document.getElementById('stkModal');
+    if (m) return m;
+    m = document.createElement('div');
+    m.id = 'stkModal'; m.dir = 'rtl';
+    m.style.cssText = 'position:fixed;inset:0;z-index:99998;background:rgba(20,28,33,.6);display:none;align-items:flex-start;justify-content:center;padding:12px;overflow:auto;box-sizing:border-box';
+    m.innerHTML = '<div style="background:#fff;border-radius:14px;width:100%;max-width:100%;padding:14px;box-sizing:border-box;box-shadow:0 18px 50px rgba(0,0,0,.35)">'
+      + '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">'
+      + '<div style="font-size:17px;font-weight:800;color:#1b262c">تسكين المصوغات</div>'
+      + '<button id="stkClose" type="button" style="border:0;background:#f0f2f4;border-radius:8px;padding:8px 12px;font-weight:700;cursor:pointer">إغلاق</button></div>'
+      + '<div id="stkMsg" style="display:none;border-radius:9px;padding:9px 11px;font-size:13px;margin-bottom:8px"></div>'
+      + '<div id="stkHead" style="font-size:13px;font-weight:800;color:#1b262c;margin-bottom:6px"></div>'
+      + '<div id="stkBar" style="height:10px;background:#eef1f4;border-radius:6px;overflow:hidden;margin-bottom:10px"><div id="stkBarIn" style="height:100%;width:0%;background:#229655"></div></div>'
+      + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px">'
+      + '<div class="vch-f"><div class="vch-lbl">القطعة</div><input id="stkPiece" readonly style="background:#f4f6f8" /></div>'
+      + '<div class="vch-f"><div class="vch-lbl">العيار (من الأبونيه)</div><input id="stkKarat" readonly style="background:#f4f6f8" /></div>'
+      + '<div class="vch-f"><div class="vch-lbl">الوزن (جم)</div><input id="stkWeight" inputmode="decimal" dir="ltr" placeholder="0.00" style="text-align:left" /></div>'
+      + '<div class="vch-f"><div class="vch-lbl">العدد</div><input id="stkPieces" inputmode="numeric" dir="ltr" value="1" style="text-align:left" /></div>'
+      + '<div class="vch-f"><div class="vch-lbl">التصنيف / الصنف</div><input id="stkItemType" placeholder="الصنف" /></div>'
+      + '<div class="vch-f"><div class="vch-lbl">الباركود</div><input id="stkBarcode" dir="ltr" placeholder="الباركود" style="text-align:left" /></div>'
+      + '<div class="vch-f"><div class="vch-lbl">سعر البيع / جم</div><input id="stkPrice" inputmode="decimal" dir="ltr" placeholder="0.00" style="text-align:left" /></div>'
+      + '<div class="vch-f"><div class="vch-lbl">المصنعية / جم</div><input id="stkMaking" inputmode="decimal" dir="ltr" placeholder="0.00" style="text-align:left" /></div>'
+      + '</div>'
+      + '<div class="vch-f" style="margin-bottom:8px"><div class="vch-lbl">صورة القطعة</div><input id="stkImage" type="file" accept="image/*" /></div>'
+      + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">'
+      + '<button id="stkSave" type="button" class="vch-btn vch-green">حفظ القطعة</button>'
+      + '<button id="stkSkip" type="button" class="vch-btn vch-grey">تخطي القطعة</button>'
+      + '</div>'
+      + '<div id="stkList" style="margin-top:10px"></div>'
+      + '</div>';
+    document.body.appendChild(m);
+    document.getElementById('stkClose').onclick = function () { m.style.display = 'none'; };
+    document.getElementById('stkSave').onclick = stkSavePiece;
+    document.getElementById('stkSkip').onclick = function () { stkCache.idx++; stkRenderPiece(); };
+    return m;
+  }
+
+  function stkMsg(t, ok) {
+    var el = document.getElementById('stkMsg');
+    el.style.display = 'block'; el.textContent = t;
+    el.style.background = ok ? '#e9f7ef' : '#fdecef';
+    el.style.color = ok ? '#1e7d4a' : '#c82346';
+    el.style.border = '1px solid ' + (ok ? '#bfe6ce' : '#f5c2cd');
+  }
+
+  /* قطع الأبونيه = مجموع «العدد» في سطوره، وكل قطعة بتاخد عيار سطرها بالترتيب */
+  function stkBuildPieces() {
+    var out = [];
+    (stkCache.lines || []).forEach(function (l) {
+      var n = Math.max(1, Number(l.pieces || 1));
+      for (var i = 0; i < n; i++) out.push({ lineId: l.id, karat: l.karat, itemType: l.item_type || '', note: l.note || '', settled: false });
+    });
+    return out;
+  }
+
+  async function stkOpen(voucherId) {
+    openPage(stkModal());
+    document.getElementById('stkMsg').style.display = 'none';
+    var v = await SB.from('customer_vouchers').select('id,number,customer_name,total_weight,total_weight_18,total_weight_21,total_weight_24,total_pieces').eq('id', voucherId).maybeSingle();
+    if (v.error || !v.data) { stkMsg('تعذر فتح الأبونيه.', false); return; }
+    stkCache.voucher = v.data;
+    var ls = await loadAll(function () { return SB.from('customer_voucher_lines').select('id,karat,weight_g,pieces,item_type,note,settled_pieces,settled_weight_g').eq('voucher_id', voucherId); });
+    stkCache.lines = (ls && ls.data) || [];
+    var settled = await loadAll(function () { return SB.from('inventory_items').select('id,karat,weight_g,voucher_line_id').eq('voucher_id', voucherId); });
+    stkCache.settledItems = (settled && settled.data) || [];
+    stkCache.pieces = stkBuildPieces();
+    stkCache.idx = Math.min(stkCache.settledItems.length, stkCache.pieces.length);
+    stkRenderPiece();
+  }
+
+  function stkTotals() {
+    var w = 0, pcs = 0;
+    (stkCache.settledItems || []).forEach(function (x) { w += Number(x.weight_g || 0); pcs += 1; });
+    return { w: w, pcs: pcs };
+  }
+
+  function stkRenderPiece() {
+    var v = stkCache.voucher || {};
+    var t = stkTotals();
+    var totalW = Number(v.total_weight || 0);
+    var totalP = (stkCache.pieces || []).length;
+    document.getElementById('stkHead').textContent = 'أبونيه ' + (v.number || '') + ' — ' + (v.customer_name || '') + ' — المسكن ' + t.pcs + ' من ' + totalP + ' قطعة، و' + fmt2(t.w) + ' من ' + fmt2(totalW) + ' جم';
+    var pct = totalW > 0 ? Math.min(100, Math.round((t.w / totalW) * 100)) : 0;
+    document.getElementById('stkBarIn').style.width = pct + '%';
+    var cur = (stkCache.pieces || [])[stkCache.idx];
+    if (!cur) {
+      document.getElementById('stkPiece').value = 'خلصت كل القطع';
+      document.getElementById('stkKarat').value = '';
+      document.getElementById('stkSave').disabled = true;
+      document.getElementById('stkSave').style.opacity = '.5';
+    } else {
+      document.getElementById('stkSave').disabled = false;
+      document.getElementById('stkSave').style.opacity = '1';
+      document.getElementById('stkPiece').value = 'قطعة ' + (stkCache.idx + 1) + ' من ' + totalP;
+      document.getElementById('stkKarat').value = String(cur.karat);
+      document.getElementById('stkItemType').value = cur.itemType || '';
+      document.getElementById('stkWeight').value = '';
+      document.getElementById('stkBarcode').value = '';
+      document.getElementById('stkPrice').value = '';
+      document.getElementById('stkMaking').value = '';
+    }
+    document.getElementById('stkList').innerHTML = '<div class="vch-card"><div class="vch-card-t">القطع المسكنة (' + t.pcs + ')</div>'
+      + ((stkCache.settledItems || []).map(function (x) {
+        return '<div class="vch-kv"><span>عيار ' + x.karat + '</span><b dir="ltr">' + fmt2(x.weight_g) + ' جم</b></div>';
+      }).join('') || '<div class="vch-kv"><span>لسه مفيش قطع اتسكنت</span><b></b></div>') + '</div>';
+  }
+
+  async function stkSavePiece() {
+    var cur = (stkCache.pieces || [])[stkCache.idx];
+    if (!cur) return;
+    var w = vchNum('stkWeight');
+    if (!(w > 0)) { stkMsg('اكتب وزن القطعة.', false); return; }
+    var totalW = Number((stkCache.voucher || {}).total_weight || 0);
+    var t = stkTotals();
+    if (totalW > 0 && (t.w + w) > totalW + 0.0001) { stkMsg('مجموع أوزان القطع أكبر من إجمالي الأبونيه (' + fmt2(totalW) + ' جم).', false); return; }
+    var pcs = Math.max(1, Math.round(vchNum('stkPieces') || 1));
+    var price = vchNum('stkPrice'), making = vchNum('stkMaking');
+    var barcode = (document.getElementById('stkBarcode').value || '').trim();
+    var itemType = (document.getElementById('stkItemType').value || '').trim();
+    var ins = await SB.from('inventory_items').insert({
+      shop_id: APP.shopId, name: itemType || ('قطعة أبونيه ' + (stkCache.voucher || {}).number), karat: String(cur.karat),
+      metal: 'gold', weight_g: w, pieces: pcs, status: 'available',
+      making_per_g: making || 0, min_making_per_g: 0, wage_per_g: 0,
+      barcode: barcode || null, entry_date: (window.GoldMath && GoldMath.localToday) ? GoldMath.localToday() : null,
+      voucher_id: stkCache.voucher.id, voucher_line_id: cur.lineId || null,
+      note: 'تسكين أبونيه ' + ((stkCache.voucher || {}).number || '')
+    }).select('id,karat,weight_g').single();
+    if (ins.error) { stkMsg('فشل حفظ القطعة: ' + ins.error.message, false); return; }
+    stkCache.settledItems.push(ins.data);
+    stkCache.idx++;
+    stkMsg('اتسكنت القطعة (' + fmt2(w) + ' جم عيار ' + cur.karat + ') وبقت صنف متاح.', true);
+    stkRenderPiece();
   }
 
   /* ---------- المرمات ---------- */
