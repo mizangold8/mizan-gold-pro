@@ -5108,26 +5108,11 @@ walk(n.children); }); })(node.children || []);
     #groupBar #groupsBox>*{flex:0 0 auto!important}
     #groupBar #groupsBox::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
   }
-  /* 390: مافيش عنصر يخرج عن عرض الشاشة — والخانة تاخد اللي يكفيها مش سطر كامل */
+  /* الجداول على الموبايل بس: عرضها الأدنى يتصفّر وتمر جوه إطارها بدل ما تتقص.
+     مفيش أي قاعدة عامة على الشبكات أو العناصر — كل شاشة تتظبط لوحدها. */
   @media (max-width:480px){
-    html,body{max-width:100%!important;overflow-x:hidden!important}
-    #pageHost,#settingsModal,#pageHost *,#settingsModal *{min-width:0!important;box-sizing:border-box!important}
-    #pageHost [style*="grid-template-columns"],#settingsModal [style*="grid-template-columns"]{grid-template-columns:repeat(2,minmax(0,1fr))!important}
-    #pageHost .fields,#pageHost .grid,#settingsModal .fields,#settingsModal .grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr))!important}
-    #pageHost .mzRow2,#pageHost .mzRow3,#pageHost .mzRow4{grid-template-columns:minmax(0,1fr)!important}
-    table,.dm-table,.sale-inv-table,#pageHost table,#settingsModal table{display:block!important;width:100%!important;max-width:100%!important;min-width:0!important;overflow-x:auto!important;-webkit-overflow-scrolling:touch}
+    table{min-width:0!important;max-width:100%!important;overflow-x:auto!important;display:block!important;-webkit-overflow-scrolling:touch}
     table th,table td{white-space:nowrap}
-    #pageHost .table-wrap,#pageHost .tbl-scroll,#settingsModal .table-wrap,#invBody .table-wrap{max-width:100%!important;overflow-x:auto!important}
-    #pageHost img,#pageHost canvas,#pageHost video,#pageHost pre,#pageHost svg,#settingsModal img{max-width:100%!important;height:auto}
-    #pageHost input,#pageHost select,#pageHost textarea,#settingsModal input,#settingsModal select,#settingsModal textarea{width:100%!important;max-width:100%!important}
-    #pageHost .content,#pageHost .card{padding:12px!important}
-    .content{padding:10px!important}
-    /* إدخال الصنف: القصير اتنين في الصف، واللي ليلبه طويل ياخد سطر كامل */
-    #itemForm .fields,#sec-item .fields,#sec-source .fields{grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr))!important}
-    #sec-making .fields{grid-template-columns:minmax(0,1fr)!important}
-    #itemForm .field.wide{grid-column:1/-1!important}
-    #itemForm .field,#sec-making .field{width:100%!important}
-    #itemForm .field>label,#sec-making .field>label{display:block!important;width:100%!important;white-space:normal!important;line-height:1.5!important;margin-bottom:2px}
   }
 </style>
 
