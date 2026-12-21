@@ -3985,26 +3985,22 @@ walk(n.children); }); })(node.children || []);
     return s;
   }
   $("genBcBtn").addEventListener("click", function () {
+    /* القاعدة (عادل 1:57 م): لو كود المصنع ومكان الشراء/الأبونيه موجودين → توليد فوري.
+       لو واحد منهم ناقص → رسالة «سيتم توليد باركود عشوائي» وزرار موافق. */
     var code = currentBarcode();
-    if (!code) {
-      var missing = [];
-      if (!mfrCode()) missing.push("المصنّع");
-      if (!els.place.value) missing.push("مكان الشراء");
-      if (!(num(els.weight) > 0)) missing.push("الوزن");
-      var msg = "لسه ما اخترتش " + missing.join(" و") + "، فمكوّنات الباركود ناقصة.\nلو كمّلت هيتولّد باركود عشوائي بدل المكوّن. تحب نولّده؟";
-      if (!window.confirm(msg)) return;
-      bcGenerated = randomBarcode();
-      bcManual = true;
+    var full = !!(code && mfrCode() && els.place.value);
+    if (full) {
+      bcGenerated = code;
+      bcManual = false;
       updateBarcode();
-      toast("اتولّد باركود عشوائي: " + bcGenerated);
+      toast("اتولّد الباركود: " + code);
       return;
     }
-    /* تأكيد قبل التوليد — مش بيتولّد على الطول */
-    if (!window.confirm('تحب أولّد باركود للقطعة دي دلوقتي؟')) return;
-    bcGenerated = code;
-    bcManual = false;
+    if (!window.confirm("سيتم توليد باركود عشوائي")) return;
+    bcGenerated = randomBarcode();
+    bcManual = true;
     updateBarcode();
-    toast("اتولّد الباركود: " + code);
+    toast("اتولّد باركود عشوائي: " + bcGenerated);
   });
   $("printBcBtn").addEventListener("click", function () {
     if (!bcGenerated) { toast("ولّد الباركود الأول."); return; }
@@ -4233,7 +4229,7 @@ walk(n.children); }); })(node.children || []);
     <button id="installBtn" type="button" onclick="if(window.gsInstall){window.gsInstall();}return false;"
       style="display:none;width:100%;margin-top:10px;padding:11px;border:1px solid #2a5a3c;border-radius:10px;background:#12301f;color:#bfe6cd;font-size:13.5px;font-weight:800;cursor:pointer">تثبيت البرنامج على الجهاز</button>
     <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px">
-      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-21 13:56</span>
+      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-21 13:58</span>
       <button id="lgHardRefresh" type="button" style="border:1px solid #3a4a55;background:#22303a;color:#c9d3d8;border-radius:9px;padding:7px 10px;font-size:12px;font-weight:800;cursor:pointer">تحديث النسخة</button>
     </div>
   </div>
@@ -4980,7 +4976,7 @@ walk(n.children); }); })(node.children || []);
   });
 
   (function(){
-    var BUILD = '2026-12-21 13:56';
+    var BUILD = '2026-12-21 13:58';
     async function hardRefresh(){
       try { var rs = await navigator.serviceWorker.getRegistrations(); for (var i=0;i<rs.length;i++) await rs[i].unregister(); } catch(e){}
       try { var ks = await caches.keys(); for (var j=0;j<ks.length;j++) await caches.delete(ks[j]); } catch(e){}
@@ -8851,15 +8847,17 @@ walk(n.children); }); })(node.children || []);
       + '<button id="invClose" type="button" style="border:0;background:#f0f2f4;border-radius:8px;padding:8px 12px;font-weight:700;cursor:pointer">إغلاق</button></div>'
       + '<div id="invMsg" style="display:none;border-radius:9px;padding:9px 11px;font-size:13px;margin-bottom:10px"></div>'
       + '<div id="invTabs" style="display:flex;gap:6px;margin-bottom:10px">'
-      + '<button id="invTabInv" type="button" style="padding:8px 16px;border:1px solid #d8dde2;border-radius:9px;background:#2c3f4e;color:#fff;font-weight:800;font-size:13px;cursor:pointer">فواتير</button>'
+      + '<button id="invTabInv" type="button" style="flex:1 1 0;min-width:0;padding:9px 10px;border:1px solid #d8dde2;border-radius:9px;background:#2c3f4e;color:#fff;font-weight:800;font-size:13px;cursor:pointer;white-space:nowrap">فواتير المبيعات</button>'
+
+      + '<button id="invTabPurch" type="button" style="flex:1 1 0;min-width:0;padding:9px 10px;border:1px solid #d8dde2;border-radius:9px;background:#f0f2f4;color:#1b262c;font-weight:800;font-size:13px;cursor:pointer;white-space:nowrap">فواتير المشتريات</button>'
       + '<div id="invTools" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px"><input id="invSearch" type="text" placeholder="بحث حر: رقم الفاتورة أو اسم العميل أو التليفون أو الباركود…" style="padding:10px 12px;border:1px solid #d8dde2;border-radius:9px;font-size:14px" /><label style="font-size:12.5px;font-weight:800;color:#2c3f4e">من</label><input id="invFrom" type="date" style="padding:9px 10px;border:1px solid #d8dde2;border-radius:9px;font-size:14px" /><label style="font-size:12.5px;font-weight:800;color:#2c3f4e">إلى</label><input id="invTo" type="date" style="padding:9px 10px;border:1px solid #d8dde2;border-radius:9px;font-size:14px" /><button id="invSearchClear" type="button" style="border:1px solid #d8dde2;background:#f7f9fa;border-radius:8px;padding:9px 14px;font-weight:800;cursor:pointer">مسح البحث</button></div>'
       + '<div id="invBody"></div>'
       + '</div>';
     document.body.appendChild(m);
     document.getElementById('invClose').onclick = function () { m.style.display = 'none'; };
-    var __tabInv = document.getElementById('invTabInv'), __tabSold = document.getElementById('invTabSold');
+    var __tabInv = document.getElementById('invTabInv'), __tabPurch = document.getElementById('invTabPurch');
     if (__tabInv) __tabInv.onclick = function () { invSetMode('inv'); };
-    if (__tabSold) __tabSold.onclick = function () { invSetMode('sold'); };
+    if (__tabPurch) __tabPurch.onclick = function () { invSetMode('purch'); };
     __invMode = 'inv';
     var invSearchEl = document.getElementById('invSearch');
     var invSearchTmr = null;
@@ -9208,26 +9206,56 @@ walk(n.children); }); })(node.children || []);
   window.invOpen = invOpen;
 
   /* ---------- القطع المباعة — بقت وضع جوه «استعلام عن الفواتير» ---------- */
-  var __invMode = 'inv'; /* 'inv' = فواتير | 'sold' = قطع مباعة */
+  var __invMode = 'inv'; /* 'inv' = فواتير المبيعات | 'purch' = فواتير المشتريات */
 
   function invPaintTabs() {
-    var ti = document.getElementById('invTabInv'), ts = document.getElementById('invTabSold');
+    var ti = document.getElementById('invTabInv'), ts = document.getElementById('invTabPurch');
     var tools = document.getElementById('invTools');
     function paint(el, on) { if (!el) return; el.style.background = on ? '#2c3f4e' : '#f0f2f4'; el.style.color = on ? '#fff' : '#1b262c'; }
-    paint(ti, __invMode === 'inv'); paint(ts, __invMode === 'sold');
+    paint(ti, __invMode === 'inv'); paint(ts, __invMode === 'purch');
     if (tools) tools.style.display = (__invMode === 'inv') ? 'flex' : 'none';
   }
 
   function invSetMode(mode) {
-    __invMode = (mode === 'sold') ? 'sold' : 'inv';
+    __invMode = (mode === 'purch') ? 'purch' : 'inv';
     invPaintTabs();
-    if (__invMode === 'sold') { invSoldList(); return; }
+    if (__invMode === 'purch') { invPurchList(); return; }
     var sq = document.getElementById('invSearch'), fq = document.getElementById('invFrom'), tq = document.getElementById('invTo');
     invList(sq ? sq.value : '', fq ? fq.value : '', tq ? tq.value : '');
   }
 
+  /* فواتير المشتريات: قيود الشراء المسجلة في الدفتر (النوع purchase) — نفس صفحة الاستعلام */
+  async function invPurchList() {
+    var box = document.getElementById('invBody');
+    if (!box) return;
+    box.innerHTML = '<div style="padding:16px;text-align:center;color:#6b7780">جارٍ التحميل...</div>';
+    var r = await SB.from('journal_entries').select('id,entry_no,entry_date,ref_id,memo,status').eq('ref_type', 'purchase').order('created_at', { ascending: false }).limit(200);
+    if (r.error) { box.innerHTML = '<div style="padding:12px;color:#c82346">' + r.error.message + '</div>'; return; }
+    var ents = r.data || [];
+    var ids = ents.map(function (x) { return x.id; });
+    var lines = ids.length ? await SB.from('journal_lines').select('entry_id,debit').in('entry_id', ids) : { data: [] };
+    var tot = {};
+    (lines.data || []).forEach(function (l) { tot[l.entry_id] = (tot[l.entry_id] || 0) + (Number(l.debit) || 0); });
+    box.innerHTML = '<div style="border:1px solid #e6e9ec;border-radius:10px;overflow-x:auto"><table style="width:100%;min-width:560px;border-collapse:collapse;font-size:12.5px">'
+      + '<thead><tr>' + ['التاريخ', 'الوصف', 'الإجمالي', 'الحالة', ''].map(function (h) { return '<th style="background:#f2f4f6;color:#5a666d;padding:8px 6px;font-size:11.5px;border-bottom:1px solid #e6e9ec">' + h + '</th>'; }).join('') + '</tr></thead><tbody>'
+      + (ents.map(function (x) {
+        var v = tot[x.id] || 0;
+        var st = x.status === 'canceled' ? '<span style="color:#c82346;font-weight:800">ملغي</span>' : '<span style="color:#229655;font-weight:800">مسجل</span>';
+        return '<tr style="border-top:1px solid #eef0f2">'
+          + '<td style="padding:8px 6px;text-align:center" dir="ltr">' + (x.entry_date || '') + '</td>'
+          + '<td style="padding:8px 6px;text-align:right">' + (x.memo || '') + '</td>'
+          + '<td style="padding:8px 6px;text-align:center;font-weight:800" dir="ltr">' + money(v) + '</td>'
+          + '<td style="padding:8px 6px;text-align:center">' + st + '</td>'
+          + '<td style="padding:8px 6px;text-align:center">' + (x.status === 'canceled' ? '' : '<button type="button" data-pcancel="' + x.id + '" data-pref="' + (x.ref_id || '') + '" style="border:1px solid #f5c2cd;background:#fdecef;color:#c82346;border-radius:7px;padding:3px 8px;font-size:11px;font-weight:800;cursor:pointer">إلغاء الشراء</button>') + '</td></tr>';
+      }).join('') || '<tr><td colspan="5" style="padding:14px;text-align:center;color:#6b7780">مفيش فواتير مشتريات</td></tr>')
+      + '</tbody></table></div>';
+    Array.prototype.forEach.call(box.querySelectorAll('[data-pcancel]'), function (b) {
+      b.onclick = function () { purchCancelEntry(b.getAttribute('data-pcancel'), b.getAttribute('data-pref')); };
+    });
+  }
+
   function invRefresh() {
-    if (__invMode === 'sold') { invSoldList(); return; }
+    if (__invMode === 'purch') { invPurchList(); return; }
     invList('');
   }
 
