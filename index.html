@@ -4231,7 +4231,7 @@ walk(n.children); }); })(node.children || []);
     <button id="installBtn" type="button" onclick="if(window.gsInstall){window.gsInstall();}return false;"
       style="display:none;width:100%;margin-top:10px;padding:11px;border:1px solid #2a5a3c;border-radius:10px;background:#12301f;color:#bfe6cd;font-size:13.5px;font-weight:800;cursor:pointer">تثبيت البرنامج على الجهاز</button>
     <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px">
-      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-21 08:46</span>
+      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-21 08:50</span>
       <button id="lgHardRefresh" type="button" style="border:1px solid #3a4a55;background:#22303a;color:#c9d3d8;border-radius:9px;padding:7px 10px;font-size:12px;font-weight:800;cursor:pointer">تحديث النسخة</button>
     </div>
   </div>
@@ -4904,7 +4904,7 @@ walk(n.children); }); })(node.children || []);
   });
 
   (function(){
-    var BUILD = '2026-12-21 08:46';
+    var BUILD = '2026-12-21 08:50';
     async function hardRefresh(){
       try { var rs = await navigator.serviceWorker.getRegistrations(); for (var i=0;i<rs.length;i++) await rs[i].unregister(); } catch(e){}
       try { var ks = await caches.keys(); for (var j=0;j<ks.length;j++) await caches.delete(ks[j]); } catch(e){}
@@ -9622,7 +9622,7 @@ walk(n.children); }); })(node.children || []);
         + '<input type="text" placeholder="اسم جهة الأبونيه" disabled style="flex:1 1 170px;padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:14px" />'
         + '<input type="text" placeholder="كود" maxlength="2" dir="ltr" disabled style="width:90px;padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:14px;text-align:center" />'
         + '</div>'
-        + '<div style="font-size:11.5px;color:#6b7780">مكان الخانة بس. مفيش كود شغّال، ومفيش أي ربط بباركود ولا بفاتورة بيع ولا شراء.</div>'
+        + ''
         + '</div>';
       var ITEMS = [
         [1, 'تنسيق شكل البرنامج'], [2, 'سياسة المستندات'], [3, 'كود المصنع والأبونيه'],
@@ -9769,7 +9769,7 @@ walk(n.children); }); })(node.children || []);
             + '<input type="radio" name="setThemeR" value="' + v + '"' + (on ? ' checked' : '') + ' style="width:16px;height:16px" /> ' + lb + '</label>';
         }).join('')
       + '</div>'
-      + '<div style="font-size:11.5px;color:#6b7780;margin-bottom:14px">الوضع الفاتح (لبنى فاتح جدًا) هو الأساسي للبرنامج — والغامق لبنى غامق مريح للعين، والذهبي الملكي كحلي وذهبي فاخر زي الصورة.</div>'
+      + ''
       + '<div style="font-weight:800;color:#2c3f4e;margin-bottom:6px">نشاط المحل</div>'
       + '<div style="display:flex;gap:8px;margin-bottom:6px" id="setAct">'
       + ['gold:ذهب', 'silver:فضة', 'both:الاثنان'].map(function (x) {
@@ -9778,7 +9778,7 @@ walk(n.children); }); })(node.children || []);
             + '<input type="radio" name="setActR" value="' + v + '"' + (on ? ' checked' : '') + ' style="width:16px;height:16px" /> ' + lb + '</label>';
         }).join('')
       + '</div>'
-      + '<div style="font-size:11.5px;color:#6b7780;margin-bottom:14px">بيتحكم في كل الشاشات: المعدن والعيارات والقوائم والتقارير والباركود والطباعة.</div>'
+      + ''
       + '<div style="font-weight:800;color:#2c3f4e;margin-bottom:6px">إضافة عيار</div>'
       + '<div style="display:grid;grid-template-columns:1fr 100px;gap:8px;margin-bottom:8px">'
       + '<input id="setKaratNew" inputmode="numeric" dir="ltr" placeholder="مثال 14" style="padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:14px;text-align:center" />'
@@ -9805,7 +9805,7 @@ walk(n.children); }); })(node.children || []);
       + '<select id="setGoldGain" style="width:100%;padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px">'
       + '<option value="0"' + (window.GOLD_GAIN ? '' : ' selected') + '>مقفول — من غير عرض أسعار الذهب في إدخال الصنف</option>'
       + '<option value="1"' + (window.GOLD_GAIN ? ' selected' : '') + '>مفتوح — يسجل سعر الشراء ويعرض مكسب فرق السعر عند البيع</option></select>'
-      + '<div style="font-size:12px;color:#6b7780;margin-top:4px">سعر الشراء بيتسجل في الخلفية في الحالتين — القفل بيخفي العرض بس، والقطع القديمة هتظهر صح لما تفتحه.</div></div>'
+      + '</div>'
       + '<div style="font-weight:800;color:#2c3f4e;margin-bottom:6px">المصنعية والأجور</div>'
       + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px" id="setWages">'
       + '<input id="setWageDefault" type="number" step="0.01" min="0" dir="ltr" placeholder="المصنعية الافتراضية/جرام" value="' + (st.wageDefault || '') + '" style="padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px;text-align:left" />'
@@ -9821,7 +9821,7 @@ walk(n.children); }); })(node.children || []);
           + '</div>'
           + '<div id="setTreeMsg" style="display:none;border-radius:9px;padding:8px 10px;font-size:12.5px;margin-bottom:8px"></div>'
           + '<div id="treeList" style="border:1px solid #e6e9ec;border-radius:10px;padding:8px;font-size:13px;color:#5a666d">جارٍ التحميل…</div>'
-          + '<div style="font-size:11.5px;color:#6b7780;margin-top:6px">التصنيفات دي هي اللي بتظهر في «إدخال صنف» وفي فواتير البيع والشراء: اختار التصنيف الأول ثم الفرعي ثم الأدق، ووصف الصنف اختياري في الآخر. الحذف بيمسح العقدة وكل اللي تحتها، والإيقاف بيخفيها من الاختيارات.</div>'
+          + ''
           + '</div>'
           + '<div style="font-weight:800;color:#2c3f4e;margin-bottom:6px">مصنعية ثابتة حسب النوع والعيار</div>'
           + '<div style="border:1px solid #e6e9ec;border-radius:10px;padding:8px;margin-bottom:14px">'
@@ -9834,7 +9834,7 @@ walk(n.children); }); })(node.children || []);
           + '</div>'
           + '<div id="setRuleMsg" style="display:none;border-radius:9px;padding:8px 10px;font-size:12.5px;margin-bottom:8px"></div>'
           + '<div id="ruleList" style="border:1px solid #e6e9ec;border-radius:10px;padding:8px;font-size:13px;color:#5a666d">جارٍ التحميل…</div>'
-          + '<div style="font-size:11.5px;color:#6b7780;margin-top:6px">المصنعية والحد الأدنى بيتعبوا تلقائيًا عند اختيار الفرع والعيار؛ البائع يقدر يعدّل المصنعية فقط. قاعدة التصنيف الأدق بتكسب على الأعلى، والعيار المحدد بيكسب «أي عيار».</div>'
+          + ''
           + '</div>'
           + '<div style="font-weight:800;color:#c82346;margin-bottom:6px">تفريغ بيانات المحل</div>'
           + '<div style="border:1px solid #f2c4cb;border-radius:10px;padding:10px;margin-bottom:14px;background:#fff7f8">'
@@ -9854,7 +9854,7 @@ walk(n.children); }); })(node.children || []);
           + '</div>'
           + '<div id="setTreMsg" style="display:none;border-radius:9px;padding:8px 10px;font-size:12.5px;margin-bottom:8px"></div>'
           + '<div id="setTreList" style="font-size:13px;color:#5a666d">جارٍ التحميل…</div>'
-          + '<div style="font-size:11.5px;color:#6b7780;margin-top:6px">فيه خزنة افتراضية للمحل دايمًا («الخزينة الرئيسية» بتتجهز تلقائيًا أول مرة تفتح شاشة البيع). الخزن المفعّلة هنا هي اللي بتظهر في قائمة خزنة الدفع عند البيع — ولازم تفضل واحدة على الأقل مفعّلة.</div>'
+          + ''
           + '</div>'
         : '')
       + '<div style="font-weight:800;color:#2c3f4e;margin-bottom:6px">أعمدة الفاتورة — الشاشة والطباعة كل واحدة لوحدها</div>'
@@ -9862,7 +9862,7 @@ walk(n.children); }); })(node.children || []);
       + '<div style="border:1px solid #e6e9ec;border-radius:10px;padding:8px"><div style="font-size:12.5px;font-weight:800;margin-bottom:4px">على الشاشة</div>' + invColChecks('scr', st.colsScreen) + '</div>'
       + '<div style="border:1px solid #e6e9ec;border-radius:10px;padding:8px"><div style="font-size:12.5px;font-weight:800;margin-bottom:4px">في الطباعة</div>' + invColChecks('prt', st.colsPrint) + '</div>'
       + '</div>'
-      + '<div style="font-size:11.5px;color:#6b7780;margin-bottom:14px">الصنف والعيار والوزن والإجمالي ظاهرين دايمًا. الباقي تختار يظهر ولا لأ — للشاشة وللطباعة كل واحدة لوحدها.</div>'
+      + ''
       + '<div style="font-weight:800;color:#2c3f4e;margin-bottom:6px">الشكل</div>'
       + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px" id="setLook">'
       + '<select id="setNav" style="padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px"><option value="sidebar"' + ((st.nav || 'sidebar') === 'sidebar' ? ' selected' : '') + '>قائمة جانبية</option><option value="top"' + (st.nav === 'top' ? ' selected' : '') + '>قائمة علوية</option></select>'
@@ -9870,7 +9870,7 @@ walk(n.children); }); })(node.children || []);
       + '</div>'
       + '<button id="setSave" type="button" style="width:100%;padding:12px;border:0;border-radius:10px;background:#229655;color:#fff;font-weight:800;cursor:pointer">حفظ الإعدادات</button>'
       + '<div id="setMsg" style="display:none;margin-top:10px;border-radius:9px;padding:9px 11px;font-size:13px"></div>'
-      + '<div style="margin-top:10px;font-size:12px;color:#6b7780;line-height:1.6">السياسة دي بتتنفذ فعلاً على حفظ المشتريات (مورد/ورشة/أبونيه/كسر) وحركات التجار: «يمنع» = مفيش حفظ من غير مستند، «ينبّه» = بيتحفظ مع تنبيه، «يسمح» = عادي. مفيش مستندات على حركات العملاء.</div>'
+      + ''
       + '</div>');
     document.body.appendChild(m);
     document.getElementById('setClose').onclick = function () { m.style.display = 'none'; };
