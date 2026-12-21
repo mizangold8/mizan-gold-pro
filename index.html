@@ -5055,7 +5055,7 @@ walk(n.children); }); })(node.children || []);
   });
 
   (function(){
-    var BUILD = '2026-12-21 23:20';
+    var BUILD = '2026-12-21 23:40';
     async function hardRefresh(){
       try { var rs = await navigator.serviceWorker.getRegistrations(); for (var i=0;i<rs.length;i++) await rs[i].unregister(); } catch(e){}
       try { var ks = await caches.keys(); for (var j=0;j<ks.length;j++) await caches.delete(ks[j]); } catch(e){}
@@ -15246,6 +15246,9 @@ input[type=number]{-moz-appearance:textfield}
         return true;
       }catch(e){ zxReader = null; return false; }
     }
+    /* إحداثيات نتيجة zxing بتبقى نسبة للقص (الوسط) مش للفريم كامل،
+       فبنسجّل القص اللي نجح فيه عشان المربع الأخضر يترسم في مكانه الصح. */
+    var lastCrop = { sx: 0, sy: 0 };
     function decodeCanvasRegion(sx, sy, sw, sh){
       if(!zxInit()) return null;
       if(!(sw > 0) || !(sh > 0)) return null;
@@ -15260,7 +15263,9 @@ input[type=number]{-moz-appearance:textfield}
         var u32 = new Uint32Array(img.data.buffer, img.data.byteOffset, sw * sh);
         var src = new window.ZXing.RGBLuminanceSource(u32, sw, sh, sw, sh, 0, 0);
         var bmp = new window.ZXing.BinaryBitmap(new window.ZXing.HybridBinarizer(src));
-        return zxReader.decode(bmp);
+        var zres = zxReader.decode(bmp);
+        lastCrop = { sx: sx, sy: sy };
+        return zres;
       }catch(e){ return null; }
     }
     function runZXing(){
@@ -15282,6 +15287,7 @@ input[type=number]{-moz-appearance:textfield}
           pts.forEach(function(p){ if(p && isFinite(p.getX ? p.getX() : p.x)){ xs.push(p.getX ? p.getX() : p.x); ys.push(p.getY ? p.getY() : p.y); } });
           if(xs.length) rect = { x: Math.min.apply(null, xs), y: Math.min.apply(null, ys), width: Math.max.apply(null, xs) - Math.min.apply(null, xs), height: Math.max.apply(null, ys) - Math.min.apply(null, ys) };
         }
+        if(rect){ rect.x += (lastCrop.sx||0); rect.y += (lastCrop.sy||0); }
         finish(txt, rect);
         return true;
       }catch(e){ lastErr = (e && e.message) ? e.message : ''; return false; }
