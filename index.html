@@ -177,6 +177,8 @@
   .grp > .grp-head .chev{font-size:11px;color:var(--muted);transition:transform .18s ease;line-height:1}
   .grp > .grp-head:hover{background:#f7fafb}
   .grp[data-open="0"] > .grp-head{border-bottom-color:transparent}
+  .grp.grp-fixed > .grp-head{cursor:default}
+  .grp.grp-fixed .chev{display:none}
   .grp[data-open="0"] > .grp-head .chev{transform:rotate(-90deg)}
   .grp[data-open="0"] > *:not(.grp-head){display:none!important}
   .grp > .grp-body{padding:12px 14px 14px}
@@ -475,7 +477,7 @@
       <form id="itemForm" class="grid" novalidate autocomplete="off">
 
         <section class="card grp" id="sec-item" data-open="1">
-          <button type="button" class="grp-head" aria-expanded="true" data-grp-toggle><span class="dot"></span><span class="grp-t">بيانات الصنف</span><span class="grp-x">الاسم من التصنيفات</span><span class="chev">▾</span></button>
+          <button type="button" class="grp-head grp-fixed" aria-expanded="true"><span class="dot"></span><span class="grp-t">بيانات الصنف</span><span class="grp-x">الاسم من التصنيفات</span><span class="chev">▾</span></button>
           <div class="grp-body">
           <div class="fields">
             <div id="treeEmptyNote" title="اسم الصنف بيتكوّن من الشجرة. افتح «الإعدادات ← شجرة الأصناف» وحدّد التصنيفات، وكل الأجهزة هتشوفها بعد كده." style="display:none;grid-column:1 / -1;align-items:center;gap:8px;border:1px solid #ecd6a8;background:#fffaf0;border-radius:9px;padding:6px 10px;font-size:12px;font-weight:800;color:#7a5a08">
@@ -586,9 +588,9 @@
         </section>
 
         <section class="card grp" id="sec-making" data-open="1">
-          <button type="button" class="grp-head" aria-expanded="true" data-grp-toggle><span class="dot"></span><span class="grp-t">الأجور والمصنعية</span><span class="grp-x">متعبّية من التصنيفات وبتتعدل هنا</span><span class="chev">▾</span></button>
+          <button type="button" class="grp-head grp-fixed" aria-expanded="true"><span class="dot"></span><span class="grp-t">الأجور والمصنعية</span><span class="grp-x">متعبّية من التصنيفات وبتتعدل هنا</span><span class="chev">▾</span></button>
           <div class="grp-body">
-          <div class="fields">
+          <div class="fields" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px">
             <div class="field" data-field="wages">
               <label for="wages">الأجور المدفوعة <span class="opt">(ج.م)</span></label>
               <input type="number" id="wages" inputmode="decimal" step="0.01" min="0" placeholder="0.00">
@@ -4220,7 +4222,7 @@ walk(n.children); }); })(node.children || []);
     <button id="installBtn" type="button" onclick="if(window.gsInstall){window.gsInstall();}return false;"
       style="display:none;width:100%;margin-top:10px;padding:11px;border:1px solid #2a5a3c;border-radius:10px;background:#12301f;color:#bfe6cd;font-size:13.5px;font-weight:800;cursor:pointer">تثبيت البرنامج على الجهاز</button>
     <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px">
-      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-21 02:45</span>
+      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-21 02:48</span>
       <button id="lgHardRefresh" type="button" style="border:1px solid #3a4a55;background:#22303a;color:#c9d3d8;border-radius:9px;padding:7px 10px;font-size:12px;font-weight:800;cursor:pointer">تحديث النسخة</button>
     </div>
   </div>
@@ -4890,7 +4892,7 @@ walk(n.children); }); })(node.children || []);
   });
 
   (function(){
-    var BUILD = '2026-12-21 02:45';
+    var BUILD = '2026-12-21 02:48';
     async function hardRefresh(){
       try { var rs = await navigator.serviceWorker.getRegistrations(); for (var i=0;i<rs.length;i++) await rs[i].unregister(); } catch(e){}
       try { var ks = await caches.keys(); for (var j=0;j<ks.length;j++) await caches.delete(ks[j]); } catch(e){}
