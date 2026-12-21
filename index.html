@@ -4299,7 +4299,7 @@ walk(n.children); }); })(node.children || []);
     <button id="installBtn" type="button" onclick="if(window.gsInstall){window.gsInstall();}return false;"
       style="display:none;width:100%;margin-top:10px;padding:11px;border:1px solid #2a5a3c;border-radius:10px;background:#12301f;color:#bfe6cd;font-size:13.5px;font-weight:800;cursor:pointer">تثبيت البرنامج على الجهاز</button>
     <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px">
-      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-22 00:05</span>
+      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-22 00:15</span>
       <button id="lgHardRefresh" type="button" style="border:1px solid #3a4a55;background:#22303a;color:#c9d3d8;border-radius:9px;padding:7px 10px;font-size:12px;font-weight:800;cursor:pointer">تحديث النسخة</button>
     </div>
   </div>
@@ -5055,7 +5055,7 @@ walk(n.children); }); })(node.children || []);
   });
 
   (function(){
-    var BUILD = '2026-12-22 00:05';
+    var BUILD = '2026-12-22 00:15';
     async function hardRefresh(){
       try { var rs = await navigator.serviceWorker.getRegistrations(); for (var i=0;i<rs.length;i++) await rs[i].unregister(); } catch(e){}
       try { var ks = await caches.keys(); for (var j=0;j<ks.length;j++) await caches.delete(ks[j]); } catch(e){}
@@ -15288,11 +15288,10 @@ input[type=number]{-moz-appearance:textfield}
     /* كل تمريرة: نسبة قص + تكبير. بنلف عليهم بالتبادل (تمريرة كل فريم) عشان
        الفريم الحقيقي بكود صغير أو مايل يتقرا من غير ما نبطّأ الحلقة. */
     var PASSES = [
-      { x: 0.22, y: 0.22, w: 0.56, h: 0.56, z: 2.0 },   /* الوسط مكبّر ٢× — الحالة الغالبة */
-      { x: 0.30, y: 0.30, w: 0.40, h: 0.40, z: 2.6 },   /* وسط أضيق مكبّر أكتر */
-      { x: 0.00, y: 0.00, w: 1.00, h: 1.00, z: 1.0 },   /* الفريم كامل (كود كبير/قريب) */
-      { x: 0.15, y: 0.15, w: 0.70, h: 0.70, z: 1.4 },
-      { x: 0.35, y: 0.35, w: 0.30, h: 0.30, z: 3.0 }
+      { x: 0.32, y: 0.32, w: 0.36, h: 0.36, z: 2.0 },   /* وسط مكبّر ٢× — الحالة الغالبة للابل الصغير */
+      { x: 0.38, y: 0.38, w: 0.24, h: 0.24, z: 3.0 },   /* وسط أضيق مكبّر ٣× */
+      { x: 0.00, y: 0.00, w: 1.00, h: 1.00, z: 0.5 },   /* الفريم كامل مصغّر (كود كبير/قريب) */
+      { x: 0.20, y: 0.20, w: 0.60, h: 0.60, z: 1.4 }
     ];
     var passIdx = 0;
     function runZXingPass(){
