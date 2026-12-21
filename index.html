@@ -580,7 +580,7 @@
             </div>
 
             <div class="field" data-field="cover">
-              <label for="cover">وزن الغلاف (ملي) <span class="opt">÷1000 = جرام</span></label>
+              <label for="cover">وزن الغلاف (جرام)</label>
               <input type="number" id="cover" inputmode="decimal" step="1" min="0" placeholder="0" value="0">
               <span class="hint">الوزن الكلي: <b dir="ltr" id="totalWeight">0.000</b> جرام</span>
               <span class="err" id="err-cover"></span>
@@ -3527,7 +3527,7 @@ walk(n.children); }); })(node.children || []);
       else if (approved) { gram = ISAGHA[k].sell; }
     }
     var w = num(els.weight);
-    var coverG = round2(num(els.cover) / 1000) ;
+    var coverG = round2(num(els.cover)) ;
     var totalW = round2(w + coverG);
     var making = num(els.making);
     var wages = num(els.wages);
@@ -4177,7 +4177,7 @@ walk(n.children); }); })(node.children || []);
       type: treeModeNow() ? (treePathNames().slice(-1)[0] || '') : els.type.value,
       karat: t.k,
       weight: round2(t.w),
-      cover_mils: round2(num(els.cover)),
+      cover_mils: round2(num(els.cover) * 1000),
       total_weight: t.totalW,
       status: els.status.value,
       pieces: Math.floor(num(els.pieces) || 1),
@@ -4204,7 +4204,7 @@ walk(n.children); }); })(node.children || []);
       karat: parseInt(t.k, 10) || null,
       metal: metal(),
       weight_g: round2(t.w),
-      cover_mils: Math.round(num(els.cover) || 0),
+      cover_mils: Math.round((num(els.cover) || 0) * 1000),
       pieces: Math.floor(num(els.pieces) || 1),
       making_per_g: round2(t.making),
       min_making_per_g: round2(t.minMaking),
@@ -4366,7 +4366,7 @@ walk(n.children); }); })(node.children || []);
     <button id="installBtn" type="button" onclick="if(window.gsInstall){window.gsInstall();}return false;"
       style="display:none;width:100%;margin-top:10px;padding:11px;border:1px solid #2a5a3c;border-radius:10px;background:#12301f;color:#bfe6cd;font-size:13.5px;font-weight:800;cursor:pointer">تثبيت البرنامج على الجهاز</button>
     <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px">
-      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-22 08:20</span>
+      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-22 08:35</span>
       <button id="lgHardRefresh" type="button" style="border:1px solid #3a4a55;background:#22303a;color:#c9d3d8;border-radius:9px;padding:7px 10px;font-size:12px;font-weight:800;cursor:pointer">تحديث النسخة</button>
     </div>
   </div>
@@ -5171,7 +5171,7 @@ walk(n.children); }); })(node.children || []);
   });
 
   (function(){
-    var BUILD = '2026-12-22 08:20';
+    var BUILD = '2026-12-22 08:35';
     async function hardRefresh(){
       try { var rs = await navigator.serviceWorker.getRegistrations(); for (var i=0;i<rs.length;i++) await rs[i].unregister(); } catch(e){}
       try { var ks = await caches.keys(); for (var j=0;j<ks.length;j++) await caches.delete(ks[j]); } catch(e){}
@@ -8821,7 +8821,7 @@ walk(n.children); }); })(node.children || []);
       setV('weight', Number(it.weight_g) || 0);
       setV('pieces', it.pieces || 1);
       setV('wages', Number(it.wages_paid) || 0);
-      setV('cover', Number(it.cover_mils) || 0);
+      setV('cover', (Number(it.cover_mils) || 0) / 1000);
       setV('entryDate', it.entry_date || todayISO());
       setV('notes', it.note || '');
       setV('bcManualInput', it.barcode || '');
