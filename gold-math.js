@@ -104,6 +104,32 @@
     }
     return out;
   }
+  // قارئ صفحة الفضة في إصاغة: صفوف جدول الأسعار (العيار / بيع / شراء).
+  // الترتيب في الجدول: بيع، فجوة البيع، شراء، فجوة الشراء... فبناخد الأول والتالت.
+  // أي سعر فوق 1000 ج.م/جرام بيترفض — دي حماية من إن سعر الذهب يتقرا كفضة.
+  function parseIsaghaSilver(html) {
+    var out = {};
+    if (!html) return out;
+    var text = String(html);
+    var parts = text.split('data-testid="prices-row"');
+    for (var i = 1; i < parts.length; i++) {
+      var seg = parts[i].slice(0, 4000);
+      var km = seg.match(/عيار\s*([0-9]{3})/);
+      if (!km) continue;
+      var k = km[1];
+      if (out[k]) continue;
+      var figs = [];
+      var fr = /data-testid="price-figure"[^>]*>\s*([0-9][0-9,]*(?:\.[0-9]+)?)/g;
+      var fm;
+      while ((fm = fr.exec(seg)) !== null && figs.length < 3) figs.push(Number(String(fm[1]).replace(/,/g, '')));
+      if (figs.length < 3) continue;
+      var sell = figs[0], buy = figs[2];
+      if (!(sell > 0) || !(buy > 0) || !(buy < sell) || sell > 1000) continue;
+      out[k] = { sellCents: Math.round(sell * 100), buyCents: Math.round(buy * 100) };
+    }
+    return out;
+  }
+
   // مصدر سعر الشريط الفسفوري: سعر iSagha الحي أولًا دايمًا، وسعر المحل المعتمد احتياطي بس.
   // القانون: مفيش سعر يدوي يظهر في الشريط طول ما فيه سعر حي صالح (شراء وبيع > صفر).
   function stripDisplayPrice(live, shop) {
@@ -356,6 +382,7 @@
     parsePriceToCents: parsePriceToCents,
     centsToEgpString: centsToEgpString,
     parseIsaghaTiles: parseIsaghaTiles,
+    parseIsaghaSilver: parseIsaghaSilver,
     stripDisplayPrice: stripDisplayPrice,
     buildGoldRowsCents: buildGoldRowsCents,
     egpToCentsExact: egpToCentsExact,

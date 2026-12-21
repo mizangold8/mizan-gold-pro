@@ -4295,7 +4295,7 @@ walk(n.children); }); })(node.children || []);
     <button id="installBtn" type="button" onclick="if(window.gsInstall){window.gsInstall();}return false;"
       style="display:none;width:100%;margin-top:10px;padding:11px;border:1px solid #2a5a3c;border-radius:10px;background:#12301f;color:#bfe6cd;font-size:13.5px;font-weight:800;cursor:pointer">تثبيت البرنامج على الجهاز</button>
     <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px">
-      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-21 21:50</span>
+      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-21 22:02</span>
       <button id="lgHardRefresh" type="button" style="border:1px solid #3a4a55;background:#22303a;color:#c9d3d8;border-radius:9px;padding:7px 10px;font-size:12px;font-weight:800;cursor:pointer">تحديث النسخة</button>
     </div>
   </div>
@@ -5051,7 +5051,7 @@ walk(n.children); }); })(node.children || []);
   });
 
   (function(){
-    var BUILD = '2026-12-21 21:50';
+    var BUILD = '2026-12-21 22:02';
     async function hardRefresh(){
       try { var rs = await navigator.serviceWorker.getRegistrations(); for (var i=0;i<rs.length;i++) await rs[i].unregister(); } catch(e){}
       try { var ks = await caches.keys(); for (var j=0;j<ks.length;j++) await caches.delete(ks[j]); } catch(e){}
@@ -13653,14 +13653,14 @@ var busy = items.filter(function (x) { return x.status !== 'available'; });
       msg.style.background = '#fdecef'; msg.style.color = '#c82346'; msg.style.border = '1px solid #f5c2cd';
       return;
     }
-    var r = await SB.from('gold_prices').insert(rows);
+    var r = await approvePriceRows(rows);
     msg.style.display = 'block';
-    if (r.error) {
-      msg.textContent = 'فشل الحفظ: ' + r.error.message;
+    if (!r.ok) {
+      msg.textContent = 'فشل الحفظ: ' + r.error;
       msg.style.background = '#fdecef'; msg.style.color = '#c82346'; msg.style.border = '1px solid #f5c2cd';
     } else {
       await window.loadSilverPrices();
-      msg.textContent = 'اتحفظت أسعار الفضة (' + rows.length + ' عيار) في القاعدة.';
+      msg.textContent = 'اتعتمدت أسعار الفضة (' + rows.length + ' عيار) — صف معتمد واحد لكل عيار' + (r.replaced ? ' (اتشال ' + r.replaced + ' صف قديم)' : '') + '.';
       msg.style.background = '#e9f7ef'; msg.style.color = '#1e7d4a'; msg.style.border = '1px solid #bfe6ce';
     }
   }
@@ -13809,6 +13809,30 @@ var busy = items.filter(function (x) { return x.status !== 'available'; });
         }).join('');
   }
 
+  /* اعتماد السعر = استبدال: بنمسح الصف المعتمد القديم لنفس (المعدن + العيار) قبل الإضافة،
+     عشان يفضل صف معتمد واحد بس — والشاشتين يقرأوا نفس الصف. */
+  async function approvePriceRows(rows) {
+    var out = { ok: true, replaced: 0, inserted: 0, error: null };
+    if (!rows || !rows.length) return out;
+    try {
+      var metals = {};
+      rows.forEach(function (r) { metals[r.metal === 'silver' ? 'silver' : 'gold'] = true; });
+      var karats = rows.map(function (r) { return Number(r.karat); });
+      for (var m in metals) {
+        var q = SB.from('gold_prices').delete().eq('shop_id', APP.shopId).eq('approved', true).in('karat', karats);
+        q = (m === 'silver') ? q.eq('metal', 'silver') : q.or('metal.eq.gold,metal.is.null');
+        var del = await q.select('id');
+        if (del.error) { out.ok = false; out.error = del.error.message; return out; }
+        out.replaced += (del.data || []).length;
+      }
+      var ins = await SB.from('gold_prices').insert(rows);
+      if (ins.error) { out.ok = false; out.error = ins.error.message; return out; }
+      out.inserted = rows.length;
+      return out;
+    } catch (e) { out.ok = false; out.error = (e && e.message) ? e.message : String(e); return out; }
+  }
+  window.approvePriceRows = approvePriceRows;
+
   /* جلب سعر الفضة من نفس مصدر الذهب: market.isagha.com/prices/silver */
   async function gpSilverFetch() {
     var btn = document.getElementById('svFetch');
@@ -13817,7 +13841,8 @@ var busy = items.filter(function (x) { return x.status !== 'available'; });
       var r = await fetch('https://market.isagha.com/prices/silver?_=' + Date.now(), { cache: 'no-store' });
       if (!r.ok) throw new Error('HTTP ' + r.status);
       var t = await r.text();
-      var parsed = parseIsaghaTiles(t) || {};
+      /* قارئ الفضة المخصص — قارئ الذهب كان بياخد سعر جرام الذهب كفضة (999 = 6,628.50) */
+      var parsed = (window.GoldMath && GoldMath.parseIsaghaSilver) ? (GoldMath.parseIsaghaSilver(t) || {}) : {};
       /* العيارات اللي مش في البلاطات (925 و999) بتتقري من جدول الصفحة: عيار X .. بيع .. شراء */
       var flat = String(t).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ');
       SV_KARATS.forEach(function (k) {
@@ -13880,8 +13905,8 @@ var busy = items.filter(function (x) { return x.status !== 'available'; });
       var sell = (lv && Number(lv.sellCents) > 0) ? Number(lv.sellCents) / 100 : gpSilverVal(k, s999, 'sell');
       return { shop_id: APP.shopId, karat: parseInt(k, 10), sell_price: sell, buy_price: buy, source: (lv ? 'isagha' : 'manual'), approved: true, metal: 'silver', updated_by: gpWho() };
     });
-    var r = await SB.from('gold_prices').insert(rows);
-    if (r.error) { if (window.toast) toast('فشل حفظ سعر الفضة: ' + r.error.message, false); return; }
+    var r = await approvePriceRows(rows);
+    if (!r.ok) { if (window.toast) toast('فشل حفظ سعر الفضة: ' + r.error, false); return; }
     if (window.loadSilverPrices) { try { await window.loadSilverPrices(); } catch (e) {} }
     if (window.toast) toast('اتحفظت أسعار الفضة (' + rows.length + ' عيار) — شراء وبيع.', true);
     gpSilverLog();
@@ -15139,7 +15164,10 @@ input[type=number]{-moz-appearance:textfield}
     d.id='bcScanner';
     d.style.cssText='position:fixed;inset:0;z-index:100003;background:#0b1219;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:14px';
     d.innerHTML='<div style="color:#eaf1f8;font-weight:800;font-size:14px">وجّه الكاميرا على الباركود</div>'
-      + '<video id="bcVideo" playsinline muted style="width:100%;max-width:420px;border-radius:14px;background:#000;aspect-ratio:3/4;object-fit:cover"></video>'
+      + '<div id="bcVideoWrap" style="position:relative;width:100%;max-width:420px">'
+      + '<video id="bcVideo" playsinline muted style="width:100%;display:block;border-radius:14px;background:#000;aspect-ratio:3/4;object-fit:cover"></video>'
+      + '<canvas id="bcBox" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;border-radius:14px"></canvas>'
+      + '</div>'
       + '<div id="bcMsg" style="color:#9fb3c4;font-size:12.5px;text-align:center;min-height:18px"></div>'
       + '<button type="button" id="bcClose" style="padding:10px 16px;border:0;border-radius:10px;background:#22303a;color:#dbe4e8;font-weight:800">إلغاء</button>';
     document.body.appendChild(d);
@@ -15164,25 +15192,69 @@ input[type=number]{-moz-appearance:textfield}
       catch(e){ try{ detector=new window.BarcodeDetector(); }catch(e2){ detector=null; } }
     }
     canvas=document.createElement('canvas'); ctx=canvas.getContext('2d',{ willReadFrequently:true });
-    var done=false;
-    function finish(code){
-      if(done) return; done=true;
-      try{ if(navigator.vibrate) navigator.vibrate(60); }catch(e){}
-      stop();
-      if(typeof cb==='function') cb(String(code));
+    var done=false, holdTimer=null;
+    /* إطار على الكود: بنرسم مستطيل أخضر حوالين مكان الكود جوّه صورة الكاميرا،
+       وبنستنى لحظة قصيرة قبل ما نقفل عشان المستخدم يشوف الإطار. */
+    var boxCv=overlay?overlay.querySelector('#bcBox'):null;
+    function clearBox(){ if(!boxCv) return; var bx=boxCv.getContext('2d'); bx.clearRect(0,0,boxCv.width,boxCv.height); }
+    function drawBox(rect){
+      if(!boxCv||!rect) return;
+      var vw=video.videoWidth||1, vh=video.videoHeight||1;
+      var dw=boxCv.clientWidth||1, dh=boxCv.clientHeight||1;
+      if(boxCv.width!==dw||boxCv.height!==dh){ boxCv.width=dw; boxCv.height=dh; }
+      var bx=boxCv.getContext('2d');
+      bx.clearRect(0,0,dw,dh);
+      /* الفيديو object-fit:cover — بنطابق المقاس مع القص */
+      var sc=Math.max(dw/vw, dh/vh);
+      var offX=(dw-vw*sc)/2, offY=(dh-vh*sc)/2;
+      var x=offX+rect.x*sc, y=offY+rect.y*sc, w=rect.width*sc, h=rect.height*sc;
+      if(!(w>0)||!(h>0)) return;
+      bx.lineWidth=Math.max(3,Math.round(dw/90));
+      bx.strokeStyle='#2ee06a';
+      bx.shadowColor='rgba(46,224,106,.85)'; bx.shadowBlur=12;
+      bx.strokeRect(x,y,w,h);
+      bx.shadowBlur=0;
+      bx.fillStyle='rgba(46,224,106,.16)';
+      bx.fillRect(x,y,w,h);
+    }
+    function rectFromCorners(loc){
+      if(!loc) return null;
+      var pts=[loc.topLeftCorner,loc.topRightCorner,loc.bottomRightCorner,loc.bottomLeftCorner].filter(Boolean);
+      if(!pts.length) return null;
+      var xs=pts.map(function(p){return p.x;}), ys=pts.map(function(p){return p.y;});
+      var x0=Math.min.apply(null,xs), y0=Math.min.apply(null,ys), x1=Math.max.apply(null,xs), y1=Math.max.apply(null,ys);
+      return { x:x0, y:y0, width:(x1-x0), height:(y1-y0) };
+    }
+    function finish(code, rect){
+      if(done) return;
+      if(rect){ try{ drawBox(rect); }catch(e){} }
+      if(!holdTimer){
+        holdTimer=setTimeout(function(){
+          done=true;
+          try{ if(navigator.vibrate) navigator.vibrate(60); }catch(e){}
+          stop();
+          if(typeof cb==='function') cb(String(code));
+        }, rect?480:0);
+        return;
+      }
     }
     function tick(){
       if(!stream || done) return;
       if(video.readyState>=2){
         if(detector){
-          detector.detect(video).then(function(codes){ if(codes && codes.length && codes[0].rawValue) finish(codes[0].rawValue); }).catch(function(){});
+          detector.detect(video).then(function(codes){
+            if(codes && codes.length && codes[0].rawValue){
+              var bb=codes[0].boundingBox;
+              finish(codes[0].rawValue, bb?{ x:bb.x, y:bb.y, width:bb.width, height:bb.height }:null);
+            }
+          }).catch(function(){});
         } else if(window.jsQR){
           var w=video.videoWidth, h=video.videoHeight;
           if(w && h){
             canvas.width=w; canvas.height=h; ctx.drawImage(video,0,0,w,h);
             var img=ctx.getImageData(0,0,w,h);
             var r=window.jsQR(img.data,w,h,{ inversionAttempts:'dontInvert' });
-            if(r && r.data) finish(r.data);
+            if(r && r.data) finish(r.data, rectFromCorners(r.location));
           }
         } else {
           msg.textContent='المتصفح ده مش بيدعم قراءة الباركود بالكاميرا.';
