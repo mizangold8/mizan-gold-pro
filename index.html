@@ -4372,7 +4372,7 @@ walk(n.children); }); })(node.children || []);
     <button id="installBtn" type="button" onclick="if(window.gsInstall){window.gsInstall();}return false;"
       style="display:none;width:100%;margin-top:10px;padding:11px;border:1px solid #2a5a3c;border-radius:10px;background:#12301f;color:#bfe6cd;font-size:13.5px;font-weight:800;cursor:pointer">تثبيت البرنامج على الجهاز</button>
     <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px">
-      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-22 13:40</span>
+      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-22 14:00</span>
       <button id="lgHardRefresh" type="button" style="border:1px solid #3a4a55;background:#22303a;color:#c9d3d8;border-radius:9px;padding:7px 10px;font-size:12px;font-weight:800;cursor:pointer">تحديث النسخة</button>
     </div>
   </div>
@@ -5147,18 +5147,14 @@ walk(n.children); }); })(node.children || []);
     #vchModal .vch-g3{grid-template-columns:1fr}
     #vchModal .vch-g5{grid-template-columns:1fr 1fr}
   }
-  #rvList tr.rv-det{display:none}
-  #rvList tr.rv-det.open{display:table-row}
-  #rvList tr.rv-det td{background:#f7f9fb;font-size:11px;padding:5px 7px;border-bottom:1px solid #e6e9ec;text-align:right}
   @media (max-width:480px){
-    #rvList table{min-width:0!important;width:100%!important;font-size:11px!important;table-layout:fixed}
-    /* الموبايل: التليفون والتاريخ بيتخفوا من الصف ويفتحوا بالضغط عليه */
-    #rvList th:nth-child(3),#rvList td:nth-child(3),#rvList th:nth-child(5),#rvList td:nth-child(5){display:none!important}
-    #rvList th:nth-child(1),#rvList td:nth-child(1){width:38%!important;white-space:normal!important;overflow-wrap:break-word}
-    #rvList th:nth-child(2),#rvList td:nth-child(2){width:22%!important;white-space:normal!important}
-    #rvList th:nth-child(4),#rvList td:nth-child(4){width:15%!important}
-    #rvList th:nth-child(6),#rvList td:nth-child(6){width:12%!important}
-    #rvList th:nth-child(7),#rvList td:nth-child(7){width:13%!important}
+    #rvList table{min-width:0!important;width:100%!important;font-size:10.5px!important;table-layout:fixed}
+    #rvList th:nth-child(1),#rvList td:nth-child(1){width:37%!important;white-space:normal!important;overflow-wrap:break-word}
+    #rvList th:nth-child(2),#rvList td:nth-child(2){width:16%!important;white-space:normal!important}
+    #rvList th:nth-child(3),#rvList td:nth-child(3){width:17%!important;white-space:normal!important;font-size:9px!important;overflow-wrap:anywhere;letter-spacing:-0.2px}
+    #rvList th:nth-child(4),#rvList td:nth-child(4){width:10%!important}
+    #rvList th:nth-child(5),#rvList td:nth-child(5){width:11%!important;font-size:9.5px!important}
+    #rvList th:nth-child(6),#rvList td:nth-child(6){width:10%!important}
     #rvList th,#rvList td{padding:4px 3px!important;white-space:normal!important;line-height:1.35}
     #rvList td button{display:block!important;width:100%!important;margin:0 0 3px!important;padding:3px 4px!important;font-size:10px!important}
   }
@@ -5224,7 +5220,7 @@ walk(n.children); }); })(node.children || []);
   });
 
   (function(){
-    var BUILD = '2026-12-22 13:40';
+    var BUILD = '2026-12-22 14:00';
     async function hardRefresh(){
       try { var rs = await navigator.serviceWorker.getRegistrations(); for (var i=0;i<rs.length;i++) await rs[i].unregister(); } catch(e){}
       try { var ks = await caches.keys(); for (var j=0;j<ks.length;j++) await caches.delete(ks[j]); } catch(e){}
@@ -12240,7 +12236,7 @@ var ce = await SB.rpc('cancel_entry', { p_entry: jeId, p_password: pass });
     document.getElementById('rvList').innerHTML = '<div style="border:1px solid #e6e9ec;border-radius:10px;overflow-x:auto"><table style="width:100%;min-width:560px;border-collapse:collapse;font-size:12.5px">'
       + '<thead><tr>' + ['القطعة', 'العميل', 'التليفون', 'العربون', 'لحد', 'الحالة', ''].map(function (h) { return '<th style="background:#f2f4f6;color:#5a666d;padding:7px 5px;font-size:11.5px;border-bottom:1px solid #e6e9ec">' + h + '</th>'; }).join('') + '</tr></thead><tbody>'
       + (rvCache.rows.map(function (x) {
-        return '<tr data-rvrow="' + x.id + '" style="cursor:pointer"><td style="padding:6px 5px;text-align:right;border-bottom:1px solid #f0f2f4">' + (x.item_label || '—') + '</td>'
+        return '<tr><td style="padding:6px 5px;text-align:right;border-bottom:1px solid #f0f2f4">' + (x.item_label || '—') + '</td>'
           + '<td style="padding:6px 5px;text-align:center;border-bottom:1px solid #f0f2f4">' + (x.customer_name || '—') + '</td>'
           + '<td style="padding:6px 5px;text-align:center;border-bottom:1px solid #f0f2f4" dir="ltr">' + (x.customer_phone || '') + '</td>'
           + '<td style="padding:6px 5px;text-align:center;border-bottom:1px solid #f0f2f4" dir="ltr">' + money(x.deposit) + '</td>'
@@ -12251,17 +12247,9 @@ var ce = await SB.rpc('cancel_entry', { p_entry: jeId, p_password: pass });
               ? '<button data-rvinv="' + x.id + '" type="button" style="border:1px solid #cfd8e3;background:#eef3f9;color:#2c3f4e;border-radius:7px;padding:4px 7px;font-size:11.5px;font-weight:800;cursor:pointer;white-space:nowrap">فاتورة بيع</button>'
                 + ' <button data-rvcancel="' + x.id + '" type="button" style="border:1px solid #f5c2cd;background:#fdecef;color:#c82346;border-radius:7px;padding:4px 7px;font-size:11.5px;font-weight:700;cursor:pointer">إلغاء</button>'
               : '<span style="color:#6b7780;font-weight:800">ملغي</span>')
-          + '</td></tr>'
-          + '<tr class="rv-det" data-rvdet="' + x.id + '"><td colspan="7">تليفون: <span dir="ltr">' + (x.customer_phone || '—') + '</span> — لحد: <span dir="ltr">' + (x.reserved_until || '—') + '</span>' + (x.note ? (' — ' + x.note) : '') + '</td></tr>';
+          + '</td></tr>';
       }).join('') || '<tr><td colspan="7" style="padding:12px;text-align:center;color:#6b7780">مفيش حجوزات</td></tr>')
       + '</tbody></table></div>';
-    Array.prototype.forEach.call(document.querySelectorAll('[data-rvrow]'), function (r) {
-      r.onclick = function (ev) {
-        if (ev.target && ev.target.closest && ev.target.closest('button')) return;
-        var d = document.querySelector('[data-rvdet="' + r.getAttribute('data-rvrow') + '"]');
-        if (d) d.classList.toggle('open');
-      };
-    });
     Array.prototype.forEach.call(document.querySelectorAll('[data-rvinv]'), function (b) {
       b.onclick = function () {
         var id = b.getAttribute('data-rvinv');
@@ -12460,24 +12448,6 @@ var ce = await SB.rpc('cancel_entry', { p_entry: jeId, p_password: pass });
     return m;
   }
 
-  /* مسح ضوئي للسند: نفس الماسح المستخدم في الباركود — لو الرقم مسجل بيفتح الأبونيه */
-  function vchWireScan() {
-    var b = document.getElementById('vchScanBtn');
-    if (!b || b.dataset.hooked) return;
-    b.dataset.hooked = '1';
-    b.onclick = function () {
-      if (!window.openBarcodeScanner) { vchMsg('المسح الضوئي مش متاح على الجهاز ده.', false); return; }
-      window.openBarcodeScanner(function (code) {
-        var no = String(code || '').trim();
-        if (!no) return;
-        document.getElementById('vchNo').value = no;
-        vchCache.scanned = true;
-        vchFindByNumber(no);
-      });
-    };
-  }
-
-  /* كود الأبونيه واسمه مربوطين في الاتجاهين + اختيار من قايمة الأبونيهات المسجلة */
   function vchWireVoucherId() {
     var code = document.getElementById('vchNo'), nm = document.getElementById('vchVName'), pick = document.getElementById('vchPick');
     if (!code || !nm) return;
