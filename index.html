@@ -5137,14 +5137,27 @@ walk(n.children); }); })(node.children || []);
   #rvModal input,#rvModal select,#rvModal textarea{width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important}
   #rvModal .rv-lbl{color:#4a5560}
   body.mz-dark #rvModal .rv-lbl{color:#a9cde4!important}
+  /* شاشة الأبونيه: لافتة فوق خانتها، والقصير جنب بعضه (scoped على المودال بس) */
+  #vchModal .vch-f{display:flex;flex-direction:column;gap:4px;min-width:0}
+  #vchModal .vch-g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:8px}
+  #vchModal .vch-g5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+  #vchModal .vch-g3 input,#vchModal .vch-g3 select,#vchModal .vch-g5 input,#vchModal .vch-g5 select{width:100%!important;min-width:0!important;box-sizing:border-box}
+  @media (max-width:700px){
+    #vchModal .vch-g3{grid-template-columns:1fr}
+    #vchModal .vch-g5{grid-template-columns:1fr 1fr}
+  }
+  #rvList tr.rv-det{display:none}
+  #rvList tr.rv-det.open{display:table-row}
+  #rvList tr.rv-det td{background:#f7f9fb;font-size:11px;padding:5px 7px;border-bottom:1px solid #e6e9ec;text-align:right}
   @media (max-width:480px){
-    #rvList table{min-width:0!important;width:100%!important;font-size:10.5px!important;table-layout:fixed}
-    #rvList th:nth-child(1),#rvList td:nth-child(1){width:37%!important;white-space:normal!important;overflow-wrap:break-word}
-    #rvList th:nth-child(2),#rvList td:nth-child(2){width:16%!important;white-space:normal!important}
-    #rvList th:nth-child(3),#rvList td:nth-child(3){width:17%!important;white-space:normal!important;font-size:9px!important;overflow-wrap:anywhere;letter-spacing:-0.2px}
-    #rvList th:nth-child(4),#rvList td:nth-child(4){width:10%!important}
-    #rvList th:nth-child(5),#rvList td:nth-child(5){width:11%!important;font-size:9.5px!important}
-    #rvList th:nth-child(6),#rvList td:nth-child(6){width:10%!important}
+    #rvList table{min-width:0!important;width:100%!important;font-size:11px!important;table-layout:fixed}
+    /* الموبايل: التليفون والتاريخ بيتخفوا من الصف ويفتحوا بالضغط عليه */
+    #rvList th:nth-child(3),#rvList td:nth-child(3),#rvList th:nth-child(5),#rvList td:nth-child(5){display:none!important}
+    #rvList th:nth-child(1),#rvList td:nth-child(1){width:38%!important;white-space:normal!important;overflow-wrap:break-word}
+    #rvList th:nth-child(2),#rvList td:nth-child(2){width:22%!important;white-space:normal!important}
+    #rvList th:nth-child(4),#rvList td:nth-child(4){width:15%!important}
+    #rvList th:nth-child(6),#rvList td:nth-child(6){width:12%!important}
+    #rvList th:nth-child(7),#rvList td:nth-child(7){width:13%!important}
     #rvList th,#rvList td{padding:4px 3px!important;white-space:normal!important;line-height:1.35}
     #rvList td button{display:block!important;width:100%!important;margin:0 0 3px!important;padding:3px 4px!important;font-size:10px!important}
   }
@@ -12147,12 +12160,13 @@ var ce = await SB.rpc('cancel_entry', { p_entry: jeId, p_password: pass });
   async function rvLoad() {
     var r = await loadAll(function () { return SB.from('reservations').select('id,item_id,item_label,customer_name,customer_phone,deposit,status,reserved_until,note,deposit_payment_id,deposit_journal_id,deposit_treasury_id').order('created_at', { ascending: false }); });
     rvCache.rows = r.data || [];
-    var labels = { active: 'محجوز', done: 'تم', canceled: 'ملغي' };
-    var cols = { active: '#c82346', done: '#229655', canceled: '#6b7780' };
+    /* «تم» اتشالت خالص — الحجز يفضل «محجوز» لحد ما يتحول لفاتورة، و«ملغي» لو اتلغي */
+    var labels = { active: 'محجوز', done: 'محجوز', canceled: 'ملغي' };
+    var cols = { active: '#c82346', done: '#c82346', canceled: '#6b7780' };
     document.getElementById('rvList').innerHTML = '<div style="border:1px solid #e6e9ec;border-radius:10px;overflow-x:auto"><table style="width:100%;min-width:560px;border-collapse:collapse;font-size:12.5px">'
       + '<thead><tr>' + ['القطعة', 'العميل', 'التليفون', 'العربون', 'لحد', 'الحالة', ''].map(function (h) { return '<th style="background:#f2f4f6;color:#5a666d;padding:7px 5px;font-size:11.5px;border-bottom:1px solid #e6e9ec">' + h + '</th>'; }).join('') + '</tr></thead><tbody>'
       + (rvCache.rows.map(function (x) {
-        return '<tr><td style="padding:6px 5px;text-align:right;border-bottom:1px solid #f0f2f4">' + (x.item_label || '—') + '</td>'
+        return '<tr data-rvrow="' + x.id + '" style="cursor:pointer"><td style="padding:6px 5px;text-align:right;border-bottom:1px solid #f0f2f4">' + (x.item_label || '—') + '</td>'
           + '<td style="padding:6px 5px;text-align:center;border-bottom:1px solid #f0f2f4">' + (x.customer_name || '—') + '</td>'
           + '<td style="padding:6px 5px;text-align:center;border-bottom:1px solid #f0f2f4" dir="ltr">' + (x.customer_phone || '') + '</td>'
           + '<td style="padding:6px 5px;text-align:center;border-bottom:1px solid #f0f2f4" dir="ltr">' + money(x.deposit) + '</td>'
@@ -12163,9 +12177,17 @@ var ce = await SB.rpc('cancel_entry', { p_entry: jeId, p_password: pass });
               ? '<button data-rvinv="' + x.id + '" type="button" style="border:1px solid #cfd8e3;background:#eef3f9;color:#2c3f4e;border-radius:7px;padding:4px 7px;font-size:11.5px;font-weight:800;cursor:pointer;white-space:nowrap">فاتورة بيع</button>'
                 + ' <button data-rvcancel="' + x.id + '" type="button" style="border:1px solid #f5c2cd;background:#fdecef;color:#c82346;border-radius:7px;padding:4px 7px;font-size:11.5px;font-weight:700;cursor:pointer">إلغاء</button>'
               : '<span style="color:#6b7780;font-weight:800">ملغي</span>')
-          + '</td></tr>';
+          + '</td></tr>'
+          + '<tr class="rv-det" data-rvdet="' + x.id + '"><td colspan="7">تليفون: <span dir="ltr">' + (x.customer_phone || '—') + '</span> — لحد: <span dir="ltr">' + (x.reserved_until || '—') + '</span>' + (x.note ? (' — ' + x.note) : '') + '</td></tr>';
       }).join('') || '<tr><td colspan="7" style="padding:12px;text-align:center;color:#6b7780">مفيش حجوزات</td></tr>')
       + '</tbody></table></div>';
+    Array.prototype.forEach.call(document.querySelectorAll('[data-rvrow]'), function (r) {
+      r.onclick = function (ev) {
+        if (ev.target && ev.target.closest && ev.target.closest('button')) return;
+        var d = document.querySelector('[data-rvdet="' + r.getAttribute('data-rvrow') + '"]');
+        if (d) d.classList.toggle('open');
+      };
+    });
     Array.prototype.forEach.call(document.querySelectorAll('[data-rvinv]'), function (b) {
       b.onclick = function () {
         var id = b.getAttribute('data-rvinv');
@@ -12311,26 +12333,22 @@ var ce = await SB.rpc('cancel_entry', { p_entry: jeId, p_password: pass });
       + '<button id="vchClose" type="button" style="border:0;background:#f0f2f4;border-radius:8px;padding:8px 12px;font-weight:700;cursor:pointer">إغلاق</button></div>'
       + '<div id="vchMsg" style="display:none;border-radius:9px;padding:9px 11px;font-size:13px;margin-bottom:8px"></div>'
       + '<div class="vch-f" style="margin-bottom:6px"><div class="vch-lbl">أبونيه مسجل</div><select id="vchPick"></select></div>'
-      + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px">'
-      + '<div class="vch-f"><div class="vch-lbl">كود الأبونيه</div><div style="display:flex;gap:6px"><input id="vchNo" autocomplete="off" placeholder="كود أو مسح" style="flex:1 1 auto" /><button id="vchScanBtn" type="button" class="vch-btn vch-dark" style="flex:0 0 auto;padding:9px 10px;font-size:12px" title="مسح ضوئي للسند">مسح</button></div></div>'
+      + '<div class="vch-g3">'
+      + '<div class="vch-f"><div class="vch-lbl">كود الأبونيه</div><div style="display:flex;gap:6px"><input id="vchNo" autocomplete="off" placeholder="كود أو مسح" style="flex:1 1 auto;min-width:0" /><button id="vchScanBtn" type="button" class="vch-btn vch-dark" style="flex:0 0 auto;padding:9px 10px;font-size:12px" title="مسح ضوئي للسند">مسح</button></div></div>'
       + '<div class="vch-f"><div class="vch-lbl">اسم الأبونيه</div><input id="vchVName" autocomplete="off" placeholder="اسم الأبونيه" /></div>'
       + '<div class="vch-f"><div class="vch-lbl">بتاريخ</div><input id="vchDate" type="date" /></div>'
-      + '<div class="vch-f"><div class="vch-lbl">للعميل</div><div style="position:relative"><input id="vchName" autocomplete="off" placeholder="اسم العميل" /><div id="vchNameResults" class="vch-sug" style="display:none"></div></div></div>'
-      + '</div>'
-      + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px">'
-      + '<div class="vch-f" style="position:relative"><div class="vch-lbl">تليفون</div><input id="vchPhone" dir="ltr" autocomplete="off" placeholder="التليفون" style="text-align:left" />'
-      + '<div id="vchPhoneResults" class="vch-sug" style="display:none"></div></div>'
-      + '<div class="vch-f"><div class="vch-lbl">&nbsp;</div><div style="font-size:11.5px;color:#6b7780;line-height:1.4">العميل والتليفون بيتسجلوا على حساب العميل في القيد</div></div>'
       + '</div>'
       + '<div class="vch-f" style="margin-bottom:8px"><div class="vch-lbl">ملاحظات</div><input id="vchNote" placeholder="ملاحظات" /></div>'
       + '<div style="border:1px solid #e6e9ec;border-radius:10px;padding:8px;margin-bottom:8px">'
       + '<div style="font-weight:800;font-size:12.5px;color:#2c3f4e;margin-bottom:6px">إضافة سطر</div>'
-      + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">'
-      + '<div class="vch-f"><div class="vch-lbl">الوزن (جم)</div><input id="vchW" inputmode="decimal" dir="ltr" placeholder="0.00" style="text-align:left" /></div>'
+      + '<div class="vch-g5">'
       + '<div class="vch-f"><div class="vch-lbl">العيار</div><select id="vchK"><option value="18">18</option><option value="21" selected>21</option><option value="24">24</option></select></div>'
+      + '<div class="vch-f"><div class="vch-lbl">الوزن (جم)</div><input id="vchW" inputmode="decimal" dir="ltr" placeholder="0.00" style="text-align:left" /></div>'
       + '<div class="vch-f"><div class="vch-lbl">العدد</div><input id="vchP" inputmode="numeric" dir="ltr" placeholder="1" style="text-align:left" /></div>'
-      + '<div class="vch-f"><div class="vch-lbl">النقدية</div><input id="vchC" inputmode="decimal" dir="ltr" placeholder="0.00" style="text-align:left" /></div>'
       + '<div class="vch-f"><div class="vch-lbl">الفيه (نقدية ÷ وزن)</div><input id="vchF" inputmode="decimal" dir="ltr" placeholder="0.00" style="text-align:left" /></div>'
+      + '<div class="vch-f"><div class="vch-lbl">النقدية</div><input id="vchC" inputmode="decimal" dir="ltr" placeholder="0.00" style="text-align:left" /></div>'
+      + '</div>'
+      + '<div class="vch-g3" style="margin-top:6px">'
       + '<div class="vch-f"><div class="vch-lbl">تعريف</div><select id="vchDef"></select></div>'
       + '<div class="vch-f"><div class="vch-lbl">الصنف</div><input id="vchItem" placeholder="الصنف" /></div>'
       + '<div class="vch-f"><div class="vch-lbl">البيان</div><input id="vchBayan" placeholder="البيان" /></div>'
@@ -12613,11 +12631,6 @@ var ce = await SB.rpc('cancel_entry', { p_entry: jeId, p_password: pass });
 
     var cb = vchCache.custBal || { w18: 0, w21: 0, w24: 0, cash: 0, p18: 0, p21: 0, p24: 0 };
     document.getElementById('vchBlocks').innerHTML = ''
-      + '<div class="vch-card"><div class="vch-card-t">رصيد العميل</div>'
-      + '<div class="vch-kv"><span>عيار 18</span><b dir="ltr">' + fmt2(cb.w18) + ' جم / ' + (cb.p18 || 0) + ' ق</b></div>'
-      + '<div class="vch-kv"><span>عيار 21</span><b dir="ltr">' + fmt2(cb.w21) + ' جم / ' + (cb.p21 || 0) + ' ق</b></div>'
-      + '<div class="vch-kv"><span>عيار 24</span><b dir="ltr">' + fmt2(cb.w24) + ' جم / ' + (cb.p24 || 0) + ' ق</b></div>'
-      + '<div class="vch-kv"><span>نقدية</span><b dir="ltr">' + money(cb.cash) + ' ج.م</b></div></div>'
       + '<div class="vch-card"><div class="vch-card-t">إجماليات الأبونيه</div>'
       + '<div class="vch-kv"><span>وزن 18 / 21 / 24</span><b dir="ltr">' + fmt2(t.w18) + ' / ' + fmt2(t.w21) + ' / ' + fmt2(t.w24) + '</b></div>'
       + '<div class="vch-kv"><span>إجمالي الوزن</span><b dir="ltr">' + fmt2(t.w) + ' جم</b></div>'
@@ -12661,20 +12674,26 @@ var ce = await SB.rpc('cancel_entry', { p_entry: jeId, p_password: pass });
     vchCache.customers = (cs && cs.data) || [];
     var vs = await loadAll(function () { return SB.from('customer_vouchers').select('id,number,voucher_name,customer_name').order('created_at', { ascending: false }).limit(200); });
     var pick = document.getElementById('vchPick');
-    if (pick) pick.innerHTML = '<option value="">— أبونيه جديد —</option>' + ((vs && vs.data) || []).map(function (x) {
-      return '<option value="' + x.id + '">' + (x.number || '') + (x.voucher_name ? (' — ' + x.voucher_name) : '') + (x.customer_name ? (' — ' + x.customer_name) : '') + '</option>';
-    }).join('');
+    if (pick) {
+      var vlist0 = (vs && vs.data) || [];
+      /* الأبونيه بيتسجل في الإدارة، والشاشة دي بتختار من المسجل بس */
+      pick.innerHTML = vlist0.length
+        ? '<option value="">— اختار أبونيه مسجل —</option>' + vlist0.map(function (x) {
+            return '<option value="' + x.id + '">' + (x.number || '') + (x.voucher_name ? (' — ' + x.voucher_name) : '') + '</option>';
+          }).join('')
+        : '<option value="">مفيش أبونيهات مسجلة</option>';
+    }
     vchRender();
   }
 
   function vchReset() { vchOpen(); }
 
   async function vchSave() {
-    var name = (document.getElementById('vchName').value || '').trim();
-    var phone = (document.getElementById('vchPhone').value || '').replace(/[^\d+]/g, '');
+    /* مفيش عميل على الأبونيه: بنشتري بسند من جهة الأبونيه — السند نفسه هو اللي بيعرّف العملية */
+    var name = '';
     var date = document.getElementById('vchDate').value || null;
     var note = (document.getElementById('vchNote').value || '').trim();
-    if (!name) { vchMsg('اسم العميل إلزامي.', false); return; }
+
     if (!vchCache.lines.length) { vchMsg('ضيف سطر واحد على الأقل.', false); return; }
     /* المسح اختياري: لو مامسحش، نسأله — «لأ» يكمل، «أيوه» لازم يمسح فعلًا */
     var noEl = document.getElementById('vchNo');
@@ -12718,7 +12737,11 @@ var ce = await SB.rpc('cancel_entry', { p_entry: jeId, p_password: pass });
       var jlines = [];
       var perK = {};
       vchCache.lines.forEach(function (l) { perK[l.karat] = (perK[l.karat] || 0) + Number(l.weight || 0); });
-      var custAcc = await ensurePartyAccount(name, 'liability', 'ap_party');
+      /* القيد: مدين مخزون الذهب (أو الكسر) / دائن الخزينة — من غير حساب عميل */
+      var tre = await loadAll(function () { return SB.from('treasuries').select('id,name,kind').eq('shop_id', APP.shopId).order('created_at'); });
+      var treId = ((tre && tre.data) || []).filter(function (t2) { return (t2.kind || 'cash') === 'cash'; })[0];
+      treId = treId ? treId.id : (((tre && tre.data) || [])[0] || {}).id || null;
+      var cashAcc = acct('cash', null, treId);
       var totalVal = 0;
       Object.keys(perK).forEach(function (k) {
         var kg = Number(perK[k] || 0);
@@ -12729,7 +12752,7 @@ var ce = await SB.rpc('cancel_entry', { p_entry: jeId, p_password: pass });
         var acc = acct('gold_inv', parseInt(k, 10));
         if (acc) jlines.push(jl(acc, val, 0, parseInt(k, 10), kg, 'أبونيه ' + (vres.data.number || '') + ' — وزن ' + fmt2(kg) + ' جم'));
       });
-      if (custAcc && totalVal > 0) jlines.push(jl(custAcc, 0, totalVal, null, null, 'مستحق للعميل — أبونيه ' + (vres.data.number || '')));
+      if (cashAcc && totalVal > 0) jlines.push(jl(cashAcc, 0, totalVal, null, null, 'سداد نقدي — أبونيه ' + (vres.data.number || '')));
       if (jlines.length) {
         var pj = await postJE(date || (window.GoldMath && GoldMath.localToday()), 'voucher', vid, 'أبونيه ' + (vres.data.number || '') + ' — ' + name, jlines);
         if (pj.ok && pj.id) { try { await SB.from('customer_vouchers').update({ journal_entry_id: pj.id }).eq('id', vid); } catch (e2) {} }
@@ -12749,11 +12772,7 @@ var ce = await SB.rpc('cancel_entry', { p_entry: jeId, p_password: pass });
       if (sb2) sb2.onclick = function () { stkOpen(vid); };
       var sm = document.getElementById('vchSame');
       if (sm) sm.onclick = function () {
-        var nm = document.getElementById('vchName').value, ph = document.getElementById('vchPhone').value, cu2 = vchCache.pickedCustomer;
-        vchOpen().then(function () {
-          document.getElementById('vchName').value = nm; document.getElementById('vchPhone').value = ph;
-          vchCache.pickedCustomer = cu2; vchLoadCustBalance();
-        });
+        vchOpen();
       };
     }
   }
@@ -12784,8 +12803,8 @@ var ce = await SB.rpc('cancel_entry', { p_entry: jeId, p_password: pass });
     document.getElementById('vchNo').value = v.data.number || '';
     var vnEl = document.getElementById('vchVName'); if (vnEl) vnEl.value = v.data.voucher_name || '';
     document.getElementById('vchDate').value = v.data.voucher_date || '';
-    document.getElementById('vchName').value = v.data.customer_name || '';
-    document.getElementById('vchPhone').value = v.data.customer_phone || '';
+    var cnEl = document.getElementById('vchName'); if (cnEl) cnEl.value = v.data.customer_name || '';
+    var cpEl = document.getElementById('vchPhone'); if (cpEl) cpEl.value = v.data.customer_phone || '';
     document.getElementById('vchNote').value = v.data.note || '';
     vchCache.pickedCustomer = vchCache.customers.filter(function (x) { return x.id === v.data.customer_id; })[0] || null;
     if (vchCache.pickedCustomer) vchLoadCustBalance(); else vchRender();
