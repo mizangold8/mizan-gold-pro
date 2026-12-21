@@ -415,6 +415,12 @@
   #saleModal #saleSide #saleCustGrid,#saleModal #saleSide #salePayGrid{grid-template-columns:minmax(0,1fr)!important;gap:8px!important;padding:0!important;margin:0!important;width:100%!important;box-sizing:border-box!important}
   #saleModal #saleSide input,#saleModal #saleSide select{width:100%!important;box-sizing:border-box!important;margin:0!important}
   #saleModal #saleMsg:empty{display:none!important}
+
+  /* ليبلات نماذج مخزون الكسر: على اليمين فوق الخانة مباشرة، مش متوسّطة */
+  #scMoveGrid > div > div:first-child,
+  #scCustWrap > div > div:first-child{text-align:right!important}
+  /* شريط «فيه تحديث» ميفضلش فوق خانة */
+  #gsUpdateBar{bottom:auto!important;top:64px!important;font-size:12.5px!important;padding:8px 12px!important}
 </style>
 </head>
 <body>
@@ -4332,7 +4338,7 @@ walk(n.children); }); })(node.children || []);
     <button id="installBtn" type="button" onclick="if(window.gsInstall){window.gsInstall();}return false;"
       style="display:none;width:100%;margin-top:10px;padding:11px;border:1px solid #2a5a3c;border-radius:10px;background:#12301f;color:#bfe6cd;font-size:13.5px;font-weight:800;cursor:pointer">تثبيت البرنامج على الجهاز</button>
     <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px">
-      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-22 04:50</span>
+      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-22 05:00</span>
       <button id="lgHardRefresh" type="button" style="border:1px solid #3a4a55;background:#22303a;color:#c9d3d8;border-radius:9px;padding:7px 10px;font-size:12px;font-weight:800;cursor:pointer">تحديث النسخة</button>
     </div>
   </div>
@@ -4364,11 +4370,6 @@ walk(n.children); }); })(node.children || []);
     #groupSub button{padding:6px 9px!important;font-size:12px!important;min-height:32px!important}
     #groupSub #pageBack{margin-inline-start:auto!important}
     #saleCameraBtn{display:inline-flex!important}
-  /* ليبلات نماذج مخزون الكسر: على اليمين فوق الخانة مباشرة، مش متوسّطة */
-  #scMoveGrid > div > div:first-child,
-  #scCustWrap > div > div:first-child{text-align:right!important}
-  /* شريط «فيه تحديث» ميفضلش فوق خانة: فوق شريط التنقّل السفلي وبعرض أقل */
-  #gsUpdateBar{bottom:auto!important;top:64px!important;font-size:12.5px!important;padding:8px 12px!important}
   }
   @media (max-width:599px){
     /* الشريط سطرين بالظبط: سطر أول فيه أسعار الذهب وزرارها وخروج على الشمال،
@@ -5093,7 +5094,7 @@ walk(n.children); }); })(node.children || []);
   });
 
   (function(){
-    var BUILD = '2026-12-22 04:50';
+    var BUILD = '2026-12-22 05:00';
     async function hardRefresh(){
       try { var rs = await navigator.serviceWorker.getRegistrations(); for (var i=0;i<rs.length;i++) await rs[i].unregister(); } catch(e){}
       try { var ks = await caches.keys(); for (var j=0;j<ks.length;j++) await caches.delete(ks[j]); } catch(e){}
