@@ -4295,7 +4295,7 @@ walk(n.children); }); })(node.children || []);
     <button id="installBtn" type="button" onclick="if(window.gsInstall){window.gsInstall();}return false;"
       style="display:none;width:100%;margin-top:10px;padding:11px;border:1px solid #2a5a3c;border-radius:10px;background:#12301f;color:#bfe6cd;font-size:13.5px;font-weight:800;cursor:pointer">تثبيت البرنامج على الجهاز</button>
     <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px">
-      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-21 22:16</span>
+      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-21 22:24</span>
       <button id="lgHardRefresh" type="button" style="border:1px solid #3a4a55;background:#22303a;color:#c9d3d8;border-radius:9px;padding:7px 10px;font-size:12px;font-weight:800;cursor:pointer">تحديث النسخة</button>
     </div>
   </div>
@@ -5051,7 +5051,7 @@ walk(n.children); }); })(node.children || []);
   });
 
   (function(){
-    var BUILD = '2026-12-21 22:16';
+    var BUILD = '2026-12-21 22:24';
     async function hardRefresh(){
       try { var rs = await navigator.serviceWorker.getRegistrations(); for (var i=0;i<rs.length;i++) await rs[i].unregister(); } catch(e){}
       try { var ks = await caches.keys(); for (var j=0;j<ks.length;j++) await caches.delete(ks[j]); } catch(e){}
@@ -13381,23 +13381,24 @@ var busy = items.filter(function (x) { return x.status !== 'available'; });
       + '<div id="scTotals" style="font-size:13.5px;font-weight:800;color:#1b262c;margin-bottom:8px"></div>'
       + '<div id="scTable" style="margin-bottom:14px"></div>'
       + '<div style="font-weight:800;color:#2c3f4e;font-size:13.5px;margin-bottom:6px">حركة كسر</div>'
-      + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px">'
-      + '<select id="scDir" style="padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px"><option value="in">داخل (استلام كسر)</option><option value="out">خارج (تسليم للمصهر/الأبونيه)</option></select>'
-      + '<select id="scSource" style="padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px">' + sOpts + '</select>'
-      + '<select id="scKarat" style="padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px">' + kOpts + '</select>'
-      + '<input id="scWeight" type="number" step="0.001" min="0" dir="ltr" placeholder="الوزن (جرام)" style="padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px;text-align:left" />'
-      + '<input id="scCost" type="number" step="0.01" min="0" dir="ltr" placeholder="إجمالي التكلفة (ج.م)" style="padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px;text-align:left" />'
-      + '<input id="scPrice" type="number" step="0.01" min="0" dir="ltr" placeholder="أو سعر الجرام (ج.م)" style="padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px;text-align:left" />'
+      /* شبكة الحركة: ليبلات ثابتة فوق كل خانة — على 1366 بتتقري في صف واحد من غير ما تطفو */
+      + '<div id="scMoveGrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-bottom:10px;align-items:start">'
+      + '<div><div style="font-size:12px;font-weight:800;color:#5a666d;margin-bottom:4px">نوع الحركة</div><select id="scDir" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px"><option value="in">داخل (استلام كسر)</option><option value="out">خارج (تسليم للمصهر/الأبونيه)</option></select></div>'
+      + '<div><div style="font-size:12px;font-weight:800;color:#5a666d;margin-bottom:4px">الجهة</div><select id="scSource" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px">' + sOpts + '</select></div>'
+      + '<div><div style="font-size:12px;font-weight:800;color:#5a666d;margin-bottom:4px">العيار</div><select id="scKarat" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px">' + kOpts + '</select></div>'
+      + '<div><div style="font-size:12px;font-weight:800;color:#5a666d;margin-bottom:4px">الوزن (جرام)</div><input id="scWeight" type="number" step="0.001" min="0" dir="ltr" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px;text-align:left" /></div>'
+      + '<div><div style="font-size:12px;font-weight:800;color:#5a666d;margin-bottom:4px">إجمالي التكلفة (ج.م)</div><input id="scCost" type="number" step="0.01" min="0" dir="ltr" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px;text-align:left" /></div>'
+      + '<div><div style="font-size:12px;font-weight:800;color:#5a666d;margin-bottom:4px">أو سعر الجرام (ج.م)</div><input id="scPrice" type="number" step="0.01" min="0" dir="ltr" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px;text-align:left" /></div>'
       + '</div>'
       + '<div id="scCustWrap" style="display:none;border:1px solid #e6e9ec;border-radius:10px;padding:10px;margin-bottom:8px;background:#fbfbfa">'
       + '<div style="font-size:12.5px;font-weight:800;color:#2c3f4e;margin-bottom:6px">شراء كسر من زبون — من غير مصنعية</div>'
       + '<input id="scCustName" list="scCustList" placeholder="اسم الزبون (إلزامي)" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px;margin-bottom:6px" />'
       + '<datalist id="scCustList"></datalist>'
-      + '<div style="display:grid;grid-template-columns:1fr 90px 110px 1fr;gap:6px;align-items:end">'
-      + '<div><div style="font-size:11px;color:#6b7780">السعر (ج.م)</div><input id="scCustPrice" type="number" step="0.01" min="0" dir="ltr" style="width:100%;box-sizing:border-box;padding:9px;border:1px solid #d8dde2;border-radius:9px;font-size:14px;text-align:left" /></div>'
-      + '<div><div style="font-size:11px;color:#6b7780">الخصم %</div><input id="scCustPct" type="number" step="0.01" min="0" dir="ltr" style="width:100%;box-sizing:border-box;padding:9px;border:1px solid #d8dde2;border-radius:9px;font-size:14px;text-align:left" /></div>'
-      + '<div><div style="font-size:11px;color:#6b7780">قيمة الخصم</div><input id="scCustDisc" type="number" step="0.01" min="0" dir="ltr" style="width:100%;box-sizing:border-box;padding:9px;border:1px solid #d8dde2;border-radius:9px;font-size:14px;text-align:left" /></div>'
-      + '<div><div style="font-size:11px;color:#6b7780">الصافي المستحق للزبون</div><div id="scCustNet" style="padding:9px;border:1px solid #bfe6ce;border-radius:9px;background:#e9f7ef;font-weight:800;color:#1e7d4a" dir="ltr">0.00</div></div>'
+      + '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;align-items:start;margin-top:8px">'
+      + '<div><div style="font-size:12px;font-weight:800;color:#5a666d;margin-bottom:4px">السعر (ج.م)</div><input id="scCustPrice" type="number" step="0.01" min="0" dir="ltr" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px;text-align:left" /></div>'
+      + '<div><div style="font-size:12px;font-weight:800;color:#5a666d;margin-bottom:4px">الخصم %</div><input id="scCustPct" type="number" step="0.01" min="0" dir="ltr" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px;text-align:left" /></div>'
+      + '<div><div style="font-size:12px;font-weight:800;color:#5a666d;margin-bottom:4px">قيمة الخصم</div><input id="scCustDisc" type="number" step="0.01" min="0" dir="ltr" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px;text-align:left" /></div>'
+      + '<div><div style="font-size:12px;font-weight:800;color:#5a666d;margin-bottom:4px">الصافي المستحق للزبون</div><div id="scCustNet" style="padding:10px;border:1px solid #bfe6ce;border-radius:9px;background:#e9f7ef;font-weight:800;color:#1e7d4a;font-size:15px" dir="ltr">0.00</div></div>'
       + '</div>'
       + '<div id="scCustErr" style="display:none;color:#c82346;font-size:12px;margin-top:6px"></div>'
       + '</div>'
