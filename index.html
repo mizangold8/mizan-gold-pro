@@ -5139,6 +5139,7 @@ walk(n.children); }); })(node.children || []);
   body.mz-dark #rvModal .rv-lbl{color:#a9cde4!important}
   /* شاشة الأبونيه: لافتة فوق خانتها، والقصير جنب بعضه (scoped على المودال بس) */
   #vchModal .vch-f{display:flex;flex-direction:column;gap:4px;min-width:0}
+  #vchModal .vch-lbl{text-align:right!important;width:100%!important;margin:0!important}
   #vchModal .vch-g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:8px}
   #vchModal .vch-g5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
   #vchModal .vch-g3 input,#vchModal .vch-g3 select,#vchModal .vch-g5 input,#vchModal .vch-g5 select{width:100%!important;min-width:0!important;box-sizing:border-box}
@@ -12739,8 +12740,11 @@ var ce = await SB.rpc('cancel_entry', { p_entry: jeId, p_password: pass });
       vchCache.lines.forEach(function (l) { perK[l.karat] = (perK[l.karat] || 0) + Number(l.weight || 0); });
       /* القيد: مدين مخزون الذهب (أو الكسر) / دائن الخزينة — من غير حساب عميل */
       var tre = await loadAll(function () { return SB.from('treasuries').select('id,name,kind').eq('shop_id', APP.shopId).order('created_at'); });
-      var treId = ((tre && tre.data) || []).filter(function (t2) { return (t2.kind || 'cash') === 'cash'; })[0];
-      treId = treId ? treId.id : (((tre && tre.data) || [])[0] || {}).id || null;
+      var tlist = (tre && tre.data) || [];
+      /* الخزينة المطلوبة بالاسم: «الخزينة الرئيسية» — وبعدها أول خزينة نقدية كخطة بديلة */
+      var tmain = tlist.filter(function (t2) { return String(t2.name || '').trim() === 'الخزينة الرئيسية'; })[0];
+      if (!tmain) tmain = tlist.filter(function (t2) { return (t2.kind || 'cash') === 'cash'; })[0];
+      var treId = tmain ? tmain.id : null;
       var cashAcc = acct('cash', null, treId);
       var totalVal = 0;
       Object.keys(perK).forEach(function (k) {
