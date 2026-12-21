@@ -469,7 +469,7 @@
       <header class="page-head">
         <div>
           <h1>إدخال صنف في المخزن</h1>
-          <p>سجّل قطعة جديدة: النوع، العيار، الوزن، الأجور والمصنعية.</p>
+          
         </div>
         <span class="badge" id="dbBadge" style="display:none">متصل بقاعدة البيانات</span>
       </header>
@@ -617,7 +617,7 @@
         <aside class="card calc grp" id="calcCard" aria-live="polite" data-open="1">
           <button type="button" class="grp-head" aria-expanded="true" data-grp-toggle><span class="dot"></span><span class="grp-t">حساب سعر البيع المتوقع</span><span class="grp-x" id="calcHint">بيتحسب من السعر المعتمد</span><span class="chev">▾</span></button>
           <div class="grp-body">
-          <p class="calc-note">سعر الجرام بييجي من السعر المعتمد بعد «اعتماد السعر». مفيش في الشاشة أي خانة لسعر بيع أو شراء الذهب.</p>
+          
 
           <div class="price-line">
             <span>سعر الجرام المعتمد للبيع <span id="calcKaratLabel">(اختار العيار)</span></span>
@@ -691,7 +691,7 @@
             </div>
 
             <div class="field wide" data-field="barcode">
-              <label>باركود القطعة <span class="opt">(2D — كود المكان + تاريخ الإدخال + الوزن)</span></label>
+              <label>باركود القطعة </label>
               <div class="bc-row">
                 <div class="qr-box" id="qrBox"><div class="qr-empty">اختار مكان الشراء وادخل الوزن</div></div>
                 <div class="bc-meta">
@@ -717,7 +717,7 @@
                 <img id="thumb" class="thumb" alt="معاينة الصورة">
                 <button type="button" id="mzDirBtn" title="اختيار فولدر ميزان جولد لحفظ الصور والمستندات على جهازك (مش على بارتيشن C)" style="padding:8px 12px;font-size:12.5px;font-weight:700;border:1px solid #b8860b;background:#fff;color:#7a5a12;border-radius:8px;cursor:pointer">📁 فولدر حفظ الملفات</button>
               </div>
-              <div style="font-size:11.5px;color:#7b8790;margin-top:4px">الصور والمستندات بتتحفظ في فولدر «ميزان جولد» على جهازك في المكان اللي تختاره بنفسك — مش على بارتيشن C.</div>
+              
               <span class="err" id="err-image"></span>
             </div>
 
@@ -760,10 +760,10 @@
       </section>
 
         <section class="card grp" id="diamondsBlock" data-open="1">
-            <button type="button" class="grp-head" aria-expanded="true" data-grp-toggle><span class="dot"></span><span class="grp-t">فصوص الألماظ</span><span class="grp-x">حتى 5 فصوص — سعر الفص يدوي</span><span class="chev">▾</span></button>
+            <button type="button" class="grp-head" aria-expanded="true" data-grp-toggle><span class="dot"></span><span class="grp-t">فصوص الألماظ</span><span class="chev">▾</span></button>
             <div class="grp-body">
             <div class="dm-head">
-              <span>فصوص الألماظ <span class="opt">(حتى 5 فصوص — سعر الفص يدوي)</span></span>
+              <span>فصوص الألماظ </span>
               <button type="button" class="btn btn-ghost" id="addDiamond" style="padding:6px 12px;font-size:12px">+ إضافة فص</button>
             </div>
             <div class="table-wrap">
@@ -781,7 +781,7 @@
           <div class="actions-row">
             <button type="reset" class="btn btn-ghost" id="resetBtn" style="background:linear-gradient(160deg,#b8860b 0%,#f6e27a 38%,#e8c95a 62%,#d4af37 100%)!important;color:#1b1400!important;border:1.5px solid #8a6408!important;font-weight:900;box-shadow:inset 0 1px 0 rgba(255,255,255,.65),0 1px 3px rgba(120,86,0,.30)">تفريغ الشاشة</button>
           </div>
-          <span class="save-note" id="saveNote">الحفظ في قاعدة البيانات مباشرة — كل صنف بيتسجل باسم محلك.</span>
+          
         </div>
       </form>
 
@@ -3608,7 +3608,7 @@ walk(n.children); }); })(node.children || []);
   function renderDiamonds() {
     var body = $("diamondsBody");
     if (!diamonds.length) {
-      body.innerHTML = '<tr><td colspan="6" style="color:var(--muted);font-size:12px">مفيش فصوص — اضغط «إضافة فص» لو القطعة فيها ألماظ.</td></tr>';
+      body.innerHTML = '';
       return;
     }
     body.innerHTML = diamonds.map(function (d, i) {
@@ -4231,7 +4231,7 @@ walk(n.children); }); })(node.children || []);
     <button id="installBtn" type="button" onclick="if(window.gsInstall){window.gsInstall();}return false;"
       style="display:none;width:100%;margin-top:10px;padding:11px;border:1px solid #2a5a3c;border-radius:10px;background:#12301f;color:#bfe6cd;font-size:13.5px;font-weight:800;cursor:pointer">تثبيت البرنامج على الجهاز</button>
     <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px">
-      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-21 08:50</span>
+      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-21 09:32</span>
       <button id="lgHardRefresh" type="button" style="border:1px solid #3a4a55;background:#22303a;color:#c9d3d8;border-radius:9px;padding:7px 10px;font-size:12px;font-weight:800;cursor:pointer">تحديث النسخة</button>
     </div>
   </div>
@@ -4904,7 +4904,7 @@ walk(n.children); }); })(node.children || []);
   });
 
   (function(){
-    var BUILD = '2026-12-21 08:50';
+    var BUILD = '2026-12-21 09:32';
     async function hardRefresh(){
       try { var rs = await navigator.serviceWorker.getRegistrations(); for (var i=0;i<rs.length;i++) await rs[i].unregister(); } catch(e){}
       try { var ks = await caches.keys(); for (var j=0;j<ks.length;j++) await caches.delete(ks[j]); } catch(e){}
