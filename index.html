@@ -4229,7 +4229,7 @@ walk(n.children); }); })(node.children || []);
     <button id="installBtn" type="button" onclick="if(window.gsInstall){window.gsInstall();}return false;"
       style="display:none;width:100%;margin-top:10px;padding:11px;border:1px solid #2a5a3c;border-radius:10px;background:#12301f;color:#bfe6cd;font-size:13.5px;font-weight:800;cursor:pointer">تثبيت البرنامج على الجهاز</button>
     <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px">
-      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-21 14:03</span>
+      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-21 14:05</span>
       <button id="lgHardRefresh" type="button" style="border:1px solid #3a4a55;background:#22303a;color:#c9d3d8;border-radius:9px;padding:7px 10px;font-size:12px;font-weight:800;cursor:pointer">تحديث النسخة</button>
     </div>
   </div>
@@ -4310,7 +4310,7 @@ walk(n.children); }); })(node.children || []);
     #hrModal div[style*="grid-template-columns:1fr 1fr"]{grid-template-columns:minmax(0,1fr)!important}
     #hrModal input,#hrModal select{width:100%!important;min-width:0!important;max-width:100%!important;box-sizing:border-box!important}
     /* قايمة الأقسام المنسدلة على الموبايل: أضيق ومش بتزحم الشاشة */
-    #navDrop{max-width:min(240px,72vw)!important}
+    #navDrop{max-width:calc(100vw - 16px)!important}
     /* المخزن على الموبايل: الفلاتر عمود واحد ورأس الشاشة بيلف بدل ما يطلع بره */
     #stkModal #stkFilters{grid-template-columns:minmax(0,1fr)!important}
     #stkModal input,#stkModal select{width:100%!important;min-width:0!important;max-width:100%!important;box-sizing:border-box!important}
@@ -4984,7 +4984,7 @@ walk(n.children); }); })(node.children || []);
   });
 
   (function(){
-    var BUILD = '2026-12-21 14:03';
+    var BUILD = '2026-12-21 14:05';
     async function hardRefresh(){
       try { var rs = await navigator.serviceWorker.getRegistrations(); for (var i=0;i<rs.length;i++) await rs[i].unregister(); } catch(e){}
       try { var ks = await caches.keys(); for (var j=0;j<ks.length;j++) await caches.delete(ks[j]); } catch(e){}
@@ -5977,22 +5977,25 @@ walk(n.children); }); })(node.children || []);
     p.id = 'navDrop';
     p.dir = 'rtl';
     p.setAttribute('role', 'menu');
-    p.style.cssText = 'position:fixed;z-index:1400;min-width:190px;max-width:min(280px,92vw);background:linear-gradient(#1b262c,#141d22);'
-      + 'border:1px solid #3d5160;border-radius:0 0 11px 11px;box-shadow:0 14px 30px rgba(0,0,0,.5);padding:6px;display:flex;flex-direction:column;gap:3px';
+    p.style.cssText = 'position:fixed;z-index:1500;background:linear-gradient(#1b262c,#141d22);'
+      + 'border:1px solid #4a6272;border-radius:11px;box-shadow:0 16px 34px rgba(0,0,0,.55);padding:6px;display:flex;flex-direction:column;gap:3px;box-sizing:border-box';
     p.innerHTML = avail.map(function (l) {
-      return '<button type="button" role="menuitem" data-dd="' + l + '" style="text-align:right;padding:10px 12px;border:1px solid transparent;border-radius:8px;'
-        + 'background:transparent;color:#dbe4e8;font-size:13.5px;font-weight:800;cursor:pointer;white-space:nowrap">' + l + '</button>';
+      return '<button type="button" role="menuitem" data-dd="' + l + '" style="text-align:right;padding:9px 12px;border:1px solid transparent;border-radius:8px;min-height:0;line-height:1.3;'
+        + 'background:transparent;color:#dbe4e8;font-size:13.5px;font-weight:800;cursor:pointer;white-space:nowrap;box-sizing:border-box">' + l + '</button>';
     }).join('');
     document.body.appendChild(p);
     var r = btn.getBoundingClientRect();
-    p.style.top = Math.round(r.bottom) + 'px';
-    p.style.right = Math.max(8, Math.round(window.innerWidth - r.right)) + 'px';
-    /* القايمة تفضل جوه الشاشة: لو هتطلع بره الشمال نزّقها لليمين */
-    try {
-      var pw = p.offsetWidth || 190, pr = parseFloat(p.style.right) || 8;
-      if (window.innerWidth - pr - pw < 8) { p.style.right = '8px'; p.style.maxWidth = Math.max(140, window.innerWidth - 16) + 'px'; }
-      if (p.getBoundingClientRect().left < 0) p.style.right = '8px';
-    } catch (eClamp) {}
+    /* القايمة جوه الشاشة: مسافة 8 بكسل من اليمين ومن الشمال، وعرضها ما يزيدش عن عرض الشاشة ناقص 16 */
+    var vw = Math.round(window.innerWidth);
+    var pw = Math.min(280, vw - 16);
+    p.style.width = pw + 'px';
+    p.style.maxWidth = (vw - 16) + 'px';
+    p.style.top = Math.round(r.bottom + 4) + 'px';
+    var pr = Math.round(vw - r.right);
+    if (pr < 8) pr = 8;
+    if (pr + pw > vw - 8) pr = vw - 8 - pw;
+    if (pr < 8) pr = 8;
+    p.style.right = pr + 'px';
     btn.setAttribute('data-dd-open', '1');
     DD = { btn: btn, key: key, panel: p };
     Array.prototype.forEach.call(p.querySelectorAll('[data-dd]'), function (b) {
