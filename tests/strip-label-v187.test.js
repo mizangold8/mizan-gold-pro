@@ -4,9 +4,10 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
-describe("لافتة الشريط — v187", () => {
-  it("بتقول سعر المحل المعتمد / سعر إصاغة مش معتمد", () => {
-    assert.ok(html.includes("'سعر إصاغة — مش معتمد' : 'سعر المحل المعتمد'"), "اللافتة مش مضبوطة");
+describe("لافتة الشريط — v187 (اتعدلت في v191)", () => {
+  it("الشريط بيقول «سعر إصاغة» ومش بيعرض سعر المحل", () => {
+    assert.ok(html.includes("empty ? 'سعر إصاغة مش متاح' : 'سعر إصاغة'"), "اللافتة مش مضبوطة");
+    assert.ok(!html.includes("'سعر المحل المعتمد'"), "لسه فيه لافتة سعر المحل على الشريط");
   });
   it("«لا يوجد سعر معتمد» بتختفي لما فيه رقم", () => {
     assert.ok(html.includes("if (stEl) stEl.style.display = 'none';"), "الحالة القديمة لسه بتظهر");

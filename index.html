@@ -4295,7 +4295,7 @@ walk(n.children); }); })(node.children || []);
     <button id="installBtn" type="button" onclick="if(window.gsInstall){window.gsInstall();}return false;"
       style="display:none;width:100%;margin-top:10px;padding:11px;border:1px solid #2a5a3c;border-radius:10px;background:#12301f;color:#bfe6cd;font-size:13.5px;font-weight:800;cursor:pointer">تثبيت البرنامج على الجهاز</button>
     <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px">
-      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-21 22:02</span>
+      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-21 22:08</span>
       <button id="lgHardRefresh" type="button" style="border:1px solid #3a4a55;background:#22303a;color:#c9d3d8;border-radius:9px;padding:7px 10px;font-size:12px;font-weight:800;cursor:pointer">تحديث النسخة</button>
     </div>
   </div>
@@ -5051,7 +5051,7 @@ walk(n.children); }); })(node.children || []);
   });
 
   (function(){
-    var BUILD = '2026-12-21 22:02';
+    var BUILD = '2026-12-21 22:08';
     async function hardRefresh(){
       try { var rs = await navigator.serviceWorker.getRegistrations(); for (var i=0;i<rs.length;i++) await rs[i].unregister(); } catch(e){}
       try { var ks = await caches.keys(); for (var j=0;j<ks.length;j++) await caches.delete(ks[j]); } catch(e){}
@@ -14195,54 +14195,23 @@ var busy = items.filter(function (x) { return x.status !== 'available'; });
   function refreshPriceStrip() {
     var b = document.getElementById('stripBuy21'), sl = document.getElementById('stripSell21');
     if (!b || !sl) return;
-    var cache = null;
-    try { cache = JSON.parse(localStorage.getItem('goldshop_prices_v1') || 'null'); } catch (e) {}
-    var p = cache && cache.prices ? cache.prices['21'] : null;
-    /* الكاش بيتعرض فورًا كقيمة مبدئية، لكن السعر المعتمد في القاعدة هو المرجع دائمًا —
-       عشان الشريط مايفضلش على سعر قديم بعد اعتماد سعر جديد */
-    if (p && (Number(p.buy) > 0 || Number(p.sell) > 0)) { try { paintStrip(p); } catch (e0) {} }
-    if (true) {
-      var shopId = (window.APP && APP.shopId) ? APP.shopId : null;
-      if (window.SB) {
-        Promise.resolve(shopId || (window.ensureShopId ? window.ensureShopId() : null)).then(function (sid) {
-        if (!sid) { paintStrip(null); return; }
-        SB.from('gold_prices').select('karat,sell_price,buy_price,metal,created_at,approved').eq('karat', 21).eq('shop_id', sid).eq('approved', true)
-          .or('metal.eq.gold,metal.is.null')
-          .order('created_at', { ascending: false }).limit(1).then(function (r) {
-            if (r && r.data && r.data[0]) {
-              var q = { buy: Number(r.data[0].buy_price), sell: Number(r.data[0].sell_price) };
-              try {
-                var raw = JSON.parse(localStorage.getItem('goldshop_prices_v1') || '{"at":"DB","prices":{}}');
-                raw.prices = raw.prices || {}; raw.prices['21'] = q;
-                localStorage.setItem('goldshop_prices_v1', JSON.stringify(raw));
-              } catch (e) {}
-              paintStrip(q);
-            } else { paintStrip(null); }
-          }).catch(function () { paintStrip(null); });
-        });
-        return;
-      }
+    /* طلب المالك: الشريط العلوي = سعر إصاغة الحي. سعر المحل المعتمد مكانه جدول أسعار الذهب
+       والفضة، ومش بيتعرض على الشريط خالص — عشان مايتلبسش على حد إنه سعر حي. */
+    try { paintStrip(null); } catch (e0) {}
+    if (typeof fetchIsaghaPrice === 'function') {
+      try { fetchIsaghaPrice(false); } catch (e1) {}
     }
-    paintStrip(p);
   }
-  function paintStrip(p) {
+  function paintStrip() {
     var b = document.getElementById('stripBuy21'), sl = document.getElementById('stripSell21');
     var st = document.getElementById('stripState');
     if (!b || !sl) return;
-    if (!p || !(Number(p.buy) > 0 || Number(p.sell) > 0)) {
-      try {
-        var cc = JSON.parse(localStorage.getItem('goldshop_prices_v1') || 'null');
-        var ss = cc && cc.prices ? cc.prices['21'] : null;
-        if (ss && (Number(ss.buy) > 0 || Number(ss.sell) > 0)) p = ss;
-      } catch (eC) {}
-    }
     var live = livePriceCache();
-    // طلب المالك: الشريط الفسفوري مصدره iSagha الحي دايمًا — مش السعر اليدوي.
-    // سعر المحل المعتمد احتياطي بس لما مفيش سعر حي صالح خالص (القاعدة في GoldMath.stripDisplayPrice).
-    var disp = (window.GoldMath && GoldMath.stripDisplayPrice) ? GoldMath.stripDisplayPrice(live, p)
-      : ((live && Number(live.buy) > 0 && Number(live.sell) > 0) ? { buy: live.buy, sell: live.sell, source: 'live' }
-        : ((p && (Number(p.buy) > 0 || Number(p.sell) > 0)) ? { buy: p.buy, sell: p.sell, source: 'shop' } : null));
-    var usingLive = !!(disp && disp.source === 'live');
+    /* سعر إصاغة الحي بس — ولو مش متاح أو قديم أكتر من ١٥ دقيقة بنقول كده ومبنعرضش رقم قديم */
+    var LIVE_MAX_MS = 15 * 60 * 1000;
+    var freshLive = (live && live.at && (Date.now() - Number(live.at) <= LIVE_MAX_MS)) ? live : null;
+    var disp = freshLive ? { buy: Number(freshLive.buy || (freshLive.buyCents / 100)), sell: Number(freshLive.sell || (freshLive.sellCents / 100)), source: 'live', at: freshLive.at } : null;
+    var usingLive = !!disp;
     var hasBuy = disp && Number(disp.buy) > 0, hasSell = disp && Number(disp.sell) > 0;
     b.textContent = hasBuy ? money(disp.buy) : '—';
     sl.textContent = hasSell ? money(disp.sell) : '—';
@@ -14253,10 +14222,10 @@ var busy = items.filter(function (x) { return x.status !== 'available'; });
       var lv = livePriceCache();
       var age = lv && lv.at ? Math.max(0, Math.round((Date.now() - Number(lv.at)) / 60000)) : null;
       if (wrap) wrap.title = empty
-        ? 'لا يوجد سعر — افتح شاشة «أسعار الذهب»'
-        : ((usingLive ? 'سعر آي صاغة الحيّ' : 'سعر المحل المعتمد') + (usingLive && age !== null ? ' — آخر تحديث قبل ' + age + ' دقيقة' : '') + ' — اضغط لفتح صفحة iSagha');
+        ? 'سعر إصاغة مش متاح دلوقتي — تحقق من النت أو افتح صفحة إصاغة'
+        : ('سعر آي صاغة الحيّ' + (age !== null ? ' — آخر تحديث قبل ' + age + ' دقيقة' : '') + ' — اضغط لفتح صفحة iSagha');
       var meta = document.getElementById('stripMeta');
-      if (meta) meta.textContent = empty ? '' : (usingLive ? 'سعر إصاغة — مش معتمد' : 'سعر المحل المعتمد');
+      if (meta) meta.textContent = empty ? 'سعر إصاغة مش متاح' : 'سعر إصاغة';
       var stEl = document.getElementById('stripState');
       if (stEl) stEl.style.display = 'none';
     }
@@ -14291,8 +14260,8 @@ var busy = items.filter(function (x) { return x.status !== 'available'; });
           rows.push({ shop_id: shopId, karat: k, buy_price: gpDerive(live.buy, k), sell_price: gpDerive(live.sell, k), source: 'isagha', approved: true, approved_at: approvedAt, updated_by: who, metal: 'gold' });
         });
       }
-      var r = await SB.from('gold_prices').insert(rows);
-      if (r.error) { say('فشل اعتماد سعر iSagha: ' + r.error.message, false); return; }
+      var r = await approvePriceRows(rows);
+      if (!r.ok) { say('فشل اعتماد سعر iSagha: ' + r.error, false); return; }
       window.__gpPriceSource = 'isagha';
       await refreshGoldCache();
       if (document.getElementById('gpBox')) { try { await gpLoad(); } catch (e) {} }
