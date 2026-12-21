@@ -29,3 +29,11 @@ describe("شريط الموبايل سطرين — v161", () => {
     assert.ok(b.includes("#groupBar #groupsBox{order:7"), "الأقسام مش في السطر التاني");
   });
 });
+
+describe("ترتيب زرار أسعار الذهب مش بيتعارض — v162", () => {
+  it("قاعدة 700 متقصورة على 600-700 ومش بتلمس 390", () => {
+    const html2 = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
+    assert.ok(!html2.includes("@media (max-width:700px){#groupBar #connGoldBtn{order:4!important}}"), "قاعدة 700 لسه بتضرب على 390");
+    assert.ok(html2.includes("@media (min-width:600px) and (max-width:700px){#groupBar #connGoldBtn{order:4!important}}"), "قاعدة 600-700 ناقصة");
+  });
+});
