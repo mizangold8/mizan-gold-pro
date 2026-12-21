@@ -24,6 +24,7 @@ describe("ماسح الباركود: تحويل من BarcodeDetector لـjsQR �
     assert.ok(body.includes("OverconstrainedError"), "مفيش رجوع للكاميرا الافتراضية");
   });
   it("فيه تشخيص على الشاشة بيقول المسار", () => {
-    assert.ok(body.includes("الكاميرا شغالة — بقرا…"), "مفيش رسالة تشخيص");
+    assert.ok(body.includes("الكاميرا شغالة — فريم "), "مفيش رسالة تشخيص بالعدّاد");
+    assert.ok(body.includes("video.videoWidth"), "مفيش عرض الدقة في التشخيص");
   });
 });

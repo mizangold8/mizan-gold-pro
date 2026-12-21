@@ -4299,7 +4299,7 @@ walk(n.children); }); })(node.children || []);
     <button id="installBtn" type="button" onclick="if(window.gsInstall){window.gsInstall();}return false;"
       style="display:none;width:100%;margin-top:10px;padding:11px;border:1px solid #2a5a3c;border-radius:10px;background:#12301f;color:#bfe6cd;font-size:13.5px;font-weight:800;cursor:pointer">تثبيت البرنامج على الجهاز</button>
     <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px">
-      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-21 23:00</span>
+      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-21 23:08</span>
       <button id="lgHardRefresh" type="button" style="border:1px solid #3a4a55;background:#22303a;color:#c9d3d8;border-radius:9px;padding:7px 10px;font-size:12px;font-weight:800;cursor:pointer">تحديث النسخة</button>
     </div>
   </div>
@@ -5055,7 +5055,7 @@ walk(n.children); }); })(node.children || []);
   });
 
   (function(){
-    var BUILD = '2026-12-21 23:00';
+    var BUILD = '2026-12-21 23:08';
     async function hardRefresh(){
       try { var rs = await navigator.serviceWorker.getRegistrations(); for (var i=0;i<rs.length;i++) await rs[i].unregister(); } catch(e){}
       try { var ks = await caches.keys(); for (var j=0;j<ks.length;j++) await caches.delete(ks[j]); } catch(e){}
@@ -15169,7 +15169,7 @@ input[type=number]{-moz-appearance:textfield}
     overlay=build();
     var video=overlay.querySelector('#bcVideo');
     var msg=overlay.querySelector('#bcMsg');
-    navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false }).catch(function(eFirst){
+    navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false }).catch(function(eFirst){
       if(eFirst && (eFirst.name === 'OverconstrainedError' || eFirst.name === 'NotFoundError')) return navigator.mediaDevices.getUserMedia({ video: true, audio: false });
       throw eFirst;
     }).then(function(s){
@@ -15188,11 +15188,13 @@ input[type=number]{-moz-appearance:textfield}
       catch(e){ try{ detector=new window.BarcodeDetector(); }catch(e2){ detector=null; } }
     }
     if(!detector) jsqrOnly=true;
+    var lastErr='';
     function diag(){
       if(!msg || done) return;
       var secs=Math.round((Date.now()-startedAt)/1000);
       var path=(window.ZXing?'zxing':(jsqrOnly?'jsQR':(detTried?'BarcodeDetector + jsQR':'BarcodeDetector')));
-      msg.textContent='الكاميرا شغالة — بقرا… (' + path + ')' + (secs>8?' — ' + secs + ' ثانية من غير قراءة، قرّب الكود وخلّي الإضاءة أحسن':'');
+      var res=(video.videoWidth||0)+'×'+(video.videoHeight||0);
+      msg.textContent='الكاميرا شغالة — فريم ' + frames + ' — ' + res + ' — مفيش قراءة (' + path + ')' + (secs>10?' — قرّب الكود وخلّي الإضاءة أحسن':'') + (lastErr?' — '+lastErr:'');
     }
     canvas=document.createElement('canvas'); ctx=canvas.getContext('2d',{ willReadFrequently:true });
     var done=false, holdTimer=null;
@@ -15244,16 +15246,28 @@ input[type=number]{-moz-appearance:textfield}
         return true;
       }catch(e){ zxReader = null; return false; }
     }
+    function decodeCanvasRegion(sx, sy, sw, sh){
+      if(!zxInit()) return null;
+      if(!(sw > 0) || !(sh > 0)) return null;
+      canvas.width = sw; canvas.height = sh;
+      ctx.drawImage(video, sx, sy, sw, sh, 0, 0, sw, sh);
+      var img = ctx.getImageData(0, 0, sw, sh);
+      try{
+        var src = new window.ZXing.RGBLuminanceSource(img.data, sw, sh);
+        var bmp = new window.ZXing.BinaryBitmap(new window.ZXing.HybridBinarizer(src));
+        return zxReader.decode(bmp);
+      }catch(e){ return null; }
+    }
     function runZXing(){
       if(!zxInit()) return false;
       var w = video.videoWidth, h = video.videoHeight;
       if(!w || !h) return false;
-      canvas.width = w; canvas.height = h; ctx.drawImage(video, 0, 0, w, h);
-      var img = ctx.getImageData(0, 0, w, h);
+      /* الأول بنقرا وسط الإطار (الكود عادةً في النص) — ده أسرع وأدق على الموبايل،
+         ولو ملقاش بنقرا الفريم كله. */
+      var res = decodeCanvasRegion(Math.round(w * 0.2), Math.round(h * 0.2), Math.round(w * 0.6), Math.round(h * 0.6))
+             || decodeCanvasRegion(0, 0, w, h);
       try{
-        var src = new window.ZXing.RGBLuminanceSource(img.data, w, h);
-        var bmp = new window.ZXing.BinaryBitmap(new window.ZXing.HybridBinarizer(src));
-        var res = zxReader.decode(bmp);
+        if(!res) return false;
         var txt = res && res.getText ? res.getText() : (res ? String(res) : '');
         if(!txt) return false;
         var pts = (res.getResultPoints ? res.getResultPoints() : []) || [];
@@ -15265,7 +15279,7 @@ input[type=number]{-moz-appearance:textfield}
         }
         finish(txt, rect);
         return true;
-      }catch(e){ return false; }
+      }catch(e){ lastErr = (e && e.message) ? e.message : ''; return false; }
     }
     function runJsQR(){
       if(!window.jsQR) return false;
@@ -15325,7 +15339,9 @@ input[type=number]{-moz-appearance:textfield}
           });
         } else if(window.ZXing){
           if(frames % 2 === 0 && runZXing()) return;
-          if(frames % 6 === 0) runJsQR();
+          /* لو zxing عدّى ٣ ثواني من غير قراءة بنجرب jsQR على نفس الفريم */
+          var zxMissMs = Date.now() - startedAt;
+          if(frames % 3 === 0 && zxMissMs > 3000) runJsQR();
         } else if(window.jsQR){
           runJsQR();
         } else {
