@@ -4219,10 +4219,17 @@ walk(n.children); }); })(node.children || []);
 
     <div id="lgErr" style="display:none;background:#fdecef;color:#c82346;border:1px solid #f5c2cd;border-radius:10px;padding:9px 11px;font-size:13px;margin-bottom:12px;line-height:1.5"></div>
     <button id="lgBtn" type="button" style="width:100%;padding:14px;border:1px solid #d4a63a;border-radius:11px;background:linear-gradient(#e0b64a,#b8860b);color:#12181c;font-size:17px;font-weight:900;cursor:pointer;box-shadow:0 3px 0 #7a5a08, inset 0 1px 0 rgba(255,255,255,.5);transition:transform .06s ease, box-shadow .06s ease">دخول</button>
+    <button id="lgDevOpen" type="button" style="width:100%;margin-top:9px;padding:11px;border:1px solid #cddbe8;border-radius:10px;background:#eef3f8;color:#1b3a5c;font-size:13.5px;font-weight:800;cursor:pointer">ربط الجهاز بكود</button>
+    <div id="lgDevBox" style="display:none;margin-top:10px;border:1px solid #e6e9ec;border-radius:12px;padding:10px;box-sizing:border-box">
+      <input id="lgDevCode" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code" dir="ltr" placeholder="كود ٦ أرقام"
+        style="width:100%;box-sizing:border-box;padding:11px 12px;border:1px solid #d8dde2;border-radius:10px;font-size:20px;font-weight:800;letter-spacing:8px;text-align:center;direction:ltr;background:#f7fbff;color:#2b1d05" />
+      <button id="lgDevGo" type="button" style="width:100%;margin-top:8px;padding:11px;border:1px solid #d4a63a;border-radius:10px;background:linear-gradient(#e0b64a,#b8860b);color:#12181c;font-size:14px;font-weight:900;cursor:pointer">ربط</button>
+      <div id="lgDevMsg" style="display:none;border-radius:9px;padding:8px 10px;font-size:12.5px;margin-top:8px"></div>
+    </div>
     <button id="installBtn" type="button" onclick="if(window.gsInstall){window.gsInstall();}return false;"
       style="display:none;width:100%;margin-top:10px;padding:11px;border:1px solid #2a5a3c;border-radius:10px;background:#12301f;color:#bfe6cd;font-size:13.5px;font-weight:800;cursor:pointer">تثبيت البرنامج على الجهاز</button>
     <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px">
-      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-21 04:09</span>
+      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-21 07:16</span>
       <button id="lgHardRefresh" type="button" style="border:1px solid #3a4a55;background:#22303a;color:#c9d3d8;border-radius:9px;padding:7px 10px;font-size:12px;font-weight:800;cursor:pointer">تحديث النسخة</button>
     </div>
   </div>
@@ -4895,7 +4902,7 @@ walk(n.children); }); })(node.children || []);
   });
 
   (function(){
-    var BUILD = '2026-12-21 04:09';
+    var BUILD = '2026-12-21 07:16';
     async function hardRefresh(){
       try { var rs = await navigator.serviceWorker.getRegistrations(); for (var i=0;i<rs.length;i++) await rs[i].unregister(); } catch(e){}
       try { var ks = await caches.keys(); for (var j=0;j<ks.length;j++) await caches.delete(ks[j]); } catch(e){}
@@ -5072,6 +5079,7 @@ walk(n.children); }); })(node.children || []);
     addRecEntry();
     hookAllNav();
     document.dispatchEvent(new CustomEvent('app:ready',{detail:{shop:APP.shop,profile:APP.profile}}));
+    startDeviceWatch();
     return 'ok';
   }
 
@@ -5150,6 +5158,107 @@ walk(n.children); }); })(node.children || []);
     if (c && c.style.display !== 'none') runSessionLoad();
   });
 
+  /* ---------- ربط الموبايل بالكود ---------- */
+  var DEV_KEY_LS = 'goldshop_device_key_v1';
+  function devKey() { try { return localStorage.getItem(DEV_KEY_LS) || ''; } catch (e) { return ''; } }
+  function devSetKey(k) { try { if (k) localStorage.setItem(DEV_KEY_LS, k); else localStorage.removeItem(DEV_KEY_LS); } catch (e) {} }
+  function devLabel() {
+    var ua = navigator.userAgent || '';
+    return (/Android|iPhone|iPad|Mobile/i.test(ua) ? 'موبايل' : 'جهاز');
+  }
+  async function devStatus() {
+    var k = devKey();
+    if (!k) return null;
+    try { var r = await sb.rpc('device_status', { p_key: k }); return (r && r.data) || null; } catch (e) { return null; }
+  }
+  function devOverlay(html) {
+    var o = document.getElementById('devGate');
+    if (!o) {
+      o = document.createElement('div'); o.id = 'devGate'; o.dir = 'rtl';
+      o.style.cssText = 'position:fixed;inset:0;z-index:99997;background:#1b262c;display:flex;align-items:center;justify-content:center;padding:18px;box-sizing:border-box';
+      document.body.appendChild(o);
+    }
+    o.innerHTML = '<div style="background:#fff;border-radius:14px;max-width:360px;width:100%;padding:22px;box-sizing:border-box;text-align:center">' + html + '</div>';
+    o.style.display = 'flex';
+  }
+  function devHideOverlay() { var o = document.getElementById('devGate'); if (o) o.style.display = 'none'; }
+  function devStop(title) {
+    devOverlay('<div style="font-size:17px;font-weight:900;color:#c82346">' + title + '</div>'
+      + '<button id="devStopExit" type="button" style="margin-top:14px;width:100%;padding:12px;border:0;border-radius:10px;background:#22303a;color:#fff;font-weight:900;cursor:pointer">خروج</button>');
+    var b = document.getElementById('devStopExit');
+    if (b) b.onclick = function () { try { sb.auth.signOut({ scope: 'local' }); } catch (e) {} location.replace(location.pathname + '?out=' + Date.now()); };
+  }
+  function devWaiting(shopName) {
+    var ovl = document.getElementById('loginOverlay');
+    if (ovl) ovl.style.display = 'none';
+    devOverlay('<div style="font-size:16px;font-weight:900;color:#1b3a5c">منتظر السماح</div>'
+      + '<div style="font-size:12.5px;color:#6b7780;margin-top:6px">' + (shopName || '') + '</div>'
+      + '<div style="margin-top:14px;height:6px;border-radius:6px;background:#eef3f8;overflow:hidden"><div style="height:6px;width:40%;background:#b8860b;border-radius:6px"></div></div>');
+    if (window.__devWaitTimer) clearInterval(window.__devWaitTimer);
+    window.__devWaitTimer = setInterval(async function () {
+      var st = await devStatus();
+      if (!st || !st.ok) return;
+      if (st.status === 'allowed') {
+        clearInterval(window.__devWaitTimer); window.__devWaitTimer = null;
+        devHideOverlay();
+        var s = await sb.auth.getSession();
+        if (s && s.data && s.data.session) { await runSessionLoad(true); startDeviceWatch(); }
+        else { var ovl2 = document.getElementById('loginOverlay'); if (ovl2) ovl2.style.display = 'flex'; }
+      } else if (st.status === 'blocked') {
+        clearInterval(window.__devWaitTimer); window.__devWaitTimer = null;
+        devStop('الجهاز ممنوع');
+      }
+    }, 4000);
+  }
+  async function devClaim() {
+    var inp = document.getElementById('lgDevCode');
+    var code = ((inp && inp.value) || '').replace(/[^0-9]/g, '');
+    var msgEl = document.getElementById('lgDevMsg');
+    function m(t, ok) {
+      if (!msgEl) return;
+      msgEl.textContent = t; msgEl.style.display = 'block';
+      msgEl.style.background = ok ? '#e9f7ef' : '#fdecef';
+      msgEl.style.color = ok ? '#1e7d4a' : '#c82346';
+      msgEl.style.border = '1px solid ' + (ok ? '#bfe6ce' : '#f5c2cd');
+    }
+    if (code.length !== 6) { m('الكود ٦ أرقام', false); return; }
+    var btn = document.getElementById('lgDevGo');
+    if (btn) btn.disabled = true;
+    try {
+      var s = await sb.auth.getSession();
+      if (!(s && s.data && s.data.session)) {
+        var a = await sb.auth.signInAnonymously();
+        if (a.error) { m('تعذر الربط', false); if (btn) btn.disabled = false; return; }
+      }
+      var r = await sb.rpc('device_claim', { p_code: code, p_name: devLabel() });
+      if (r.error) { m('تعذر الربط', false); if (btn) btn.disabled = false; return; }
+      var d = r.data || {};
+      if (!d.ok) { m('الكود غلط أو انتهى', false); if (btn) btn.disabled = false; return; }
+      devSetKey(d.device_key);
+      devWaiting(d.shop_name);
+    } catch (e) { m('مفيش اتصال', false); if (btn) btn.disabled = false; }
+  }
+  function startDeviceWatch() {
+    if (!devKey() || window.__devWatchTimer) return;
+    function check() {
+      devStatus().then(function (st) {
+        if (!st || !st.ok) return;
+        if (st.status === 'blocked') { devStop('الجهاز ممنوع'); return; }
+        if (st.subscription_end && new Date(st.subscription_end + 'T23:59:59').getTime() < Date.now()) { devStop('الترخيص منتهي'); }
+      });
+    }
+    window.__devWatchTimer = setInterval(check, 45000);
+    document.addEventListener('visibilitychange', function () { if (!document.hidden && devKey()) check(); });
+  }
+  (function () {
+    var op = document.getElementById('lgDevOpen');
+    var bx = document.getElementById('lgDevBox');
+    var go = document.getElementById('lgDevGo');
+    var cd = document.getElementById('lgDevCode');
+    if (op && bx) op.onclick = function () { bx.style.display = bx.style.display === 'none' ? 'block' : 'none'; if (bx.style.display === 'block' && cd) cd.focus(); };
+    if (go) go.onclick = function () { devClaim(); };
+    if (cd) cd.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); devClaim(); } });
+  })();
   async function boot(){
     try { var tc = localStorage.getItem('goldshop_theme_v2'); if (tc) { window.THEME = tc; if (window.applyTheme) window.applyTheme(); } } catch (e0) {}
     /* الجلسة محفوظة على الجهاز (persistSession:true): تحديث الصفحة أو قفل المتصفح وإعادة فتحه بيرجّعوا
@@ -5161,6 +5270,14 @@ walk(n.children); }); })(node.children || []);
       try { history.replaceState(null, '', location.pathname); } catch (eH) {}
       if (ov) ov.style.display = 'flex';
       return;
+    }
+    var dk0 = devKey();
+    if (dk0) {
+      var st0 = await devStatus();
+      if (st0 && st0.ok) {
+        if (st0.status === 'blocked') { devStop('الجهاز ممنوع'); return; }
+        if (st0.status === 'pending') { devWaiting(st0.shop_name); return; }
+      } else if (st0 && st0.ok === false) { devSetKey(''); }
     }
     var stored = null;
     try { var gs = await sb.auth.getSession(); stored = gs && gs.data ? gs.data.session : null; } catch (eS) { stored = null; }
@@ -9452,22 +9569,20 @@ walk(n.children); }); })(node.children || []);
         secs += '<section class="mz-set-sec' + (n === 1 ? ' on' : '') + '" data-sec="' + n + '">' + (b[n] || '') + '</section>';
       });
       secs += '<section class="mz-set-sec" data-sec="7">'
-        + '<div style="font-weight:800;color:#2c3f4e;margin-bottom:6px">ربط الموبايل بالكمبيوتر</div>'
         + '<div style="border:1px solid #e6e9ec;border-radius:10px;padding:10px;margin-bottom:10px">'
-        + '<div style="font-weight:800;color:#1b262c;margin-bottom:6px">الأجهزة المسجلة على المحل</div>'
-        + '<div id="devList" style="font-size:13px;color:#5a666d">جارٍ التحميل…</div>'
+        + '<div style="font-weight:800;color:#1b262c;margin-bottom:6px">ربط جهاز جديد</div>'
+        + '<button id="devCodeNew" type="button" style="width:100%;padding:12px;border:1px solid #d4a63a;border-radius:10px;background:linear-gradient(#e0b64a,#b8860b);color:#12181c;font-weight:900;cursor:pointer">ربط جهاز جديد</button>'
+        + '<div id="devCodeBox" style="display:none;margin-top:10px;text-align:center">'
+        + '<div id="devCodeVal" dir="ltr" style="font-size:34px;font-weight:900;letter-spacing:9px;color:#1b3a5c;background:#eef3f8;border:1px solid #cddbe8;border-radius:10px;padding:10px 6px"></div>'
+        + '<div id="devCodeLeft" style="font-size:12.5px;color:#6b7780;margin-top:6px"></div>'
+        + '</div>'
         + '</div>'
         + '<div style="border:1px solid #e6e9ec;border-radius:10px;padding:10px">'
-        + '<div style="font-weight:800;color:#1b262c;margin-bottom:6px">إضافة جهاز بالكود</div>'
-        + '<div style="display:grid;grid-template-columns:1fr 110px;gap:8px">'
-        + '<input id="devName" placeholder="اسم الجهاز (مثال: موبايل الكاشير)" style="padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:14px" />'
-        + '<select id="devKind" style="padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:14px"><option value="phone">موبايل</option><option value="pc">كمبيوتر</option></select>'
-        + '</div>'
-        + '<button id="devAdd" type="button" style="margin-top:8px;width:100%;padding:11px;border:0;border-radius:10px;background:#2c3f4e;color:#fff;font-weight:800;cursor:pointer">إضافة الجهاز</button>'
+        + '<div style="font-weight:800;color:#1b262c;margin-bottom:6px">الأجهزة</div>'
+        + '<div id="devList" style="font-size:13px;color:#5a666d">…</div>'
         + '<div id="devMsg" style="display:none;border-radius:9px;padding:8px 10px;font-size:12.5px;margin-top:8px"></div>'
         + '</div>'
-        + '</section>';
-      mizanSettingsShellCss();
+        + '</section>';      mizanSettingsShellCss();
       mizanSettingsShellBind();
       return ''
         + '<div class="mz-set-shell">'
@@ -9748,10 +9863,11 @@ walk(n.children); }); })(node.children || []);
       };
     }
     mfrLoadList();
-    /* ربط الموبايل بالكمبيوتر: قايمة الأجهزة + السماح/المنع */
+    /* ربط الموبايل بالكمبيوتر: كود ٦ أرقام + قايمة الأجهزة + السماح/المنع */
     (function () {
       var box = document.getElementById('devList');
       if (!box) return;
+      var codeTimer = null;
       function devMsg(t, ok) {
         var m = document.getElementById('devMsg');
         if (!m) return;
@@ -9760,31 +9876,46 @@ walk(n.children); }); })(node.children || []);
         m.style.color = ok ? '#1e7d4a' : '#c82346';
         m.style.border = '1px solid ' + (ok ? '#bfe6ce' : '#f5c2cd');
       }
-      function thisDeviceName() {
-        var ua = navigator.userAgent || '';
-        var isPhone = /Android|iPhone|iPad|Mobile/i.test(ua);
-        return (isPhone ? 'موبايل' : 'كمبيوتر') + ' — ' + (APP.profile && APP.profile.full_name ? APP.profile.full_name : 'مستخدم');
+      function statusCell(x) {
+        var st = x.allowed ? 'allowed' : (x.status || 'allowed');
+        if (st === 'pending') {
+          return '<span style="display:inline-block;background:#fff6e0;color:#8a5b00;border:1px solid #f0d79a;border-radius:7px;padding:2px 8px;font-size:11.5px;font-weight:800">منتظر السماح</span>'
+            + ' <button type="button" data-devallow="' + x.id + '" style="border:1px solid #bfe6ce;background:#e9f7ef;color:#1e7d4a;border-radius:7px;padding:3px 9px;font-size:11.5px;font-weight:800;cursor:pointer">السماح</button>';
+        }
+        if (st === 'blocked') {
+          return '<button type="button" data-devtoggle="' + x.id + '" data-on="0" style="border:1px solid #f0c6cf;background:#fdecef;color:#c82346;border-radius:7px;padding:3px 10px;font-size:11.5px;font-weight:800;cursor:pointer">ممنوع</button>';
+        }
+        return '<button type="button" data-devtoggle="' + x.id + '" data-on="1" style="border:1px solid #bfe6ce;background:#e9f7ef;color:#1e7d4a;border-radius:7px;padding:3px 10px;font-size:11.5px;font-weight:800;cursor:pointer">مسموح</button>';
       }
       async function renderDevices() {
-        var r = await SB.from('shop_devices').select('id,name,kind,user_email,allowed,last_seen').eq('shop_id', APP.shopId).order('created_at');
+        if (!document.body.contains(box)) { if (window.__devListTimer) { clearInterval(window.__devListTimer); window.__devListTimer = null; } return; }
+        var r = await SB.from('shop_devices').select('id,name,kind,user_email,allowed,status,last_seen').eq('shop_id', APP.shopId).order('created_at');
         if (r.error) { box.innerHTML = '<span style="color:#c82346">' + r.error.message + '</span>'; return; }
         var rows = r.data || [];
-        if (!rows.length) { box.innerHTML = '<span style="color:#8b96a0">مفيش أجهزة مسجلة — ضيف جهاز من تحت.</span>'; return; }
+        if (!rows.length) { box.innerHTML = '<span style="color:#8b96a0">مفيش أجهزة</span>'; return; }
         box.innerHTML = '<div class="tbl-scroll"><table style="width:100%;border-collapse:collapse;font-size:12.5px">'
-          + '<thead><tr style="background:#fafafb;color:#5a666d"><th style="padding:6px;text-align:right">الجهاز</th><th>النوع</th><th>الربط</th><th>حذف</th></tr></thead><tbody>'
+          + '<thead><tr style="background:#eef3f8;color:#1b3a5c"><th style="padding:6px;text-align:right">الجهاز</th><th>النوع</th><th>الحالة</th><th>حذف</th></tr></thead><tbody>'
           + rows.map(function (x) {
               return '<tr style="border-top:1px solid #eef0f2">'
                 + '<td style="padding:6px;text-align:right;font-weight:700">' + (x.name || '—') + '</td>'
                 + '<td style="text-align:center">' + (x.kind === 'phone' ? 'موبايل' : 'كمبيوتر') + '</td>'
-                + '<td style="text-align:center"><button type="button" data-devtoggle="' + x.id + '" data-on="' + (x.allowed ? '1' : '0') + '" style="border:1px solid ' + (x.allowed ? '#bfe6ce' : '#f0c6cf') + ';background:' + (x.allowed ? '#e9f7ef' : '#fdecef') + ';color:' + (x.allowed ? '#1e7d4a' : '#c82346') + ';border-radius:7px;padding:3px 10px;font-size:11.5px;font-weight:800;cursor:pointer">' + (x.allowed ? 'مسموح' : 'ممنوع') + '</button></td>'
+                + '<td style="text-align:center">' + statusCell(x) + '</td>'
                 + '<td style="text-align:center"><button type="button" data-devdel="' + x.id + '" style="border:1px solid #f0c6cf;background:#fff;color:#c82346;border-radius:7px;padding:3px 9px;font-size:11.5px;font-weight:800;cursor:pointer">حذف</button></td></tr>';
             }).join('')
           + '</tbody></table></div>';
         Array.prototype.forEach.call(box.querySelectorAll('[data-devtoggle]'), function (b) {
           b.onclick = async function () {
             var on = b.getAttribute('data-on') === '1';
-            var u = await SB.from('shop_devices').update({ allowed: !on }).eq('id', b.getAttribute('data-devtoggle')).eq('shop_id', APP.shopId);
-            if (u.error) { devMsg('فشل التغيير: ' + u.error.message, false); return; }
+            var u = await SB.rpc('device_set_allowed', { p_id: b.getAttribute('data-devtoggle'), p_allowed: !on });
+            if (u.error || !(u.data && u.data.ok)) { devMsg('فشل التغيير', false); return; }
+            renderDevices();
+          };
+        });
+        Array.prototype.forEach.call(box.querySelectorAll('[data-devallow]'), function (b) {
+          b.onclick = async function () {
+            var u = await SB.rpc('device_set_allowed', { p_id: b.getAttribute('data-devallow'), p_allowed: true });
+            if (u.error || !(u.data && u.data.ok)) { devMsg('فشل السماح', false); return; }
+            devMsg('اتسمح للجهاز', true);
             renderDevices();
           };
         });
@@ -9796,21 +9927,31 @@ walk(n.children); }); })(node.children || []);
           };
         });
       }
-      var addBtn = document.getElementById('devAdd');
-      if (addBtn) addBtn.onclick = async function () {
-        var nm = (document.getElementById('devName').value || '').trim();
-        var kd = document.getElementById('devKind').value;
-        if (!nm) { devMsg('اكتب اسم الجهاز.', false); return; }
-        var ins = await SB.from('shop_devices').insert({ shop_id: APP.shopId, name: nm, kind: kd, user_email: (APP.profile && APP.profile.full_name) || null, allowed: true });
-        if (ins.error) { devMsg('فشل إضافة الجهاز: ' + ins.error.message, false); return; }
-        document.getElementById('devName').value = '';
-        devMsg('اتضاف الجهاز: ' + nm, true);
+      var newBtn = document.getElementById('devCodeNew');
+      if (newBtn) newBtn.onclick = async function () {
+        var r = await SB.rpc('device_code_new', {});
+        if (r.error || !(r.data && r.data.ok)) { devMsg('تعذر توليد الكود', false); return; }
+        var d = r.data;
+        var cv = document.getElementById('devCodeVal');
+        var cl = document.getElementById('devCodeLeft');
+        var cb = document.getElementById('devCodeBox');
+        if (cb) cb.style.display = 'block';
+        if (cv) cv.textContent = d.code;
+        if (codeTimer) { clearInterval(codeTimer); codeTimer = null; }
+        var endTs = new Date(d.expires_at).getTime();
+        codeTimer = setInterval(function () {
+          var left = Math.max(0, Math.round((endTs - Date.now()) / 1000));
+          if (cl) cl.textContent = Math.floor(left / 60) + ':' + ('0' + (left % 60)).slice(-2);
+          if (left <= 0 && codeTimer) { clearInterval(codeTimer); codeTimer = null; if (cl) cl.textContent = 'انتهى'; }
+        }, 1000);
+        if (cl) cl.textContent = '10:00';
         renderDevices();
       };
       renderDevices();
+      if (window.__devListTimer) clearInterval(window.__devListTimer);
+      window.__devListTimer = setInterval(renderDevices, 5000);
       window.mzDevicesReload = renderDevices;
-    })();
-    /* العيارات المضافة */
+    })();    /* العيارات المضافة */
     (function () {
       function renderKarats() {
         var box = document.getElementById('setKaratList');
