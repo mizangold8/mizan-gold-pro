@@ -695,6 +695,11 @@
               <div class="bc-row">
                 <div class="qr-box" id="qrBox"><div class="qr-empty">اختار مكان الشراء وادخل الوزن</div></div>
                 <div class="bc-meta">
+                  <div style="display:flex;gap:6px;align-items:center;margin-bottom:8px">
+                    <input id="bcManualInput" dir="ltr" autocomplete="off" placeholder="باركود القطعة (اكتبه أو امسحه)" style="flex:1 1 auto;min-width:0;box-sizing:border-box;padding:9px;border:1px solid #d8dde2;border-radius:9px;font-size:14px;text-align:center" />
+                    <button type="button" id="bcScanBtn" title="مسح ضوئي" aria-label="مسح ضوئي" style="flex:0 0 auto;width:42px;height:38px;display:inline-flex;align-items:center;justify-content:center;border:1px solid #d8dde2;border-radius:9px;background:#fff;color:#2c3f4e;cursor:pointer"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 8V5h3M17 5h3v3M20 16v3h-3M7 19H4v-3"/><rect x="8" y="9" width="8" height="6" rx="1"/></svg></button>
+                  </div>
+                  <div id="bcDupMsg" style="display:none;border-radius:8px;padding:7px 10px;font-size:12px;font-weight:800;margin-bottom:8px"></div>
                   <div class="bc-code"><span dir="ltr" id="bcCode">—</span></div>
                   <div class="bc-parts">
                     <span>الوزن: <b dir="ltr" id="bcWeight">—</b></span>
@@ -3589,7 +3594,11 @@ walk(n.children); }); })(node.children || []);
     else if (els.entryDate.value > todayISO()) fail("entryDate", "تاريخ الإدخال مينفعش يكون في المستقبل.");
 
     if (!els.place.value) { try { els.place.value = "01"; } catch (e) {} }
-    if (!bcGenerated) {
+    var manualBc = (document.getElementById('bcManualInput') && document.getElementById('bcManualInput').value || '').trim();
+    if (manualBc) {
+      var dupBc = items.filter(function (it) { return String(it.barcode || '') === manualBc; })[0];
+      if (dupBc) fail("barcode", "الباركود ده مستخدم قبل كده في صنف: " + (dupBc.name || 'بدون اسم'));
+    } else if (!bcGenerated) {
       fail("barcode", "ولّد الباركود الأول من زرار «توليد باركود» قبل الحفظ.");
     } else if (items.some(function (it) { return it.barcode === bcGenerated; })) {
       fail("barcode", "الباركود ده اتسجل قبل كده (نفس المكان والتاريخ والوزن).");
@@ -4024,6 +4033,38 @@ walk(n.children); }); })(node.children || []);
     updateBarcode();
     toast("اتولّد باركود عشوائي: " + bcGenerated);
   });
+  /* باركود القطعة: كتابة أو مسح ضوئي، مع تحذير فوري لو مستخدم في صنف تاني */
+  (function () {
+    var inp = document.getElementById('bcManualInput');
+    var scan = document.getElementById('bcScanBtn');
+    if (!inp) return;
+    function dupCheck() {
+      var msg = document.getElementById('bcDupMsg');
+      if (!msg) return;
+      var v = String(inp.value || '').trim();
+      if (!v) { msg.style.display = 'none'; return; }
+      var hit = (items || []).filter(function (it) { return String(it.barcode || '') === v; })[0];
+      if (hit) {
+        msg.textContent = 'الباركود ده مستخدم قبل كده في صنف: ' + (hit.name || 'بدون اسم');
+        msg.style.display = 'block';
+        msg.style.background = '#fdecef';
+        msg.style.color = '#c82346';
+      } else {
+        msg.style.display = 'none';
+      }
+    }
+    inp.addEventListener('input', dupCheck);
+    inp.addEventListener('blur', dupCheck);
+    if (scan) scan.addEventListener('click', function () {
+      if (!window.openBarcodeScanner) { toast('المسح الضوئي مش متاح على الجهاز ده.'); return; }
+      window.openBarcodeScanner(function (code) {
+        inp.value = code;
+        dupCheck();
+        toast('اتقرأ الباركود: ' + code);
+      });
+    });
+  })();
+
   $("printBcBtn").addEventListener("click", function () {
     if (!bcGenerated) { toast("ولّد الباركود الأول."); return; }
     var svg = $("qrBox").innerHTML;
@@ -4078,7 +4119,7 @@ walk(n.children); }); })(node.children || []);
       total: t.total,
       source: els.source.value,
       entryDate: els.entryDate.value,
-      barcode: bcGenerated || "",
+      barcode: ((document.getElementById('bcManualInput') && document.getElementById('bcManualInput').value || '').trim()) || bcGenerated || "",
       diamonds: diamonds.slice(),
       notes: els.notes.value.trim(),
       hasImage: !!(els.image.files && els.image.files[0])
@@ -4109,7 +4150,7 @@ walk(n.children); }); })(node.children || []);
       wages_paid: round2(t.wages),
       diamonds_value: dmTotal,
       status: els.status.value,
-      barcode: bcGenerated || "",
+      barcode: ((document.getElementById('bcManualInput') && document.getElementById('bcManualInput').value || '').trim()) || bcGenerated || "",
       entry_date: els.entryDate.value || null,
       note: els.notes.value.trim()
     };
@@ -4251,7 +4292,7 @@ walk(n.children); }); })(node.children || []);
     <button id="installBtn" type="button" onclick="if(window.gsInstall){window.gsInstall();}return false;"
       style="display:none;width:100%;margin-top:10px;padding:11px;border:1px solid #2a5a3c;border-radius:10px;background:#12301f;color:#bfe6cd;font-size:13.5px;font-weight:800;cursor:pointer">تثبيت البرنامج على الجهاز</button>
     <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px">
-      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-21 15:35</span>
+      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-21 15:44</span>
       <button id="lgHardRefresh" type="button" style="border:1px solid #3a4a55;background:#22303a;color:#c9d3d8;border-radius:9px;padding:7px 10px;font-size:12px;font-weight:800;cursor:pointer">تحديث النسخة</button>
     </div>
   </div>
@@ -5007,7 +5048,7 @@ walk(n.children); }); })(node.children || []);
   });
 
   (function(){
-    var BUILD = '2026-12-21 15:35';
+    var BUILD = '2026-12-21 15:44';
     async function hardRefresh(){
       try { var rs = await navigator.serviceWorker.getRegistrations(); for (var i=0;i<rs.length;i++) await rs[i].unregister(); } catch(e){}
       try { var ks = await caches.keys(); for (var j=0;j<ks.length;j++) await caches.delete(ks[j]); } catch(e){}
