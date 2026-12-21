@@ -4231,7 +4231,7 @@ walk(n.children); }); })(node.children || []);
     <button id="installBtn" type="button" onclick="if(window.gsInstall){window.gsInstall();}return false;"
       style="display:none;width:100%;margin-top:10px;padding:11px;border:1px solid #2a5a3c;border-radius:10px;background:#12301f;color:#bfe6cd;font-size:13.5px;font-weight:800;cursor:pointer">تثبيت البرنامج على الجهاز</button>
     <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px">
-      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-21 08:20</span>
+      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-21 08:25</span>
       <button id="lgHardRefresh" type="button" style="border:1px solid #3a4a55;background:#22303a;color:#c9d3d8;border-radius:9px;padding:7px 10px;font-size:12px;font-weight:800;cursor:pointer">تحديث النسخة</button>
     </div>
   </div>
@@ -4904,7 +4904,7 @@ walk(n.children); }); })(node.children || []);
   });
 
   (function(){
-    var BUILD = '2026-12-21 08:20';
+    var BUILD = '2026-12-21 08:25';
     async function hardRefresh(){
       try { var rs = await navigator.serviceWorker.getRegistrations(); for (var i=0;i<rs.length;i++) await rs[i].unregister(); } catch(e){}
       try { var ks = await caches.keys(); for (var j=0;j<ks.length;j++) await caches.delete(ks[j]); } catch(e){}
@@ -5059,6 +5059,7 @@ walk(n.children); }); })(node.children || []);
     addPartyEntries();
     addTreasuryEntry();
     if (window.APP && APP.profile && APP.profile.role === 'shop_owner' && window.addEmpEntry) window.addEmpEntry();
+    if (window.addImagesEntry) window.addImagesEntry();
     hookInventoryNav();
     var pl = Array.prototype.slice.call(document.querySelectorAll('.nav-item')).filter(function(a){return a.textContent.trim()==='فواتير المشتريات' || a.textContent.trim()==='المشتريات'})[0];
     if (pl && !pl.dataset.purchHooked) { pl.dataset.purchHooked = '1'; pl.addEventListener('click', function(e){ e.preventDefault(); purchOpen(); }); }
@@ -6469,6 +6470,46 @@ walk(n.children); }); })(node.children || []);
     empMsg('اتعمل حساب الموظف: ' + user + ' — يدخل باسم المستخدم ده.', true);
     await empLoad();
   }
+
+  /* شاشة الصور: بتقرا فهرس صور المصوغات من الجسر المحلي (نفس أصل الصفحة) */
+  async function imgFetch() {
+    try {
+      var r = await fetch('/images?shop=' + encodeURIComponent(APP.shopId || ''), { cache: 'no-store' });
+      if (!r.ok) return [];
+      var j = await r.json();
+      return (j && j.images) || [];
+    } catch (e) { return []; }
+  }
+  async function imgOpen() {
+    var old = document.getElementById('imgScr'); if (old) old.remove();
+    var d = document.createElement('div');
+    d.id = 'imgScr'; d.dir = 'rtl';
+    d.style.cssText = 'position:fixed;inset:0;z-index:99996;background:#1b262c;padding:14px;overflow:auto;box-sizing:border-box';
+    d.innerHTML = '<div style="max-width:1000px;margin:0 auto">'
+      + '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">'
+      + '<div style="color:#e8eef2;font-size:16px;font-weight:900">الصور</div>'
+      + '<button id="imgClose" type="button" style="border:1px solid #3a4a55;background:#22303a;color:#c9d3d8;border-radius:9px;padding:8px 12px;font-size:13px;font-weight:800;cursor:pointer">إغلاق</button>'
+      + '</div><div id="imgGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px"></div></div>';
+    document.body.appendChild(d);
+    document.getElementById('imgClose').onclick = function () { d.remove(); };
+    var imgs = await imgFetch();
+    var g = document.getElementById('imgGrid');
+    if (!imgs.length) { g.innerHTML = ''; return; }
+    g.innerHTML = imgs.map(function (x) {
+      return '<a href="' + x.url + '" target="_blank" rel="noopener" style="display:block;background:#0f171c;border-radius:10px;overflow:hidden;border:1px solid #2b3a44">'
+        + '<img src="' + x.url + '" alt="" loading="lazy" style="width:100%;height:120px;object-fit:cover;display:block" /></a>';
+    }).join('');
+  }
+  function addImagesEntry() {
+    if (document.getElementById('imgNavBtn')) return;
+    var nav = document.querySelector('.sidebar nav') || document.querySelector('nav');
+    if (!nav) return;
+    var b = document.createElement('button');
+    b.id = 'imgNavBtn'; b.type = 'button'; b.className = 'nav-item'; b.textContent = 'الصور';
+    b.onclick = imgOpen;
+    nav.insertBefore(b, nav.firstChild);
+  }
+  window.imgOpen = imgOpen;
 
   function addEmpEntry() {
     if (document.getElementById('empNavBtn')) return;
