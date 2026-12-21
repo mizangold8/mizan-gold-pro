@@ -4438,8 +4438,8 @@ walk(n.children); }); })(node.children || []);
     /* الإعدادات على الموبايل: مفيش عنصر أوسع من الشاشة ولا قايمة متراكبة */
     #settingsModal #setLook{grid-template-columns:minmax(0,1fr)!important}
     #settingsModal input,#settingsModal select{max-width:100%!important;box-sizing:border-box!important}
-    #settingsModal #setKaratNew,#settingsModal #mfrName,#settingsModal #mfrCode{width:100%!important;min-width:0!important}
-    #settingsModal #setKaratAdd,#settingsModal #mfrAdd{width:100%!important;min-width:0!important}
+    #settingsModal #mfrName,#settingsModal #mfrCode{width:100%!important;min-width:0!important}
+    #settingsModal #mfrAdd{width:100%!important;min-width:0!important}
     /* أسعار الذهب والفضة على الموبايل: الذهب الأول بعرض كامل، الفضة تحته، والسجل تحتهم */
     #gpModal #gpGrid{grid-template-columns:minmax(0,1fr)!important}
     #gpModal #gpGrid>div,#gpModal #gpGrid>button{min-width:0!important;max-width:100%!important}
@@ -10514,12 +10514,6 @@ var ce = await SB.rpc('cancel_entry', { p_entry: jeId, p_password: pass });
         }).join('')
       + '</div>'
       + ''
-      + '<div style="font-weight:800;color:#2c3f4e;margin-bottom:6px">إضافة عيار</div>'
-      + '<div style="display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:8px;margin-bottom:8px">'
-      + '<input id="setKaratNew" inputmode="numeric" dir="ltr" placeholder="مثال 14" style="width:100%;min-width:0;box-sizing:border-box;padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:14px;text-align:center" />'
-      + '<button id="setKaratAdd" type="button" style="width:100%;min-width:0;border:0;border-radius:9px;background:#2c3f4e;color:#fff;font-weight:700;cursor:pointer">إضافة</button>'
-      + '</div>'
-      + '<div id="setKaratList" style="border:1px solid #e6e9ec;border-radius:10px;padding:8px;margin-bottom:14px;font-size:13px;color:#5a666d">جارٍ التحميل…</div>'
       + '<div style="font-weight:800;color:#2c3f4e;margin-bottom:6px">سياسة المستندات لكل نوع حركة</div>'
       + '<div class="tbl-scroll" style="border:1px solid #e6e9ec;border-radius:10px;margin-bottom:14px"><table style="min-width:420px;width:100%;border-collapse:collapse;font-size:13.5px">'
       + '<thead><tr style="background:#fafafb;color:#5a666d"><th style="padding:8px;text-align:right">نوع الحركة</th><th>المستند المطلوب</th></tr></thead><tbody>' + rows + '</tbody></table></div>'
@@ -10889,50 +10883,7 @@ var ce = await SB.rpc('cancel_entry', { p_entry: jeId, p_password: pass });
       if (window.__devListTimer) clearInterval(window.__devListTimer);
       window.__devListTimer = setInterval(function () { renderEmployees(); renderDevices(); }, 5000);
       window.mzDevicesReload = renderDevices;
-    })();    /* العيارات المضافة */
-    (function () {
-      function renderKarats() {
-        var box = document.getElementById('setKaratList');
-        if (!box) return;
-        var list = window.CUSTOM_KARATS || [];
-        box.innerHTML = list.length
-          ? list.map(function (k) {
-              return '<div style="display:flex;align-items:center;justify-content:space-between;border-top:1px solid #f0f2f4;padding:6px 2px">'
-                + '<b dir="ltr" style="color:#1b262c">' + k + '</b>'
-                + '<button type="button" data-kdel="' + k + '" style="border:1px solid #f0c6cf;background:#fff;color:#c82346;border-radius:7px;padding:3px 9px;font-size:11.5px;font-weight:800;cursor:pointer">حذف</button></div>';
-            }).join('')
-          : '';
-        Array.prototype.forEach.call(box.querySelectorAll('[data-kdel]'), function (b) {
-          b.onclick = async function () {
-            var k = b.getAttribute('data-kdel');
-            var list2 = (window.CUSTOM_KARATS || []).filter(function (x) { return String(x) !== String(k); });
-            await saveKarats(list2);
-          };
-        });
-      }
-      async function saveKarats(list) {
-        var val = list.join(',');
-        var r = await SB.from('shops').update({ custom_karats: val }).eq('id', APP.shopId);
-        if (r.error) { try { toast('فشل حفظ العيارات: ' + r.error.message, false); } catch (e) {} return; }
-        window.CUSTOM_KARATS = list;
-        renderKarats();
-        try { window.mzApplyCustomKarats(); } catch (e) {}
-        try { toast('اتحفظت العيارات.', true); } catch (e) {}
-      }
-      var add = document.getElementById('setKaratAdd');
-      if (add) add.onclick = async function () {
-        var el = document.getElementById('setKaratNew');
-        var v = String(enDigits(String(el ? el.value : '')).replace(/[^0-9]/g, ''));
-        if (!/^[0-9]{2,3}$/.test(v)) { try { toast('اكتب عيار صحيح (مثال 14).', false); } catch (e) {} return; }
-        if (['24', '21', '18'].indexOf(v) > -1) { try { toast('العيار ده موجود أصلاً.', false); } catch (e) {} return; }
-        var list = (window.CUSTOM_KARATS || []).slice();
-        if (list.indexOf(v) === -1) list.push(v);
-        await saveKarats(list);
-        if (el) el.value = '';
-      };
-      renderKarats();
-    })();
-    /* ---------- جهات الأبونيه: السجل في الإدارة + فتح الجهة ---------- */
+    })();    /* ---------- جهات الأبونيه: السجل في الإدارة + فتح الجهة ---------- */
     (function () {
       var listEl = document.getElementById('vpList'), msgEl = document.getElementById('vpMsg');
       function say(t, ok) {
