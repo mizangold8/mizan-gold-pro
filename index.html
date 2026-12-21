@@ -4229,7 +4229,7 @@ walk(n.children); }); })(node.children || []);
     <button id="installBtn" type="button" onclick="if(window.gsInstall){window.gsInstall();}return false;"
       style="display:none;width:100%;margin-top:10px;padding:11px;border:1px solid #2a5a3c;border-radius:10px;background:#12301f;color:#bfe6cd;font-size:13.5px;font-weight:800;cursor:pointer">تثبيت البرنامج على الجهاز</button>
     <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px">
-      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-21 07:25</span>
+      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-21 08:00</span>
       <button id="lgHardRefresh" type="button" style="border:1px solid #3a4a55;background:#22303a;color:#c9d3d8;border-radius:9px;padding:7px 10px;font-size:12px;font-weight:800;cursor:pointer">تحديث النسخة</button>
     </div>
   </div>
@@ -4902,7 +4902,7 @@ walk(n.children); }); })(node.children || []);
   });
 
   (function(){
-    var BUILD = '2026-12-21 07:25';
+    var BUILD = '2026-12-21 08:00';
     async function hardRefresh(){
       try { var rs = await navigator.serviceWorker.getRegistrations(); for (var i=0;i<rs.length;i++) await rs[i].unregister(); } catch(e){}
       try { var ks = await caches.keys(); for (var j=0;j<ks.length;j++) await caches.delete(ks[j]); } catch(e){}
@@ -5244,6 +5244,7 @@ walk(n.children); }); })(node.children || []);
       devStatus().then(function (st) {
         if (!st || !st.ok) return;
         if (st.status === 'blocked') { devStop('الجهاز ممنوع'); return; }
+        if (st.access_open === false) { devStop('الحساب مقفول'); return; }
         if (st.subscription_end && new Date(st.subscription_end + 'T23:59:59').getTime() < Date.now()) { devStop('الترخيص منتهي'); }
       });
     }
@@ -9577,6 +9578,10 @@ walk(n.children); }); })(node.children || []);
         + '<div id="devCodeLeft" style="font-size:12.5px;color:#6b7780;margin-top:6px"></div>'
         + '</div>'
         + '</div>'
+        + '<div style="border:1px solid #e6e9ec;border-radius:10px;padding:10px;margin-bottom:10px">'
+        + '<button id="devEmpAdd" type="button" style="width:100%;padding:11px;border:1px solid #cddbe8;border-radius:10px;background:#eef3f8;color:#1b3a5c;font-size:14px;font-weight:900;cursor:pointer">إضافة موظف</button>'
+        + '<div id="devEmpList" style="font-size:12.5px;margin-top:8px;color:#5a666d">…</div>'
+        + '</div>'
         + '<div style="border:1px solid #e6e9ec;border-radius:10px;padding:10px">'
         + '<div style="font-weight:800;color:#1b262c;margin-bottom:6px">الأجهزة</div>'
         + '<div id="devList" style="font-size:13px;color:#5a666d">…</div>'
@@ -9863,11 +9868,13 @@ walk(n.children); }); })(node.children || []);
       };
     }
     mfrLoadList();
-    /* ربط الموبايل بالكمبيوتر: كود ٦ أرقام + قايمة الأجهزة + السماح/المنع */
+    /* ربط الموبايل بالكمبيوتر: موظفين + كود ٦ أرقام + أجهزة + صلاحيات */
     (function () {
       var box = document.getElementById('devList');
       if (!box) return;
       var codeTimer = null;
+      var EMP = {};
+      var PERM_LABELS = [['sales', 'بيع'], ['purchases', 'شراء'], ['invoices', 'فواتير'], ['customers', 'عملاء'], ['stock', 'مخزن'], ['treasury', 'خزينة'], ['reports', 'تقارير'], ['journal', 'دفتر اليومية'], ['entry', 'إدخال صنف'], ['traders', 'تجار'], ['money', 'المبالغ'], ['cancel', 'إلغاء القيود']];
       function devMsg(t, ok) {
         var m = document.getElementById('devMsg');
         if (!m) return;
@@ -9876,6 +9883,7 @@ walk(n.children); }); })(node.children || []);
         m.style.color = ok ? '#1e7d4a' : '#c82346';
         m.style.border = '1px solid ' + (ok ? '#bfe6ce' : '#f5c2cd');
       }
+      function hhmm(t) { return t ? String(t).slice(0, 5) : ''; }
       function statusCell(x) {
         var st = x.allowed ? 'allowed' : (x.status || 'allowed');
         if (st === 'pending') {
@@ -9887,19 +9895,88 @@ walk(n.children); }); })(node.children || []);
         }
         return '<button type="button" data-devtoggle="' + x.id + '" data-on="1" style="border:1px solid #bfe6ce;background:#e9f7ef;color:#1e7d4a;border-radius:7px;padding:3px 10px;font-size:11.5px;font-weight:800;cursor:pointer">مسموح</button>';
       }
+      async function renderEmployees() {
+        var eb = document.getElementById('devEmpList');
+        if (!eb) return;
+        var r = await SB.from('profiles').select('id,full_name,username,role,is_active,permissions,access_mode,access_from,access_to').eq('shop_id', APP.shopId).order('role');
+        if (r.error) { eb.innerHTML = '<span style="color:#c82346">' + r.error.message + '</span>'; return; }
+        var rows = (r.data || []).filter(function (u) { return u.role !== 'shop_owner' && u.role !== 'system_admin'; });
+        EMP = {};
+        rows.forEach(function (u) { EMP[u.id] = u; });
+        if (!rows.length) { eb.innerHTML = '<div style="color:#8b96a0">مفيش موظفين</div>'; return; }
+        eb.innerHTML = rows.map(function (u) {
+          var win = u.access_mode === 'window';
+          return '<div style="border-top:1px solid #eef0f2;padding:7px 2px">'
+            + '<div style="display:flex;align-items:center;justify-content:space-between;gap:6px">'
+            + '<b style="color:#1b262c">' + (u.full_name || '—') + '</b>'
+            + '<span dir="ltr" style="color:#8b96a0;font-size:11.5px">' + (u.username || '') + '</span></div>'
+            + '<div style="display:flex;align-items:center;gap:6px;margin-top:5px">'
+            + '<select data-accmode="' + u.id + '" style="padding:6px;border:1px solid #d8dde2;border-radius:8px;font-size:12px">'
+            + '<option value="always"' + (win ? '' : ' selected') + '>دايم</option>'
+            + '<option value="window"' + (win ? ' selected' : '') + '>من ساعة لساعة</option></select>'
+            + '<input type="time" data-accfrom="' + u.id + '" value="' + hhmm(u.access_from) + '" style="padding:5px;border:1px solid #d8dde2;border-radius:8px;font-size:12px" />'
+            + '<input type="time" data-accto="' + u.id + '" value="' + hhmm(u.access_to) + '" style="padding:5px;border:1px solid #d8dde2;border-radius:8px;font-size:12px" />'
+            + '<button type="button" data-accsave="' + u.id + '" style="border:1px solid #cddbe8;background:#eef3f8;color:#1b3a5c;border-radius:8px;padding:5px 9px;font-size:11.5px;font-weight:800;cursor:pointer">حفظ</button>'
+            + '</div></div>';
+        }).join('');
+        Array.prototype.forEach.call(eb.querySelectorAll('[data-accsave]'), function (b) {
+          b.onclick = async function () {
+            var id = b.getAttribute('data-accsave');
+            var mode = (eb.querySelector('[data-accmode="' + id + '"]') || {}).value || 'always';
+            var f = (eb.querySelector('[data-accfrom="' + id + '"]') || {}).value || '';
+            var t = (eb.querySelector('[data-accto="' + id + '"]') || {}).value || '';
+            if (mode === 'window' && (!f || !t)) { devMsg('حدد من وإلى', false); return; }
+            var r2 = await SB.rpc('owner_set_access', { p_user: id, p_mode: mode, p_from: f, p_to: t });
+            if (r2.error || !(r2.data && r2.data.ok)) { devMsg('فشل الحفظ', false); return; }
+            devMsg('اتحفظ الميعاد', true);
+          };
+        });
+      }
+      function permModal(dev, empPerms, curPerms) {
+        var old = document.getElementById('devPermModal');
+        if (old) old.remove();
+        var m = document.createElement('div');
+        m.id = 'devPermModal'; m.dir = 'rtl';
+        m.style.cssText = 'position:fixed;inset:0;z-index:99998;background:rgba(27,38,44,.55);display:flex;align-items:center;justify-content:center;padding:16px';
+        var items = PERM_LABELS.map(function (p) {
+          var allowed = empPerms && empPerms[p[0]] === true;
+          var on = curPerms && curPerms[p[0]] === true;
+          if (!allowed) return '';
+          return '<label style="display:flex;align-items:center;gap:7px;font-size:13px;color:#1b262c;border:1px solid #e6e9ec;border-radius:8px;padding:8px 10px">'
+            + '<input type="checkbox" data-dperm="' + p[0] + '"' + (on ? ' checked' : '') + ' style="width:16px;height:16px" /> ' + p[1] + '</label>';
+        }).join('');
+        m.innerHTML = '<div style="background:#fff;border-radius:12px;padding:14px;width:100%;max-width:380px;box-sizing:border-box">'
+          + '<div style="font-weight:900;color:#1b262c;margin-bottom:8px">' + (dev.name || 'جهاز') + '</div>'
+          + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">' + (items || '<div style="color:#8b96a0">الموظف مالوش صلاحيات</div>') + '</div>'
+          + '<div style="display:flex;gap:8px;margin-top:10px">'
+          + '<button id="devPermSave" type="button" style="flex:1;padding:10px;border:0;border-radius:9px;background:#229655;color:#fff;font-weight:800;cursor:pointer">حفظ</button>'
+          + '<button id="devPermClose" type="button" style="flex:1;padding:10px;border:1px solid #d8dde2;border-radius:9px;background:#fff;color:#5b6b75;font-weight:800;cursor:pointer">إلغاء</button>'
+          + '</div></div>';
+        document.body.appendChild(m);
+        document.getElementById('devPermClose').onclick = function () { m.remove(); };
+        document.getElementById('devPermSave').onclick = async function () {
+          var perms = {};
+          Array.prototype.forEach.call(m.querySelectorAll('[data-dperm]'), function (c) { perms[c.getAttribute('data-dperm')] = !!c.checked; });
+          var r = await SB.rpc('device_set_permissions', { p_id: dev.id, p_perms: perms });
+          if (r.error || !(r.data && r.data.ok)) { devMsg('فشل حفظ الصلاحيات', false); return; }
+          m.remove(); devMsg('اتحفظت الصلاحيات', true); renderDevices();
+        };
+      }
       async function renderDevices() {
         if (!document.body.contains(box)) { if (window.__devListTimer) { clearInterval(window.__devListTimer); window.__devListTimer = null; } return; }
-        var r = await SB.from('shop_devices').select('id,name,kind,user_email,allowed,status,last_seen').eq('shop_id', APP.shopId).order('created_at');
+        var r = await SB.from('shop_devices').select('id,name,kind,user_email,allowed,status,last_seen,auth_uid,permissions').eq('shop_id', APP.shopId).order('created_at');
         if (r.error) { box.innerHTML = '<span style="color:#c82346">' + r.error.message + '</span>'; return; }
         var rows = r.data || [];
         if (!rows.length) { box.innerHTML = '<span style="color:#8b96a0">مفيش أجهزة</span>'; return; }
         box.innerHTML = '<div class="tbl-scroll"><table style="width:100%;border-collapse:collapse;font-size:12.5px">'
-          + '<thead><tr style="background:#eef3f8;color:#1b3a5c"><th style="padding:6px;text-align:right">الجهاز</th><th>النوع</th><th>الحالة</th><th>حذف</th></tr></thead><tbody>'
+          + '<thead><tr style="background:#eef3f8;color:#1b3a5c"><th style="padding:6px;text-align:right">الجهاز</th><th>الموظف</th><th>الحالة</th><th>صلاحيات</th><th>حذف</th></tr></thead><tbody>'
           + rows.map(function (x) {
+              var emp = x.auth_uid ? EMP[x.auth_uid] : null;
               return '<tr style="border-top:1px solid #eef0f2">'
                 + '<td style="padding:6px;text-align:right;font-weight:700">' + (x.name || '—') + '</td>'
-                + '<td style="text-align:center">' + (x.kind === 'phone' ? 'موبايل' : 'كمبيوتر') + '</td>'
+                + '<td style="text-align:center">' + (emp ? (emp.full_name || '—') : '—') + '</td>'
                 + '<td style="text-align:center">' + statusCell(x) + '</td>'
+                + '<td style="text-align:center"><button type="button" data-devperm="' + x.id + '" style="border:1px solid #cddbe8;background:#eef3f8;color:#1b3a5c;border-radius:7px;padding:3px 9px;font-size:11.5px;font-weight:800;cursor:pointer">صلاحيات</button></td>'
                 + '<td style="text-align:center"><button type="button" data-devdel="' + x.id + '" style="border:1px solid #f0c6cf;background:#fff;color:#c82346;border-radius:7px;padding:3px 9px;font-size:11.5px;font-weight:800;cursor:pointer">حذف</button></td></tr>';
             }).join('')
           + '</tbody></table></div>';
@@ -9913,10 +9990,24 @@ walk(n.children); }); })(node.children || []);
         });
         Array.prototype.forEach.call(box.querySelectorAll('[data-devallow]'), function (b) {
           b.onclick = async function () {
-            var u = await SB.rpc('device_set_allowed', { p_id: b.getAttribute('data-devallow'), p_allowed: true });
+            var id = b.getAttribute('data-devallow');
+            var u = await SB.rpc('device_set_allowed', { p_id: id, p_allowed: true });
             if (u.error || !(u.data && u.data.ok)) { devMsg('فشل السماح', false); return; }
+            var row = rows.filter(function (x) { return x.id === id; })[0] || {};
+            var emp = row.auth_uid ? EMP[row.auth_uid] : null;
+            var def = {};
+            if (emp && emp.permissions) { def.sales = emp.permissions.sales === true; def.purchases = emp.permissions.purchases === true; }
+            await SB.rpc('device_set_permissions', { p_id: id, p_perms: def });
             devMsg('اتسمح للجهاز', true);
             renderDevices();
+          };
+        });
+        Array.prototype.forEach.call(box.querySelectorAll('[data-devperm]'), function (b) {
+          b.onclick = function () {
+            var id = b.getAttribute('data-devperm');
+            var row = rows.filter(function (x) { return x.id === id; })[0] || {};
+            var emp = row.auth_uid ? EMP[row.auth_uid] : null;
+            permModal(row, emp ? emp.permissions : {}, row.permissions || {});
           };
         });
         Array.prototype.forEach.call(box.querySelectorAll('[data-devdel]'), function (b) {
@@ -9927,6 +10018,8 @@ walk(n.children); }); })(node.children || []);
           };
         });
       }
+      var empAddBtn = document.getElementById('devEmpAdd');
+      if (empAddBtn) empAddBtn.onclick = function () { if (window.empOpen) window.empOpen(); };
       var newBtn = document.getElementById('devCodeNew');
       if (newBtn) newBtn.onclick = async function () {
         var r = await SB.rpc('device_code_new', {});
@@ -9947,9 +10040,10 @@ walk(n.children); }); })(node.children || []);
         if (cl) cl.textContent = '10:00';
         renderDevices();
       };
+      renderEmployees();
       renderDevices();
       if (window.__devListTimer) clearInterval(window.__devListTimer);
-      window.__devListTimer = setInterval(renderDevices, 5000);
+      window.__devListTimer = setInterval(function () { renderEmployees(); renderDevices(); }, 5000);
       window.mzDevicesReload = renderDevices;
     })();    /* العيارات المضافة */
     (function () {
