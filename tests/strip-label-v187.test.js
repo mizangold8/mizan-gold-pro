@@ -9,7 +9,7 @@ describe("لافتة الشريط — v187 (اتعدلت في v191)", () => {
     assert.ok(html.includes("empty ? 'سعر إصاغة مش متاح' : 'سعر إصاغة'"), "اللافتة مش مضبوطة");
     assert.ok(!html.includes("'سعر المحل المعتمد'"), "لسه فيه لافتة سعر المحل على الشريط");
   });
-  it("«لا يوجد سعر معتمد» بتختفي لما فيه رقم", () => {
-    assert.ok(html.includes("if (stEl) stEl.style.display = 'none';"), "الحالة القديمة لسه بتظهر");
+  it("«سعر إصاغة مش متاح» بتظهر بس لما مفيش سعر حي", () => {
+    assert.ok(html.includes("stEl.style.display = empty ? 'inline-flex' : 'none'"), "حالة الشريط مش مربوطة بالسعر");
   });
 });
