@@ -4222,7 +4222,7 @@ walk(n.children); }); })(node.children || []);
     <button id="installBtn" type="button" onclick="if(window.gsInstall){window.gsInstall();}return false;"
       style="display:none;width:100%;margin-top:10px;padding:11px;border:1px solid #2a5a3c;border-radius:10px;background:#12301f;color:#bfe6cd;font-size:13.5px;font-weight:800;cursor:pointer">تثبيت البرنامج على الجهاز</button>
     <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px">
-      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-21 03:26</span>
+      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-21 03:28</span>
       <button id="lgHardRefresh" type="button" style="border:1px solid #3a4a55;background:#22303a;color:#c9d3d8;border-radius:9px;padding:7px 10px;font-size:12px;font-weight:800;cursor:pointer">تحديث النسخة</button>
     </div>
   </div>
@@ -4892,7 +4892,7 @@ walk(n.children); }); })(node.children || []);
   });
 
   (function(){
-    var BUILD = '2026-12-21 03:26';
+    var BUILD = '2026-12-21 03:28';
     async function hardRefresh(){
       try { var rs = await navigator.serviceWorker.getRegistrations(); for (var i=0;i<rs.length;i++) await rs[i].unregister(); } catch(e){}
       try { var ks = await caches.keys(); for (var j=0;j<ks.length;j++) await caches.delete(ks[j]); } catch(e){}
@@ -12822,7 +12822,7 @@ walk(n.children); }); })(node.children || []);
       var lb = document.createElement('label');
       lb.setAttribute('for', id); lb.setAttribute('data-metal', 'gold'); lb.setAttribute('data-custom-karat', '1'); lb.textContent = String(k);
       var lastGold = null;
-      Array.prototype.forEach.call(box.querySelectorAll('label[data-metal="gold"]'), function (l) { lastGold = l; });
+      Array.prototype.forEach.call(box.querySelectorAll('label[for^="k"][data-metal="gold"]'), function (l) { lastGold = l; });
       if (lastGold && lastGold.parentNode === box) { box.insertBefore(inp, lastGold.nextSibling); box.insertBefore(lb, inp.nextSibling); }
       else { box.appendChild(inp); box.appendChild(lb); }
     });
@@ -13009,7 +13009,7 @@ walk(n.children); }); })(node.children || []);
       + '<td style="padding:8px 4px;text-align:center"><input id="gpBuy21" type="number" inputmode="decimal" step="0.01" min="0" dir="ltr" placeholder="سعر الشراء" value="' + (p21 ? p21.buy_price : '') + '" style="' + IN + '" /></td>'
       + '<td style="padding:8px 4px;text-align:center"><input id="gpSell21" type="number" inputmode="decimal" step="0.01" min="0" dir="ltr" placeholder="سعر البيع" value="' + (p21 ? p21.sell_price : '') + '" style="' + IN + '" /></td>'
       + '<td style="padding:8px 4px;text-align:center;font-size:11.5px;color:#6b7780;white-space:nowrap" dir="ltr">' + (p21 ? gpFmt(p21.created_at) : '—') + '</td></tr>';
-    goldKaratsAll().filter(function (k) { return ['24', '21', '18'].indexOf(k) === -1; }).forEach(function (k) {
+    goldKaratsAll().filter(function (k) { return k !== '21'; }).forEach(function (k) {
       rows += '<tr style="border-top:1px solid #eef0f2">'
         + '<td style="padding:7px 4px;text-align:center;vertical-align:middle"><div style="text-align:center;font-weight:800;color:#1b262c;font-size:14.5px;line-height:1.2">عيار ' + k + '</div></td>'
         + '<td style="padding:7px 4px;text-align:center"><input id="gpBuy' + k + '" type="text" readonly tabindex="-1" dir="ltr" value="" style="' + OUT + '" /></td>'
