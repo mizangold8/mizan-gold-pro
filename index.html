@@ -3217,7 +3217,9 @@ var qrcode = function() {
       els.making.value = (cents / 100).toFixed(2);
       try { els.making.dispatchEvent(new Event('input', { bubbles: true })); } catch (e) {}
     }
-    if (minCents !== null && els.minMaking) {
+    /* الحد الأدنى بيتعبّى من الشجرة بس لو المستخدم ماكتبش فيه بنفسه —
+       قبل كده كان بيتمسح ويرجع صفر كل ما يتغيّر التصنيف أو العيار. */
+    if (minCents !== null && els.minMaking && els.minMaking.dataset.dirty !== '1') {
       els.minMaking.value = (minCents / 100).toFixed(2);
       try { els.minMaking.dispatchEvent(new Event('input', { bubbles: true })); } catch (e) {}
     }
@@ -3334,7 +3336,9 @@ walk(n.children); }); })(node.children || []);
   }
   window.refreshMakingTreeRef = refreshMakingTreeRef;
   if (els.making) els.making.addEventListener('input', refreshMakingTreeRef);
-  if (els.minMaking) els.minMaking.addEventListener('input', refreshMakingTreeRef);
+  if (els.minMaking) {
+    els.minMaking.addEventListener('input', function () { this.dataset.dirty = '1'; refreshMakingTreeRef(); });
+  }
   window.addEventListener('itemTreeChanged', function () { refreshItemTreeOptions(); });
   if (els.treeRoot) els.treeRoot.addEventListener('change', function () {
     var n = treeFindNode(els.treeRoot.value);
@@ -4188,7 +4192,7 @@ walk(n.children); }); })(node.children || []);
     form.reset();
     refreshItemTreeOptions();
     els.pieces.value = "1";
-    els.minMaking.value = "0";
+    els.minMaking.value = "0"; try { delete els.minMaking.dataset.dirty; } catch (e) {}
     els.entryDate.value = todayISO();
     els.thumb.style.display = "none";
     els.thumb.removeAttribute("src");
@@ -4204,7 +4208,7 @@ walk(n.children); }); })(node.children || []);
   $("resetBtn").addEventListener("click", function () {
     setTimeout(function () {
       els.pieces.value = "1";
-      els.minMaking.value = "0";
+      els.minMaking.value = "0"; try { delete els.minMaking.dataset.dirty; } catch (e) {}
       els.entryDate.value = todayISO();
       els.thumb.style.display = "none";
       els.thumb.removeAttribute("src");
@@ -4299,7 +4303,7 @@ walk(n.children); }); })(node.children || []);
     <button id="installBtn" type="button" onclick="if(window.gsInstall){window.gsInstall();}return false;"
       style="display:none;width:100%;margin-top:10px;padding:11px;border:1px solid #2a5a3c;border-radius:10px;background:#12301f;color:#bfe6cd;font-size:13.5px;font-weight:800;cursor:pointer">تثبيت البرنامج على الجهاز</button>
     <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px">
-      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-22 01:50</span>
+      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-22 02:05</span>
       <button id="lgHardRefresh" type="button" style="border:1px solid #3a4a55;background:#22303a;color:#c9d3d8;border-radius:9px;padding:7px 10px;font-size:12px;font-weight:800;cursor:pointer">تحديث النسخة</button>
     </div>
   </div>
@@ -5055,7 +5059,7 @@ walk(n.children); }); })(node.children || []);
   });
 
   (function(){
-    var BUILD = '2026-12-22 01:50';
+    var BUILD = '2026-12-22 02:05';
     async function hardRefresh(){
       try { var rs = await navigator.serviceWorker.getRegistrations(); for (var i=0;i<rs.length;i++) await rs[i].unregister(); } catch(e){}
       try { var ks = await caches.keys(); for (var j=0;j<ks.length;j++) await caches.delete(ks[j]); } catch(e){}
@@ -8708,6 +8712,7 @@ walk(n.children); }); })(node.children || []);
     var r = await SB.from('inventory_items').update({ making_per_g: Math.round(mk * 100) / 100, min_making_per_g: Math.round(mn * 100) / 100 }).eq('id', id).eq('shop_id', APP.shopId).select('id');
     if (go) go.disabled = false;
     if (r.error) { itemEditSay('التعديل فشل: ' + r.error.message, false); return; }
+    if (!r.data || !r.data.length) { itemEditSay('التعديل مااتحفظش — القطعة مش موجودة في محلك أو مش مسموح تعدّلها.', false); return; }
     (stkCache || []).forEach(function (x) { if (x.id === id) { x.making_per_g = Math.round(mk * 100) / 100; x.min_making_per_g = Math.round(mn * 100) / 100; } });
     itemEditSay('اتحفظ على الصنف ده بس — الشجرة زي ما هي.', true);
     try { stockRender(); } catch (e) {}
