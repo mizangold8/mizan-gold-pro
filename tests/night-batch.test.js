@@ -245,7 +245,7 @@ describe("زرار أسعار الذهب: ذهبي بنص أسود وملزوق 
     const i = html.indexOf("cg.style.cssText");
     const line = html.slice(i, i + 220);
     assert.ok(!line.includes("order:4"), "order:4 بيرمي الزرار على الشمال في الديسكتوب");
-    assert.ok(html.includes("@media (max-width:700px){#groupBar #connGoldBtn{order:4!important}}"), "الموبايل لسه محتاج order:4");
+    assert.ok(html.includes("@media (min-width:600px) and (max-width:700px){#groupBar #connGoldBtn{order:4!important}}"), "قاعدة 600-700 لسه محتاجة order:4");
   });
 });
 
