@@ -10987,8 +10987,8 @@ var ce = await SB.rpc('cancel_entry', { p_entry: jeId, p_password: pass });
       rows.forEach(function (x) { tw += Number(x.total_weight || 0); tc += Number(x.total_cash || 0); tp += Number(x.total_pieces || 0); });
       var body = '<div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:10px">'
         + '<div style="border:1px solid #e6e9ec;border-radius:10px;padding:8px"><div style="font-size:11.5px;color:#6b7780">عدد الاستلامات</div><div style="font-weight:800;color:#1b262c" dir="ltr">' + rows.length + '</div></div>'
-        + '<div style="border:1px solid #e6e9ec;border-radius:10px;padding:8px"><div style="font-size:11.5px;color:#6b7780">إجمالي الوزن</div><div style="font-weight:800;color:#1b262c" dir="ltr">' + fmt2(tw) + ' جم</div></div>'
-        + '<div style="border:1px solid #e6e9ec;border-radius:10px;padding:8px"><div style="font-size:11.5px;color:#6b7780">إجمالي القيمة</div><div style="font-weight:800;color:#1b262c" dir="ltr">' + money(tc) + ' ج.م</div></div>'
+        + '<div style="border:1px solid #e6e9ec;border-radius:10px;padding:8px"><div style="font-size:11.5px;color:#6b7780">إجمالي الوزن</div><div style="font-weight:800;color:#1b262c;white-space:nowrap" dir="ltr">' + fmt2(tw) + ' <span style="font-size:10.5px;font-weight:700">جم</span></div></div>'
+        + '<div style="border:1px solid #e6e9ec;border-radius:10px;padding:8px"><div style="font-size:11.5px;color:#6b7780">إجمالي القيمة</div><div style="font-weight:800;color:#1b262c;white-space:nowrap" dir="ltr">' + money(tc) + ' <span style="font-size:10.5px;font-weight:700">ج.م</span></div></div>'
         + '<div style="border:1px solid #e6e9ec;border-radius:10px;padding:8px"><div style="font-size:11.5px;color:#6b7780">عدد القطع</div><div style="font-weight:800;color:#1b262c" dir="ltr">' + tp + '</div></div>'
         + '</div>';
       body += '<div class="tbl-scroll" style="border:1px solid #e6e9ec;border-radius:10px"><table style="width:100%;min-width:420px;border-collapse:collapse;font-size:12.5px">'
