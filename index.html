@@ -4320,7 +4320,7 @@ walk(n.children); }); })(node.children || []);
     <button id="installBtn" type="button" onclick="if(window.gsInstall){window.gsInstall();}return false;"
       style="display:none;width:100%;margin-top:10px;padding:11px;border:1px solid #2a5a3c;border-radius:10px;background:#12301f;color:#bfe6cd;font-size:13.5px;font-weight:800;cursor:pointer">تثبيت البرنامج على الجهاز</button>
     <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px">
-      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-22 03:35</span>
+      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-22 03:50</span>
       <button id="lgHardRefresh" type="button" style="border:1px solid #3a4a55;background:#22303a;color:#c9d3d8;border-radius:9px;padding:7px 10px;font-size:12px;font-weight:800;cursor:pointer">تحديث النسخة</button>
     </div>
   </div>
@@ -5076,7 +5076,7 @@ walk(n.children); }); })(node.children || []);
   });
 
   (function(){
-    var BUILD = '2026-12-22 03:35';
+    var BUILD = '2026-12-22 03:50';
     async function hardRefresh(){
       try { var rs = await navigator.serviceWorker.getRegistrations(); for (var i=0;i<rs.length;i++) await rs[i].unregister(); } catch(e){}
       try { var ks = await caches.keys(); for (var j=0;j<ks.length;j++) await caches.delete(ks[j]); } catch(e){}
@@ -8692,7 +8692,17 @@ walk(n.children); }); })(node.children || []);
     var it = r.data;
     var nav = Array.prototype.slice.call(document.querySelectorAll('.nav-item')).filter(function (a) { return a.textContent.trim() === 'إدخال صنف'; })[0];
     if (nav) nav.click();
-    await new Promise(function (res) { setTimeout(res, 350); });
+    await new Promise(function (res) { setTimeout(res, 450); });
+    /* الصفحة بتتبني من جديد لما نتنقّل، فبنعيد ربط els بالعناصر اللي على الشاشة
+       فعلًا — وإلا الحفظ والتحقق بيقروا عناصر قديمة فاضية. */
+    try {
+      els = { name: $("name"), type: $("type"), weight: $("weight"), pieces: $("pieces"),
+        treeRoot: $("treeRoot"), treeParent: $("treeParent"), treeChild: $("treeChild"),
+        wages: $("wages"), making: $("making"), minMaking: $("minMaking"),
+        source: $("source"), place: $("place"), mfr: $("mfr"), entryDate: $("entryDate"),
+        cover: $("cover"), status: $("status"),
+        notes: $("notes"), image: $("image"), thumb: $("thumb") };
+    } catch (eRebind) {}
     window.__editingItemId = it.id;
     window.__editName = it.name || '';
     try {
