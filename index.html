@@ -369,10 +369,10 @@
     .pricebar{padding:10px 12px}
     .content{padding:14px}
     .grid{grid-template-columns:1fr}
-    #sec-item,#sec-making,#sec-source,#calcCard,#diamondsBlock,.actions{grid-column:1;grid-row:auto}
+    #sec-item,#sec-photo,#sec-making,#sec-source,#calcCard,#diamondsBlock,.actions{grid-column:1;grid-row:auto}
     #itemForm.grid{grid-template-columns:1fr!important}
     .content{width:100%!important}
-    #sec-item,#sec-making,#sec-source,#calcCard{grid-column:1!important;grid-row:auto!important}
+    #sec-item,#sec-photo,#sec-making,#sec-source,#calcCard{grid-column:1!important;grid-row:auto!important}
     .actions{grid-column:1!important;grid-row:auto!important}
   }
   @media (min-width:981px){
@@ -632,6 +632,24 @@
           </div>
         </section>
 
+        <section class="card grp" id="sec-photo" data-open="1">
+          <button type="button" class="grp-head" aria-expanded="true" data-grp-toggle><span class="dot"></span><span class="grp-t">صورة الصنف</span><span class="grp-x">صوّر القطعة</span><span class="chev">▾</span></button>
+          <div class="grp-body">
+            <div class="field" data-field="image">
+              <label for="image">صوّر القطعة بكاميرا الموبايل، أو اختار صورة من الجهاز</label>
+              <div class="upload">
+                <input type="file" id="image" accept="image/*" capture="environment">
+                <img id="thumb" class="thumb" alt="معاينة الصورة">
+                <button type="button" id="imageClear" title="شيل الصورة" style="padding:8px 12px;font-size:12.5px;font-weight:700;border:1px solid #f5c2cd;background:#fdecef;color:#c82346;border-radius:8px;cursor:pointer">شيل الصورة</button>
+                <button type="button" id="mzDirBtn" title="اختيار فولدر ميزان جولد لحفظ الصور والمستندات على جهازك (مش على بارتيشن C)" style="padding:8px 12px;font-size:12.5px;font-weight:700;border:1px solid #b8860b;background:#fff;color:#7a5a12;border-radius:8px;cursor:pointer">📁 فولدر حفظ الملفات</button>
+              </div>
+              
+              <span class="err" id="err-image"></span>
+            </div>
+
+          </div>
+        </section>
+
         <aside class="card calc grp" id="calcCard" aria-live="polite" data-open="1">
           <button type="button" class="grp-head" aria-expanded="true" data-grp-toggle><span class="dot"></span><span class="grp-t">حساب سعر البيع المتوقع</span><span class="grp-x" id="calcHint">بيتحسب من السعر المعتمد</span><span class="chev">▾</span></button>
           <div class="grp-body">
@@ -731,17 +749,6 @@
                 </div>
               </div>
               <span class="err" id="err-barcode"></span>
-            </div>
-
-            <div class="field" data-field="image">
-              <label for="image">صورة الصنف <span class="opt">(اختياري)</span></label>
-              <div class="upload">
-                <input type="file" id="image" accept="image/*">
-                <img id="thumb" class="thumb" alt="معاينة الصورة">
-                <button type="button" id="mzDirBtn" title="اختيار فولدر ميزان جولد لحفظ الصور والمستندات على جهازك (مش على بارتيشن C)" style="padding:8px 12px;font-size:12.5px;font-weight:700;border:1px solid #b8860b;background:#fff;color:#7a5a12;border-radius:8px;cursor:pointer">📁 فولدر حفظ الملفات</button>
-              </div>
-              
-              <span class="err" id="err-image"></span>
             </div>
 
             <div class="places-panel" id="placesPanel" hidden>
@@ -3356,6 +3363,14 @@ walk(n.children); }); })(node.children || []);
   }
   window.refreshMakingTreeRef = refreshMakingTreeRef;
   if (els.making) els.making.addEventListener('input', refreshMakingTreeRef);
+  (function () {
+    var clr = document.getElementById('imageClear');
+    if (clr) clr.onclick = function () {
+      try { if (els.image) els.image.value = ''; } catch (e) {}
+      try { els.thumb.style.display = 'none'; els.thumb.removeAttribute('src'); } catch (e2) {}
+      toast('اتشالت الصورة من النموذج — الحفظ هيمسحها من الصنف.');
+    };
+  })();
   if (els.minMaking) {
     els.minMaking.addEventListener('input', function () { this.dataset.dirty = '1'; refreshMakingTreeRef(); });
   }
@@ -4347,7 +4362,7 @@ walk(n.children); }); })(node.children || []);
     <button id="installBtn" type="button" onclick="if(window.gsInstall){window.gsInstall();}return false;"
       style="display:none;width:100%;margin-top:10px;padding:11px;border:1px solid #2a5a3c;border-radius:10px;background:#12301f;color:#bfe6cd;font-size:13.5px;font-weight:800;cursor:pointer">تثبيت البرنامج على الجهاز</button>
     <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px">
-      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-22 06:25</span>
+      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-22 06:45</span>
       <button id="lgHardRefresh" type="button" style="border:1px solid #3a4a55;background:#22303a;color:#c9d3d8;border-radius:9px;padding:7px 10px;font-size:12px;font-weight:800;cursor:pointer">تحديث النسخة</button>
     </div>
   </div>
@@ -4381,10 +4396,10 @@ walk(n.children); }); })(node.children || []);
     #saleCameraBtn{display:inline-flex!important}
   }
   @media (max-width:599px){
-    /* الشريط سطرين بالظبط: سطر أول فيه أسعار الذهب وزرارها وخروج على الشمال،
-       وسطر تاني فيه كل الأقسام وزرار ☰ على اليمين */
-    #groupBar{flex-wrap:wrap!important;row-gap:3px!important;column-gap:3px!important;padding:4px 5px!important}
-    #groupBar::after{content:'';flex:0 0 100%;height:0;order:4}
+    /* الشريط سطر واحد مضغوط: أسعار + إصاغة + اعتماد + خروج + ☰ — لو المساحة ضاقت
+       الشريط نفسه بيتزحلق أفقي بدل ما ينزل سطر تاني */
+    #groupBar{flex-wrap:nowrap!important;row-gap:0!important;column-gap:3px!important;padding:4px 5px!important;overflow-x:auto!important;overflow-y:hidden!important;white-space:nowrap!important}
+    #groupBar::after{content:none!important;display:none!important}
     #groupBar #queueDot{order:0;flex:0 0 auto!important;padding:2px 5px!important;font-size:8.5px!important;line-height:1.3!important;border-radius:6px!important;min-height:0!important}
     #groupBar #connGoldBtn{order:1;flex:0 0 auto!important;margin:0!important;padding:2px 5px!important;font-size:8.5px!important;line-height:1.3!important;border-radius:6px!important;min-height:0!important}
     #groupBar #priceStrip{order:2;flex:0 0 auto!important;margin:0!important;height:25px;border-radius:7px}
@@ -4392,7 +4407,7 @@ walk(n.children); }); })(node.children || []);
     #groupBar #priceStrip b{font-size:10.5px!important}
     #groupBar #priceStrip span{font-size:7px!important;padding:0 1px!important;border-radius:3px!important}
     #groupBar #priceStrip #priceAdoptBtn{padding:0 4px!important;font-size:8px!important}
-    #groupBar #logoutTop{order:3;margin-inline-start:auto!important;padding:4px 8px!important;font-size:10.5px!important;min-height:25px!important;background:#b3261e!important;border:1px solid #d24b42!important;color:#fff!important}
+    #groupBar #logoutTop{order:3;margin-inline-start:0!important;padding:4px 8px!important;font-size:10.5px!important;min-height:25px!important;background:#b3261e!important;border:1px solid #d24b42!important;color:#fff!important}
     #groupBar #navToggle{order:5;flex:0 0 auto!important}
     #groupBar #ownerBtnTop{order:6;flex:0 0 auto!important}
     #groupBar #groupsBox{order:7;flex:1 1 auto!important;justify-content:flex-start!important;gap:4px!important;overflow-x:auto;overflow-y:hidden;min-width:0!important}
@@ -5103,7 +5118,7 @@ walk(n.children); }); })(node.children || []);
   });
 
   (function(){
-    var BUILD = '2026-12-22 06:25';
+    var BUILD = '2026-12-22 06:45';
     async function hardRefresh(){
       try { var rs = await navigator.serviceWorker.getRegistrations(); for (var i=0;i<rs.length;i++) await rs[i].unregister(); } catch(e){}
       try { var ks = await caches.keys(); for (var j=0;j<ks.length;j++) await caches.delete(ks[j]); } catch(e){}
