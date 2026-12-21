@@ -4231,7 +4231,7 @@ walk(n.children); }); })(node.children || []);
     <button id="installBtn" type="button" onclick="if(window.gsInstall){window.gsInstall();}return false;"
       style="display:none;width:100%;margin-top:10px;padding:11px;border:1px solid #2a5a3c;border-radius:10px;background:#12301f;color:#bfe6cd;font-size:13.5px;font-weight:800;cursor:pointer">تثبيت البرنامج على الجهاز</button>
     <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px">
-      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-21 09:32</span>
+      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-21 11:39</span>
       <button id="lgHardRefresh" type="button" style="border:1px solid #3a4a55;background:#22303a;color:#c9d3d8;border-radius:9px;padding:7px 10px;font-size:12px;font-weight:800;cursor:pointer">تحديث النسخة</button>
     </div>
   </div>
@@ -4904,7 +4904,7 @@ walk(n.children); }); })(node.children || []);
   });
 
   (function(){
-    var BUILD = '2026-12-21 09:32';
+    var BUILD = '2026-12-21 11:39';
     async function hardRefresh(){
       try { var rs = await navigator.serviceWorker.getRegistrations(); for (var i=0;i<rs.length;i++) await rs[i].unregister(); } catch(e){}
       try { var ks = await caches.keys(); for (var j=0;j<ks.length;j++) await caches.delete(ks[j]); } catch(e){}
@@ -9163,6 +9163,7 @@ walk(n.children); }); })(node.children || []);
       + '<input id="plWeight" type="number" step="0.001" min="0" dir="ltr" placeholder="الوزن (جرام)" style="padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px;text-align:left" />'
       + '<input id="plPieces" type="number" step="1" min="1" value="1" dir="ltr" placeholder="العدد" style="padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px;text-align:left" />'
       + '<input id="plMaking" type="number" step="0.01" min="0" dir="ltr" placeholder="المصنعية للجرام" style="padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px;text-align:left" />'
+      + '<input id="plMinMaking" type="number" step="0.01" min="0" dir="ltr" placeholder="الحد الأدنى للمصنعية" style="padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px;text-align:left" />'
       + '<input id="plWages" type="number" step="0.01" min="0" dir="ltr" placeholder="الأجرة لكل جرام" style="padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px;text-align:left" />'
       + '</div>'
       + '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:8px" id="purchTreeGrid">'
@@ -9183,6 +9184,22 @@ walk(n.children); }); })(node.children || []);
       + '</div>';
     document.body.appendChild(m);
     fillTreeSelects(document.getElementById('purchTreeRoot'), document.getElementById('purchTreeParent'), document.getElementById('purchTreeChild'));
+    /* المصنعية والحد الأدنى بيتعبّوا من الشجرة زي شاشة إدخال الصنف بالظبط */
+    (function () {
+      function purchTreeDefaults() {
+        var karat = (document.getElementById('plKarat') || {}).value || '';
+        var tm = treeMakingByKarat(karat) || {};
+        var mkEl = document.getElementById('plMaking'), mnEl = document.getElementById('plMinMaking'), nmEl = document.getElementById('plName');
+        if (mkEl && !(Number(mkEl.value) > 0) && tm.making !== null && tm.making !== undefined) mkEl.value = (Math.round(Number(tm.making) * 100) / 100).toFixed(2);
+        if (mnEl && !(Number(mnEl.value) > 0) && tm.min !== null && tm.min !== undefined) mnEl.value = (Math.round(Number(tm.min) * 100) / 100).toFixed(2);
+        if (nmEl && !String(nmEl.value || '').trim()) { var nm = purchComposedName(); if (nm) nmEl.value = nm; }
+      }
+      ['purchTreeRoot', 'purchTreeParent', 'purchTreeChild', 'plKarat'].forEach(function (id) {
+        var el = document.getElementById(id); if (el) el.addEventListener('change', purchTreeDefaults);
+      });
+      setTimeout(purchTreeDefaults, 60);
+      window.purchTreeDefaults = purchTreeDefaults;
+    })();
     document.getElementById('purchClose').onclick = function () { m.style.display = 'none'; };
     document.getElementById('plAdd').onclick = purchAddLine;
     document.getElementById('purchSave').onclick = purchSave;
@@ -9289,12 +9306,14 @@ walk(n.children); }); })(node.children || []);
     var pieces = Math.floor(Number(document.getElementById('plPieces').value || 1));
     var making = Number(document.getElementById('plMaking').value || 0);
     var wages = Number(document.getElementById('plWages').value || 0);
+    var minMaking = Number((document.getElementById('plMinMaking') || {}).value || 0);
     if (!name) { purchMsg('اكتب اسم الصنف.', false); return; }
     if (!(weight > 0)) { purchMsg('الوزن لازم يكون أكبر من صفر.', false); return; }
-    purch.lines.push({ name: name, karat: parseInt(karat, 10), weight: weight, pieces: pieces, making: making, wages: wages });
+    purch.lines.push({ name: name, karat: parseInt(karat, 10), weight: weight, pieces: pieces, making: making, minMaking: minMaking, wages: wages });
     document.getElementById('plName').value = '';
     document.getElementById('plWeight').value = '';
     document.getElementById('plMaking').value = '';
+    var mnClr = document.getElementById('plMinMaking'); if (mnClr) mnClr.value = '';
     document.getElementById('plWages').value = '';
     purchMsg('اتضاف: ' + name, true);
     purchRender();
@@ -9349,8 +9368,10 @@ walk(n.children); }); })(node.children || []);
       var rows = purch.lines.map(function (x) {
         var mkRow = Number(x.making) || 0;
         if (!(mkRow > 0)) { var tmP = treeMakingByKarat(x.karat); if (tmP && tmP.making !== null) mkRow = tmP.making; }
+        var mnRow = Number(x.minMaking) || 0;
+        if (!(mnRow > 0)) { var tmQ = treeMakingByKarat(x.karat); if (tmQ && tmQ.min !== null) mnRow = tmQ.min; }
         return { shop_id: APP.shopId, name: x.name, karat: x.karat, weight_g: x.weight, pieces: x.pieces,
-          making_per_g: mkRow, min_making_per_g: 0,
+          making_per_g: mkRow, min_making_per_g: mnRow,
           wage_per_g: x.wages, wages_paid: ((window.GoldMath && GoldMath.weightRateCents && GoldMath.gramsToMils) ? GoldMath.weightRateCents(GoldMath.gramsToMils(x.weight), x.wages) : Math.round(x.wages * x.weight * 100)) / 100,
           status: 'available', entry_date: today, note: 'شراء من ' + sourceLabel + (partyName ? ' — ' + partyName + partyTag : '') + ' — كود ' + code + ' [purch:' + purchId + ']' };
       });
