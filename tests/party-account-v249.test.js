@@ -120,12 +120,21 @@ describe("ربط الواجهة بقرارات المالك (v249)", () => {
     assert.ok(!html.includes("mzNfOne"));
   });
   it("فيه خانة مدفوع وقت الاستلام في شاشة الأبونيه", () => {
-    assert.ok(html.includes('id="vchPaidNow"'));
+    ["vchPaid18", "vchPaid21", "vchPaid24", "vchPaidCash"].forEach((id) => assert.ok(html.includes('id="' + id + '"')));
   });
   it("قيد الاستلام بيعدي على حساب الجهة عبر ensurePartyAccount", () => {
     const part = html.slice(html.indexOf("async function vchSave()"), html.indexOf("async function vchShowList()"));
     assert.ok(part.includes("ensurePartyAccount"));
-    assert.ok(part.includes("vchPaidNow"));
+    assert.ok(html.includes("function vchPaidNowCents()") && html.includes("vchPaidCash") && html.includes("gold_take") && html.includes("cash_out"));
+  });
+  it("السداد من شاشة الاستلام ومن شاشة سداد وحركات يدخل كشف الحساب", () => {
+    const receiptSave = html.slice(html.indexOf("async function vchSave()"), html.indexOf("async function vchShowList()"));
+    const moveSave = html.slice(html.indexOf("async function vpPgSaveMove(p)"), html.indexOf("/* ---------- قايمة جهات الأبونيه"));
+    assert.ok(receiptSave.includes(".insert(payRows)"));
+    assert.ok(receiptSave.includes("voucher_id: vid"));
+    assert.ok(moveSave.includes(".insert(rows).select('id')"));
+    assert.ok(html.includes("parent.payments.push(x)"));
+    assert.ok(html.includes("var parent = x.voucher_id ? receiptEventById[String(x.voucher_id)] : null"));
   });
   it("كشف الحساب فيه نموذج حركة على حساب الجهة والحركات بتتسجل في جدولها", () => {
     assert.ok(html.includes('id="vpMoveKind"'));

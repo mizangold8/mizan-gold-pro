@@ -82,10 +82,12 @@ describe("شاشة الأبونيه — الترتيب والربط بالكود
     for (let i = 1; i < order.length; i++) assert.ok(order[i] > order[i - 1], "الترتيب غلط عند العنصر " + i);
   });
   it("الترويسة: كود الأبونيه ثم رقم السند ثم التاريخ، والاسم من السجل للقراءة بس", () => {
-    const code = html.indexOf('id="vchPartyCode"');
-    const no = html.indexOf('id="vchNo"');
-    const msg = html.indexOf('id="vchDate"');
-    assert.ok(code > -1 && no > code && msg > no);
+    const form = sliceBetween("function vchModal()", "document.getElementById('vchClose')");
+    const no = form.indexOf('id="vchNo"');
+    const date = form.indexOf('id="vchDate"');
+    const code = form.indexOf('id="vchPartyCode"');
+    const name = form.indexOf('id="vchPartyName"');
+    assert.ok(no > -1 && date > no && code > date && name > code);
     assert.ok(html.includes('id="vchPartyName" readonly'));
   });
   it("مفيش عميل: مفيش خانات عميل/تليفون ولا قايمة سندات قديمة ولا بحث بالاسم", () => {

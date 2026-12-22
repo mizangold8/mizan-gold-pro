@@ -68,22 +68,22 @@ describe("جدول الأصناف على الموبايل بيتسحب جوه ح
 });
 
 describe("مربعات الأبونيه متناسقة وعلى قدها — v250", () => {
-  it("المودال له سقف عرض 760 مش بعرض الشاشة كلها", () => {
+  it("المودال يستغل عرض الشاشة لعرض الأصناف", () => {
     const part = sliceBetween("function vchModal()", "document.getElementById('vchClose')");
-    assert.ok(part.includes("max-width:760px"), "مودال الأبونيه لسه بعرض الشاشة");
+    assert.ok(part.includes("max-width:none"), "مودال الأبونيه لا يستغل عرض الشاشة");
   });
   it("الترويسة أعمدة مخصوصة: كود قصير، رقم سند، تاريخ، واسم بياخد الباقي", () => {
-    assert.ok(html.includes("#vchModal .vch-head{display:grid;grid-template-columns:72px 104px 128px minmax(190px,1fr)"), "أعمدة الترويسة مش مضغوطة للمحتوى");
+    assert.ok(html.includes("#vchModal .vch-head{display:grid;grid-template-columns:92px 132px 76px minmax(150px,190px)"), "أعمدة الترويسة مش مضغوطة للمحتوى");
     const part = sliceBetween("function vchModal()", "document.getElementById('vchClose')");
-    const code = part.indexOf('id="vchPartyCode"');
     const no = part.indexOf('id="vchNo"');
     const date = part.indexOf('id="vchDate"');
+    const code = part.indexOf('id="vchPartyCode"');
     const name = part.indexOf('id="vchPartyName"');
-    assert.ok(code > -1 && no > code && date > no && name > date, "ترتيب الترويسة اتكسر");
+    assert.ok(no > -1 && date > no && code > date && name > code, "ترتيب الترويسة اتكسر");
   });
   it("سطر الإدخال صفين: أرقام فوق ونصوص تحت، واختيار أساس الفيه جنب الفيه نفسه", () => {
-    assert.ok(html.includes("#vchModal .vch-rowA{display:grid;grid-template-columns:88px 58px 54px minmax(150px,1.15fr) minmax(100px,.85fr)"), "صف الأرقام مش مخصوص");
-    assert.ok(html.includes("#vchModal .vch-rowB{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1.25fr) minmax(0,1fr)"), "صف النصوص مش مخصوص");
+    assert.ok(html.includes("#vchModal .vch-rowA{display:grid;grid-template-columns:100px 70px 70px"), "صف الأرقام مش مخصوص");
+    assert.ok(html.includes("#vchModal .vch-rowB{display:grid;grid-template-columns:155px 100px minmax(120px,1fr)"), "صف النصوص مش مخصوص");
     const part = sliceBetween("function vchModal()", "document.getElementById('vchClose')");
     assert.ok(!part.includes("vch-g8"), "المودال لسه بيستعمل شبكة ٨ أعمدة متساوية");
     const fee = part.indexOf('id="vchF"');
@@ -93,19 +93,19 @@ describe("مربعات الأبونيه متناسقة وعلى قدها — v25
     assert.ok(part.includes("vch-fee"), "الفيه والاختيار مش في صف واحد");
   });
   it("المدفوع وقت الاستلام في صف الملاحظات بعرض ثابت مش بعرض الشاشة", () => {
-    assert.ok(html.includes("#vchModal .vch-head2{display:grid;grid-template-columns:minmax(0,1fr) 212px"), "صف الملاحظات/المدفوع مش مضبوط");
+    assert.ok(html.includes("#vchModal .vch-payment-row{display:grid;grid-template-columns:90px 90px 90px 122px"), "صف الدفعات مش مضبوط");
   });
   it("على الموبايل الشبكات بتتجمع لعمودين من غير ما خانة تضيع", () => {
     assert.ok(html.includes("#vchModal .vch-head{grid-template-columns:1fr 1fr}"), "ترويسة الموبايل مش عمودين");
-    assert.ok(html.includes("#vchModal .vch-rowA{grid-template-columns:1fr 1fr}"), "صف الأرقام على الموبايل مش عمودين");
-    assert.ok(html.includes("#vchModal .vch-rowB .vch-f:nth-child(3){grid-column:1/-1}"), "خانة تعريف الموبايل مش بعرض كامل");
+    assert.ok(html.includes("#vchModal .vch-rowA{grid-template-columns:1fr 1fr 1fr}"), "صف الأرقام على الموبايل مش مضبوط");
+    assert.ok(html.includes("#vchModal .vch-rowB .vch-f:nth-child(3)"), "خانة الصنف مش موجودة على الموبايل");
   });
 });
 
 describe("زر استلام الأبونيه يعرض حالة الحفظ فورًا — v256", () => {
   it("يعرض بداية الحفظ والنتيجة أو الخطأ بطريقة مقروءة", () => {
     assert.ok(html.includes("id=\"vchMsg\" role=\"status\" aria-live=\"assertive\""));
-    assert.ok(html.includes("vchMsg('بدأ حفظ السند…', true)"));
+    assert.ok(html.includes("vchMsg('جارٍ حفظ الإذن وترحيل حساب الأبونيه…', true)"));
     assert.ok(html.includes("catch (eSave) { vchMsg('تعذر إكمال الحفظ:"));
   });
 });
@@ -120,12 +120,12 @@ describe("حفظ الأبونيه يرسل اسم الجهة المطلوب في
 
 describe("جدول الاستلام واضح والتمرير طبيعي — v255", () => {
   it("صفوف الأصناف مقروءة ومضغوطة بدون تمرير داخلي للجدول", () => {
-    assert.ok(html.includes("#vchModal table.vch-tbl th{padding:6px 5px;font-size:11px}"));
-    assert.ok(html.includes("#vchModal table.vch-tbl td{padding:5px 5px;font-size:11.5px;line-height:1.25}"));
-    assert.ok(html.includes("#vchModal .vch-tblwrap{overflow-x:auto;overflow-y:visible}"));
+    assert.ok(html.includes("#vchModal table.vch-tbl th{padding:7px 6px;font-size:12px}"));
+    assert.ok(html.includes("#vchModal table.vch-tbl td{padding:7px 6px;font-size:13px;line-height:1.3;text-align:center}"));
+    assert.ok(html.includes("class=\"vch-tblwrap\""));
   });
   it("محتوى الاستلام يتمرر طبيعيًا داخل الشاشة", () => {
-    assert.ok(html.includes("#vchModal>div{display:flex;flex-direction:column;max-height:calc(100vh - 24px);overflow-y:auto}"));
+    assert.ok(html.includes("#vchModal>div{display:flex;flex-direction:column;width:100%!important;max-width:none!important;height:calc(100vh - 24px);max-height:calc(100vh - 24px);overflow:hidden}"));
     assert.ok(html.includes("class=\"vch-actions\""));
   });
 });
@@ -142,6 +142,6 @@ describe("ختم البناء ورقم النسخة متطابقين ومش في
     const built = new Date(y, mo - 1, d, hh, mm);
     assert.ok(!isNaN(built.getTime()), "الختم مش تاريخ صالح");
     assert.ok(built.getTime() <= Date.now() + 60000, "الختم في المستقبل: " + m[1]);
-    assert.equal(ver.version, "261");
+    assert.equal(ver.version, "262");
   });
 });
