@@ -20,6 +20,11 @@ describe("تطابق رقم البناء - مفيش «تحديث جديد» وه
     assert.ok(m, "buildTag مش موجود في index.html");
     assert.equal(m[1].trim(), ver.build);
   });
+  it("رقم النسخة ظاهر على الشاشة جنب الختم (versionTag = v + version)", () => {
+    const m = html.match(/id="versionTag"[^>]*>([^<]+)</);
+    assert.ok(m, "versionTag مش موجود في index.html");
+    assert.equal(m[1].trim(), 'v' + ver.version);
+  });
   it("ذاكرة الخدمة تستخدم رقم الإصدار نفسه لإزالة الملفات القديمة", () => {
     const m = serviceWorker.match(/const CACHE = 'goldshop-shell-(v\d+)'/);
     assert.ok(m, "رقم ذاكرة الخدمة مش موجود في sw.js");

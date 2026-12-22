@@ -4372,7 +4372,8 @@ walk(n.children); }); })(node.children || []);
     <button id="installBtn" type="button" onclick="if(window.gsInstall){window.gsInstall();}return false;"
       style="display:none;width:100%;margin-top:10px;padding:11px;border:1px solid #2a5a3c;border-radius:10px;background:#12301f;color:#bfe6cd;font-size:13.5px;font-weight:800;cursor:pointer">تثبيت البرنامج على الجهاز</button>
     <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px">
-      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-22 19:00</span>
+      <span id="versionTag" style="font-size:11.5px;color:#7b8790;direction:ltr">v250</span>
+      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-22 09:42</span>
       <button id="lgHardRefresh" type="button" style="border:1px solid #3a4a55;background:#22303a;color:#c9d3d8;border-radius:9px;padding:7px 10px;font-size:12px;font-weight:800;cursor:pointer">تحديث النسخة</button>
     </div>
   </div>
@@ -4406,21 +4407,22 @@ walk(n.children); }); })(node.children || []);
     #saleCameraBtn{display:inline-flex!important}
   }
   @media (max-width:599px){
-    /* الشريط سطر واحد مضغوط: أسعار + إصاغة + اعتماد + خروج + ☰ — لو المساحة ضاقت
-       الشريط نفسه بيتزحلق أفقي بدل ما ينزل سطر تاني */
-    #groupBar{flex-wrap:nowrap!important;row-gap:0!important;column-gap:3px!important;padding:4px 5px!important;overflow-x:auto!important;overflow-y:hidden!important;white-space:nowrap!important}
-    #groupBar::after{content:none!important;display:none!important}
+    /* الشريط العلوي سطرين: السطر الأول أسعار الذهب + الشيب + اعتماد + خروج على الشمال،
+       والسطر التاني ☰ والأقسام — مفيش سكرول أفقي ولا تراكب بين الشيب وزرار الاعتماد */
+    #groupBar{flex-wrap:wrap!important;row-gap:4px!important;column-gap:3px!important;padding:4px 5px!important;overflow:visible!important;white-space:normal!important}
+    #groupBar::after{content:'';flex:0 0 100%;height:0;order:4}
     #groupBar #queueDot{order:0;flex:0 0 auto!important;padding:2px 5px!important;font-size:8.5px!important;line-height:1.3!important;border-radius:6px!important;min-height:0!important}
-    #groupBar #connGoldBtn{order:1;flex:0 0 auto!important;margin:0!important;padding:2px 5px!important;font-size:8.5px!important;line-height:1.3!important;border-radius:6px!important;min-height:0!important}
-    #groupBar #priceStrip{order:2;flex:0 0 auto!important;margin:0!important;height:25px;border-radius:7px}
-    #groupBar #priceStrip>div{padding:1px 4px!important;gap:0!important}
-    #groupBar #priceStrip b{font-size:10.5px!important}
-    #groupBar #priceStrip span{font-size:7px!important;padding:0 1px!important;border-radius:3px!important}
-    #groupBar #priceStrip #priceAdoptBtn{padding:0 4px!important;font-size:8px!important}
-    #groupBar #logoutTop{order:3;margin-inline-start:0!important;padding:4px 8px!important;font-size:10.5px!important;min-height:25px!important;background:#b3261e!important;border:1px solid #d24b42!important;color:#fff!important}
+    #groupBar #connGoldBtn{order:1;flex:0 0 auto!important;margin:0!important;padding:2px 4px!important;font-size:8px!important;line-height:1.3!important;border-radius:6px!important;min-height:0!important}
+    #groupBar #priceStrip{order:2;flex:0 0 auto!important;margin:0!important;height:25px;gap:3px!important;min-width:0!important;max-width:100%!important;border-radius:7px}
+    #groupBar #priceStrip{flex-shrink:1!important}
+    #groupBar #priceStrip>div{min-width:0!important;padding:1px 3px!important;gap:0!important}
+    #groupBar #priceStrip b{font-size:11px!important}
+    #groupBar #priceStrip span{font-size:7.5px!important;padding:0 1px!important;border-radius:3px!important}
+    #groupBar #priceStrip #priceAdoptBtn{flex:0 0 auto!important;padding:0 4px!important;font-size:8.5px!important;white-space:nowrap!important}
+    #groupBar #logoutTop{order:3;margin-inline-start:auto!important;padding:4px 8px!important;font-size:10.5px!important;min-height:25px!important;background:#b3261e!important;border:1px solid #d24b42!important;color:#fff!important}
     #groupBar #navToggle{order:5;flex:0 0 auto!important}
     #groupBar #ownerBtnTop{order:6;flex:0 0 auto!important}
-    #groupBar #groupsBox{order:7;flex:1 1 auto!important;justify-content:flex-start!important;gap:4px!important;overflow-x:auto;overflow-y:hidden;min-width:0!important}
+    #groupBar #groupsBox{order:7;flex:1 1 0%!important;justify-content:flex-start!important;gap:4px!important;overflow-x:auto;overflow-y:hidden;min-width:0!important}
     #groupBar #connDot{order:8;flex:0 0 auto!important;margin:0!important;width:8px!important;height:8px!important}
   }
   @media (min-width:600px) and (max-width:760px){
@@ -4494,6 +4496,12 @@ walk(n.children); }); })(node.children || []);
     #groupBar #groupsBox button{padding:5px 6px!important;font-size:11px!important;min-height:28px!important}
     #groupBar #groupsBox{min-width:150px!important}
     #groupBar{gap:4px!important}
+    /* على الشاشات الضيقة جدًا: مؤشر المزامنة ينزل سطر الأقسام عشان سطر الأسعار والخروج يكمل */
+    #groupBar #queueDot{order:6!important}
+    #groupBar #priceStrip>div{padding:1px 3px!important}
+    #groupBar #priceStrip b{font-size:11px!important}
+    #groupBar #priceStrip span{font-size:7.5px!important}
+    #groupBar #priceStrip #priceAdoptBtn{padding:0 4px!important;font-size:8.5px!important}
   }
   /* سفاري على الآيفون بيعمل زوم لوحده لأي خانة خطها أصغر من 16px وده بيلخبط الشاشة */
   @media (max-width:700px){
@@ -4509,6 +4517,7 @@ walk(n.children); }); })(node.children || []);
   body:not(.mz-side) #groupBar #priceStrip #stripSellBox{order:3}
   body:not(.mz-side) #groupBar #priceStrip #stripBuyBox{order:1}
   body:not(.mz-side) #groupBar #priceStrip #priceAdoptBtn{order:4}
+  body:not(.mz-side) #groupBar #priceStrip>div[style*="width:1px"]{order:2}
   #groupBar #groupsBox{gap:0!important}
   #groupBar #groupsBox [data-group]{border-radius:0!important;margin:0!important;border-inline-end-width:0!important;box-shadow:0 3px 0 #0a0f12, inset 0 1px 0 rgba(255,255,255,.16)!important;transform:translateY(0)}
   #groupBar #groupsBox [data-group]:first-child{border-radius:0 10px 10px 0!important}
@@ -4703,6 +4712,9 @@ walk(n.children); }); })(node.children || []);
   body.mz-side #groupBar>button,body.mz-side #groupBar>div>button{width:100%!important;justify-content:center}
   /* القائمة الجانبية: الأسعار بتترص جوه الشريط نفسه، مش طايرة فوق المحتوى */
   body.mz-side #groupBar{overflow-y:auto!important}
+  /* مفيش سكرول أفقي في الشريط الجانبي على الكمبيوتر: أي عنصر بعرض كامل + هامش بيطلع بره */
+  body.mz-side #groupBar{overflow-x:hidden!important}
+  body.mz-side #groupBar #connGoldBtn{margin-inline:0!important;max-width:100%!important;box-sizing:border-box!important}
   body.mz-side #groupBar #priceStrip{position:static!important;top:auto!important;left:auto!important;z-index:auto!important;
     width:100%!important;max-width:100%!important;height:auto!important;margin:8px 0 0!important;flex-direction:column!important;align-items:stretch!important;border-radius:10px!important}
   body.mz-side #groupBar #priceStrip>div{width:100%!important;padding:6px 8px!important;box-sizing:border-box!important}
@@ -5123,7 +5135,7 @@ walk(n.children); }); })(node.children || []);
   /* الموبايل: الشريط العلوي سطر واحد، وأزرار التنقل سطر تحته بيمرّ أفقي — مفيش زرار بيختفي */
   @media (max-width:599px){
     #groupBar{flex-wrap:wrap!important}
-    #groupBar #groupsBox{flex:0 0 100%!important;width:100%!important;order:7!important;display:flex!important;flex-wrap:nowrap!important;justify-content:flex-start!important;gap:4px!important;min-width:0!important;overflow-x:auto!important;overflow-y:hidden!important;white-space:nowrap!important;scrollbar-width:none!important}
+    #groupBar #groupsBox{flex:1 1 0%!important;width:auto!important;order:7!important;display:flex!important;flex-wrap:nowrap!important;justify-content:flex-start!important;gap:4px!important;min-width:0!important;overflow-x:auto!important;overflow-y:hidden!important;white-space:nowrap!important;scrollbar-width:none!important}
     #groupBar #groupsBox>*{flex:0 0 auto!important}
     #groupBar #groupsBox::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
   }
@@ -5140,18 +5152,30 @@ walk(n.children); }); })(node.children || []);
   /* شاشة الأبونيه: لافتة فوق خانتها، والقصير جنب بعضه (scoped على المودال بس) */
   #vchModal .vch-f{display:flex;flex-direction:column;gap:4px;min-width:0}
   #vchModal .vch-lbl{text-align:right!important;width:100%!important;margin:0!important}
-  #vchModal .vch-g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:8px}
-  #vchModal .vch-g5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
-  #vchModal .vch-g8{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}
-  #vchModal .vch-g3 input,#vchModal .vch-g3 select,#vchModal .vch-g5 input,#vchModal .vch-g5 select,#vchModal .vch-g8 input,#vchModal .vch-g8 select{width:100%!important;min-width:0!important;box-sizing:border-box}
-  @media (max-width:1100px){
-    #vchModal .vch-g8{grid-template-columns:repeat(4,minmax(0,1fr))}
-  }
+  /* شاشة الأبونيه: المربعات على قد محتواها وبنفس الارتفاع — الكود قصير، والسطر صفين:
+     الصف الأول أرقام (وزن/عيار/عدد/فيه/نقدية) والتاني نصوص (صنف/بيان/تعريف) */
+  #vchModal .vch-head{display:grid;grid-template-columns:118px 158px 178px minmax(170px,1fr);gap:6px;margin-bottom:8px}
+  #vchModal .vch-head2{display:grid;grid-template-columns:minmax(0,1fr) 212px;gap:6px;margin-bottom:8px}
+  #vchModal .vch-rowA{display:grid;grid-template-columns:104px 76px 72px minmax(0,1.35fr) minmax(0,1.15fr);gap:6px;margin-bottom:6px}
+  #vchModal .vch-rowB{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1.25fr) minmax(0,1fr);gap:6px}
+  #vchModal .vch-head input,#vchModal .vch-head select,#vchModal .vch-head2 input,#vchModal .vch-head2 select,#vchModal .vch-rowA input,#vchModal .vch-rowA select,#vchModal .vch-rowB input,#vchModal .vch-rowB select{width:100%!important;min-width:0!important;box-sizing:border-box}
+  #vchModal .vch-fee{display:flex;gap:4px;align-items:stretch}
+  #vchModal .vch-fee input{flex:1 1 auto;min-width:0}
+  #vchModal .vch-fee select{flex:0 0 92px!important;width:92px!important;font-size:11.5px!important;padding:9px 4px!important}
   @media (max-width:700px){
-    #vchModal .vch-g3{grid-template-columns:1fr}
-    #vchModal .vch-g5{grid-template-columns:1fr 1fr}
-    #vchModal .vch-g8{grid-template-columns:1fr 1fr}
+    #vchModal .vch-head{grid-template-columns:1fr 1fr}
+    #vchModal .vch-head2{grid-template-columns:minmax(0,1fr)}
+    #vchModal .vch-rowA{grid-template-columns:1fr 1fr}
+    #vchModal .vch-rowA .vch-f:nth-child(4){grid-column:1/-1;order:5}
+    #vchModal .vch-rowA .vch-f:nth-child(5){order:4}
+    #vchModal .vch-rowB{grid-template-columns:1fr 1fr}
+    #vchModal .vch-rowB .vch-f:nth-child(3){grid-column:1/-1}
   }
+  /* جدول الأصناف على الموبايل: الحاوية بتتسحب أفقي والجدول يفضل جدول بعرضه الأدنى
+     (القاعدة العامة بتاعة الموبايل بتحول الجدول لـblock وبتكسر الأعمدة) */
+  #stkModal .tbl-scroll{overflow-x:auto!important;-webkit-overflow-scrolling:touch;max-width:100%!important}
+  #stkModal table{display:table!important;min-width:620px!important;width:100%!important}
+  #stkModal th,#stkModal td{white-space:nowrap}
   @media (max-width:480px){
     #rvList table{min-width:0!important;width:100%!important;font-size:10.5px!important;table-layout:fixed}
     #rvList th:nth-child(1),#rvList td:nth-child(1){width:37%!important;white-space:normal!important;overflow-wrap:break-word}
@@ -5225,7 +5249,7 @@ walk(n.children); }); })(node.children || []);
   });
 
   (function(){
-    var BUILD = '2026-12-22 19:00';
+    var BUILD = '2026-12-22 09:42';
     async function hardRefresh(){
       try { var rs = await navigator.serviceWorker.getRegistrations(); for (var i=0;i<rs.length;i++) await rs[i].unregister(); } catch(e){}
       try { var ks = await caches.keys(); for (var j=0;j<ks.length;j++) await caches.delete(ks[j]); } catch(e){}
@@ -12657,28 +12681,32 @@ var ce = await SB.rpc('cancel_entry', { p_entry: jeId, p_password: pass });
     m = document.createElement('div');
     m.id = 'vchModal'; m.dir = 'rtl';
     m.style.cssText = 'position:fixed;inset:0;z-index:99997;background:rgba(20,28,33,.55);display:none;align-items:flex-start;justify-content:center;padding:12px;overflow:auto;box-sizing:border-box';
-    m.innerHTML = '<div style="background:#fff;border-radius:14px;width:100%;max-width:calc(100vw - 16px);padding:14px;box-sizing:border-box;box-shadow:0 18px 50px rgba(0,0,0,.35)">'
+    m.innerHTML = '<div style="background:#fff;border-radius:14px;width:100%;max-width:760px;padding:14px;box-sizing:border-box;box-shadow:0 18px 50px rgba(0,0,0,.35)">'
       + '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">'
       + '<div style="font-size:18px;font-weight:800;color:#1b262c">الأبونيه (إذن له)</div>'
       + '<button id="vchClose" type="button" style="border:0;background:#f0f2f4;border-radius:8px;padding:8px 12px;font-weight:700;cursor:pointer">إغلاق</button></div>'
       + '<div id="vchMsg" style="display:none;border-radius:9px;padding:9px 11px;font-size:13px;margin-bottom:8px"></div>'
-      + '<div class="vch-g3">'
+      + '<div class="vch-head">'
       + '<div class="vch-f"><div class="vch-lbl">كود الأبونيه</div><input id="vchPartyCode" inputmode="numeric" dir="ltr" maxlength="2" placeholder="01" style="text-align:left" /></div>'
       + '<div class="vch-f"><div class="vch-lbl">رقم السند</div><input id="vchNo" dir="ltr" readonly style="background:#f4f6f8;text-align:left" placeholder="يتولد عند الحفظ" /></div>'
       + '<div class="vch-f"><div class="vch-lbl">بتاريخ</div><input id="vchDate" type="date" /></div>'
+      + '<div class="vch-f"><div class="vch-lbl">اسم الأبونيه (من السجل)</div><input id="vchPartyName" readonly style="background:#f4f6f8" placeholder="ابحث بكود الأبونيه الأول" /></div>'
       + '</div>'
-      + '<div class="vch-f" style="margin-bottom:8px"><div class="vch-lbl">اسم الأبونيه (من السجل — بيظهر بالكود)</div><input id="vchPartyName" readonly style="background:#f4f6f8" placeholder="ابحث بكود الأبونيه الأول" /></div>'
       + '<div id="vchBal"></div>'
-      + '<div class="vch-f" style="margin-bottom:8px"><div class="vch-lbl">ملاحظات</div><input id="vchNote" placeholder="ملاحظات" /></div>'
-      + '<div class="vch-f" style="margin-bottom:8px"><div class="vch-lbl">المدفوع وقت الاستلام (ج.م) — اختياري، والباقي بيتسجل على حساب الجهة</div><input id="vchPaidNow" inputmode="decimal" dir="ltr" placeholder="0.00" style="text-align:left" /></div>'
+      + '<div class="vch-head2">'
+      + '<div class="vch-f"><div class="vch-lbl">ملاحظات</div><input id="vchNote" placeholder="ملاحظات" /></div>'
+      + '<div class="vch-f"><div class="vch-lbl" title="اختياري — والباقي بيتسجل على حساب الجهة">المدفوع وقت الاستلام (ج.م)</div><input id="vchPaidNow" inputmode="decimal" dir="ltr" placeholder="0.00" style="text-align:left" /></div>'
+      + '</div>'
       + '<div style="border:1px solid #e6e9ec;border-radius:10px;padding:8px;margin-bottom:8px">'
       + '<div style="font-weight:800;font-size:12.5px;color:#2c3f4e;margin-bottom:6px">إضافة سطر</div>'
-      + '<div class="vch-g8">'
+      + '<div class="vch-rowA">'
       + '<div class="vch-f"><div class="vch-lbl">الوزن (جم)</div><input id="vchW" inputmode="decimal" dir="ltr" placeholder="0.000" style="text-align:left" /></div>'
       + '<div class="vch-f"><div class="vch-lbl">العيار</div><select id="vchK"><option value="18">18</option><option value="21" selected>21</option><option value="24">24</option></select></div>'
       + '<div class="vch-f"><div class="vch-lbl">العدد</div><input id="vchP" inputmode="numeric" dir="ltr" placeholder="1" style="text-align:left" /></div>'
-      + '<div class="vch-f"><div class="vch-lbl" id="vchFlbl">الفيه (على الجرام)</div><input id="vchF" inputmode="decimal" dir="ltr" placeholder="0.00" style="text-align:left" /><select id="vchBasis" style="margin-top:4px"><option value="gram" selected>الفيه على الجرام</option><option value="piece">الفيه على القطعة</option></select></div>'
+      + '<div class="vch-f"><div class="vch-lbl" id="vchFlbl">الفيه (على الجرام)</div><div class="vch-fee"><input id="vchF" inputmode="decimal" dir="ltr" placeholder="0.00" style="text-align:left" /><select id="vchBasis"><option value="gram" selected>على الجرام</option><option value="piece">على القطعة</option></select></div></div>'
       + '<div class="vch-f"><div class="vch-lbl">النقدية</div><input id="vchC" inputmode="decimal" dir="ltr" placeholder="0.00" style="text-align:left" /></div>'
+      + '</div>'
+      + '<div class="vch-rowB">'
       + '<div class="vch-f"><div class="vch-lbl">الصنف</div><input id="vchItem" placeholder="الصنف" /></div>'
       + '<div class="vch-f"><div class="vch-lbl">البيان</div><input id="vchBayan" placeholder="البيان" /></div>'
       + '<div class="vch-f"><div class="vch-lbl">تعريف</div><select id="vchDef"></select></div>'
@@ -15866,7 +15894,7 @@ var busy = items.filter(function (x) { return x.status !== 'available'; });
     var wrap = document.createElement('div');
     wrap.id = 'priceStrip';
     wrap.dir = 'rtl';
-    wrap.style.cssText = 'flex:0 0 auto;display:flex;align-items:stretch;gap:0;padding:0;border-radius:10px;'
+    wrap.style.cssText = 'flex:0 0 auto;display:flex;align-items:stretch;gap:6px;padding:0;border-radius:10px;'
       + 'background:linear-gradient(180deg,#16211c,#0d1512);color:#d8e3dc;border:1px solid #2f4a3c;white-space:nowrap;overflow:hidden';
     wrap.innerHTML = '<div id="stripBuyBox" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:5px 12px">'
       + '<span style="font-size:10.5px;font-weight:900;color:#000;letter-spacing:0;text-align:center;background:#fff;border-radius:5px;padding:1px 3px;width:100%;font-size:9.5px;white-space:nowrap;overflow:hidden">شراء عيار 21</span>'
