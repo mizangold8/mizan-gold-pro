@@ -4372,8 +4372,8 @@ walk(n.children); }); })(node.children || []);
     <button id="installBtn" type="button" onclick="if(window.gsInstall){window.gsInstall();}return false;"
       style="display:none;width:100%;margin-top:10px;padding:11px;border:1px solid #2a5a3c;border-radius:10px;background:#12301f;color:#bfe6cd;font-size:13.5px;font-weight:800;cursor:pointer">تثبيت البرنامج على الجهاز</button>
     <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px">
-      <span id="versionTag" style="font-size:11.5px;color:#7b8790;direction:ltr">v250</span>
-      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-22 09:42</span>
+      <span id="versionTag" style="font-size:11.5px;color:#7b8790;direction:ltr">v251</span>
+      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-22 09:52</span>
       <button id="lgHardRefresh" type="button" style="border:1px solid #3a4a55;background:#22303a;color:#c9d3d8;border-radius:9px;padding:7px 10px;font-size:12px;font-weight:800;cursor:pointer">تحديث النسخة</button>
     </div>
   </div>
@@ -5249,7 +5249,7 @@ walk(n.children); }); })(node.children || []);
   });
 
   (function(){
-    var BUILD = '2026-12-22 09:42';
+    var BUILD = '2026-12-22 09:52';
     async function hardRefresh(){
       try { var rs = await navigator.serviceWorker.getRegistrations(); for (var i=0;i<rs.length;i++) await rs[i].unregister(); } catch(e){}
       try { var ks = await caches.keys(); for (var j=0;j<ks.length;j++) await caches.delete(ks[j]); } catch(e){}
@@ -8432,7 +8432,450 @@ walk(n.children); }); })(node.children || []);
     await crmOpen();
   }
 
-  /* الأبونيه والمسوقجيه: مداخل بس — الشغل عليهم لسه تحت التنفيذ */
+  function h(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
+
+  /* صفحة جهة الأبونيه المستقلة: كشف حساب / سداد وحركات / استلام مصوغات.
+     الحساب على الجهة بُعدين: جرام بالعيار (18/21/24 ويتحول لمكافئ 21) ونقدية بالقروش.
+     الاستلام على الحساب، والمدفوع وقت الاستلام من الخزينة، والباقي مستحق له في كشفه. */
+  var vpPgCache = { party: null, balance: null, movesErr: '' };
+  var VP_MOVE_LABELS = { cash_out: 'دفع نقدي للجهة', cash_in: 'استلام نقدي من الجهة', gold_take: 'أخذ الأبونيه دهب (كسر من عندنا)', gold_in: 'رد الأبونيه دهب لينا' };
+  var VP_MOVE_HINTS = {
+    cash_out: 'لو المبلغ أكبر من اللي له نقدية عندنا، الزيادة بتتسوى من رصيد الجرام — دخل سعر جرام 21 يدويًا وقتها.',
+    cash_in: 'لو المبلغ أكبر من مديونيته النقدية لينا، الزيادة بتسوي مديونية الجرام — دخل سعر جرام 21 يدويًا وقتها.',
+    gold_take: 'بياخد من رصيد الكسر اللي عندنا — لو أكتر من رصيد جرامه، الزيادة بتبقى مديونية نقدية علينا له بسعر يدوي.',
+    gold_in: 'دهب داهولنا/رجعه — بيزيد رصيد جرامه عندنا.'
+  };
+
+  function vpPgMsg(t, ok) {
+    var el = document.getElementById('vpPgMsg');
+    if (!el) return;
+    el.textContent = t; el.style.display = 'block';
+    el.style.background = ok ? '#e9f7ef' : '#fdecef';
+    el.style.color = ok ? '#1e7d4a' : '#c82346';
+    el.style.border = '1px solid ' + (ok ? '#bfe6ce' : '#f5c2cd');
+    if (window.toast) window.toast(t);
+  }
+
+  async function vpPgLoadData(p) {
+    var GM = window.GoldMath;
+    var r = await SB.from('customer_vouchers').select('id,number,voucher_date,total_weight,total_weight_18,total_weight_21,total_weight_24,total_pieces,total_cash').eq('party_id', p.id).order('created_at');
+    var rows = (r && r.data) || [];
+    var paidByVoucher = {};
+    var vIds = rows.map(function (x) { return x.id; });
+    if (vIds.length && GM) {
+      try {
+        var jeR = await loadAll(function () { return SB.from('journal_entries').select('id,ref_id').eq('ref_type', 'voucher').in('ref_id', vIds); });
+        var jeList = (jeR && jeR.data) || [];
+        var entryToVoucher = {};
+        jeList.forEach(function (e) { entryToVoucher[e.id] = String(e.ref_id); });
+        var jeIds = jeList.map(function (e) { return e.id; });
+        var accR = await SB.from('accounts').select('id').eq('shop_id', APP.shopId).eq('role', 'cash');
+        var cashIds = ((accR && accR.data) || []).map(function (a) { return a.id; });
+        if (jeIds.length && cashIds.length) {
+          var jlR = await loadAll(function () { return SB.from('journal_lines').select('account_id,debit,credit,entry_id').in('entry_id', jeIds); });
+          ((jlR && jlR.data) || []).forEach(function (j2) {
+            if (cashIds.indexOf(j2.account_id) === -1) return;
+            var vid2 = entryToVoucher[j2.entry_id];
+            if (!vid2) return;
+            paidByVoucher[vid2] = (paidByVoucher[vid2] || 0) + GM.egpToCentsExact(Number(j2.credit || 0)) - GM.egpToCentsExact(Number(j2.debit || 0));
+          });
+        }
+      } catch (eP) {}
+    }
+    var receipts = rows.map(function (x) {
+      return {
+        w18Mils: GM ? GM.gramsToMils(x.total_weight_18) : 0,
+        w21Mils: GM ? GM.gramsToMils(x.total_weight_21) : 0,
+        w24Mils: GM ? GM.gramsToMils(x.total_weight_24) : 0,
+        cashCents: GM ? GM.egpToCentsExact(Number(x.total_cash || 0)) : 0,
+        paidCents: paidByVoucher[x.id] || 0
+      };
+    });
+    var moves = [];
+    var movesErr = '';
+    var mvR = await SB.from('voucher_party_moves').select('*').eq('shop_id', APP.shopId).eq('party_id', p.id).order('created_at');
+    if (mvR && mvR.error) movesErr = mvR.error.message;
+    else moves = (mvR && mvR.data) || [];
+    var movesBal = moves.map(function (m2) {
+      return { kind: m2.kind, karat: m2.karat, weightMils: m2.weight_mils, weight21Mils: m2.weight_21_mils, cashCents: m2.cash_cents, convGrams21Mils: m2.conv_grams_21_mils, convCashCents: m2.conv_cash_cents };
+    });
+    var balance = GM ? GM.partyBalance(receipts, movesBal) : null;
+    vpPgCache = { party: p, balance: balance, movesErr: movesErr, receipts: rows, moves: moves };
+    return vpPgCache;
+  }
+
+  function vpPgRenderStatement() {
+    var box = document.getElementById('vpPgStatement');
+    var top = document.getElementById('vpPgBalTop');
+    if (!box) return;
+    var GM = window.GoldMath;
+    var d = vpPgCache;
+    var b = d.balance || { g18Mils: 0, g21Mils: 0, g24Mils: 0, grams21Mils: 0, cashCents: 0 };
+    function gTxt(mils) { return GM ? GM.milsToGramsString(mils) : fmt2(mils / 1000); }
+    function balRow(lbl, netMils, isCash) {
+      var pos, neg;
+      if (isCash) {
+        pos = money(Math.max(0, netMils) / 100) + ' ج.م';
+        neg = money(Math.max(0, -netMils) / 100) + ' ج.م';
+      } else {
+        pos = gTxt(Math.max(0, netMils)) + ' جم';
+        neg = gTxt(Math.max(0, -netMils)) + ' جم';
+      }
+      return '<tr><td style="padding:6px;border-top:1px solid #f0f2f4;font-weight:800">' + lbl + '</td>'
+        + '<td style="padding:6px;border-top:1px solid #f0f2f4" dir="ltr">' + (netMils > 0 ? pos : '—') + '</td>'
+        + '<td style="padding:6px;border-top:1px solid #f0f2f4" dir="ltr">' + (netMils < 0 ? neg : '—') + '</td></tr>';
+    }
+    var tp = 0;
+    (d.receipts || []).forEach(function (x) { tp += Math.max(0, Math.round(Number(x.total_pieces || 0))); });
+    var htmlOut = '<div style="font-size:12px;color:#6b7780;margin-bottom:8px">عدد الاستلامات: ' + (d.receipts || []).length + ' — عدد القطع المستلمة: ' + tp + '</div>'
+      + '<div class="tbl-scroll" style="border:1px solid #e6e9ec;border-radius:10px;margin-bottom:8px"><table style="width:100%;min-width:420px;border-collapse:collapse;font-size:12.5px">'
+      + '<thead><tr style="background:#fafafb;color:#5a666d">' + ['البند', 'اللي له عندنا', 'اللي لنا عنده'].map(function (hh) { return '<th style="padding:7px;text-align:right">' + hh + '</th>'; }).join('') + '</tr></thead><tbody>'
+      + balRow('عيار 18', b.g18Mils, false)
+      + balRow('عيار 21', b.g21Mils, false)
+      + balRow('عيار 24', b.g24Mils, false)
+      + balRow('نقدية', b.cashCents, true)
+      + '</tbody></table></div>'
+      + '<div style="font-weight:800;color:#1b262c;margin-bottom:10px">صافي الجرام مكافئ 21: <span dir="ltr">' + gTxt(Math.abs(b.grams21Mils)) + ' جم</span> (' + (b.grams21Mils >= 0 ? 'له عندنا' : 'لنا عنده') + ') — والتسوية بين العيارات بنسبة 21 (مثال: 20 جم 18 = 17.143 جم 21).</div>';
+    htmlOut += '<div style="font-weight:800;margin-bottom:6px">حركات حساب الجهة</div>';
+    if (d.movesErr) {
+      htmlOut += '<div style="padding:8px;color:#c82346;font-size:12.5px">تعذر تحميل الحركات: ' + h(d.movesErr) + ' — لو الجدول لسه مش منشور على السحابة شغّل ملف الترقية 20261222190000 الأول.</div>';
+    } else if (!(d.moves || []).length) {
+      htmlOut += '<div style="font-size:12.5px;color:#6b7780;margin-bottom:8px">لسه مفيش حركات سداد/أخذ على الجهة دي.</div>';
+    } else {
+      htmlOut += '<div class="tbl-scroll" style="border:1px solid #e6e9ec;border-radius:10px;margin-bottom:8px"><table style="width:100%;min-width:520px;border-collapse:collapse;font-size:12.5px">'
+        + '<thead><tr style="background:#fafafb;color:#5a666d">' + ['التاريخ', 'الحركة', 'الوزن', 'المبلغ', 'ملاحظات'].map(function (hh) { return '<th style="padding:7px;text-align:right">' + hh + '</th>'; }).join('') + '</tr></thead><tbody>'
+        + d.moves.map(function (m2) {
+            var wTxt = m2.weight_mils != null ? (gTxt(m2.weight_mils) + ' جم عيار ' + (m2.karat || '')) : '—';
+            var cTxt = m2.cash_cents != null ? (money(m2.cash_cents / 100) + ' ج.م') : '—';
+            return '<tr><td style="padding:6px;border-top:1px solid #f0f2f4" dir="ltr">' + h(m2.move_date || '') + '</td>'
+              + '<td style="padding:6px;border-top:1px solid #f0f2f4">' + h(VP_MOVE_LABELS[m2.kind] || m2.kind) + '</td>'
+              + '<td style="padding:6px;border-top:1px solid #f0f2f4" dir="ltr">' + wTxt + '</td>'
+              + '<td style="padding:6px;border-top:1px solid #f0f2f4" dir="ltr">' + cTxt + '</td>'
+              + '<td style="padding:6px;border-top:1px solid #f0f2f4">' + h(m2.note || '') + '</td></tr>';
+          }).join('')
+        + '</tbody></table></div>';
+    }
+    htmlOut += '<div style="font-weight:800;margin-bottom:6px">الاستلامات (سندات الشراء من الجهة)</div>';
+    htmlOut += '<div class="tbl-scroll" style="border:1px solid #e6e9ec;border-radius:10px"><table style="width:100%;min-width:420px;border-collapse:collapse;font-size:12.5px">'
+      + '<thead><tr style="background:#fafafb;color:#5a666d">' + ['رقم السند', 'التاريخ', 'الوزن', 'القطع', 'القيمة'].map(function (hh) { return '<th style="padding:7px;text-align:right">' + hh + '</th>'; }).join('') + '</tr></thead><tbody>'
+      + ((d.receipts || []).map(function (x) {
+          var wTxt2 = GM ? gTxt(GM.gramsToMils(x.total_weight)) : fmt2(x.total_weight);
+          return '<tr><td style="padding:6px;border-top:1px solid #f0f2f4">' + h(x.number || '') + '</td>'
+            + '<td style="padding:6px;border-top:1px solid #f0f2f4" dir="ltr">' + h(x.voucher_date || '') + '</td>'
+            + '<td style="padding:6px;border-top:1px solid #f0f2f4" dir="ltr">' + wTxt2 + '</td>'
+            + '<td style="padding:6px;border-top:1px solid #f0f2f4" dir="ltr">' + (x.total_pieces || 0) + '</td>'
+            + '<td style="padding:6px;border-top:1px solid #f0f2f4" dir="ltr">' + money(x.total_cash) + '</td></tr>';
+        }).join('') || '<tr><td colspan="5" style="padding:10px;text-align:center;color:#6b7780">مفيش استلامات على الجهة دي</td></tr>')
+      + '</tbody></table></div>'
+      + '<div style="margin-top:8px;font-size:12px;color:#6b7780">المدفوع وقت الاستلام محسوب من قيود سندات الجهة على حساب الخزينة، والباقي على حساب الجهة. التحويل بين الجرام والنقدية بيتم بسعر يدوي وقت حركة التسوية.</div>';
+    box.innerHTML = htmlOut;
+    if (top) top.textContent = 'صافي مكافئ 21: ' + gTxt(Math.abs(b.grams21Mils)) + ' جم (' + (b.grams21Mils >= 0 ? 'له عندنا' : 'لنا عنده') + ') — نقدية: ' + money(Math.abs(b.cashCents) / 100) + ' ج.م (' + (b.cashCents >= 0 ? 'له عندنا' : 'لنا عنده') + ')';
+  }
+
+  function vpMoveKindSync() {
+    var sel = document.getElementById('vpMoveKind');
+    var hint = document.getElementById('vpMoveHint');
+    var goldF = document.getElementById('vpMoveGoldFields');
+    var cashF = document.getElementById('vpMoveCashFields');
+    if (!sel) return;
+    var k = sel.value;
+    if (hint) hint.textContent = VP_MOVE_HINTS[k] || '';
+    var isGold = (k === 'gold_take' || k === 'gold_in');
+    if (goldF) goldF.style.display = isGold ? 'grid' : 'none';
+    if (cashF) cashF.style.display = isGold ? 'none' : '';
+  }
+
+  async function vpPgSaveMove(p) {
+    var GM = window.GoldMath;
+    if (!GM) { vpPgMsg('GoldMath مش محملة.', false); return; }
+    await vpPgLoadData(p);
+    var bal = vpPgCache.balance || { grams21Mils: 0, cashCents: 0 };
+    var kind = (document.getElementById('vpMoveKind') || {}).value || 'cash_out';
+    var isGold = (kind === 'gold_take' || kind === 'gold_in');
+    var karat = parseInt((document.getElementById('vpMoveKarat') || {}).value || '21', 10) || 21;
+    var weightMils = 0, weight21Mils = 0, cashCents = 0;
+    if (isGold) {
+      var wRaw = String((document.getElementById('vpMoveWeight') || {}).value || '').replace(/,/g, '').trim();
+      weightMils = GM.gramsToMils(wRaw);
+      if (!(weightMils > 0)) { vpPgMsg('اكتب وزن أكبر من صفر.', false); return; }
+      weight21Mils = karat === 21 ? weightMils : GM.weightTo21Mils(weightMils, karat);
+    } else {
+      var cRaw = String((document.getElementById('vpMoveCash') || {}).value || '').replace(/,/g, '').trim();
+      cashCents = GM.egpToCentsExact(cRaw);
+      if (!(cashCents > 0)) { vpPgMsg('اكتب مبلغ أكبر من صفر.', false); return; }
+    }
+    var priceRaw = String((document.getElementById('vpMovePrice') || {}).value || '').replace(/,/g, '').trim();
+    var priceCents = priceRaw ? GM.egpToCentsExact(priceRaw) : 0;
+    var excess = 0;
+    if (kind === 'cash_out') excess = Math.max(0, cashCents - Math.max(bal.cashCents, 0));
+    else if (kind === 'cash_in') excess = Math.max(0, cashCents - Math.max(-bal.cashCents, 0));
+    else if (kind === 'gold_take') excess = Math.max(0, weight21Mils - Math.max(bal.grams21Mils, 0));
+    if (excess > 0 && !(priceCents > 0)) { vpPgMsg('الحركة أكبر من رصيد نفس البُعد — دخل سعر جرام 21 يدويًا للتحويل.', false); return; }
+    var split = GM.partyMoveSplit(bal, { kind: kind, weight21Mils: weight21Mils, cashCents: cashCents, priceCentsPerGram21: priceCents });
+    var note = ((document.getElementById('vpMoveNote') || {}).value || '').trim();
+    var today = GM.localToday();
+    var ins = await SB.from('voucher_party_moves').insert({
+      shop_id: APP.shopId, party_id: p.id, party_code: p.code || '', kind: kind,
+      karat: isGold ? karat : null,
+      weight_mils: isGold ? weightMils : null,
+      weight_21_mils: isGold ? weight21Mils : null,
+      cash_cents: isGold ? null : cashCents,
+      price_cents_per_gram_21: priceCents > 0 ? priceCents : null,
+      conv_grams_21_mils: split.convGrams21Mils,
+      conv_cash_cents: split.convCashCents,
+      note: note, move_date: today
+    }).select('id').single();
+    if (ins.error) {
+      var t12 = String(ins.error.message || '');
+      vpPgMsg(t12.indexOf('voucher_party_moves') > -1 || t12.indexOf('relation') > -1
+        ? 'جدول حركات الجهات مش موجود على السحابة — شغّل ملف الترقية 20261222190000 الأول.'
+        : 'فشل حفظ الحركة: ' + t12, false);
+      return;
+    }
+    var moveId = ins.data.id;
+    var jeWarn = '';
+    try {
+      var apAcc = await ensurePartyAccount(p.name);
+      var tre = await loadAll(function () { return SB.from('treasuries').select('id,name,kind').eq('shop_id', APP.shopId).order('created_at'); });
+      var tlist = (tre && tre.data) || [];
+      var tmain = tlist.filter(function (t2) { return String(t2.name || '').trim() === 'الخزينة الرئيسية'; })[0];
+      if (!tmain) tmain = tlist.filter(function (t2) { return (t2.kind || 'cash') === 'cash'; })[0];
+      var cashAcc = acct('cash', null, tmain ? tmain.id : null);
+      var jlines = [];
+      var memo = 'حركة جهة أبونيه — ' + (VP_MOVE_LABELS[kind] || kind) + ' — ' + (p.code || '') + ' ' + (p.name || '');
+      if (kind === 'cash_out') {
+        if (!apAcc || !cashAcc) jeWarn = 'القيد ما اترحّلش: حساب جهة أو خزينة مش موجود.';
+        else { jlines.push(jl(apAcc, cashCents / 100, 0, null, null, memo)); jlines.push(jl(cashAcc, 0, cashCents / 100, null, null, memo)); }
+      } else if (kind === 'cash_in') {
+        if (!apAcc || !cashAcc) jeWarn = 'القيد ما اترحّلش: حساب جهة أو خزينة مش موجود.';
+        else { jlines.push(jl(cashAcc, cashCents / 100, 0, null, null, memo)); jlines.push(jl(apAcc, 0, cashCents / 100, null, null, memo)); }
+      } else {
+        var valCents = 0;
+        if (priceCents > 0) valCents = GM.convertGrams21ToCashCents(weight21Mils, priceCents);
+        else {
+          var bp = await buyPriceOf('gold', karat);
+          valCents = bp > 0 ? GM.weightRateCents(weightMils, bp) : 0;
+        }
+        var invAcc = acct('gold_inv', karat);
+        if (!apAcc || !invAcc || !(valCents > 0)) jeWarn = 'القيد ما اترحّلش: قيمة الحركة صفر أو حساب مش موجود.';
+        else if (kind === 'gold_take') { jlines.push(jl(apAcc, valCents / 100, 0, null, null, memo)); jlines.push(jl(invAcc, 0, valCents / 100, karat, weightMils / 1000, memo)); }
+        else { jlines.push(jl(invAcc, valCents / 100, 0, karat, weightMils / 1000, memo)); jlines.push(jl(apAcc, 0, valCents / 100, null, null, memo)); }
+      }
+      if (!jeWarn && jlines.length) {
+        var pj = await postJE(today, 'party_move', moveId, memo, jlines);
+        if (pj.ok && pj.id) { try { await SB.from('voucher_party_moves').update({ journal_entry_id: pj.id }).eq('id', moveId); } catch (e2) {} }
+        else jeWarn = 'القيد ما اترحّلش: ' + (pj.why || '');
+      }
+    } catch (eJ) { jeWarn = 'القيد ما اترحّلش: ' + (eJ && eJ.message ? eJ.message : String(eJ)); }
+    vpPgMsg('اتسجلت الحركة على حساب الجهة.' + (jeWarn ? ' تنبيه: ' + jeWarn : ''), !jeWarn);
+    var nw = document.getElementById('vpMoveWeight'); if (nw) nw.value = '';
+    var nc = document.getElementById('vpMoveCash'); if (nc) nc.value = '';
+    var npr = document.getElementById('vpMovePrice'); if (npr) npr.value = '';
+    var nn = document.getElementById('vpMoveNote'); if (nn) nn.value = '';
+    await vpPgLoadData(p);
+    vpPgRenderStatement();
+  }
+
+  /* ---------- قايمة جهات الأبونيه (مدخل تبويب الأبونيه) ----------
+     زي شاشة العملاء: الأسماء اللى بيجيبولنا الشغل، والدوس على اسم جهة بيفتح
+     صفحتها المستقلة (كشف حساب / سداد وحركات / استلام مصوغات منها).
+     إجمالي المستلم في القايمة جرام مكافئ 21 بالميلي الصحيح — الرصيد الكامل
+     (جرام/نقدية/حركات) جوه صفحة الجهة نفسها. */
+  var vpPartiesCache = [];
+
+  function vpListModal() {
+    var m = document.getElementById('vpListModal');
+    if (m) return m;
+    m = document.createElement('div');
+    m.id = 'vpListModal';
+    m.dir = 'rtl';
+    m.style.cssText = 'position:fixed;inset:0;z-index:99996;background:rgba(20,28,33,.55);display:none;align-items:flex-start;justify-content:center;padding:12px;overflow:auto;box-sizing:border-box';
+    m.innerHTML = '<div style="background:#fff;border-radius:14px;width:100%;max-width:760px;padding:16px;box-sizing:border-box;box-shadow:0 18px 50px rgba(0,0,0,.35)">'
+      + '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px">'
+      + '<div style="font-size:18px;font-weight:800;color:#1b262c">الأبونيه</div>'
+      + '<button id="vpListClose" type="button" style="border:0;background:#f0f2f4;border-radius:8px;padding:8px 12px;font-weight:700;cursor:pointer">إغلاق</button></div>'
+      + '<div style="font-size:12.5px;color:#6b7780;margin-bottom:10px">الجهات اللى بيجيبولنا الشغل — دوس على اسم أبونيه معين عشان تدخل صفحته: استلام شغل منه، أو تسليمه دفعات للسداد، أو كشف حسابه.</div>'
+      + '<input id="vpSearch" placeholder="ابحث بالاسم أو الكود" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px;margin-bottom:10px" />'
+      + '<div style="display:grid;grid-template-columns:minmax(0,1fr) 84px 96px;gap:8px;margin-bottom:8px">'
+      + '<input id="vpNewName" placeholder="اسم جهة أبونيه جديدة" style="width:100%;min-width:0;box-sizing:border-box;padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:14px" />'
+      + '<input id="vpNewCode" placeholder="01" maxlength="2" inputmode="numeric" dir="ltr" style="width:100%;min-width:0;box-sizing:border-box;padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:14px;text-align:center" />'
+      + '<button id="vpNewAdd" type="button" style="width:100%;min-width:0;border:0;border-radius:9px;background:#2c3f4e;color:#fff;font-weight:700;cursor:pointer">جهة جديدة</button>'
+      + '</div>'
+      + '<div id="vpListMsg" style="display:none;border-radius:9px;padding:8px 10px;font-size:12.5px;margin-bottom:8px"></div>'
+      + '<div id="vpListTotals" style="font-size:13.5px;font-weight:800;color:#1b262c;margin-bottom:8px"></div>'
+      + '<div class="tbl-scroll" style="border:1px solid #e6e9ec;border-radius:10px"><table style="min-width:560px;width:100%;border-collapse:collapse;font-size:13px">'
+      + '<thead><tr style="background:#fafafb;color:#5a666d"><th style="padding:8px;text-align:right">الكود</th><th style="padding:8px;text-align:right">الأبونيه</th><th>عدد الاستلامات</th><th>إجمالي المستلم (جم مكافئ 21)</th></tr></thead>'
+      + '<tbody id="vpListBody"></tbody></table></div>'
+      + '<div style="margin-top:8px;font-size:12px;color:#6b7780">التحويل بين العيارات بنسبة 21 (مثال: 20 جم 18 = 17.143 جم 21). كشف الحساب الكامل والرصيد بالجرام والنقدية جوه صفحة كل جهة.</div>'
+      + '</div>';
+    document.body.appendChild(m);
+    document.getElementById('vpListClose').onclick = function () { m.style.display = 'none'; };
+    document.getElementById('vpSearch').oninput = function () { vpPartiesRender(this.value); };
+    document.getElementById('vpNewAdd').onclick = vpPartiesAdd;
+    return m;
+  }
+
+  function vpListSay(t, ok) {
+    var el = document.getElementById('vpListMsg');
+    if (!el) return;
+    el.textContent = t; el.style.display = 'block';
+    el.style.background = ok ? '#e9f7ef' : '#fdecef';
+    el.style.color = ok ? '#1e7d4a' : '#c82346';
+    el.style.border = '1px solid ' + (ok ? '#bfe6ce' : '#f5c2cd');
+    if (window.toast) window.toast(t);
+  }
+
+  function vpPartiesRender(q) {
+    var body = document.getElementById('vpListBody');
+    if (!body) return;
+    var qq = String(q || '').trim();
+    var rows = vpPartiesCache.filter(function (x) {
+      if (!qq) return true;
+      return (x.name || '').indexOf(qq) > -1 || (x.code || '').indexOf(qq) > -1;
+    });
+    body.innerHTML = rows.map(function (x) {
+      var gTxt = window.GoldMath ? GoldMath.milsToGramsString(x.grams21Mils) : String((x.grams21Mils || 0) / 1000);
+      return '<tr data-vprow="' + x.id + '" title="افتح صفحة الجهة" style="cursor:pointer;border-top:1px solid #eef0f2">'
+        + '<td style="padding:8px;text-align:right;font-weight:800;color:#c82346" dir="ltr">' + h(x.code) + '</td>'
+        + '<td style="padding:8px;text-align:right;font-weight:700">' + h(x.name) + '</td>'
+        + '<td style="text-align:center">' + (x.receiptsN || 0) + '</td>'
+        + '<td style="text-align:center" dir="ltr">' + gTxt + ' جم</td></tr>';
+    }).join('') || '<tr><td colspan="4" style="padding:14px;text-align:center;color:#6b7780">مفيش جهات أبونيه — ضيف أول جهة فوق</td></tr>';
+    Array.prototype.forEach.call(body.querySelectorAll('[data-vprow]'), function (tr) {
+      tr.onclick = function () {
+        var id = tr.getAttribute('data-vprow');
+        var p = null;
+        vpPartiesCache.forEach(function (x) { if (String(x.id) === String(id)) p = x; });
+        if (p) vpPage(p);
+      };
+    });
+    var totEl = document.getElementById('vpListTotals');
+    if (totEl) totEl.textContent = 'عدد الجهات: ' + rows.length + ' — دوس على اسم الجهة لفتح صفحته (كشف حساب / سداد وحركات / استلام مصوغات).';
+  }
+
+  async function vpPartiesOpen() {
+    openPage(vpListModal());
+    var body = document.getElementById('vpListBody');
+    if (body) body.innerHTML = '<tr><td colspan="4" style="padding:14px;text-align:center;color:#6b7780">جارٍ التحميل…</td></tr>';
+    var r = await SB.from('voucher_parties').select('id,name,code').eq('shop_id', APP.shopId).order('code');
+    if (r && r.error) {
+      if (body) body.innerHTML = '<tr><td colspan="4" style="padding:14px;color:#c82346">فشل تحميل الجهات: ' + h(r.error.message) + '</td></tr>';
+      return;
+    }
+    var rows = (r && r.data) || [];
+    var agg = {};
+    try {
+      var vR = await loadAll(function () { return SB.from('customer_vouchers').select('party_id,total_weight_18,total_weight_21,total_weight_24'); });
+      ((vR && vR.data) || []).forEach(function (x) {
+        if (!x.party_id) return;
+        var a = agg[x.party_id] || (agg[x.party_id] = { n: 0, mils21: 0 });
+        a.n += 1;
+        if (window.GoldMath) {
+          /* ميلي صحيح لكل عيار ويتحول لمكافئ 21 — مفيش جمع جرامات float */
+          a.mils21 += GoldMath.weightTo21Mils(GoldMath.gramsToMils(x.total_weight_18), 18)
+            + GoldMath.gramsToMils(x.total_weight_21)
+            + GoldMath.weightTo21Mils(GoldMath.gramsToMils(x.total_weight_24), 24);
+        }
+      });
+    } catch (eA) {}
+    vpPartiesCache = rows.map(function (x) {
+      var a = agg[x.id] || { n: 0, mils21: 0 };
+      return { id: x.id, name: x.name || '', code: x.code || '', receiptsN: a.n, grams21Mils: a.mils21 };
+    });
+    vpPartiesRender((document.getElementById('vpSearch') || {}).value || '');
+  }
+  window.vpPartiesOpen = vpPartiesOpen;
+
+  async function vpPartiesAdd() {
+    var nmEl = document.getElementById('vpNewName');
+    var cdEl = document.getElementById('vpNewCode');
+    if (!nmEl || !cdEl) return;
+    var nm = (nmEl.value || '').trim();
+    var cd = String(cdEl.value || '').replace(/[^0-9]/g, '');
+    if (!nm) { vpListSay('اكتب اسم جهة الأبونيه.', false); nmEl.focus(); return; }
+    if (cd.length === 1) cd = '0' + cd;
+    if (cd.length !== 2) { vpListSay('الكود لازم رقمين (مثال 01 أو 06).', false); cdEl.focus(); return; }
+    cdEl.value = cd;
+    var chk = await SB.from('voucher_parties').select('id').eq('shop_id', APP.shopId).ilike('code', cd).limit(1);
+    if (chk && chk.data && chk.data.length) { vpListSay('الكود ده مستخدم بالفعل.', false); return; }
+    var ins = await SB.from('voucher_parties').insert({ shop_id: APP.shopId, name: nm, code: cd });
+    if (ins.error) { vpListSay('فشل حفظ الجهة: ' + ins.error.message, false); return; }
+    nmEl.value = ''; cdEl.value = '';
+    var sEl = document.getElementById('vpSearch'); if (sEl) sEl.value = '';
+    if (window.__vpReload) { try { window.__vpReload(); } catch (eR) {} }
+    await vpPartiesOpen();
+    vpListSay('اتحفظت جهة الأبونيه: ' + cd + ' — ' + nm + '. دوس على اسمها لفتح صفحتها.', true);
+  }
+
+  async function vpPage(p) {
+    var old = document.getElementById('vpPageModal');
+    if (old) old.remove();
+    var m = document.createElement('div');
+    m.id = 'vpPageModal'; m.dir = 'rtl';
+    m.style.cssText = 'position:fixed;inset:0;z-index:99996;background:rgba(20,28,33,.55);display:flex;align-items:flex-start;justify-content:center;padding:12px;overflow:auto;box-sizing:border-box';
+    m.innerHTML = '<div style="background:#fff;border-radius:14px;width:100%;max-width:860px;padding:14px;box-sizing:border-box">'
+      + '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">'
+      + '<div style="font-size:17px;font-weight:800">صفحة الجهة — ' + h(p.code || '') + ' ' + h(p.name || '') + '</div>'
+      + '<span style="display:flex;gap:6px"><button id="vpPgPrint" type="button" style="border:0;background:#2c3f4e;color:#fff;border-radius:8px;padding:7px 12px;font-weight:700;cursor:pointer">طباعة الكشف</button>'
+      + '<button id="vpPgClose" type="button" style="border:0;background:#f0f2f4;border-radius:8px;padding:7px 12px;font-weight:700;cursor:pointer">إغلاق</button></span></div>'
+      + '<div id="vpPgBalTop" style="font-size:12.5px;font-weight:800;color:#1b262c;margin-bottom:8px">جارٍ التحميل…</div>'
+      + '<div style="display:flex;gap:6px;margin-bottom:10px">'
+      + '<button id="vpPgTabSt" type="button" style="flex:1;border:0;border-radius:9px;padding:10px;font-weight:800;cursor:pointer;background:#229655;color:#fff">كشف حساب</button>'
+      + '<button id="vpPgTabPay" type="button" style="flex:1;border:1px solid #cfd8e3;border-radius:9px;padding:10px;font-weight:800;cursor:pointer;background:#fff;color:#2c3f4e">سداد وحركات</button>'
+      + '<button id="vpPgRecv" type="button" style="flex:1;border:0;border-radius:9px;padding:10px;font-weight:800;cursor:pointer;background:#2c3f4e;color:#fff">استلام مصوغات</button>'
+      + '</div>'
+      + '<div id="vpPgMsg" style="display:none;border-radius:9px;padding:9px 11px;font-size:13px;margin-bottom:8px"></div>'
+      + '<div id="vpPgStatement" style="font-size:13px;color:#5a666d">جارٍ التحميل…</div>'
+      + '<div id="vpPgSettle" hidden>'
+      + '<div style="font-size:12.5px;font-weight:800;color:#2c3f4e;margin-bottom:6px">حركة جديدة على حساب الجهة</div>'
+      + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px">'
+      + '<div><div style="font-size:11.5px;font-weight:800;color:#4a5560;margin-bottom:3px">نوع الحركة</div><select id="vpMoveKind" style="width:100%;box-sizing:border-box;padding:9px;border:1px solid #d8dde2;border-radius:9px;font-size:14px"><option value="cash_out">دفع نقدي للجهة (تسديد)</option><option value="cash_in">استلام نقدي من الجهة</option><option value="gold_take">أخذ الأبونيه دهب (كسر من عندنا)</option><option value="gold_in">رد الأبونيه دهب لينا</option></select></div>'
+      + '<div><div style="font-size:11.5px;font-weight:800;color:#4a5560;margin-bottom:3px">سعر جرام 21 للتحويل (يدوي — لو الحركة أكبر من رصيد بُعدها)</div><input id="vpMovePrice" inputmode="decimal" dir="ltr" placeholder="0.00" style="width:100%;box-sizing:border-box;padding:9px;border:1px solid #d8dde2;border-radius:9px;font-size:14px;text-align:left" /></div>'
+      + '</div>'
+      + '<div id="vpMoveGoldFields" style="display:none;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px">'
+      + '<div><div style="font-size:11.5px;font-weight:800;color:#4a5560;margin-bottom:3px">العيار</div><select id="vpMoveKarat" style="width:100%;box-sizing:border-box;padding:9px;border:1px solid #d8dde2;border-radius:9px;font-size:14px"><option value="18">18</option><option value="21" selected>21</option><option value="24">24</option></select></div>'
+      + '<div><div style="font-size:11.5px;font-weight:800;color:#4a5560;margin-bottom:3px">الوزن (جم)</div><input id="vpMoveWeight" inputmode="decimal" dir="ltr" placeholder="0.000" style="width:100%;box-sizing:border-box;padding:9px;border:1px solid #d8dde2;border-radius:9px;font-size:14px;text-align:left" /></div>'
+      + '</div>'
+      + '<div id="vpMoveCashFields" style="margin-bottom:8px"><div style="font-size:11.5px;font-weight:800;color:#4a5560;margin-bottom:3px">المبلغ (ج.م)</div><input id="vpMoveCash" inputmode="decimal" dir="ltr" placeholder="0.00" style="width:100%;box-sizing:border-box;padding:9px;border:1px solid #d8dde2;border-radius:9px;font-size:14px;text-align:left" /></div>'
+      + '<div id="vpMoveHint" style="font-size:12px;color:#6b7780;margin-bottom:8px"></div>'
+      + '<div style="margin-bottom:8px"><div style="font-size:11.5px;font-weight:800;color:#4a5560;margin-bottom:3px">ملاحظات</div><input id="vpMoveNote" placeholder="ملاحظات الحركة" style="width:100%;box-sizing:border-box;padding:9px;border:1px solid #d8dde2;border-radius:9px;font-size:14px" /></div>'
+      + '<button id="vpMoveSave" type="button" style="width:100%;padding:11px;border:0;border-radius:10px;background:#229655;color:#fff;font-weight:800;cursor:pointer">حفظ الحركة</button>'
+      + '</div>'
+      + '</div>';
+    document.body.appendChild(m);
+    function showSec(which) {
+      var st = document.getElementById('vpPgStatement');
+      var pay = document.getElementById('vpPgSettle');
+      var bSt = document.getElementById('vpPgTabSt');
+      var bPay = document.getElementById('vpPgTabPay');
+      if (st) st.hidden = which !== 'st';
+      if (pay) pay.hidden = which !== 'pay';
+      if (bSt) { bSt.style.background = which === 'st' ? '#229655' : '#fff'; bSt.style.color = which === 'st' ? '#fff' : '#2c3f4e'; }
+      if (bPay) { bPay.style.background = which === 'pay' ? '#229655' : '#fff'; bPay.style.color = which === 'pay' ? '#fff' : '#2c3f4e'; }
+      if (which === 'st') vpPgLoadData(p).then(function () { vpPgRenderStatement(); });
+    }
+    m.querySelector('#vpPgClose').onclick = function () { m.remove(); };
+    m.querySelector('#vpPgPrint').onclick = function () {
+      var src = document.getElementById('vpPgStatement');
+      var w = window.open('', '_blank');
+      if (!w) return;
+      w.document.write('<html dir="rtl"><head><meta charset="utf-8"><title>كشف حساب — ' + h(p.name || '') + '</title><style>body{font-family:Tahoma,Arial;padding:16px}table{width:100%;border-collapse:collapse;font-size:12px}th,td{border:1px solid #999;padding:5px}h2{font-size:16px}</style></head><body>'
+        + '<h2>كشف حساب جهة أبونيه — ' + h(p.code || '') + ' ' + h(p.name || '') + '</h2>'
+        + (src ? src.innerHTML : '') + '</body></html>');
+      w.document.close(); w.focus(); try { w.print(); } catch (e) {}
+    };
+    m.querySelector('#vpPgTabSt').onclick = function () { showSec('st'); };
+    m.querySelector('#vpPgTabPay').onclick = function () { showSec('pay'); };
+    m.querySelector('#vpPgRecv').onclick = function () { vchOpen(p); };
+    m.querySelector('#vpMoveKind').onchange = vpMoveKindSync;
+    m.querySelector('#vpMoveSave').onclick = function () { vpPgSaveMove(p); };
+    vpMoveKindSync();
+    await vpPgLoadData(p);
+    vpPgRenderStatement();
+  }
+
+  /* الأبونيه: بيفتح قايمة الجهات (زي العملاء) — دوس على اسم جهة يفتح صفحتها.
+     المسوقجيه: مدخل بس — الشغل عليه لسه تحت التنفيذ */
   function partySoonModal(label) {
     var m = document.getElementById('partySoonModal');
     if (!m) {
@@ -8458,7 +8901,7 @@ walk(n.children); }); })(node.children || []);
       var b = document.createElement('button');
       b.id = x[1]; b.type = 'button'; b.className = 'nav-item'; b.dataset.hooked = '1';
       b.textContent = x[0];
-      b.onclick = function () { if (x[1] === 'aboNavBtn') { vchOpen(); } else { partySoonModal(x[0]); } };
+      b.onclick = function () { if (x[1] === 'aboNavBtn') { vpPartiesOpen(); } else { partySoonModal(x[0]); } };
       nav.insertBefore(b, nav.firstChild);
     });
   }
@@ -10909,7 +11352,6 @@ var ce = await SB.rpc('cancel_entry', { p_entry: jeId, p_password: pass });
       window.__devListTimer = setInterval(function () { renderEmployees(); renderDevices(); }, 5000);
       window.mzDevicesReload = renderDevices;
     })();    /* ---------- جهات الأبونيه: السجل في الإدارة + فتح الجهة ---------- */
-    function h(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
     (function () {
       var listEl = document.getElementById('vpList'), msgEl = document.getElementById('vpMsg');
       function say(t, ok) {
@@ -10983,315 +11425,6 @@ var ce = await SB.rpc('cancel_entry', { p_entry: jeId, p_password: pass });
       /* مفيش إعادة تحميل متكررة بالقايمة: بتتحمل عند تجهيز قسم الإدارة وبعد كل إضافة/حذف من نفس الشاشة،
          والبحث بالكود وقت الاستلام بيقرا من الجدول مباشرة فمش محتاج تحديث فريش للقايمة. */
     })();
-
-    /* صفحة جهة الأبونيه المستقلة: كشف حساب / سداد وحركات / استلام مصوغات.
-       الحساب على الجهة بُعدين: جرام بالعيار (18/21/24 ويتحول لمكافئ 21) ونقدية بالقروش.
-       الاستلام على الحساب، والمدفوع وقت الاستلام من الخزينة، والباقي مستحق له في كشفه. */
-    var vpPgCache = { party: null, balance: null, movesErr: '' };
-    var VP_MOVE_LABELS = { cash_out: 'دفع نقدي للجهة', cash_in: 'استلام نقدي من الجهة', gold_take: 'أخذ الأبونيه دهب (كسر من عندنا)', gold_in: 'رد الأبونيه دهب لينا' };
-    var VP_MOVE_HINTS = {
-      cash_out: 'لو المبلغ أكبر من اللي له نقدية عندنا، الزيادة بتتسوى من رصيد الجرام — دخل سعر جرام 21 يدويًا وقتها.',
-      cash_in: 'لو المبلغ أكبر من مديونيته النقدية لينا، الزيادة بتسوي مديونية الجرام — دخل سعر جرام 21 يدويًا وقتها.',
-      gold_take: 'بياخد من رصيد الكسر اللي عندنا — لو أكتر من رصيد جرامه، الزيادة بتبقى مديونية نقدية علينا له بسعر يدوي.',
-      gold_in: 'دهب داهولنا/رجعه — بيزيد رصيد جرامه عندنا.'
-    };
-
-    function vpPgMsg(t, ok) {
-      var el = document.getElementById('vpPgMsg');
-      if (!el) return;
-      el.textContent = t; el.style.display = 'block';
-      el.style.background = ok ? '#e9f7ef' : '#fdecef';
-      el.style.color = ok ? '#1e7d4a' : '#c82346';
-      el.style.border = '1px solid ' + (ok ? '#bfe6ce' : '#f5c2cd');
-      if (window.toast) window.toast(t);
-    }
-
-    async function vpPgLoadData(p) {
-      var GM = window.GoldMath;
-      var r = await SB.from('customer_vouchers').select('id,number,voucher_date,total_weight,total_weight_18,total_weight_21,total_weight_24,total_pieces,total_cash').eq('party_id', p.id).order('created_at');
-      var rows = (r && r.data) || [];
-      var paidByVoucher = {};
-      var vIds = rows.map(function (x) { return x.id; });
-      if (vIds.length && GM) {
-        try {
-          var jeR = await loadAll(function () { return SB.from('journal_entries').select('id,ref_id').eq('ref_type', 'voucher').in('ref_id', vIds); });
-          var jeList = (jeR && jeR.data) || [];
-          var entryToVoucher = {};
-          jeList.forEach(function (e) { entryToVoucher[e.id] = String(e.ref_id); });
-          var jeIds = jeList.map(function (e) { return e.id; });
-          var accR = await SB.from('accounts').select('id').eq('shop_id', APP.shopId).eq('role', 'cash');
-          var cashIds = ((accR && accR.data) || []).map(function (a) { return a.id; });
-          if (jeIds.length && cashIds.length) {
-            var jlR = await loadAll(function () { return SB.from('journal_lines').select('account_id,debit,credit,entry_id').in('entry_id', jeIds); });
-            ((jlR && jlR.data) || []).forEach(function (j2) {
-              if (cashIds.indexOf(j2.account_id) === -1) return;
-              var vid2 = entryToVoucher[j2.entry_id];
-              if (!vid2) return;
-              paidByVoucher[vid2] = (paidByVoucher[vid2] || 0) + GM.egpToCentsExact(Number(j2.credit || 0)) - GM.egpToCentsExact(Number(j2.debit || 0));
-            });
-          }
-        } catch (eP) {}
-      }
-      var receipts = rows.map(function (x) {
-        return {
-          w18Mils: GM ? GM.gramsToMils(x.total_weight_18) : 0,
-          w21Mils: GM ? GM.gramsToMils(x.total_weight_21) : 0,
-          w24Mils: GM ? GM.gramsToMils(x.total_weight_24) : 0,
-          cashCents: GM ? GM.egpToCentsExact(Number(x.total_cash || 0)) : 0,
-          paidCents: paidByVoucher[x.id] || 0
-        };
-      });
-      var moves = [];
-      var movesErr = '';
-      var mvR = await SB.from('voucher_party_moves').select('*').eq('shop_id', APP.shopId).eq('party_id', p.id).order('created_at');
-      if (mvR && mvR.error) movesErr = mvR.error.message;
-      else moves = (mvR && mvR.data) || [];
-      var movesBal = moves.map(function (m2) {
-        return { kind: m2.kind, karat: m2.karat, weightMils: m2.weight_mils, weight21Mils: m2.weight_21_mils, cashCents: m2.cash_cents, convGrams21Mils: m2.conv_grams_21_mils, convCashCents: m2.conv_cash_cents };
-      });
-      var balance = GM ? GM.partyBalance(receipts, movesBal) : null;
-      vpPgCache = { party: p, balance: balance, movesErr: movesErr, receipts: rows, moves: moves };
-      return vpPgCache;
-    }
-
-    function vpPgRenderStatement() {
-      var box = document.getElementById('vpPgStatement');
-      var top = document.getElementById('vpPgBalTop');
-      if (!box) return;
-      var GM = window.GoldMath;
-      var d = vpPgCache;
-      var b = d.balance || { g18Mils: 0, g21Mils: 0, g24Mils: 0, grams21Mils: 0, cashCents: 0 };
-      function gTxt(mils) { return GM ? GM.milsToGramsString(mils) : fmt2(mils / 1000); }
-      function balRow(lbl, netMils, isCash) {
-        var pos, neg;
-        if (isCash) {
-          pos = money(Math.max(0, netMils) / 100) + ' ج.م';
-          neg = money(Math.max(0, -netMils) / 100) + ' ج.م';
-        } else {
-          pos = gTxt(Math.max(0, netMils)) + ' جم';
-          neg = gTxt(Math.max(0, -netMils)) + ' جم';
-        }
-        return '<tr><td style="padding:6px;border-top:1px solid #f0f2f4;font-weight:800">' + lbl + '</td>'
-          + '<td style="padding:6px;border-top:1px solid #f0f2f4" dir="ltr">' + (netMils > 0 ? pos : '—') + '</td>'
-          + '<td style="padding:6px;border-top:1px solid #f0f2f4" dir="ltr">' + (netMils < 0 ? neg : '—') + '</td></tr>';
-      }
-      var tp = 0;
-      (d.receipts || []).forEach(function (x) { tp += Math.max(0, Math.round(Number(x.total_pieces || 0))); });
-      var htmlOut = '<div style="font-size:12px;color:#6b7780;margin-bottom:8px">عدد الاستلامات: ' + (d.receipts || []).length + ' — عدد القطع المستلمة: ' + tp + '</div>'
-        + '<div class="tbl-scroll" style="border:1px solid #e6e9ec;border-radius:10px;margin-bottom:8px"><table style="width:100%;min-width:420px;border-collapse:collapse;font-size:12.5px">'
-        + '<thead><tr style="background:#fafafb;color:#5a666d">' + ['البند', 'اللي له عندنا', 'اللي لنا عنده'].map(function (hh) { return '<th style="padding:7px;text-align:right">' + hh + '</th>'; }).join('') + '</tr></thead><tbody>'
-        + balRow('عيار 18', b.g18Mils, false)
-        + balRow('عيار 21', b.g21Mils, false)
-        + balRow('عيار 24', b.g24Mils, false)
-        + balRow('نقدية', b.cashCents, true)
-        + '</tbody></table></div>'
-        + '<div style="font-weight:800;color:#1b262c;margin-bottom:10px">صافي الجرام مكافئ 21: <span dir="ltr">' + gTxt(Math.abs(b.grams21Mils)) + ' جم</span> (' + (b.grams21Mils >= 0 ? 'له عندنا' : 'لنا عنده') + ') — والتسوية بين العيارات بنسبة 21 (مثال: 20 جم 18 = 17.143 جم 21).</div>';
-      htmlOut += '<div style="font-weight:800;margin-bottom:6px">حركات حساب الجهة</div>';
-      if (d.movesErr) {
-        htmlOut += '<div style="padding:8px;color:#c82346;font-size:12.5px">تعذر تحميل الحركات: ' + h(d.movesErr) + ' — لو الجدول لسه مش منشور على السحابة شغّل ملف الترقية 20261222190000 الأول.</div>';
-      } else if (!(d.moves || []).length) {
-        htmlOut += '<div style="font-size:12.5px;color:#6b7780;margin-bottom:8px">لسه مفيش حركات سداد/أخذ على الجهة دي.</div>';
-      } else {
-        htmlOut += '<div class="tbl-scroll" style="border:1px solid #e6e9ec;border-radius:10px;margin-bottom:8px"><table style="width:100%;min-width:520px;border-collapse:collapse;font-size:12.5px">'
-          + '<thead><tr style="background:#fafafb;color:#5a666d">' + ['التاريخ', 'الحركة', 'الوزن', 'المبلغ', 'ملاحظات'].map(function (hh) { return '<th style="padding:7px;text-align:right">' + hh + '</th>'; }).join('') + '</tr></thead><tbody>'
-          + d.moves.map(function (m2) {
-              var wTxt = m2.weight_mils != null ? (gTxt(m2.weight_mils) + ' جم عيار ' + (m2.karat || '')) : '—';
-              var cTxt = m2.cash_cents != null ? (money(m2.cash_cents / 100) + ' ج.م') : '—';
-              return '<tr><td style="padding:6px;border-top:1px solid #f0f2f4" dir="ltr">' + h(m2.move_date || '') + '</td>'
-                + '<td style="padding:6px;border-top:1px solid #f0f2f4">' + h(VP_MOVE_LABELS[m2.kind] || m2.kind) + '</td>'
-                + '<td style="padding:6px;border-top:1px solid #f0f2f4" dir="ltr">' + wTxt + '</td>'
-                + '<td style="padding:6px;border-top:1px solid #f0f2f4" dir="ltr">' + cTxt + '</td>'
-                + '<td style="padding:6px;border-top:1px solid #f0f2f4">' + h(m2.note || '') + '</td></tr>';
-            }).join('')
-          + '</tbody></table></div>';
-      }
-      htmlOut += '<div style="font-weight:800;margin-bottom:6px">الاستلامات (سندات الشراء من الجهة)</div>';
-      htmlOut += '<div class="tbl-scroll" style="border:1px solid #e6e9ec;border-radius:10px"><table style="width:100%;min-width:420px;border-collapse:collapse;font-size:12.5px">'
-        + '<thead><tr style="background:#fafafb;color:#5a666d">' + ['رقم السند', 'التاريخ', 'الوزن', 'القطع', 'القيمة'].map(function (hh) { return '<th style="padding:7px;text-align:right">' + hh + '</th>'; }).join('') + '</tr></thead><tbody>'
-        + ((d.receipts || []).map(function (x) {
-            var wTxt2 = GM ? gTxt(GM.gramsToMils(x.total_weight)) : fmt2(x.total_weight);
-            return '<tr><td style="padding:6px;border-top:1px solid #f0f2f4">' + h(x.number || '') + '</td>'
-              + '<td style="padding:6px;border-top:1px solid #f0f2f4" dir="ltr">' + h(x.voucher_date || '') + '</td>'
-              + '<td style="padding:6px;border-top:1px solid #f0f2f4" dir="ltr">' + wTxt2 + '</td>'
-              + '<td style="padding:6px;border-top:1px solid #f0f2f4" dir="ltr">' + (x.total_pieces || 0) + '</td>'
-              + '<td style="padding:6px;border-top:1px solid #f0f2f4" dir="ltr">' + money(x.total_cash) + '</td></tr>';
-          }).join('') || '<tr><td colspan="5" style="padding:10px;text-align:center;color:#6b7780">مفيش استلامات على الجهة دي</td></tr>')
-        + '</tbody></table></div>'
-        + '<div style="margin-top:8px;font-size:12px;color:#6b7780">المدفوع وقت الاستلام محسوب من قيود سندات الجهة على حساب الخزينة، والباقي على حساب الجهة. التحويل بين الجرام والنقدية بيتم بسعر يدوي وقت حركة التسوية.</div>';
-      box.innerHTML = htmlOut;
-      if (top) top.textContent = 'صافي مكافئ 21: ' + gTxt(Math.abs(b.grams21Mils)) + ' جم (' + (b.grams21Mils >= 0 ? 'له عندنا' : 'لنا عنده') + ') — نقدية: ' + money(Math.abs(b.cashCents) / 100) + ' ج.م (' + (b.cashCents >= 0 ? 'له عندنا' : 'لنا عنده') + ')';
-    }
-
-    function vpMoveKindSync() {
-      var sel = document.getElementById('vpMoveKind');
-      var hint = document.getElementById('vpMoveHint');
-      var goldF = document.getElementById('vpMoveGoldFields');
-      var cashF = document.getElementById('vpMoveCashFields');
-      if (!sel) return;
-      var k = sel.value;
-      if (hint) hint.textContent = VP_MOVE_HINTS[k] || '';
-      var isGold = (k === 'gold_take' || k === 'gold_in');
-      if (goldF) goldF.style.display = isGold ? 'grid' : 'none';
-      if (cashF) cashF.style.display = isGold ? 'none' : '';
-    }
-
-    async function vpPgSaveMove(p) {
-      var GM = window.GoldMath;
-      if (!GM) { vpPgMsg('GoldMath مش محملة.', false); return; }
-      await vpPgLoadData(p);
-      var bal = vpPgCache.balance || { grams21Mils: 0, cashCents: 0 };
-      var kind = (document.getElementById('vpMoveKind') || {}).value || 'cash_out';
-      var isGold = (kind === 'gold_take' || kind === 'gold_in');
-      var karat = parseInt((document.getElementById('vpMoveKarat') || {}).value || '21', 10) || 21;
-      var weightMils = 0, weight21Mils = 0, cashCents = 0;
-      if (isGold) {
-        var wRaw = String((document.getElementById('vpMoveWeight') || {}).value || '').replace(/,/g, '').trim();
-        weightMils = GM.gramsToMils(wRaw);
-        if (!(weightMils > 0)) { vpPgMsg('اكتب وزن أكبر من صفر.', false); return; }
-        weight21Mils = karat === 21 ? weightMils : GM.weightTo21Mils(weightMils, karat);
-      } else {
-        var cRaw = String((document.getElementById('vpMoveCash') || {}).value || '').replace(/,/g, '').trim();
-        cashCents = GM.egpToCentsExact(cRaw);
-        if (!(cashCents > 0)) { vpPgMsg('اكتب مبلغ أكبر من صفر.', false); return; }
-      }
-      var priceRaw = String((document.getElementById('vpMovePrice') || {}).value || '').replace(/,/g, '').trim();
-      var priceCents = priceRaw ? GM.egpToCentsExact(priceRaw) : 0;
-      var excess = 0;
-      if (kind === 'cash_out') excess = Math.max(0, cashCents - Math.max(bal.cashCents, 0));
-      else if (kind === 'cash_in') excess = Math.max(0, cashCents - Math.max(-bal.cashCents, 0));
-      else if (kind === 'gold_take') excess = Math.max(0, weight21Mils - Math.max(bal.grams21Mils, 0));
-      if (excess > 0 && !(priceCents > 0)) { vpPgMsg('الحركة أكبر من رصيد نفس البُعد — دخل سعر جرام 21 يدويًا للتحويل.', false); return; }
-      var split = GM.partyMoveSplit(bal, { kind: kind, weight21Mils: weight21Mils, cashCents: cashCents, priceCentsPerGram21: priceCents });
-      var note = ((document.getElementById('vpMoveNote') || {}).value || '').trim();
-      var today = GM.localToday();
-      var ins = await SB.from('voucher_party_moves').insert({
-        shop_id: APP.shopId, party_id: p.id, party_code: p.code || '', kind: kind,
-        karat: isGold ? karat : null,
-        weight_mils: isGold ? weightMils : null,
-        weight_21_mils: isGold ? weight21Mils : null,
-        cash_cents: isGold ? null : cashCents,
-        price_cents_per_gram_21: priceCents > 0 ? priceCents : null,
-        conv_grams_21_mils: split.convGrams21Mils,
-        conv_cash_cents: split.convCashCents,
-        note: note, move_date: today
-      }).select('id').single();
-      if (ins.error) {
-        var t12 = String(ins.error.message || '');
-        vpPgMsg(t12.indexOf('voucher_party_moves') > -1 || t12.indexOf('relation') > -1
-          ? 'جدول حركات الجهات مش موجود على السحابة — شغّل ملف الترقية 20261222190000 الأول.'
-          : 'فشل حفظ الحركة: ' + t12, false);
-        return;
-      }
-      var moveId = ins.data.id;
-      var jeWarn = '';
-      try {
-        var apAcc = await ensurePartyAccount(p.name);
-        var tre = await loadAll(function () { return SB.from('treasuries').select('id,name,kind').eq('shop_id', APP.shopId).order('created_at'); });
-        var tlist = (tre && tre.data) || [];
-        var tmain = tlist.filter(function (t2) { return String(t2.name || '').trim() === 'الخزينة الرئيسية'; })[0];
-        if (!tmain) tmain = tlist.filter(function (t2) { return (t2.kind || 'cash') === 'cash'; })[0];
-        var cashAcc = acct('cash', null, tmain ? tmain.id : null);
-        var jlines = [];
-        var memo = 'حركة جهة أبونيه — ' + (VP_MOVE_LABELS[kind] || kind) + ' — ' + (p.code || '') + ' ' + (p.name || '');
-        if (kind === 'cash_out') {
-          if (!apAcc || !cashAcc) jeWarn = 'القيد ما اترحّلش: حساب جهة أو خزينة مش موجود.';
-          else { jlines.push(jl(apAcc, cashCents / 100, 0, null, null, memo)); jlines.push(jl(cashAcc, 0, cashCents / 100, null, null, memo)); }
-        } else if (kind === 'cash_in') {
-          if (!apAcc || !cashAcc) jeWarn = 'القيد ما اترحّلش: حساب جهة أو خزينة مش موجود.';
-          else { jlines.push(jl(cashAcc, cashCents / 100, 0, null, null, memo)); jlines.push(jl(apAcc, 0, cashCents / 100, null, null, memo)); }
-        } else {
-          var valCents = 0;
-          if (priceCents > 0) valCents = GM.convertGrams21ToCashCents(weight21Mils, priceCents);
-          else {
-            var bp = await buyPriceOf('gold', karat);
-            valCents = bp > 0 ? GM.weightRateCents(weightMils, bp) : 0;
-          }
-          var invAcc = acct('gold_inv', karat);
-          if (!apAcc || !invAcc || !(valCents > 0)) jeWarn = 'القيد ما اترحّلش: قيمة الحركة صفر أو حساب مش موجود.';
-          else if (kind === 'gold_take') { jlines.push(jl(apAcc, valCents / 100, 0, null, null, memo)); jlines.push(jl(invAcc, 0, valCents / 100, karat, weightMils / 1000, memo)); }
-          else { jlines.push(jl(invAcc, valCents / 100, 0, karat, weightMils / 1000, memo)); jlines.push(jl(apAcc, 0, valCents / 100, null, null, memo)); }
-        }
-        if (!jeWarn && jlines.length) {
-          var pj = await postJE(today, 'party_move', moveId, memo, jlines);
-          if (pj.ok && pj.id) { try { await SB.from('voucher_party_moves').update({ journal_entry_id: pj.id }).eq('id', moveId); } catch (e2) {} }
-          else jeWarn = 'القيد ما اترحّلش: ' + (pj.why || '');
-        }
-      } catch (eJ) { jeWarn = 'القيد ما اترحّلش: ' + (eJ && eJ.message ? eJ.message : String(eJ)); }
-      vpPgMsg('اتسجلت الحركة على حساب الجهة.' + (jeWarn ? ' تنبيه: ' + jeWarn : ''), !jeWarn);
-      var nw = document.getElementById('vpMoveWeight'); if (nw) nw.value = '';
-      var nc = document.getElementById('vpMoveCash'); if (nc) nc.value = '';
-      var npr = document.getElementById('vpMovePrice'); if (npr) npr.value = '';
-      var nn = document.getElementById('vpMoveNote'); if (nn) nn.value = '';
-      await vpPgLoadData(p);
-      vpPgRenderStatement();
-    }
-
-    async function vpPage(p) {
-      var old = document.getElementById('vpPageModal');
-      if (old) old.remove();
-      var m = document.createElement('div');
-      m.id = 'vpPageModal'; m.dir = 'rtl';
-      m.style.cssText = 'position:fixed;inset:0;z-index:99996;background:rgba(20,28,33,.55);display:flex;align-items:flex-start;justify-content:center;padding:12px;overflow:auto;box-sizing:border-box';
-      m.innerHTML = '<div style="background:#fff;border-radius:14px;width:100%;max-width:860px;padding:14px;box-sizing:border-box">'
-        + '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">'
-        + '<div style="font-size:17px;font-weight:800">صفحة الجهة — ' + h(p.code || '') + ' ' + h(p.name || '') + '</div>'
-        + '<span style="display:flex;gap:6px"><button id="vpPgPrint" type="button" style="border:0;background:#2c3f4e;color:#fff;border-radius:8px;padding:7px 12px;font-weight:700;cursor:pointer">طباعة الكشف</button>'
-        + '<button id="vpPgClose" type="button" style="border:0;background:#f0f2f4;border-radius:8px;padding:7px 12px;font-weight:700;cursor:pointer">إغلاق</button></span></div>'
-        + '<div id="vpPgBalTop" style="font-size:12.5px;font-weight:800;color:#1b262c;margin-bottom:8px">جارٍ التحميل…</div>'
-        + '<div style="display:flex;gap:6px;margin-bottom:10px">'
-        + '<button id="vpPgTabSt" type="button" style="flex:1;border:0;border-radius:9px;padding:10px;font-weight:800;cursor:pointer;background:#229655;color:#fff">كشف حساب</button>'
-        + '<button id="vpPgTabPay" type="button" style="flex:1;border:1px solid #cfd8e3;border-radius:9px;padding:10px;font-weight:800;cursor:pointer;background:#fff;color:#2c3f4e">سداد وحركات</button>'
-        + '<button id="vpPgRecv" type="button" style="flex:1;border:0;border-radius:9px;padding:10px;font-weight:800;cursor:pointer;background:#2c3f4e;color:#fff">استلام مصوغات</button>'
-        + '</div>'
-        + '<div id="vpPgMsg" style="display:none;border-radius:9px;padding:9px 11px;font-size:13px;margin-bottom:8px"></div>'
-        + '<div id="vpPgStatement" style="font-size:13px;color:#5a666d">جارٍ التحميل…</div>'
-        + '<div id="vpPgSettle" hidden>'
-        + '<div style="font-size:12.5px;font-weight:800;color:#2c3f4e;margin-bottom:6px">حركة جديدة على حساب الجهة</div>'
-        + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px">'
-        + '<div><div style="font-size:11.5px;font-weight:800;color:#4a5560;margin-bottom:3px">نوع الحركة</div><select id="vpMoveKind" style="width:100%;box-sizing:border-box;padding:9px;border:1px solid #d8dde2;border-radius:9px;font-size:14px"><option value="cash_out">دفع نقدي للجهة (تسديد)</option><option value="cash_in">استلام نقدي من الجهة</option><option value="gold_take">أخذ الأبونيه دهب (كسر من عندنا)</option><option value="gold_in">رد الأبونيه دهب لينا</option></select></div>'
-        + '<div><div style="font-size:11.5px;font-weight:800;color:#4a5560;margin-bottom:3px">سعر جرام 21 للتحويل (يدوي — لو الحركة أكبر من رصيد بُعدها)</div><input id="vpMovePrice" inputmode="decimal" dir="ltr" placeholder="0.00" style="width:100%;box-sizing:border-box;padding:9px;border:1px solid #d8dde2;border-radius:9px;font-size:14px;text-align:left" /></div>'
-        + '</div>'
-        + '<div id="vpMoveGoldFields" style="display:none;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px">'
-        + '<div><div style="font-size:11.5px;font-weight:800;color:#4a5560;margin-bottom:3px">العيار</div><select id="vpMoveKarat" style="width:100%;box-sizing:border-box;padding:9px;border:1px solid #d8dde2;border-radius:9px;font-size:14px"><option value="18">18</option><option value="21" selected>21</option><option value="24">24</option></select></div>'
-        + '<div><div style="font-size:11.5px;font-weight:800;color:#4a5560;margin-bottom:3px">الوزن (جم)</div><input id="vpMoveWeight" inputmode="decimal" dir="ltr" placeholder="0.000" style="width:100%;box-sizing:border-box;padding:9px;border:1px solid #d8dde2;border-radius:9px;font-size:14px;text-align:left" /></div>'
-        + '</div>'
-        + '<div id="vpMoveCashFields" style="margin-bottom:8px"><div style="font-size:11.5px;font-weight:800;color:#4a5560;margin-bottom:3px">المبلغ (ج.م)</div><input id="vpMoveCash" inputmode="decimal" dir="ltr" placeholder="0.00" style="width:100%;box-sizing:border-box;padding:9px;border:1px solid #d8dde2;border-radius:9px;font-size:14px;text-align:left" /></div>'
-        + '<div id="vpMoveHint" style="font-size:12px;color:#6b7780;margin-bottom:8px"></div>'
-        + '<div style="margin-bottom:8px"><div style="font-size:11.5px;font-weight:800;color:#4a5560;margin-bottom:3px">ملاحظات</div><input id="vpMoveNote" placeholder="ملاحظات الحركة" style="width:100%;box-sizing:border-box;padding:9px;border:1px solid #d8dde2;border-radius:9px;font-size:14px" /></div>'
-        + '<button id="vpMoveSave" type="button" style="width:100%;padding:11px;border:0;border-radius:10px;background:#229655;color:#fff;font-weight:800;cursor:pointer">حفظ الحركة</button>'
-        + '</div>'
-        + '</div>';
-      document.body.appendChild(m);
-      function showSec(which) {
-        var st = document.getElementById('vpPgStatement');
-        var pay = document.getElementById('vpPgSettle');
-        var bSt = document.getElementById('vpPgTabSt');
-        var bPay = document.getElementById('vpPgTabPay');
-        if (st) st.hidden = which !== 'st';
-        if (pay) pay.hidden = which !== 'pay';
-        if (bSt) { bSt.style.background = which === 'st' ? '#229655' : '#fff'; bSt.style.color = which === 'st' ? '#fff' : '#2c3f4e'; }
-        if (bPay) { bPay.style.background = which === 'pay' ? '#229655' : '#fff'; bPay.style.color = which === 'pay' ? '#fff' : '#2c3f4e'; }
-        if (which === 'st') vpPgLoadData(p).then(function () { vpPgRenderStatement(); });
-      }
-      m.querySelector('#vpPgClose').onclick = function () { m.remove(); };
-      m.querySelector('#vpPgPrint').onclick = function () {
-        var src = document.getElementById('vpPgStatement');
-        var w = window.open('', '_blank');
-        if (!w) return;
-        w.document.write('<html dir="rtl"><head><meta charset="utf-8"><title>كشف حساب — ' + h(p.name || '') + '</title><style>body{font-family:Tahoma,Arial;padding:16px}table{width:100%;border-collapse:collapse;font-size:12px}th,td{border:1px solid #999;padding:5px}h2{font-size:16px}</style></head><body>'
-          + '<h2>كشف حساب جهة أبونيه — ' + h(p.code || '') + ' ' + h(p.name || '') + '</h2>'
-          + (src ? src.innerHTML : '') + '</body></html>');
-        w.document.close(); w.focus(); try { w.print(); } catch (e) {}
-      };
-      m.querySelector('#vpPgTabSt').onclick = function () { showSec('st'); };
-      m.querySelector('#vpPgTabPay').onclick = function () { showSec('pay'); };
-      m.querySelector('#vpPgRecv').onclick = function () { vchOpen(p); };
-      m.querySelector('#vpMoveKind').onchange = vpMoveKindSync;
-      m.querySelector('#vpMoveSave').onclick = function () { vpPgSaveMove(p); };
-      vpMoveKindSync();
-      await vpPgLoadData(p);
-      vpPgRenderStatement();
-    }
 
     document.getElementById('mfrAdd').onclick = async function () {
       var nm = (document.getElementById('mfrName').value || '').trim();
