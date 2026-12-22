@@ -114,6 +114,6 @@ describe("ختم البناء ورقم النسخة متطابقين ومش في
     const built = new Date(y, mo - 1, d, hh, mm);
     assert.ok(!isNaN(built.getTime()), "الختم مش تاريخ صالح");
     assert.ok(built.getTime() <= Date.now() + 60000, "الختم في المستقبل: " + m[1]);
-    assert.equal(ver.version, "251");
+    assert.equal(ver.version, "252");
   });
 });
