@@ -172,16 +172,18 @@ describe("التسكين — قطعة قطعة بأسلوب إضافة صنف و
 });
 
 describe("كشف حساب الأبونيه — له/لنا بالعيارات 18/21/24 والنقدية", () => {
-  it("فيه جدول رصيد بالبنود الأربعة: 18، 21، 24، نقدية وعمودين له/لنا", () => {
-    assert.ok(html.includes("balRow('عيار 18'"));
-    assert.ok(html.includes("balRow('عيار 21'"));
-    assert.ok(html.includes("balRow('عيار 24'"));
-    assert.ok(html.includes("balRow('نقدية'"));
-    assert.ok(html.includes("'اللي له عندنا'"));
-    assert.ok(html.includes("'اللي لنا عنده'"));
+  it("كشف الأبونيه موحد بصفوف زمنية ومجموعات عيار/نقدية واضحة", () => {
+    assert.ok(html.includes("له عندنا — علينا"));
+    assert.ok(html.includes("لنا عنده — لنا"));
+    assert.ok(html.includes("صافي الحساب"));
+    assert.ok(html.includes("استلام مصوغات — سند "));
+    assert.ok(html.includes("الرصيد النهائي"));
   });
-  it("الرصيد الصافي بالقروش والميلي وبيعرض مكافئ 21", () => {
-    assert.ok(html.includes("صافي الجرام مكافئ 21"));
+  it("الصافي يوازن العيارات داخليًا ويعرضه بعيار التعامل الأعلى وزنًا", () => {
+    assert.ok(html.includes("netGoldInKarat(net21, netKarat)"));
+    assert.ok(html.includes("weightFrom21Mils"));
+    assert.ok(html.includes("صافي الذهب: "));
+    assert.ok(!html.includes("صافي الجرام مكافئ 21"));
     assert.ok(html.includes("egpToCentsExact(Number(x.total_cash || 0))"));
     assert.ok(html.includes("partyBalance"));
   });
