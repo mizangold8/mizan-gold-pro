@@ -187,6 +187,19 @@ describe("كشف حساب الأبونيه — له/لنا بالعيارات 18
     assert.ok(html.includes("egpToCentsExact(Number(x.total_cash || 0))"));
     assert.ok(html.includes("partyBalance"));
   });
+  it("كل سطر يعرض رصيدًا تراكميًا، والألوان لا تتأثر بالثيم", () => {
+    assert.ok(html.includes("cur = GM ? GM.partyBalance(rs, ms) : b"));
+    assert.ok(html.includes("color:#b4232c!important;font-weight:800"));
+    assert.ok(html.includes("color:#17764d!important;font-weight:800"));
+  });
+  it("الجدول بعرض الشاشة وملخص صافي صغير بجانب اسم الأبونيه", () => {
+    assert.ok(html.includes("max-width:none;padding:14px"));
+    assert.ok(html.includes("id=\"vpPgBalTop\""));
+    assert.ok(html.includes("<table style=\"border-collapse:collapse;font-size:10.5px"));
+    assert.ok(html.includes("id=\"vpPgTabSt\""));
+    assert.ok(html.includes("id=\"vpPgTabPay\""));
+    assert.ok(html.includes("id=\"vpPgRecv\""));
+  });
   it("المدفوع محسوب من قيود سندات الجهة من غير نص داخلي مسرب للواجهة", () => {
     assert.ok(html.includes("eq('ref_type', 'voucher')"));
     assert.ok(!html.includes("التسديد لسه مش مبني"));
