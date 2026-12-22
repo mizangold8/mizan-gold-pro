@@ -4374,8 +4374,8 @@ walk(n.children); }); })(node.children || []);
     <button id="installBtn" type="button" onclick="if(window.gsInstall){window.gsInstall();}return false;"
       style="display:none;width:100%;margin-top:10px;padding:11px;border:1px solid #2a5a3c;border-radius:10px;background:#12301f;color:#bfe6cd;font-size:13.5px;font-weight:800;cursor:pointer">تثبيت البرنامج على الجهاز</button>
     <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px">
-      <span id="versionTag" style="font-size:11.5px;color:#7b8790;direction:ltr">v254</span>
-      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-22 12:12</span>
+      <span id="versionTag" style="font-size:11.5px;color:#7b8790;direction:ltr">v255</span>
+      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-22 12:41</span>
       <button id="lgHardRefresh" type="button" style="border:1px solid #3a4a55;background:#22303a;color:#c9d3d8;border-radius:9px;padding:7px 10px;font-size:12px;font-weight:800;cursor:pointer">تحديث النسخة</button>
     </div>
   </div>
@@ -5156,20 +5156,33 @@ walk(n.children); }); })(node.children || []);
   #vchModal .vch-lbl{text-align:right!important;width:100%!important;margin:0!important}
   /* شاشة الأبونيه: المربعات على قد محتواها وبنفس الارتفاع — الكود قصير، والسطر صفين:
      الصف الأول أرقام (وزن/عيار/عدد/فيه/نقدية) والتاني نصوص (صنف/بيان/تعريف) */
-  #vchModal .vch-head{display:grid;grid-template-columns:76px 112px 132px minmax(0,1fr);gap:6px;margin-bottom:8px}
-  #vchModal .vch-meta{display:grid;grid-template-columns:minmax(0,1fr) 184px;gap:8px;align-items:start;margin-bottom:8px}
+  #vchModal>div{display:flex;flex-direction:column;max-height:calc(100vh - 24px);overflow-y:auto}
+  #vchModal .vch-head{display:grid;grid-template-columns:72px 104px 128px minmax(190px,1fr);gap:6px;margin-bottom:5px;max-width:760px}
+  #vchModal .vch-meta{display:grid;grid-template-columns:minmax(0,1fr) 244px;gap:8px;align-items:start;margin-bottom:5px}
   #vchModal .vch-meta .vch-head2{margin-bottom:0}
   #vchModal .vch-meta #vchBal{grid-column:2;grid-row:1}
   #vchModal .vch-meta .vch-head2{grid-column:1;grid-row:1}
   #vchModal .vch-meta .vch-card{margin-bottom:0;padding:7px}
   #vchModal .vch-meta .vch-card-t{font-size:11px}
   #vchModal .vch-meta .vch-kv{font-size:11px;gap:5px}
+  #vchModal .vch-head input,#vchModal .vch-head select,#vchModal .vch-head2 input,#vchModal .vch-head2 select,#vchModal .vch-rowA input,#vchModal .vch-rowA select,#vchModal .vch-rowB input,#vchModal .vch-rowB select{height:34px!important;padding:5px 8px!important;border-radius:7px!important;font-size:12px!important;line-height:1.2;}
+  #vchModal .vch-rowA .vch-fee select{height:34px!important;padding:5px 3px!important}
+  #vchModal .vch-lbl{font-size:10px!important;margin-bottom:1px!important}
+  #vchModal .vch-f{gap:2px!important}
+  #vchModal .vch-head2{grid-template-columns:minmax(0,1fr) 190px;gap:6px;margin-bottom:0}
+  #vchModal .vch-rowA{grid-template-columns:88px 58px 54px minmax(150px,1.15fr) minmax(100px,.85fr);gap:5px;margin-bottom:4px}
+  #vchModal .vch-rowB{gap:5px}
+  #vchModal .vch-tblwrap{overflow-x:auto;overflow-y:visible}
+  #vchModal table.vch-tbl{font-size:12px}
+  #vchModal table.vch-tbl th{padding:6px 5px;font-size:11px}
+  #vchModal table.vch-tbl td{padding:5px 5px;font-size:11.5px;line-height:1.25}
+  #vchModal .vch-actions{padding-top:5px;margin-top:4px!important;flex:0 0 auto}
   #vchModal .vch-bal-row{display:grid;grid-template-columns:42px minmax(0,1fr) minmax(0,1fr);gap:3px;padding:3px 0;border-top:1px solid #edf0f2;font-size:10.5px;align-items:center}
   #vchModal .vch-bal-row b{font-size:10px;text-align:left;white-space:nowrap}
   #vchModal .vch-bal-head{font-weight:800;color:#52616b;border-top:0}
   #vchModal .vch-bal-total{font-size:10px;font-weight:800;border-top:1px solid #edf0f2;padding-top:4px;margin-top:3px;color:#2c3f4e}
   #vchModal .vch-head2{display:grid;grid-template-columns:minmax(0,1fr) 212px;gap:6px;margin-bottom:8px}
-  #vchModal .vch-rowA{display:grid;grid-template-columns:104px 76px 72px minmax(0,1.35fr) minmax(0,1.15fr);gap:6px;margin-bottom:6px}
+  #vchModal .vch-rowA{display:grid;grid-template-columns:88px 58px 54px minmax(150px,1.15fr) minmax(100px,.85fr);gap:5px;margin-bottom:4px}
   #vchModal .vch-rowB{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1.25fr) minmax(0,1fr);gap:6px}
   #vchModal .vch-head input,#vchModal .vch-head select,#vchModal .vch-head2 input,#vchModal .vch-head2 select,#vchModal .vch-rowA input,#vchModal .vch-rowA select,#vchModal .vch-rowB input,#vchModal .vch-rowB select{width:100%!important;min-width:0!important;box-sizing:border-box}
   #vchModal .vch-fee{display:flex;gap:4px;align-items:stretch}
@@ -5265,7 +5278,7 @@ walk(n.children); }); })(node.children || []);
   });
 
   (function(){
-    var BUILD = '2026-12-22 12:12';
+    var BUILD = '2026-12-22 12:41';
     async function hardRefresh(){
       try { var rs = await navigator.serviceWorker.getRegistrations(); for (var i=0;i<rs.length;i++) await rs[i].unregister(); } catch(e){}
       try { var ks = await caches.keys(); for (var j=0;j<ks.length;j++) await caches.delete(ks[j]); } catch(e){}
@@ -12938,7 +12951,7 @@ var ce = await SB.rpc('cancel_entry', { p_entry: jeId, p_password: pass });
     m.id = 'vchModal'; m.dir = 'rtl';
     m.style.cssText = 'position:fixed;inset:0;z-index:99997;background:rgba(20,28,33,.55);display:none;align-items:flex-start;justify-content:center;padding:12px;overflow:auto;box-sizing:border-box';
     m.innerHTML = '<div style="background:#fff;border-radius:14px;width:100%;max-width:760px;padding:14px;box-sizing:border-box;box-shadow:0 18px 50px rgba(0,0,0,.35)">'
-      + '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">'
+      + '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:5px;flex:0 0 auto">'
       + '<div style="font-size:18px;font-weight:800;color:#1b262c">الأبونيه (إذن له)</div>'
       + '<button id="vchClose" type="button" style="border:0;background:#f0f2f4;border-radius:8px;padding:8px 12px;font-weight:700;cursor:pointer">إغلاق</button></div>'
       + '<div id="vchMsg" style="display:none;border-radius:9px;padding:9px 11px;font-size:13px;margin-bottom:8px"></div>'
@@ -12975,7 +12988,7 @@ var ce = await SB.rpc('cancel_entry', { p_entry: jeId, p_password: pass });
       + '</div></div>'
       + '<div id="vchTable" style="margin-bottom:8px"></div>'
       + '<div id="vchBlocks"></div>'
-      + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px">'
+      + '<div class="vch-actions" style="display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:5px">'
       + '<button id="vchSave" type="button" class="vch-btn vch-green">حفظ</button>'
       + '<button id="vchShow" type="button" class="vch-btn vch-dark">عرض</button>'
       + '<button id="vchPrint" type="button" class="vch-btn vch-dark">طباعة</button>'
@@ -12989,7 +13002,15 @@ var ce = await SB.rpc('cancel_entry', { p_entry: jeId, p_password: pass });
     document.getElementById('vchAdd').onclick = vchAddLine;
     document.getElementById('vchUpd').onclick = vchUpdateLine;
     document.getElementById('vchCancelLine').onclick = function () { vchResetLine(); };
-    document.getElementById('vchSave').onclick = vchSave;
+    document.getElementById('vchSave').onclick = async function () {
+      var btn = this;
+      if (btn.disabled) return;
+      btn.disabled = true;
+      btn.textContent = 'جارٍ الحفظ…';
+      try { await vchSave(); }
+      catch (eSave) { vchMsg('تعذر إكمال الحفظ: ' + (eSave && eSave.message ? eSave.message : String(eSave)), false); }
+      finally { btn.disabled = false; btn.textContent = 'حفظ'; }
+    };
     document.getElementById('vchShow').onclick = vchShowList;
     document.getElementById('vchPrint').onclick = vchPrint;
     document.getElementById('vchReset').onclick = function () { vchReset(); };
