@@ -4390,8 +4390,8 @@ walk(n.children); }); })(node.children || []);
     <button id="installBtn" type="button" onclick="if(window.gsInstall){window.gsInstall();}return false;"
       style="display:none;width:100%;margin-top:10px;padding:11px;border:1px solid #2a5a3c;border-radius:10px;background:#12301f;color:#bfe6cd;font-size:13.5px;font-weight:800;cursor:pointer">تثبيت البرنامج على الجهاز</button>
     <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px">
-      <span id="versionTag" style="font-size:11.5px;color:#7b8790;direction:ltr">v272</span>
-      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-22 21:55</span>
+      <span id="versionTag" style="font-size:11.5px;color:#7b8790;direction:ltr">v273</span>
+      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-22 22:10</span>
       <button id="lgHardRefresh" type="button" style="border:1px solid #3a4a55;background:#22303a;color:#c9d3d8;border-radius:9px;padding:7px 10px;font-size:12px;font-weight:800;cursor:pointer">تحديث النسخة</button>
     </div>
   </div>
@@ -5321,7 +5321,7 @@ walk(n.children); }); })(node.children || []);
   });
 
   (function(){
-    var BUILD = '2026-12-22 21:55';
+    var BUILD = '2026-12-22 22:10';
     async function hardRefresh(){
       try { var rs = await navigator.serviceWorker.getRegistrations(); for (var i=0;i<rs.length;i++) await rs[i].unregister(); } catch(e){}
       try { var ks = await caches.keys(); for (var j=0;j<ks.length;j++) await caches.delete(ks[j]); } catch(e){}
@@ -8606,7 +8606,7 @@ walk(n.children); }); })(node.children || []);
     var lineW = {};
     try {
       if (vIds.length) {
-        var lnR = await loadAll(function () { return SB.from('customer_voucher_lines').select('voucher_id,karat,weight_g').in('voucher_id', vIds); });
+        var lnR = await loadAll(function () { return SB.from('customer_voucher_lines').select('voucher_id,karat,weight_g,pieces,cash,definition,item_type,note').in('voucher_id', vIds); });
         ((lnR && lnR.data) || []).forEach(function (l3) {
           var k3 = Number(l3.karat || 0);
           if (k3 !== 18 && k3 !== 21 && k3 !== 24) return;
@@ -8642,17 +8642,18 @@ walk(n.children); }); })(node.children || []);
       return { kind: m2.kind, karat: m2.karat, weightMils: m2.weight_mils, weight21Mils: m2.weight_21_mils, cashCents: m2.cash_cents, convGrams21Mils: m2.conv_grams_21_mils, convCashCents: m2.conv_cash_cents };
     });
     var balance = GM ? GM.partyBalance(receipts, movesBal) : null;
-    vpPgCache = { party: p, balance: balance, movesErr: movesErr, receipts: rows, moves: moves, paidByVoucher: paidByVoucher, duplicateLinked: payRec.duplicateLinked, duplicateSuspects: payRec.duplicateSuspects };
+    vpPgCache = { party: p, balance: balance, movesErr: movesErr, receipts: rows, lineW: lineW, moves: moves, paidByVoucher: paidByVoucher, duplicateLinked: payRec.duplicateLinked, duplicateSuspects: payRec.duplicateSuspects };
     return vpPgCache;
   }
 
   /* سطر السند اللي أصله دفع/سداد أو تحويل فلوس لجرام — مالوش وزن موزون */
+  /* سطر دهب = سطر فيه وزن، حتى لو من غير عدد قطع.
+     الدفع هو سطر فيه مبلغ ومفيش وزن. التصنيف بالوزن مش بالقطع (عادل: نص جرام دهب حتى من غير قطع). */
   function vpIsPaymentLine(l) {
     if (!l) return true;
-    var txt = String(l.definition || '') + ' ' + String(l.item_type || l.itemType || '') + ' ' + String(l.note || '');
-    if (/مدفوع|سداد|تسديد|دفع|تحويل|قيمة/.test(txt)) return true;
-    if (!(Number(l.pieces || 0) > 0)) return true;
-    return false;
+    var w = Number(l.weight_g || 0);
+    if (w > 0) return false;
+    return true;
   }
 
   /* رقم النسخة اللي بيتعرض في الكشف — من version.json، ولو مش متاح من ختم النسخة في الصفحة */
@@ -8678,7 +8679,8 @@ walk(n.children); }); })(node.children || []);
     }
     var traded = { 18: 0, 21: 0, 24: 0 };
     (d.receipts || []).forEach(function (x) {
-      [18, 21, 24].forEach(function (k) { traded[k] += Math.max(0, Number(x['total_weight_' + k] || 0)); });
+      var lwt = (d.lineW || {})[String(x.id)];
+      [18, 21, 24].forEach(function (k) { traded[k] += lwt ? Math.max(0, Number(lwt[k] || 0)) / 1000 : Math.max(0, Number(x['total_weight_' + k] || 0)); });
     });
     (d.moves || []).forEach(function (x) {
       var k = Number(x.karat || 0), w = Math.max(0, Number(x.weight_mils || 0)) / 1000;
@@ -8757,7 +8759,9 @@ walk(n.children); }); })(node.children || []);
       var label, cur;
       if (ev.type === 'receipt') {
         var x = ev.row;
-        rs.push({ id: String(x.id), w18Mils: GM ? GM.gramsToMils(x.total_weight_18) : 0, w21Mils: GM ? GM.gramsToMils(x.total_weight_21) : 0, w24Mils: GM ? GM.gramsToMils(x.total_weight_24) : 0, cashCents: GM ? GM.egpToCentsExact(Number(x.total_cash || 0)) : 0, paidCents: (d.paidByVoucher || {})[x.id] || 0 });
+        /* نفس مصدر أوزان الشريط: سطور السند (lineW) — مش رأس السند. رقم واحد في المكانين */
+        var lwx = (d.lineW || {})[String(x.id)];
+        rs.push({ id: String(x.id), w18Mils: lwx ? lwx[18] : (GM ? GM.gramsToMils(x.total_weight_18) : 0), w21Mils: lwx ? lwx[21] : (GM ? GM.gramsToMils(x.total_weight_21) : 0), w24Mils: lwx ? lwx[24] : (GM ? GM.gramsToMils(x.total_weight_24) : 0), cashCents: GM ? GM.egpToCentsExact(Number(x.total_cash || 0)) : 0, paidCents: (d.paidByVoucher || {})[x.id] || 0 });
         (ev.payments || []).forEach(function (pm) {
           /* الدفعة النقدية المربوطة بالسند بتتحسب في paidPents مرة واحدة — ما تتخصمش تاني من الحركات */
           if (pm.kind === 'cash_out') return;
