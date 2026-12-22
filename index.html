@@ -16800,6 +16800,49 @@ input[type=number]{-moz-appearance:textfield}
     d.addEventListener('click', function(e){ if (e.target === d || (e.target && e.target.id === 'installHelpClose')) d.parentNode.removeChild(d); });
   }
 })();
+<script>
+/* منع الإكمال التلقائي وحفظ البطاقات/المركبات في خانات البرنامج:
+   كروم كان بيصنّف خانة «وزن» على إنها لوحة نمرة ويطلع «Save vehicle».
+   شغّال على كل الخانات اللي بتترسم بعد كده كمان (المودالات بتتبني بالجافاسكريبت). */
+(function () {
+  var SKIP_IDS = { emailEl: 1, passEl: 1 };
+  function fix(el) {
+    if (!el || !el.tagName) return;
+    var tag = el.tagName.toLowerCase();
+    if (tag !== 'input' && tag !== 'select' && tag !== 'textarea') return;
+    if (SKIP_IDS[el.id]) return;
+    var t = (el.getAttribute('type') || '').toLowerCase();
+    if (t === 'password' || t === 'email') return;
+    var ac = el.getAttribute('autocomplete');
+    if (!ac || ac === 'on') el.setAttribute('autocomplete', 'off');
+    el.setAttribute('autocorrect', 'off');
+    el.setAttribute('autocapitalize', 'off');
+    el.setAttribute('spellcheck', 'false');
+    if (!el.getAttribute('data-lpignore')) el.setAttribute('data-lpignore', 'true');
+    if (!el.getAttribute('name')) el.setAttribute('name', 'mzf_' + (el.id || 'f'));
+  }
+  function sweep(root) {
+    if (!root || !root.querySelectorAll) return;
+    var list = root.querySelectorAll('input,select,textarea');
+    for (var i = 0; i < list.length; i++) fix(list[i]);
+    if (root.tagName && /^(input|select|textarea)$/i.test(root.tagName)) fix(root);
+  }
+  function start() {
+    sweep(document);
+    try {
+      var mo = new MutationObserver(function (muts) {
+        for (var i = 0; i < muts.length; i++) {
+          var m = muts[i];
+          if (m.type === 'attributes') { fix(m.target); continue; }
+          for (var j = 0; j < m.addedNodes.length; j++) sweep(m.addedNodes[j]);
+        }
+      });
+      mo.observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['type', 'autocomplete'] });
+    } catch (e) {}
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+  else start();
+})();
 </script>
 </body>
 </html>
