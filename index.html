@@ -5197,7 +5197,10 @@ walk(n.children); }); })(node.children || []);
   #vchModal table.vch-tbl td{padding:7px 6px;font-size:13px;line-height:1.3;text-align:center}
   #vchModal table.vch-tbl td:nth-child(6),#vchModal table.vch-tbl td:nth-child(7){text-align:right}
   #vchModal .vch-actions{padding-top:6px;margin-top:5px!important;flex:0 0 auto}
-  #vchModal .vch-bal-row{display:grid;grid-template-columns:54px minmax(0,1fr) minmax(0,1fr);gap:4px;padding:5px 0;border-top:1px solid #edf0f2;font-size:12px;align-items:center}
+  #vchModal .vch-bal-row{display:grid;grid-template-columns:54px minmax(0,1fr) minmax(0,1fr);gap:4px;padding:5px 6px;border:1px solid #cbd6df;background:#ffffff;border-radius:5px;margin-bottom:3px;font-size:12.5px;align-items:center}
+  #vchModal .vch-bal-row span{color:#123449;font-weight:800}
+  #vchModal .vch-bal-head{background:#e3ebf2!important;border:1px solid #b9c8d4!important}
+  #vchModal .vch-bal-head span,#vchModal .vch-bal-head b{color:#123449!important;font-weight:900}
   #vchModal .vch-bal-row b{font-size:13px;text-align:center;white-space:nowrap}
   #vchModal .vch-bal-head{font-weight:800;color:#52616b;border-top:0}
   #vchModal .vch-bal-total{font-size:12px;font-weight:800;border-top:1px solid #edf0f2;padding-top:6px;margin-top:4px;color:#2c3f4e}
@@ -8615,7 +8618,9 @@ walk(n.children); }); })(node.children || []);
       var tone = cls === 'vp-red' ? ';color:#b4232c!important;font-weight:800' : cls === 'vp-green' ? ';color:#17764d!important;font-weight:800' : '';
       return '<td class="vp-num ' + (cls || '') + '" style="padding:8px 5px;border-bottom:1px solid #e0e6eb;border-left:1px solid #e0e6eb;font-size:' + fitSize + 'px;font-weight:700;text-align:center;white-space:nowrap;min-width:62px' + (strong ? ';border-left:3px solid #718596;min-width:96px' : '') + tone + '" dir="ltr">' + text + '</td>';
     }
-    function balanceCells(bal, previous, movement) {
+    /* مجاميع صف الإجماليات: أعمدة «له عندنا» و«لنا» بس — عمود الصافي رصيد تراكمي ومفيش له مجموع */
+    var sumLeft = [0, 0, 0], sumLeftCash = 0, sumRight = [0, 0, 0], sumRightCash = 0;
+    function balanceCells(bal, previous, movement, isTotals) {
       var parts = [bal.g18Mils || 0, bal.g21Mils || 0, bal.g24Mils || 0];
       var prevParts = previous ? [previous.g18Mils || 0, previous.g21Mils || 0, previous.g24Mils || 0] : [0, 0, 0];
       var deltas = parts.map(function (v, i) { return v - prevParts[i]; });
@@ -8635,14 +8640,28 @@ walk(n.children); }); })(node.children || []);
         });
         rightCash = Math.max(0, Math.round(Number(movement.paidCents || 0)));
       }
+      if (isTotals) {
+        var tL = sumLeft.map(function (v) { return cell(v > 0 ? gTxt(v) : '—', v > 0 ? 'vp-red' : '', false); }).join('')
+          + cell(sumLeftCash > 0 ? money(sumLeftCash / 100) : '—', sumLeftCash > 0 ? 'vp-red' : '', true);
+        var tR = sumRight.map(function (v) { return cell(v > 0 ? gTxt(v) : '—', v > 0 ? 'vp-green' : '', false); }).join('')
+          + cell(sumRightCash > 0 ? money(sumRightCash / 100) : '—', sumRightCash > 0 ? 'vp-green' : '', true);
+        var tN = [0, 0, 0].map(function () { return cell('—', '', false); }).join('') + cell('—', '', true);
+        return tL + tR + tN;
+      }
+      sumLeft = sumLeft.map(function (v, i) { return v + Math.round(leftParts[i] || 0); });
+      sumLeftCash += Math.round(leftCash || 0);
+      sumRight = sumRight.map(function (v, i) { return v + Math.round(rightParts[i] || 0); });
+      sumRightCash += Math.round(rightCash || 0);
       var left = leftParts.map(function (v) { return cell(v > 0 ? gTxt(v) : '—', v > 0 ? 'vp-red' : '', false); }).join('');
       left += cell(leftCash > 0 ? money(leftCash / 100) : '—', leftCash > 0 ? 'vp-red' : '', true);
       var right = rightParts.map(function (v) { return cell(v > 0 ? gTxt(v) : '—', v > 0 ? 'vp-green' : '', false); }).join('');
       right += cell(rightCash > 0 ? money(rightCash / 100) : '—', rightCash > 0 ? 'vp-green' : '', true);
-      /* صافي كل عيار بوزنه في خانته — من غير تحويل ولا مجموع أوزان */
+      /* عمود الصافي: رقم واحد بالعيار الأساسي للجهة (21). أي حركة بعيار تاني بتتحول بالتحييف
+         للعيار الأساسي قبل ما تتخصم — ومفيش أي تحويل بالسعر بين الفلوس والجرامات. */
+      var netBase = Math.round(Number(bal.grams21Mils || 0));
       var net = [18, 21, 24].map(function (k) {
-        var kv = Math.round(Number((k === 18 ? bal.g18Mils : k === 24 ? bal.g24Mils : bal.g21Mils) || 0));
-        return cell(kv !== 0 ? gTxt(Math.abs(kv)) : '—', kv > 0 ? 'vp-red' : kv < 0 ? 'vp-green' : '', false);
+        if (k !== 21) return cell('—', '', false);
+        return cell(netBase !== 0 ? gTxt(Math.abs(netBase)) : '—', netBase > 0 ? 'vp-red' : netBase < 0 ? 'vp-green' : '', false);
       }).join('');
       net += cell(Number(bal.cashCents || 0) ? money(Math.abs(bal.cashCents) / 100) : '—', bal.cashCents > 0 ? 'vp-red' : bal.cashCents < 0 ? 'vp-green' : '', true);
       return left + right + net;
@@ -8673,29 +8692,27 @@ walk(n.children); }); })(node.children || []);
     /* كل عيار بوزنه — مفيش رقم مكافئ ولا جمع أوزان بين العيارات */
     function karatMils(k) { return Math.round(Number((k === 18 ? b.g18Mils : k === 24 ? b.g24Mils : b.g21Mils) || 0)); }
     function karatColor(v) { return v > 0 ? '#b4232c' : v < 0 ? '#17764d' : '#536b7c'; }
-    var karatChips = [18, 21, 24].map(function (k) {
-      var kv = karatMils(k);
-      return 'ذهب ' + k + ': <b dir="ltr" style="color:' + karatColor(kv) + '!important">' + (kv ? gTxt(Math.abs(kv)) + ' جم' : '—') + '</b>';
-    }).join(' • ');
-    var htmlOut = '<style>#vpPgStatement .vp-ledger{width:100%;min-width:0;border-collapse:separate;border-spacing:0;text-align:center;font-size:12px}#vpPgStatement .vp-ledger th{padding:8px 5px;border-left:1px solid #dce4eb;border-bottom:1px solid #dce4eb;white-space:nowrap}#vpPgStatement .vp-ledger thead th{font-family:inherit!important;font-weight:900!important;font-size:12.5px!important;line-height:1.35!important;padding:7px 5px!important;vertical-align:middle!important;white-space:nowrap!important}#vpPgStatement .vp-ledger thead .vp-hd-fix{background:#1d5274!important;color:#ffffff!important}#vpPgStatement .vp-ledger thead .vp-grp{border-right:3px solid #718596!important}#vpPgStatement .vp-ledger thead .vp-grp-red{background:#fbdada!important;color:#8f1d26!important}#vpPgStatement .vp-ledger thead .vp-grp-green{background:#cfe9dc!important;color:#0f4a30!important}#vpPgStatement .vp-ledger thead .vp-grp-net{background:#dfe3fb!important;color:#2a3380!important}#vpPgStatement .vp-ledger thead tr.vp-hd2 th{background:#eaf0f5!important;color:#123449!important;font-size:12.5px!important;font-weight:900!important}#vpPgStatement .vp-ledger thead tr.vp-hd2 th.vp-hd2-cash{background:#dce7f0!important;color:#0d2b3d!important;border-left:3px solid #718596!important}#vpPgStatement .vp-ledger{background:#ffffff!important}#vpPgStatement .vp-ledger tbody td{background:#ffffff!important;color:#1f2f3a!important;font-weight:700}#vpPgStatement .vp-ledger tbody tr:nth-child(even) td{background:#f4f8fb!important}#vpPgStatement .vp-ledger tbody tr.vp-final td{background:#e6eef6!important;color:#0f2c3f!important;border-top:2px solid #718596!important}#vpPgStatement .vp-ledger .vp-empty{background:#ffffff!important;color:#40586a!important}@media (max-width:900px){#vpPgStatement .vp-ledger{min-width:1080px!important}#vpPgStatement .tbl-scroll{overflow-x:auto!important;-webkit-overflow-scrolling:touch}}#vpPgStatement .vp-ledger td{white-space:nowrap}#vpPgStatement .vp-date{width:70px;max-width:70px;padding:7px 4px;font-size:11px;border-bottom:1px solid #e0e6eb;border-left:1px solid #e0e6eb}#vpPgStatement .vp-desc{width:150px;max-width:150px;padding:7px 5px;text-align:right;min-width:150px;font-size:12px;line-height:1.35;white-space:normal;border-bottom:1px solid #e0e6eb;border-left:1px solid #e0e6eb}#vpPgStatement .vp-red{color:#b4232c!important;font-weight:800}#vpPgStatement .vp-green{color:#17764d!important;font-weight:800}#vpPgStatement .vp-empty{padding:16px;text-align:center;color:#657887}#vpPgStatement .vp-final td{font-weight:800;background:#eaf1f7;border-top:2px solid #718596}</style>'
-      + '<div style="font-size:12px;color:#536b7c;margin-bottom:8px">عدد الاستلامات: ' + (d.receipts || []).length + ' — عدد القطع المستلمة: ' + tp + ' — ' + karatChips + ' — نقدية: <b class="' + (b.cashCents > 0 ? 'vp-red' : b.cashCents < 0 ? 'vp-green' : '') + '" style="color:' + karatColor(Number(b.cashCents || 0)) + '!important">' + (Number(b.cashCents || 0) ? money(Math.abs(b.cashCents) / 100) + ' ج.م' : '—') + '</b></div>'
+    var netBaseMils = Math.round(Number(b.grams21Mils || 0));
+    var karatChips = 'صافي 21: <b dir="ltr" style="color:' + karatColor(netBaseMils) + '!important">' + (netBaseMils ? gTxt(Math.abs(netBaseMils)) + ' جم' : '—') + '</b>';
+    var htmlOut = '<style>#vpPgStatement .vp-ledger{width:100%;min-width:0;border-collapse:separate;border-spacing:0;text-align:center;font-size:12px}#vpPgStatement .vp-ledger th{padding:8px 5px;border-left:1px solid #dce4eb;border-bottom:1px solid #dce4eb;white-space:nowrap}#vpPgStatement .vp-ledger thead th{font-family:inherit!important;font-weight:900!important;font-size:12.5px!important;line-height:1.35!important;padding:7px 5px!important;vertical-align:middle!important;white-space:nowrap!important}#vpPgStatement .vp-ledger thead .vp-hd-fix{background:#1d5274!important;color:#ffffff!important}#vpPgStatement .vp-ledger thead .vp-grp{border-right:3px solid #718596!important}#vpPgStatement .vp-ledger thead .vp-grp-red{background:#fbdada!important;color:#8f1d26!important}#vpPgStatement .vp-ledger thead .vp-grp-green{background:#cfe9dc!important;color:#0f4a30!important}#vpPgStatement .vp-ledger thead .vp-grp-net{background:#dfe3fb!important;color:#2a3380!important}#vpPgStatement .vp-ledger thead tr.vp-hd2 th{background:#eaf0f5!important;color:#123449!important;font-size:12.5px!important;font-weight:900!important}#vpPgStatement .vp-ledger thead tr.vp-hd2 th.vp-hd2-cash{background:#dce7f0!important;color:#0d2b3d!important;border-left:3px solid #718596!important}#vpPgStatement .vp-ledger{background:#ffffff!important}#vpPgStatement .vp-ledger tbody td{background:#ffffff!important;color:#1f2f3a!important;font-weight:700}#vpPgStatement .vp-ledger tbody tr:nth-child(even) td{background:#f4f8fb!important}#vpPgStatement .vp-ledger tbody tr.vp-final td{background:#e6eef6!important;color:#0f2c3f!important;border-top:2px solid #718596!important}#vpPgStatement .vp-ledger .vp-empty{background:#ffffff!important;color:#40586a!important}@media (max-width:900px){#vpPgStatement .vp-ledger{min-width:1080px!important}#vpPgStatement .tbl-scroll{overflow-x:auto!important;-webkit-overflow-scrolling:touch}}@media print{@page{size:A4 landscape;margin:8mm}body,html{background:#fff!important}#vpPgStatement{background:#fff!important;color:#000!important}#vpPgStatement .tbl-scroll{overflow:visible!important;border:0!important}#vpPgStatement .vp-ledger{min-width:0!important;width:100%!important;table-layout:fixed!important;background:#fff!important}#vpPgStatement .vp-ledger th,#vpPgStatement .vp-ledger td{padding:2px 1px!important;font-size:8.5px!important;min-width:0!important;white-space:normal!important;word-break:break-word!important}#vpPgStatement .vp-date{width:58px!important;max-width:58px!important}#vpPgStatement .vp-desc{width:74px!important;max-width:74px!important;min-width:0!important;font-size:8px!important}#vpPgStatement .vp-ledger th{font-size:8.5px!important}}#vpPgStatement .vp-ledger td{white-space:nowrap}#vpPgStatement .vp-date{width:70px;max-width:70px;padding:7px 4px;font-size:11px;border-bottom:1px solid #e0e6eb;border-left:1px solid #e0e6eb}#vpPgStatement .vp-desc{width:150px;max-width:150px;padding:7px 5px;text-align:right;min-width:150px;font-size:12px;line-height:1.35;white-space:normal;border-bottom:1px solid #e0e6eb;border-left:1px solid #e0e6eb}#vpPgStatement .vp-red{color:#b4232c!important;font-weight:800}#vpPgStatement .vp-green{color:#17764d!important;font-weight:800}#vpPgStatement .vp-empty{padding:16px;text-align:center;color:#657887}#vpPgStatement .vp-final td{font-weight:800;background:#eaf1f7;border-top:2px solid #718596}</style>'
+      + '<div style="font-size:12px;color:#536b7c;margin-bottom:8px">عدد الاستلامات: ' + (d.receipts || []).length + ' — عدد القطع المستلمة: ' + tp + '</div>'
       + (d.movesErr ? '<div style="padding:8px;color:#c82346">تعذر تحميل حركات الأبونيه: ' + h(d.movesErr) + '</div>' : '')
       + '<div class="tbl-scroll" style="border:1px solid #cbd6df;border-radius:10px;overflow-x:auto"><table class="vp-ledger"><thead><tr class="vp-hd1"><th rowspan="2" class="vp-hd-fix">التاريخ</th><th rowspan="2" class="vp-hd-fix">البيان</th><th colspan="4" class="vp-grp vp-grp-red">له عندنا — علينا</th><th colspan="4" class="vp-grp vp-grp-green">لنا عنده — لنا</th><th colspan="4" class="vp-grp vp-grp-net">صافي الحساب</th></tr><tr class="vp-hd2"><th>18 (جم)</th><th>21 (جم)</th><th>24 (جم)</th><th class="vp-hd2-cash">نقدية (ج.م)</th><th>18 (جم)</th><th>21 (جم)</th><th>24 (جم)</th><th class="vp-hd2-cash">نقدية (ج.م)</th><th>18 (جم)</th><th>21 (جم)</th><th>24 (جم)</th><th class="vp-hd2-cash">نقدية (ج.م)</th></tr></thead><tbody>'
       + rowsHtml
-      + (events.length ? '<tr class="vp-final"><td colspan="2" style="padding:8px;text-align:right;border-left:1px solid #dce4eb">الرصيد النهائي</td>' + balanceCells(b) + '</tr>' : '')
+      + (events.length ? '<tr class="vp-final"><td colspan="2" style="padding:8px;text-align:right;border-left:1px solid #dce4eb">الإجماليات</td>' + balanceCells(b, null, null, true) + '</tr>' : '')
       + '</tbody></table></div>'
       + '<div style="margin-top:8px;font-size:11.5px;color:#607486">الأرصدة باللون الأحمر مستحقة للأبونيه، والخضراء مستحقة لنا. كل عيار بيتعرض بوزنه لوحده، والنقدية لوحدها — مفيش جمع أوزان بين العيارات ومفيش رقم مكافئ.</div>';
     box.innerHTML = htmlOut;
     if (top) {
       var miniCells = [18, 21, 24].map(function (k) {
-        var kvv = karatMils(k);
+        var kvv = k === 21 ? Math.round(Number(b.grams21Mils || 0)) : 0;
         var shown = kvv ? gTxt(Math.abs(kvv)) : '—';
         var color = kvv > 0 ? '#b4232c' : kvv < 0 ? '#17764d' : '#52697a';
-        return '<td style="padding:3px 6px;border:1px solid #cbd6df;color:' + color + '!important;font-weight:800" dir="ltr">' + shown + '</td>';
+        return '<td style="padding:5px 8px;border:1px solid #cbd6df;background:#ffffff;color:' + color + '!important;font-weight:900;font-size:13px;line-height:1.7;white-space:nowrap" dir="ltr">' + shown + '</td>';
       }).join('');
       var cashColor = b.cashCents > 0 ? '#b4232c' : b.cashCents < 0 ? '#17764d' : '#52697a';
-      miniCells += '<td style="padding:3px 6px;border:1px solid #cbd6df;color:' + cashColor + '!important;font-weight:800" dir="ltr">' + (Number(b.cashCents || 0) ? money(Math.abs(b.cashCents) / 100) : '—') + '</td>';
-      top.innerHTML = '<span style="white-space:nowrap;font-weight:800;color:#123449">صافي الحساب</span><table style="border-collapse:collapse;font-size:12px;line-height:1.3"><thead><tr><th style="padding:3px 6px;background:#e3ebf2!important;color:#123449!important;border:1px solid #cbd6df;font-weight:900">18</th><th style="padding:3px 6px;background:#e3ebf2!important;color:#123449!important;border:1px solid #cbd6df;font-weight:900">21</th><th style="padding:3px 6px;background:#e3ebf2!important;color:#123449!important;border:1px solid #cbd6df;font-weight:900">24</th><th style="padding:3px 6px;background:#e3ebf2!important;color:#123449!important;border:1px solid #cbd6df;font-weight:900">نقدية</th></tr></thead><tbody><tr>' + miniCells + '</tr></tbody></table>';
+      miniCells += '<td style="padding:5px 8px;border:1px solid #cbd6df;background:#ffffff;color:' + cashColor + '!important;font-weight:900;font-size:13px;line-height:1.7;white-space:nowrap" dir="ltr">' + (Number(b.cashCents || 0) ? money(Math.abs(b.cashCents) / 100) : '—') + '</td>';
+      top.innerHTML = '<span style="white-space:nowrap;font-weight:900;color:#123449">صافي الحساب</span><table style="border-collapse:collapse;font-size:12px;line-height:1.3"><thead><tr><th style="padding:4px 7px;background:#e3ebf2!important;color:#123449!important;border:1px solid #cbd6df;font-weight:900;line-height:1.5">18</th><th style="padding:4px 7px;background:#e3ebf2!important;color:#123449!important;border:1px solid #cbd6df;font-weight:900;line-height:1.5">21</th><th style="padding:4px 7px;background:#e3ebf2!important;color:#123449!important;border:1px solid #cbd6df;font-weight:900;line-height:1.5">24</th><th style="padding:4px 7px;background:#e3ebf2!important;color:#123449!important;border:1px solid #cbd6df;font-weight:900;line-height:1.5">نقدية</th></tr></thead><tbody><tr>' + miniCells + '</tr></tbody></table>';
     }
   }
 
@@ -8959,7 +8976,7 @@ walk(n.children); }); })(node.children || []);
     m.style.cssText = 'position:fixed;inset:0;z-index:99996;background:rgba(20,28,33,.55);display:flex;align-items:flex-start;justify-content:center;padding:12px;overflow:auto;box-sizing:border-box';
     m.innerHTML = '<div style="background:#fff;border-radius:14px;width:100%;max-width:none;padding:14px;box-sizing:border-box">'
       + '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px">'
-      + '<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;min-width:0"><div style="font-size:17px;font-weight:800">صفحة الأبونيه — ' + h(p.code || '') + ' ' + h(p.name || '') + '</div><div id="vpPgBalTop" style="font-size:11px;font-weight:800;direction:rtl;display:flex;align-items:center;gap:5px">جارٍ حساب الصافي…</div></div>'
+      + '<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;min-width:0"><div style="font-size:17px;font-weight:800">صفحة الأبونيه — ' + h(p.code || '') + ' ' + h(p.name || '') + '</div><div id="vpPgBalTop" style="font-size:12px;font-weight:800;direction:rtl;display:flex;align-items:center;gap:6px;flex-wrap:nowrap;overflow:visible;max-width:none">جارٍ حساب الصافي…</div></div>'
       + '<span style="display:flex;gap:6px"><button id="vpPgPrint" type="button" style="border:0;background:#2c3f4e;color:#fff;border-radius:8px;padding:7px 12px;font-weight:700;cursor:pointer">طباعة الكشف</button>'
       + '<button id="vpPgClose" type="button" style="border:0;background:#f0f2f4;border-radius:8px;padding:7px 12px;font-weight:700;cursor:pointer">إغلاق</button></span></div>'
       + '<div style="display:flex;gap:6px;margin-bottom:10px">'
