@@ -110,6 +110,14 @@ describe("زر استلام الأبونيه يعرض حالة الحفظ فور
   });
 });
 
+describe("حفظ الأبونيه يرسل اسم الجهة المطلوب في قاعدة البيانات — v257", () => {
+  it("يحفظ اسم جهة الأبونيه في customer_name غير القابل لـNULL", () => {
+    const save = sliceBetween("async function vchSave()", "async function vchShowList()");
+    assert.ok(save.includes("customer_name: vp.name || 'جهة الأبونيه'"));
+    assert.ok(!save.includes("customer_name: null"));
+  });
+});
+
 describe("جدول الاستلام واضح والتمرير طبيعي — v255", () => {
   it("صفوف الأصناف مقروءة ومضغوطة بدون تمرير داخلي للجدول", () => {
     assert.ok(html.includes("#vchModal table.vch-tbl th{padding:6px 5px;font-size:11px}"));
@@ -134,6 +142,6 @@ describe("ختم البناء ورقم النسخة متطابقين ومش في
     const built = new Date(y, mo - 1, d, hh, mm);
     assert.ok(!isNaN(built.getTime()), "الختم مش تاريخ صالح");
     assert.ok(built.getTime() <= Date.now() + 60000, "الختم في المستقبل: " + m[1]);
-    assert.equal(ver.version, "256");
+    assert.equal(ver.version, "257");
   });
 });

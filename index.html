@@ -4374,8 +4374,8 @@ walk(n.children); }); })(node.children || []);
     <button id="installBtn" type="button" onclick="if(window.gsInstall){window.gsInstall();}return false;"
       style="display:none;width:100%;margin-top:10px;padding:11px;border:1px solid #2a5a3c;border-radius:10px;background:#12301f;color:#bfe6cd;font-size:13.5px;font-weight:800;cursor:pointer">تثبيت البرنامج على الجهاز</button>
     <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px">
-      <span id="versionTag" style="font-size:11.5px;color:#7b8790;direction:ltr">v256</span>
-      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-22 12:56</span>
+      <span id="versionTag" style="font-size:11.5px;color:#7b8790;direction:ltr">v257</span>
+      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-22 13:02</span>
       <button id="lgHardRefresh" type="button" style="border:1px solid #3a4a55;background:#22303a;color:#c9d3d8;border-radius:9px;padding:7px 10px;font-size:12px;font-weight:800;cursor:pointer">تحديث النسخة</button>
     </div>
   </div>
@@ -5278,7 +5278,7 @@ walk(n.children); }); })(node.children || []);
   });
 
   (function(){
-    var BUILD = '2026-12-22 12:56';
+    var BUILD = '2026-12-22 13:02';
     async function hardRefresh(){
       try { var rs = await navigator.serviceWorker.getRegistrations(); for (var i=0;i<rs.length;i++) await rs[i].unregister(); } catch(e){}
       try { var ks = await caches.keys(); for (var j=0;j<ks.length;j++) await caches.delete(ks[j]); } catch(e){}
@@ -13359,7 +13359,7 @@ var ce = await SB.rpc('cancel_entry', { p_entry: jeId, p_password: pass });
     }
     var hdr = {
       shop_id: APP.shopId, voucher_date: date, customer_id: null,
-      customer_name: null, customer_phone: null, voucher_name: vp.name || null, note: note || null,
+      customer_name: vp.name || 'جهة الأبونيه', customer_phone: null, voucher_name: vp.name || null, note: note || null,
       party_id: vp.id, party_code: vp.code, party_name: vp.name,
       total_weight: t.wMils / 1000, total_weight_18: t.w18Mils / 1000, total_weight_21: t.w21Mils / 1000, total_weight_24: t.w24Mils / 1000,
       total_pieces: t.pieces, total_cash: t.cashCents / 100, status: 'open'
