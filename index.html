@@ -4374,8 +4374,8 @@ walk(n.children); }); })(node.children || []);
     <button id="installBtn" type="button" onclick="if(window.gsInstall){window.gsInstall();}return false;"
       style="display:none;width:100%;margin-top:10px;padding:11px;border:1px solid #2a5a3c;border-radius:10px;background:#12301f;color:#bfe6cd;font-size:13.5px;font-weight:800;cursor:pointer">تثبيت البرنامج على الجهاز</button>
     <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px">
-      <span id="versionTag" style="font-size:11.5px;color:#7b8790;direction:ltr">v270</span>
-      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-22 21:30</span>
+      <span id="versionTag" style="font-size:11.5px;color:#7b8790;direction:ltr">v271</span>
+      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-22 21:45</span>
       <button id="lgHardRefresh" type="button" style="border:1px solid #3a4a55;background:#22303a;color:#c9d3d8;border-radius:9px;padding:7px 10px;font-size:12px;font-weight:800;cursor:pointer">تحديث النسخة</button>
     </div>
   </div>
@@ -5305,7 +5305,7 @@ walk(n.children); }); })(node.children || []);
   });
 
   (function(){
-    var BUILD = '2026-12-22 21:30';
+    var BUILD = '2026-12-22 21:45';
     async function hardRefresh(){
       try { var rs = await navigator.serviceWorker.getRegistrations(); for (var i=0;i<rs.length;i++) await rs[i].unregister(); } catch(e){}
       try { var ks = await caches.keys(); for (var j=0;j<ks.length;j++) await caches.delete(ks[j]); } catch(e){}
@@ -8497,9 +8497,9 @@ walk(n.children); }); })(node.children || []);
   var vpPgCache = { party: null, balance: null, movesErr: '' };
   var VP_MOVE_LABELS = { cash_out: 'دفع نقدي للجهة', cash_in: 'استلام نقدي من الجهة', gold_take: 'أخذ الأبونيه دهب (كسر من عندنا)', gold_in: 'رد الأبونيه دهب لينا' };
   var VP_MOVE_HINTS = {
-    cash_out: 'لو المبلغ أكبر من اللي له نقدية عندنا، الزيادة بتتسوى من رصيد الجرام — دخل سعر جرام 21 يدويًا وقتها.',
-    cash_in: 'لو المبلغ أكبر من مديونيته النقدية لينا، الزيادة بتسوي مديونية الجرام — دخل سعر جرام 21 يدويًا وقتها.',
-    gold_take: 'بياخد من رصيد الكسر اللي عندنا — لو أكتر من رصيد جرامه، الزيادة بتبقى مديونية نقدية علينا له بسعر يدوي.',
+    cash_out: 'لو المبلغ أكبر من اللي له نقدية عندنا، الزيادة بتبقى رصيد لنا عليه — مفيش تحويل بالسعر.',
+    cash_in: 'لو المبلغ أكبر من مديونيته النقدية لينا، الزيادة بتبقى رصيد علينا له — مفيش تحويل بالسعر.',
+    gold_take: 'بياخد من رصيد الكسر اللي عندنا — لو أكتر من رصيد جرامه، الزيادة بتبقى رصيد لنا عليه بنفس الوزن — مفيش تحويل بالسعر.',
     gold_in: 'دهب داهولنا/رجعه — بيزيد رصيد جرامه عندنا.'
   };
 
@@ -8811,8 +8811,7 @@ walk(n.children); }); })(node.children || []);
     await vpPgLoadData(p);
     var bal = vpPgCache.balance || { grams21Mils: 0, cashCents: 0 };
     var kind = (document.getElementById('vpMoveKind') || {}).value || 'cash_out';
-    var priceRaw = String((document.getElementById('vpMovePrice') || {}).value || '').replace(/,/g, '').trim();
-    var priceCents = priceRaw ? GM.egpToCentsExact(priceRaw) : 0;
+    var priceCents = 0; /* مفيش تحويل بالسعر — الوزن بيتحول بالعيار بس */
     var note = ((document.getElementById('vpMoveNote') || {}).value || '').trim();
     var today = GM.localToday();
     var specs = [];
@@ -8838,21 +8837,11 @@ walk(n.children); }); })(node.children || []);
       readCash('vpMoveCash', kind);
     }
     if (!specs.length) { vpPgMsg(kind === 'cash_out' ? 'اكتب وزن عيار واحد على الأقل أو مبلغًا نقديًا.' : (kind.indexOf('gold') === 0 ? 'اكتب وزنًا أكبر من صفر.' : 'اكتب مبلغًا أكبر من صفر.'), false); return; }
-    var working = { grams21Mils: Math.round(Number(bal.grams21Mils || 0)), cashCents: Math.round(Number(bal.cashCents || 0)) };
+    /* مفيش منع للسداد الأكبر من الرصيد ومفيش تحويل بالسعر:
+       الوزن بيتحول لمكافئ 21 بالعيار بس (وزن × عيار ÷ 21)، والزيادة عن الرصيد بتبقى رصيد عكسي عادي (لنا/علينا). */
     specs.forEach(function (sp) {
-      sp.priceCents = priceCents;
-      var excess = 0;
-      if (sp.kind === 'cash_out') excess = Math.max(0, sp.cashCents - Math.max(working.cashCents, 0));
-      else if (sp.kind === 'cash_in') excess = Math.max(0, sp.cashCents - Math.max(-working.cashCents, 0));
-      else if (sp.kind === 'gold_take') excess = Math.max(0, sp.weight21Mils - Math.max(working.grams21Mils, 0));
-      if (excess > 0 && !(priceCents > 0)) sp.needsPrice = true;
-      sp.split = GM.partyMoveSplit(working, { kind: sp.kind, weight21Mils: sp.weight21Mils, cashCents: sp.cashCents, priceCentsPerGram21: priceCents });
-      if (sp.kind === 'gold_take') { working.grams21Mils -= sp.split.convGrams21Mils; working.cashCents -= sp.split.convCashCents; }
-      else if (sp.kind === 'gold_in') working.grams21Mils += sp.weight21Mils;
-      else if (sp.kind === 'cash_out') { working.cashCents -= sp.cashCents - sp.split.convCashCents; working.grams21Mils -= sp.split.convGrams21Mils; }
-      else if (sp.kind === 'cash_in') { working.cashCents += sp.cashCents - sp.split.convCashCents; working.grams21Mils += sp.split.convGrams21Mils; }
+      sp.split = { convGrams21Mils: 0, convCashCents: 0 };
     });
-    if (specs.some(function (sp) { return sp.needsPrice; })) { vpPgMsg('الحركة أكبر من رصيد نفس البُعد — دخل سعر جرام 21 يدويًا للتحويل.', false); return; }
     var rows = specs.map(function (sp) {
       return { shop_id: APP.shopId, party_id: p.id, party_code: p.code || '', kind: sp.kind,
         karat: sp.karat, weight_mils: sp.weightMils || null, weight_21_mils: sp.weight21Mils || null,
@@ -8906,7 +8895,7 @@ walk(n.children); }); })(node.children || []);
       } catch (eJ) { jeWarnings.push((sp2.karat ? 'عيار ' + sp2.karat + ': ' : '') + (eJ && eJ.message ? eJ.message : String(eJ))); }
     }
     vpPgMsg('اتسجلت ' + specs.length + ' حركة على حساب الجهة.' + (jeWarnings.length ? ' تنبيه ترحيل: ' + jeWarnings.join(' — ') : ''), !jeWarnings.length);
-    ['vpMoveWeight','vpMoveWeight18','vpMoveWeight21','vpMoveWeight24','vpMoveCash','vpMoveSettleCash','vpMovePrice','vpMoveNote'].forEach(function (id) { var el = document.getElementById(id); if (el) el.value = ''; });
+    ['vpMoveWeight','vpMoveWeight18','vpMoveWeight21','vpMoveWeight24','vpMoveCash','vpMoveSettleCash','vpMoveNote'].forEach(function (id) { var el = document.getElementById(id); if (el) el.value = ''; });
     await vpPgLoadData(p);
     vpPgRenderStatement();
   }
@@ -9064,7 +9053,6 @@ walk(n.children); }); })(node.children || []);
       + '<div style="font-size:12.5px;font-weight:800;color:#2c3f4e;margin-bottom:6px">حركة جديدة على حساب الجهة</div>'
       + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px">'
       + '<div><div style="font-size:11.5px;font-weight:800;color:#4a5560;margin-bottom:3px">نوع الحركة</div><select id="vpMoveKind" style="width:100%;box-sizing:border-box;padding:9px;border:1px solid #d8dde2;border-radius:9px;font-size:14px"><option value="cash_out">دفع نقدي للجهة (تسديد)</option><option value="cash_in">استلام نقدي من الجهة</option><option value="gold_take">أخذ الأبونيه دهب (كسر من عندنا)</option><option value="gold_in">رد الأبونيه دهب لينا</option></select></div>'
-      + '<div><div style="font-size:11.5px;font-weight:800;color:#4a5560;margin-bottom:3px">سعر جرام 21 للتحويل (يدوي — لو الحركة أكبر من رصيد بُعدها)</div><input id="vpMovePrice" inputmode="decimal" dir="ltr" placeholder="0.00" style="width:100%;box-sizing:border-box;padding:9px;border:1px solid #d8dde2;border-radius:9px;font-size:14px;text-align:left" /></div>'
       + '</div>'
       + '<div id="vpMoveGoldFields" style="display:none;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px">'
       + '<div><div style="font-size:11.5px;font-weight:800;color:#4a5560;margin-bottom:3px">العيار</div><select id="vpMoveKarat" style="width:100%;box-sizing:border-box;padding:9px;border:1px solid #d8dde2;border-radius:9px;font-size:14px"><option value="18">18</option><option value="21" selected>21</option><option value="24">24</option></select></div>'
