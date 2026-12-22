@@ -450,6 +450,21 @@
   body.mz-royal #vpPageModal [style*="color:#6b7780"],
   body.mz-royal #vpPageModal [style*="color:#5a666d"],
   body.mz-royal #vpPageModal [style*="color:#8b96a0"]{color:#dceaf5!important}
+
+/* ٢٧٤: فواتير المشتريات على الموبايل — كل صف كارت بعناوين، بدل جدول بيتقص */
+@media (max-width: 560px) {
+  table.pur-tbl thead { display: none; }
+  table.pur-tbl, table.pur-tbl tbody { display: block; width: 100%; }
+  table.pur-tbl tr { display: block; border-bottom: 1px solid #eef0f2; padding: 6px 2px; }
+  table.pur-tbl tr:last-child { border-bottom: 0; }
+  table.pur-tbl td { display: flex; align-items: baseline; justify-content: space-between; gap: 8px;
+    border: 0 !important; text-align: right !important; padding: 3px 6px !important; white-space: normal !important; }
+  table.pur-tbl td[data-l]::before { content: attr(data-l); font-size: 10.5px; color: #6b7780; font-weight: 800; }
+  table.pur-tbl td[data-nolabel] { display: block; padding: 6px 2px !important; }
+  table.pur-tbl td[data-nolabel] table { display: table; width: 100%; }
+  table.pur-tbl td[data-nolabel] tr { display: table-row; border: 0; padding: 0; }
+  table.pur-tbl td[data-nolabel] td, table.pur-tbl td[data-nolabel] th { display: table-cell; padding: 4px 4px !important; }
+}
 </style>
 </head>
 <body>
@@ -5321,7 +5336,7 @@ walk(n.children); }); })(node.children || []);
   });
 
   (function(){
-    var BUILD = '2026-12-22 22:10';
+    var BUILD = '2026-12-22 23:25';
     async function hardRefresh(){
       try { var rs = await navigator.serviceWorker.getRegistrations(); for (var i=0;i<rs.length;i++) await rs[i].unregister(); } catch(e){}
       try { var ks = await caches.keys(); for (var j=0;j<ks.length;j++) await caches.delete(ks[j]); } catch(e){}
@@ -8583,7 +8598,8 @@ walk(n.children); }); })(node.children || []);
     var vIds = rows.map(function (x) { return x.id; });
     if (vIds.length && GM) {
       try {
-        var jeR = await loadAll(function () { return SB.from('journal_entries').select('id,ref_id').eq('ref_type', 'voucher').in('ref_id', vIds); });
+        /* ٢٧٤: قيد السند بقى نوعه «شراء» — بنقرا النوعين عشان الكشف يفضل شغال على القديم والجديد */
+        var jeR = await loadAll(function () { return SB.from('journal_entries').select('id,ref_id').in('ref_type', ['voucher', 'purchase']).in('ref_id', vIds); });
         var jeList = (jeR && jeR.data) || [];
         var entryToVoucher = {};
         jeList.forEach(function (e) { entryToVoucher[e.id] = String(e.ref_id); });
@@ -8603,17 +8619,22 @@ walk(n.children); }); })(node.children || []);
     }
     /* أوزان الاستلام من سطور السند الموزونة فعلًا — رأس السند ممكن يكون فيه أوزان
        ناتجة من تحويل فلوس لجرام في النسخ القديمة، والسطور هي الوزن الحقيقي. */
-    var lineW = {};
+    var lineW = {}, lineCash = {};
     try {
       if (vIds.length) {
         var lnR = await loadAll(function () { return SB.from('customer_voucher_lines').select('voucher_id,karat,weight_g,pieces,cash,definition,item_type,note').in('voucher_id', vIds); });
         ((lnR && lnR.data) || []).forEach(function (l3) {
+          var vid3 = String(l3.voucher_id);
+          /* سطر دفع/سداد أو سطر من غير وزن = مش وزن موزون: مش بيدخل أعمدة العيار ولا نقدية الاستلام */
+          var isPay3 = vpIsPaymentLine(l3);
+          if (!isPay3) {
+            if (lineCash[vid3] === undefined) lineCash[vid3] = 0;
+            lineCash[vid3] += GM ? GM.egpToCentsExact(Number(l3.cash || 0)) : Math.round(Number(l3.cash || 0) * 100);
+          }
           var k3 = Number(l3.karat || 0);
           if (k3 !== 18 && k3 !== 21 && k3 !== 24) return;
-          var vid3 = String(l3.voucher_id);
           if (!lineW[vid3]) lineW[vid3] = { 18: 0, 21: 0, 24: 0 };
-          /* سطر دفع/سداد أو سطر من غير قطع = مش وزن موزون: بيتحسب فلوس بس ومش بيدخل أعمدة العيار */
-          if (vpIsPaymentLine(l3)) return;
+          if (isPay3) return;
           lineW[vid3][k3] += GM ? GM.gramsToMils(l3.weight_g) : 0;
         });
       }
@@ -8625,7 +8646,12 @@ walk(n.children); }); })(node.children || []);
         w18Mils: lw ? lw[18] : (GM ? GM.gramsToMils(x.total_weight_18) : 0),
         w21Mils: lw ? lw[21] : (GM ? GM.gramsToMils(x.total_weight_21) : 0),
         w24Mils: lw ? lw[24] : (GM ? GM.gramsToMils(x.total_weight_24) : 0),
-        cashCents: GM ? GM.egpToCentsExact(Number(x.total_cash || 0)) : 0,
+        /* نقدية الاستلام من سطور السند مش من رأس السند — الرأس في السندات القديمة فيه أرقام
+           ناتجة من تحويل فلوس لجرام، والسطور هي الحقيقة */
+        cashCents: (lineCash[String(x.id)] !== undefined)
+          ? lineCash[String(x.id)]
+          : (GM ? GM.egpToCentsExact(Number(x.total_cash || 0)) : 0),
+        cashHdrCents: GM ? GM.egpToCentsExact(Number(x.total_cash || 0)) : 0,
         paidCents: paidByVoucher[x.id] || 0
       };
     });
@@ -10487,24 +10513,72 @@ var ce = await SB.rpc('cancel_entry', { p_entry: jeId, p_password: pass });
     if (r.error) { box.innerHTML = '<div style="padding:12px;color:#c82346">' + r.error.message + '</div>'; return; }
     var ents = r.data || [];
     var ids = ents.map(function (x) { return x.id; });
-    var lines = ids.length ? await SB.from('journal_lines').select('entry_id,debit').in('entry_id', ids) : { data: [] };
+    var lines = ids.length ? await SB.from('journal_lines').select('entry_id,debit,karat,qty_g,memo').in('entry_id', ids) : { data: [] };
     var tot = {};
     (lines.data || []).forEach(function (l) { tot[l.entry_id] = (tot[l.entry_id] || 0) + (Number(l.debit) || 0); });
-    box.innerHTML = '<div style="border:1px solid #e6e9ec;border-radius:10px;overflow-x:auto"><table style="width:100%;min-width:560px;border-collapse:collapse;font-size:12.5px">'
-      + '<thead><tr>' + ['التاريخ', 'الوصف', 'الإجمالي', 'الحالة', ''].map(function (h) { return '<th style="background:#f2f4f6;color:#5a666d;padding:8px 6px;font-size:11.5px;border-bottom:1px solid #e6e9ec">' + h + '</th>'; }).join('') + '</tr></thead><tbody>'
+    /* ٢٧٤: المشتريات المتولدة من سند استلام أبونيه — بنعرفها من رقم السند ونعرض بنوده */
+    var refIds = ents.map(function (x) { return x.ref_id; }).filter(function (v) { return !!v; });
+    var vchMap = {}, vchLines = {};
+    if (refIds.length) {
+      var vq = await SB.from('customer_vouchers').select('id,number,party_name').in('id', refIds);
+      ((vq && vq.data) || []).forEach(function (v) { vchMap[String(v.id)] = v; });
+      var vIds2 = Object.keys(vchMap);
+      if (vIds2.length) {
+        var lq = await loadAll(function () { return SB.from('customer_voucher_lines').select('voucher_id,karat,weight_g,pieces,cash,per_gram').in('voucher_id', vIds2); });
+        ((lq && lq.data) || []).forEach(function (l2) {
+          var k2 = String(l2.voucher_id);
+          if (!vchLines[k2]) vchLines[k2] = [];
+          vchLines[k2].push(l2);
+        });
+      }
+    }
+    var GM = window.GoldMath;
+    box.innerHTML = '<div style="padding:0 2px 8px;font-size:11.5px;color:#5a666d;font-weight:700">'
+      + 'كل صف هنا فاتورة مشتريات: الجرامات بعيارها + النقدية، من غير أي تقييم لسعر الجرام. '
+      + 'الاستلامات المتولدة من سندات الأبونيه مكتوب عليها رقم السند واسم المورد.'
+      + '</div>'
+      + '<div style="border:1px solid #e6e9ec;border-radius:10px;overflow-x:auto"><table class="pur-tbl" style="width:100%;min-width:0;border-collapse:collapse;font-size:12.5px;table-layout:auto">'
+      + '<thead><tr>' + ['التاريخ', 'الوصف', 'الإجمالي', 'الحالة', ''].map(function (h) { return '<th style="background:#f2f4f6;color:#5a666d;padding:7px 4px;font-size:11px;border-bottom:1px solid #e6e9ec;white-space:nowrap">' + h + '</th>'; }).join('') + '</tr></thead><tbody>'
       + (ents.map(function (x) {
         var v = tot[x.id] || 0;
+        var vch = x.ref_id ? vchMap[String(x.ref_id)] : null;
         var st = x.status === 'canceled' ? '<span style="color:#c82346;font-weight:800">ملغي</span>' : '<span style="color:#229655;font-weight:800">مسجل</span>';
+        var act = vch
+          ? '<span style="color:#6b7780;font-size:11px;font-weight:800">من سند أبونيه</span>'
+          : (x.status === 'canceled' ? '' : '<button type="button" data-pcancel="' + x.id + '" data-pref="' + (x.ref_id || '') + '" style="border:1px solid #f5c2cd;background:#fdecef;color:#c82346;border-radius:7px;padding:3px 8px;font-size:11px;font-weight:800;cursor:pointer">إلغاء الشراء</button>');
+        var memo2 = (x.memo || '');
+        if (vch) memo2 = 'استلام أبونيه ' + (vch.number || '') + ' — المورد ' + (vch.party_name || '');
+        var detail = '';
+        if (vch && (vchLines[String(vch.id)] || []).length) {
+          detail = '<tr data-vdet="' + x.id + '" style="display:none;background:#f8fafb"><td colspan="5" style="padding:8px 10px" data-nolabel="1">'
+            + '<table style="width:100%;border-collapse:collapse;font-size:11.5px"><thead><tr>'
+            + ['عيار', 'وزن (جم)', 'عدد', 'نقدية (ج.م)', 'سعر الجرام'].map(function (h) { return '<th style="text-align:center;color:#5a666d;padding:4px 6px;border-bottom:1px solid #e6e9ec">' + h + '</th>'; }).join('')
+            + '</tr></thead><tbody>'
+            + vchLines[String(vch.id)].map(function (l3) {
+              var wTxt = GM ? GM.milsToGramsString(GM.gramsToMils(l3.weight_g)) : fmt2(l3.weight_g);
+              return '<tr><td style="text-align:center;padding:4px 6px">' + (l3.karat || '') + '</td>'
+                + '<td style="text-align:center;padding:4px 6px" dir="ltr">' + wTxt + '</td>'
+                + '<td style="text-align:center;padding:4px 6px">' + (l3.pieces || 0) + '</td>'
+                + '<td style="text-align:center;padding:4px 6px" dir="ltr">' + money(l3.cash || 0) + '</td>'
+                + '<td style="text-align:center;padding:4px 6px" dir="ltr">' + (Number(l3.per_gram || 0) ? money(l3.per_gram) : '—') + '</td></tr>';
+            }).join('') + '</tbody></table></td></tr>';
+        }
         return '<tr style="border-top:1px solid #eef0f2">'
-          + '<td style="padding:8px 6px;text-align:center" dir="ltr">' + (x.entry_date || '') + '</td>'
-          + '<td style="padding:8px 6px;text-align:right">' + (x.memo || '') + '</td>'
-          + '<td style="padding:8px 6px;text-align:center;font-weight:800" dir="ltr">' + money(v) + '</td>'
-          + '<td style="padding:8px 6px;text-align:center">' + st + '</td>'
-          + '<td style="padding:8px 6px;text-align:center">' + (x.status === 'canceled' ? '' : '<button type="button" data-pcancel="' + x.id + '" data-pref="' + (x.ref_id || '') + '" style="border:1px solid #f5c2cd;background:#fdecef;color:#c82346;border-radius:7px;padding:3px 8px;font-size:11px;font-weight:800;cursor:pointer">إلغاء الشراء</button>') + '</td></tr>';
+          + '<td data-l="التاريخ" style="padding:7px 4px;text-align:center;font-size:11px;white-space:nowrap" dir="ltr">' + (x.entry_date || '') + '</td>'
+          + '<td data-l="الوصف" style="padding:7px 4px;text-align:right;font-size:11.5px">' + (memo2 || '') + (vch ? ' <button type="button" data-ptog="' + x.id + '" style="border:1px solid #cbd6df;background:#eef3f7;color:#1b262c;border-radius:6px;padding:1px 6px;font-size:10.5px;font-weight:800;cursor:pointer">البنود</button>' : '') + '</td>'
+          + '<td data-l="الإجمالي" style="padding:7px 4px;text-align:center;font-weight:800;white-space:nowrap" dir="ltr">' + money(v) + '</td>'
+          + '<td data-l="الحالة" style="padding:7px 4px;text-align:center;white-space:nowrap">' + st + '</td>'
+          + '<td style="padding:7px 4px;text-align:center">' + act + '</td></tr>' + detail;
       }).join('') || '<tr><td colspan="5" style="padding:14px;text-align:center;color:#6b7780">مفيش فواتير مشتريات</td></tr>')
       + '</tbody></table></div>';
     Array.prototype.forEach.call(box.querySelectorAll('[data-pcancel]'), function (b) {
       b.onclick = function () { purchCancelEntry(b.getAttribute('data-pcancel'), b.getAttribute('data-pref')); };
+    });
+    Array.prototype.forEach.call(box.querySelectorAll('[data-ptog]'), function (b) {
+      b.onclick = function () {
+        var tr = box.querySelector('[data-vdet="' + b.getAttribute('data-ptog') + '"]');
+        if (tr) tr.style.display = (tr.style.display === 'none') ? '' : 'none';
+      };
     });
   }
 
@@ -11680,25 +11754,94 @@ var ce = await SB.rpc('cancel_entry', { p_entry: jeId, p_password: pass });
         msgEl.style.border = '1px solid ' + (ok ? '#bfe6ce' : '#f5c2cd');
         if (window.toast) window.toast(t);
       }
+      /* ٢٧٤: ربط جهة الأبونيه بالمورد (نفس الحساب ونفس الرصيد).
+         الربط بيتقترح بالاسم، وبيتثبت بضغطة من صاحب المحل بس — مفيش أي ربط أوتوماتيك في الداتا. */
       async function loadVP() {
         listEl = document.getElementById('vpList');
         if (!listEl) return;
-        var r = await SB.from('voucher_parties').select('id,name,code').eq('shop_id', APP.shopId).order('code');
+        var r = await SB.from('voucher_parties').select('id,name,code,trader_id').eq('shop_id', APP.shopId).order('code');
         var rows = (r && r.data) || [];
         if (r && r.error) { listEl.innerHTML = '<div style="padding:6px;color:#c82346">فشل تحميل الجهات: ' + h(r.error.message) + '</div>'; return; }
         if (!rows.length) { listEl.innerHTML = '<div style="padding:6px;color:#6b7780">مفيش جهات أبونيه مسجلة</div>'; return; }
-        listEl.innerHTML = rows.map(function (x) {
+        var trs = await loadAll(function () { return SB.from('traders').select('id,name,code,kind').eq('shop_id', APP.shopId).order('name'); });
+        var traders = (trs && trs.data) || [];
+        var byName = {}, byId2 = {};
+        traders.forEach(function (t) { byName[String(t.name || '').trim().toLowerCase()] = t; byId2[String(t.id)] = t; });
+        var linkedN = 0, suggestN = 0;
+        rows.forEach(function (x) {
+          if (x.trader_id && byId2[String(x.trader_id)]) linkedN++;
+          else if (byName[String(x.name || '').trim().toLowerCase()]) suggestN++;
+        });
+        var opts = traders.map(function (t) { return '<option value="' + t.id + '">' + h((t.code ? t.code + ' — ' : '') + t.name) + '</option>'; }).join('');
+        var head = '<div style="padding:8px;margin-bottom:8px;border:1px solid #cfd8e3;border-radius:9px;background:#f4f8fb;font-size:12px;font-weight:800;color:#123449">'
+          + 'ربط الجهات بالموردين: مربوط <span style="color:#1e7d4a">' + linkedN + '</span> — مقترح بالاسم <span style="color:#b06a00">' + suggestN + '</span> — من غير مورد <span style="color:#c82346">' + (rows.length - linkedN - suggestN) + '</span>'
+          + '<div style="font-weight:600;color:#5a666d;margin-top:4px">الربط بيخلي الجهة والمورد حساب واحد ورصيد واحد. مفيش ربط بيتم لوحده — كل ربط بتأكيدك.</div></div>';
+        listEl.innerHTML = head + rows.map(function (x) {
+          var t = x.trader_id ? byId2[String(x.trader_id)] : null;
+          var sug = byName[String(x.name || '').trim().toLowerCase()] || null;
+          var linkLine = '';
+          if (t) {
+            linkLine = '<div style="margin-top:5px;font-size:11.5px;font-weight:800;color:#1e7d4a">المورد: ' + h((t.code ? t.code + ' — ' : '') + t.name) + ' ✓</div>';
+          } else if (sug) {
+            linkLine = '<div style="margin-top:5px;display:flex;gap:6px;align-items:center;flex-wrap:wrap">'
+              + '<span style="font-size:11.5px;font-weight:800;color:#b06a00">مقترح: ' + h((sug.code ? sug.code + ' — ' : '') + sug.name) + '</span>'
+              + '<button type="button" data-vplink="' + x.id + '" data-trader="' + sug.id + '" style="border:1px solid #bfe6ce;background:#e9f7ef;color:#1e7d4a;border-radius:7px;padding:4px 9px;font-size:11.5px;font-weight:800;cursor:pointer">ربط</button>'
+              + '<button type="button" data-vpchoose="' + x.id + '" style="border:1px solid #cfd8e3;background:#fff;color:#2c3f4e;border-radius:7px;padding:4px 9px;font-size:11.5px;font-weight:800;cursor:pointer">مورد تاني</button></div>';
+          } else {
+            linkLine = '<div style="margin-top:5px;display:flex;gap:6px;align-items:center"><span style="font-size:11.5px;font-weight:800;color:#c82346">مفيش مورد بنفس الاسم</span>'
+              + '<button type="button" data-vpchoose="' + x.id + '" style="border:1px solid #cfd8e3;background:#fff;color:#2c3f4e;border-radius:7px;padding:4px 9px;font-size:11.5px;font-weight:800;cursor:pointer">اختار مورد</button></div>';
+          }
           return '<div style="padding:7px 4px;border-bottom:1px solid #f0f2f4">'
             + '<div style="display:flex;align-items:baseline;gap:6px">'
             + '<span dir="ltr" style="font-weight:800;color:#c82346;min-width:26px">' + h(x.code || '') + '</span>'
             + '<span style="flex:1;min-width:0;font-weight:700;color:#1b262c">' + h(x.name || '') + '</span></div>'
+            + linkLine
             + '<div style="display:flex;gap:6px;margin-top:6px">'
             + '<button type="button" data-vppage="' + x.id + '" style="flex:1;border:1px solid #cfd8e3;background:#eef3f9;color:#2c3f4e;border-radius:7px;padding:6px 8px;font-size:12px;font-weight:800;cursor:pointer">فتح صفحة الجهة</button>'
+            + (t ? '<button type="button" data-vpunlink="' + x.id + '" style="flex:0 0 auto;border:1px solid #f0c6cf;background:#fff;color:#c82346;border-radius:7px;padding:6px 10px;font-size:12px;font-weight:800;cursor:pointer">فك الربط</button>' : '')
             + '<button type="button" data-vpdel="' + x.id + '" style="flex:0 0 auto;border:1px solid #f0c6cf;background:#fff;color:#c82346;border-radius:7px;padding:6px 10px;font-size:12px;font-weight:800;cursor:pointer">حذف</button>'
             + '</div></div>';
         }).join('');
         var byId = {};
         rows.forEach(function (x) { byId[x.id] = x; });
+        async function setTrader(partyId, traderId, label) {
+          var up = await SB.from('voucher_parties').update({ trader_id: traderId || null }).eq('id', partyId).eq('shop_id', APP.shopId);
+          if (up.error) {
+            say(/trader_id|column/i.test(String(up.error.message || ''))
+              ? 'عمود الربط مش موجود على السحابة — شغّل ملف الترقية 20261222234500 الأول.'
+              : 'فشل الربط: ' + up.error.message, false);
+            return;
+          }
+          say(traderId ? ('اتربطت الجهة بالمورد: ' + (label || '')) : 'اتفك ربط الجهة بالمورد.', true);
+          loadVP();
+        }
+        Array.prototype.forEach.call(listEl.querySelectorAll('[data-vplink]'), function (b) {
+          b.onclick = function () {
+            var t = byId2[b.getAttribute('data-trader')] || {};
+            setTrader(b.getAttribute('data-vplink'), b.getAttribute('data-trader'), (t.code ? t.code + ' — ' : '') + (t.name || ''));
+          };
+        });
+        Array.prototype.forEach.call(listEl.querySelectorAll('[data-vpchoose]'), function (b) {
+          b.onclick = function () {
+            var pid = b.getAttribute('data-vpchoose');
+            var wrap = document.createElement('div');
+            wrap.style.cssText = 'margin-top:6px;display:flex;gap:6px;align-items:center';
+            wrap.innerHTML = '<select style="flex:1;padding:7px;border:1px solid #cfd8e3;border-radius:8px;font-size:12px"><option value="">اختار المورد</option>' + opts + '</select>'
+              + '<button type="button" style="border:1px solid #bfe6ce;background:#e9f7ef;color:#1e7d4a;border-radius:7px;padding:6px 10px;font-size:12px;font-weight:800;cursor:pointer">تأكيد الربط</button>';
+            var sel = wrap.querySelector('select'), ok = wrap.querySelector('button');
+            ok.onclick = function () {
+              var tv = sel.value;
+              if (!tv) { say('اختار المورد الأول.', false); return; }
+              var t2 = byId2[tv] || {};
+              setTrader(pid, tv, (t2.code ? t2.code + ' — ' : '') + (t2.name || ''));
+            };
+            b.parentNode.appendChild(wrap);
+            b.style.display = 'none';
+          };
+        });
+        Array.prototype.forEach.call(listEl.querySelectorAll('[data-vpunlink]'), function (b) {
+          b.onclick = function () { setTrader(b.getAttribute('data-vpunlink'), null); };
+        });
         Array.prototype.forEach.call(listEl.querySelectorAll('[data-vppage]'), function (b) {
           b.onclick = function () { vpPage(byId[b.getAttribute('data-vppage')]); };
         });
@@ -13573,126 +13716,98 @@ var ce = await SB.rpc('cancel_entry', { p_entry: jeId, p_password: pass });
     if (editing && vchCache.paymentLoadErr) { vchMsg('تعذر تحميل دفعات السند القديمة: ' + vchCache.paymentLoadErr + ' — لم يتم الحفظ لتجنب تكرار الرصيد.', false); return; }
     /* تعديل مبالغ سند مترحّل: نعكس القيد القديم الأول بباسورد المالك،
        وإلا كل حفظ كان بيضيف قيدًا جديدًا من غير ما يلغي القديم. */
+    var pass0 = null;
     if (jeChanged) {
       var pass = window.prompt('السند ده مترحّل في القيود ومبالغه اتغيرت. اكتب باسورد مالك المحل لعكس القيد القديم قبل الحفظ:');
       if (!pass) { vchMsg('اتلغى الحفظ — القيد القديم لسه زي ما هو في الدفاتر.', false); return; }
       try {
         var ovp = await SB.rpc('verify_shop_owner_password', { p_password: pass });
         if (ovp.error || ovp.data !== true) { vchMsg('الباسورد ده مش باسورد مالك المحل — ما اتحفظش حاجة.', false); return; }
-        var ce = await SB.rpc('cancel_entry', { p_entry: oldJeId, p_password: pass });
-        if (ce.error) { vchMsg('عكس القيد القديم فشل: ' + ce.error.message + ' — ما اتحفظش حاجة.', false); return; }
-      } catch (eRv) { vchMsg('عكس القيد القديم فشل: ' + (eRv && eRv.message ? eRv.message : String(eRv)) + ' — ما اتحفظش حاجة.', false); return; }
-      oldJeId = null;
-      vchCache.current.journalId = null;
+      } catch (eRv) { vchMsg('تعذر التحقق من الباسورد: ' + (eRv && eRv.message ? eRv.message : String(eRv)) + ' — ما اتحفظش حاجة.', false); return; }
+      pass0 = pass;
     }
-    var hdr = {
-      shop_id: APP.shopId, voucher_date: date, customer_id: null,
-      customer_name: vp.name || 'جهة الأبونيه', customer_phone: null, voucher_name: vp.name || null, note: note || null,
+    /* ===== ٢٧٤: الحفظ كله في معاملة واحدة على السيرفر =====
+       السند + السطور + قيد الشراء + حركة الخزنة + حركة الدهب — لو أي جزء فشل، الكل بيرجع. */
+    var today0 = date || (GM && GM.localToday ? GM.localToday() : new Date().toISOString().slice(0, 10));
+    var vno0 = editing ? String(vchCache.current.number || '') : '';
+    var memoMain = 'استلام أبونيه ' + (vno0 || '') + ' — ' + (vp.name || '');
+    var apAcc = await ensurePartyAccount(vp.name);
+    if (!apAcc) { vchMsg('مفيش حساب للمورد في دليل الحسابات — ما اتحفظش حاجة.', false); return; }
+    /* سطور القيد من سطور السند نفسها: مدين مخزون العيار بمجموع نقدية سطوره،
+       ودائن حساب المورد بمجموع النقدية. مفيش سعر ذهب ومفيش تقييم للجرام. */
+    var perKarCash = { 18: 0, 21: 0, 24: 0 };
+    (vchCache.lines || []).forEach(function (l) {
+      var kk0 = Number(l.karat);
+      if (perKarCash[kk0] === undefined) return;
+      if (!(Number(l.weightMils || 0) > 0)) return;
+      perKarCash[kk0] += Math.round(Number(l.cashCents || 0));
+    });
+    var jeLines = [];
+    [18, 21, 24].forEach(function (k) {
+      var cc0 = perKarCash[k] || 0;
+      if (!(cc0 > 0)) return;
+      var acc0 = acct('gold_inv', k);
+      if (!acc0) return;
+      jeLines.push({ account_id: acc0.id, debit: cc0 / 100, credit: 0, karat: k, qty_g: (k === 18 ? t.w18Mils : k === 21 ? t.w21Mils : t.w24Mils) / 1000, memo: 'استلام أبونيه ' + (vno0 || '') + ' — وزن عيار ' + k });
+    });
+    if (t.cashCents > 0) jeLines.push({ account_id: apAcc.id, debit: 0, credit: t.cashCents / 100, karat: null, qty_g: null, memo: memoMain });
+    var payRows = [];
+    if (paidNowCents > 0) {
+      var tlist0 = await loadAll(function () { return SB.from('treasuries').select('id,name,kind').eq('shop_id', APP.shopId).order('created_at'); });
+      var tl0 = (tlist0 && tlist0.data) || [];
+      var tmain0 = tl0.filter(function (x) { return String(x.name || '').trim() === 'الخزينة الرئيسية'; })[0] || tl0.filter(function (x) { return (x.kind || 'cash') === 'cash'; })[0];
+      var cashAcc0 = tmain0 ? acct('cash', null, tmain0.id) : null;
+      if (!tmain0 || !cashAcc0) { vchMsg('مفيش خزينة نقدية مربوطة للمدفوع وقت الاستلام — ما اتحفظش حاجة.', false); return; }
+      jeLines.push({ account_id: apAcc.id, debit: paidNowCents / 100, credit: 0, karat: null, qty_g: null, memo: 'مدفوع نقدًا وقت الاستلام — أبونيه ' + (vno0 || '') });
+      jeLines.push({ account_id: cashAcc0.id, debit: 0, credit: paidNowCents / 100, karat: null, qty_g: null, memo: 'مدفوع نقدًا وقت الاستلام — أبونيه ' + (vno0 || '') });
+      payRows.push({ treasury_id: tmain0.id, method: 'cash', amount: -paidNowCents / 100, note: 'مدفوع نقدًا وقت الاستلام — أبونيه ' + (vno0 || '') });
+    }
+    var moveRows = [];
+    if (paidNowCents > 0) moveRows.push({ kind: 'cash_out', cash_cents: paidNowCents, conv_grams_21_mils: 0, conv_cash_cents: 0, note: 'مدفوع وقت الاستلام — سند ' + (vno0 || ''), move_date: today0 });
+    [18, 21, 24].forEach(function (k) {
+      var w0 = paidGoldMils[k] || 0;
+      if (!(w0 > 0)) return;
+      var w21b = GM ? GM.weightTo21Mils(w0, k) : Math.round(w0 * k / 21);
+      /* الدهب المدفوع جرامات بس — من غير أي مبلغ ومن غير سعر */
+      moveRows.push({ kind: 'gold_take', karat: k, weight_mils: w0, weight_21_mils: w21b, conv_grams_21_mils: w21b, conv_cash_cents: 0, note: 'مدفوع ذهب وقت الاستلام — سند ' + (vno0 || ''), move_date: today0 });
+    });
+    var voucherPayload = {
+      shop_id: APP.shopId, voucher_date: today0, note: note || null,
       party_id: vp.id, party_code: vp.code, party_name: vp.name,
       total_weight: t.wMils / 1000, total_weight_18: t.w18Mils / 1000, total_weight_21: t.w21Mils / 1000, total_weight_24: t.w24Mils / 1000,
-      total_pieces: t.pieces, total_cash: t.cashCents / 100, status: 'open'
+      total_pieces: t.pieces, total_cash: t.cashCents / 100, memo: memoMain
     };
-    var vid, vno;
-    if (editing) {
-      hdr.number = vchCache.current.number;
-      var up = await SB.from('customer_vouchers').update(hdr).eq('id', vchCache.current.id).select('id,number').single();
-      if (up.error) { vchMsg('فشل حفظ الأبونيه: ' + up.error.message, false); return; }
-      vid = up.data.id; vno = up.data.number;
-      var del = await SB.from('customer_voucher_lines').delete().eq('voucher_id', vid);
-      if (del.error) { vchMsg('اتحدث رأس السند بس حذف السطور القديمة فشل: ' + del.error.message + ' — اضغط حفظ تاني.', false); return; }
-    } else {
-      var noR = await SB.rpc('next_voucher_no');
-      hdr.number = (!noR.error && noR.data) ? String(noR.data) : ('AV-' + Date.now().toString().slice(-6));
-      var ins = await SB.from('customer_vouchers').insert(hdr).select('id,number').single();
-      if (ins.error) { vchMsg('فشل حفظ الأبونيه: ' + ins.error.message, false); return; }
-      vid = ins.data.id; vno = ins.data.number;
-      /* نثبّت السند الحالي على طول: لو السطور فشلت، إعادة الحفظ تحدّث نفس السند بدل ما تكرره */
-      vchCache.current = { id: vid, number: vno, journalId: null };
-      var noEl0 = document.getElementById('vchNo'); if (noEl0) noEl0.value = vno || '';
-    }
-    var lines = vchCache.lines.map(function (l) {
-      return { shop_id: APP.shopId, voucher_id: vid, karat: l.karat, weight_g: l.weightMils / 1000, pieces: l.pieces, cash: l.cashCents / 100, per_gram: (l.perGramCents || 0) / 100, definition: l.definition, item_type: l.itemType || null, note: l.note || null };
+    if (editing) { voucherPayload.id = vchCache.current.id; voucherPayload.number = vchCache.current.number; }
+    var linesPayload = (vchCache.lines || []).map(function (l) {
+      return { karat: l.karat, weight_g: l.weightMils / 1000, pieces: l.pieces, cash: l.cashCents / 100, per_gram: (l.perGramCents || 0) / 100, definition: l.definition, item_type: l.itemType || null, note: l.note || null };
     });
-    var li = await SB.from('customer_voucher_lines').insert(lines);
-    if (li.error) { vchMsg('اتحفظ السند ' + (vno || '') + ' بس فشل حفظ السطور: ' + li.error.message + ' — اضغط حفظ تاني وهتحدّث نفس السند.', false); return; }
-    var oldPayQ = await SB.from('voucher_party_moves').select('id,kind').eq('voucher_id', vid);
-    if (oldPayQ.error) { vchMsg('السند اتحفظ لكن تعذر تحديث دفعاته في كشف الحساب: ' + oldPayQ.error.message, false); return; }
-    var oldPayIds = ((oldPayQ.data || []).filter(function (m) { return m.kind === 'cash_out' || m.kind === 'gold_take'; })).map(function (m) { return m.id; });
-    if (oldPayIds.length) {
-      var oldPayDel = await SB.from('voucher_party_moves').delete().in('id', oldPayIds);
-      if (oldPayDel.error) { vchMsg('السند اتحفظ لكن حذف دفعاته القديمة فشل: ' + oldPayDel.error.message, false); return; }
-    }
-    var payRows = [];
-    if (paidNowCents > 0) payRows.push({ shop_id: APP.shopId, party_id: vp.id, party_code: vp.code || '', kind: 'cash_out', cash_cents: paidNowCents, conv_grams_21_mils: 0, conv_cash_cents: 0, note: 'مدفوع وقت الاستلام — سند ' + (vno || ''), move_date: date || (GM && GM.localToday ? GM.localToday() : new Date().toISOString().slice(0, 10)), voucher_id: vid });
-    [18, 21, 24].forEach(function (k) {
-      var w = paidGoldMils[k] || 0;
-      if (!(w > 0)) return;
-      var w21 = GM ? GM.weightTo21Mils(w, k) : Math.round(w * k / 21);
-      payRows.push({ shop_id: APP.shopId, party_id: vp.id, party_code: vp.code || '', kind: 'gold_take', karat: k, weight_mils: w, weight_21_mils: w21, conv_grams_21_mils: w21, conv_cash_cents: 0, note: 'مدفوع ذهب وقت الاستلام — سند ' + (vno || ''), move_date: date || (GM && GM.localToday ? GM.localToday() : new Date().toISOString().slice(0, 10)), voucher_id: vid });
+    /* تعديل من غير ما تتغير المبالغ: القيد القديم بيفضل زي ما هو، مش بنعيد ترحيله */
+    var keepOldEntry = editing && !!vchCache.current.journalId && !jeChanged;
+    var rpcRes = await SB.rpc('voucher_receive_atomic', {
+      p_voucher: voucherPayload,
+      p_lines: linesPayload,
+      p_je_lines: keepOldEntry ? [] : jeLines,
+      p_payments: payRows,
+      p_moves: moveRows,
+      p_old_entry: jeChanged ? oldJeId : null,
+      p_password: pass0
     });
-    var paidMoveIds = [];
-    if (payRows.length) {
-      var paidIns = await SB.from('voucher_party_moves').insert(payRows).select('id');
-      if (paidIns.error) { vchMsg('السند اتحفظ لكن دفعاته لم تُسجل في كشف الحساب: ' + paidIns.error.message, false); return; }
-      paidMoveIds = (paidIns.data || []).map(function (m) { return m.id; });
-      if (paidMoveIds.length !== payRows.length) { vchMsg('السند اتحفظ لكن عدد دفعاته المسجلة لا يطابق المدخل — راجع الكشف قبل إعادة الحفظ.', false); return; }
-    }
-    vchCache.paidMoves = payRows;
-    /* الترحيل: شراء من الأبونيه — مدين مخزون الذهب بكل عيار (بالقروش) / دائن الخزينة الرئيسية */
     var jeWarn = '';
     var newJeId = null;
-    var skipJe = editing && !!oldJeId && !jeChanged;
-    try {
-      if ((t.cashCents > 0 || paidNowCents > 0 || paidGoldCents > 0) && !skipJe) {
-        var jlines = [];
-        var tre = await loadAll(function () { return SB.from('treasuries').select('id,name,kind').eq('shop_id', APP.shopId).order('created_at'); });
-        var tlist = (tre && tre.data) || [];
-        /* الخزينة المطلوبة بالاسم: «الخزينة الرئيسية» — وبعدها أول خزينة نقدية كخطة بديلة */
-        var tmain = tlist.filter(function (t2) { return String(t2.name || '').trim() === 'الخزينة الرئيسية'; })[0];
-        if (!tmain) tmain = tlist.filter(function (t2) { return (t2.kind || 'cash') === 'cash'; })[0];
-        var treId = tmain ? tmain.id : null;
-        var cashAcc = acct('cash', null, treId);
-        var apAcc = vp ? await ensurePartyAccount(vp.name) : null;
-        Object.keys(t.perKaratMils).forEach(function (k) {
-          var kgMils = t.perKaratMils[k] || 0;
-          var cents = t.perKaratCents[k] || 0;
-          if (!(kgMils > 0) || cents <= 0) return;
-          var acc = acct('gold_inv', parseInt(k, 10));
-          if (acc) jlines.push(jl(acc, cents / 100, 0, parseInt(k, 10), kgMils / 1000, 'أبونيه ' + (vno || '') + ' — وزن ' + fmtG(kgMils) + ' جم'));
-        });
-        for (var payK = 0; payK < 3 && !jeWarn; payK++) {
-          var pk2 = [18, 21, 24][payK], paidW = paidGoldMils[pk2] || 0, paidVal = paidGoldValueCents[pk2] || 0;
-          if (!(paidW > 0)) continue;
-          var payInvAcc = acct('gold_inv', pk2);
-          if (!apAcc || !payInvAcc || !(paidVal > 0)) { jeWarn = 'مفيش حساب جهة أو مخزون لعيار ' + pk2 + ' — قيد الذهب المدفوع ما اترحّلش.'; break; }
-          var payMemo = 'مدفوع ذهب وقت الاستلام — أبونيه ' + (vno || '') + ' عيار ' + pk2;
-          jlines.push(jl(apAcc, paidVal / 100, 0, null, null, payMemo), jl(payInvAcc, 0, paidVal / 100, pk2, paidW / 1000, payMemo));
-        }
-        if (!apAcc && (t.cashCents > 0 || paidNowCents > 0 || paidGoldCents > 0)) jeWarn = 'مفيش حساب للجهة في دليل الحسابات — القيد ما اترحّلش.';
-        if (!jeWarn && t.cashCents > 0) jlines.push(jl(apAcc, 0, t.cashCents / 100, null, null, 'قيمة إذن الأبونيه ' + (vno || '')));
-        if (!jeWarn && paidNowCents > 0) {
-          if (cashAcc) jlines.push(jl(apAcc, paidNowCents / 100, 0, null, null, 'مدفوع نقدًا وقت الاستلام — أبونيه ' + (vno || '')), jl(cashAcc, 0, paidNowCents / 100, null, null, 'مدفوع نقدًا وقت الاستلام — أبونيه ' + (vno || '')));
-          else jeWarn = 'مفيش حساب خزينة نقدية مربوط للمدفوع وقت الاستلام — القيد ما اترحّلش.';
-        }
-        if (!jeWarn && jlines.length) {
-          var pj = await postJE(date || (window.GoldMath && GoldMath.localToday()), 'voucher', vid, 'أبونيه ' + (vno || '') + ' — ' + (vp.name || ''), jlines);
-          if (pj.ok && pj.id) newJeId = pj.id;
-          else jeWarn = 'القيد ما اترحّلش: ' + (pj.why || '');
-        } else if (!jeWarn) {
-          jeWarn = 'القيد ما اترحّلش: مفيش بنود مخزون للترحيل.';
-        }
-      }
-    } catch (eJ) { jeWarn = 'القيد ما اترحّلش: ' + (eJ && eJ.message ? eJ.message : String(eJ)); }
-    if (newJeId) {
-      try { await SB.from('customer_vouchers').update({ journal_entry_id: newJeId }).eq('id', vid); } catch (e2) { jeWarn = 'القيد اترحّل برقم ' + newJeId + ' بس ربطه بالسند فشل.'; }
-    } else if (jeChanged) {
-      try { await SB.from('customer_vouchers').update({ journal_entry_id: null }).eq('id', vid); } catch (e2) {}
+    if (rpcRes.error) {
+      var em0 = String(rpcRes.error.message || '');
+      vchMsg((em0.indexOf('voucher_receive_atomic') > -1 || em0.indexOf('does not exist') > -1 || em0.indexOf('schema cache') > -1)
+        ? 'دالة الحفظ الذرّي مش موجودة على السحابة — شغّل ملف الترقية 20261222234500 الأول. ما اتحفظش أي حاجة.'
+        : 'ما اتحفظش أي حاجة — ' + em0, false);
+      return;
     }
-    vchCache.current = { id: vid, number: vno, journalId: newJeId || (skipJe ? oldJeId : null) };
-    if (paidMoveIds.length && (newJeId || (skipJe && oldJeId))) {
-      var linkJ = await SB.from('voucher_party_moves').update({ journal_entry_id: newJeId || oldJeId }).in('id', paidMoveIds);
-      if (linkJ.error) jeWarn = 'اتحفظت الدفعات في الكشف لكن ربطها بالقيد فشل: ' + linkJ.error.message;
-    }
+    var saved0 = rpcRes.data || {};
+    var vid = saved0.voucher_id || (editing ? vchCache.current.id : null);
+    var vno = saved0.number || vno0;
+    newJeId = saved0.entry_id || null;
+    if (!vid) { vchMsg('الحفظ رجع من غير رقم سند — راجع القيود قبل أي إعادة.', false); return; }
+    vchCache.current = { id: vid, number: vno, journalId: newJeId || (keepOldEntry ? vchCache.current.journalId : null) };
+    vchCache.paidMoves = moveRows;
     vchCache.jeSnapshot = jeKey;
     vchCache.paymentLoadErr = '';
     var noEl = document.getElementById('vchNo'); if (noEl) noEl.value = vno || '';
