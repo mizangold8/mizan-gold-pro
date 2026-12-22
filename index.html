@@ -4374,8 +4374,8 @@ walk(n.children); }); })(node.children || []);
     <button id="installBtn" type="button" onclick="if(window.gsInstall){window.gsInstall();}return false;"
       style="display:none;width:100%;margin-top:10px;padding:11px;border:1px solid #2a5a3c;border-radius:10px;background:#12301f;color:#bfe6cd;font-size:13.5px;font-weight:800;cursor:pointer">تثبيت البرنامج على الجهاز</button>
     <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px">
-      <span id="versionTag" style="font-size:11.5px;color:#7b8790;direction:ltr">v260</span>
-      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-22 13:59</span>
+      <span id="versionTag" style="font-size:11.5px;color:#7b8790;direction:ltr">v261</span>
+      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-22 18:16</span>
       <button id="lgHardRefresh" type="button" style="border:1px solid #3a4a55;background:#22303a;color:#c9d3d8;border-radius:9px;padding:7px 10px;font-size:12px;font-weight:800;cursor:pointer">تحديث النسخة</button>
     </div>
   </div>
@@ -5278,7 +5278,7 @@ walk(n.children); }); })(node.children || []);
   });
 
   (function(){
-    var BUILD = '2026-12-22 13:59';
+    var BUILD = '2026-12-22 18:16';
     async function hardRefresh(){
       try { var rs = await navigator.serviceWorker.getRegistrations(); for (var i=0;i<rs.length;i++) await rs[i].unregister(); } catch(e){}
       try { var ks = await caches.keys(); for (var j=0;j<ks.length;j++) await caches.delete(ks[j]); } catch(e){}
@@ -8565,12 +8565,15 @@ walk(n.children); }); })(node.children || []);
       var tone = cls === 'vp-red' ? ';color:#b4232c!important;font-weight:800' : cls === 'vp-green' ? ';color:#17764d!important;font-weight:800' : '';
       return '<td class="' + (cls || '') + '" style="padding:7px 6px;border-bottom:1px solid #e0e6eb;border-left:1px solid #e0e6eb' + (strong ? ';border-left:3px solid #718596' : '') + tone + '" dir="ltr">' + text + '</td>';
     }
-    function balanceCells(bal) {
+    function balanceCells(bal, previous) {
       var parts = [bal.g18Mils || 0, bal.g21Mils || 0, bal.g24Mils || 0];
-      var left = parts.map(function (v) { return cell(v > 0 ? gTxt(v) : '—', v > 0 ? 'vp-red' : '', false); }).join('');
-      left += cell(bal.cashCents > 0 ? money(bal.cashCents / 100) : '—', bal.cashCents > 0 ? 'vp-red' : '', true);
-      var right = parts.map(function (v) { return cell(v < 0 ? gTxt(-v) : '—', v < 0 ? 'vp-green' : '', false); }).join('');
-      right += cell(bal.cashCents < 0 ? money(-bal.cashCents / 100) : '—', bal.cashCents < 0 ? 'vp-green' : '', true);
+      var prevParts = previous ? [previous.g18Mils || 0, previous.g21Mils || 0, previous.g24Mils || 0] : [0, 0, 0];
+      var deltas = parts.map(function (v, i) { return v - prevParts[i]; });
+      var deltaCash = Number(bal.cashCents || 0) - Number(previous ? previous.cashCents || 0 : 0);
+      var left = deltas.map(function (v) { return cell(v > 0 ? gTxt(v) : '—', v > 0 ? 'vp-red' : '', false); }).join('');
+      left += cell(deltaCash > 0 ? money(deltaCash / 100) : '—', deltaCash > 0 ? 'vp-red' : '', true);
+      var right = deltas.map(function (v) { return cell(v < 0 ? gTxt(-v) : '—', v < 0 ? 'vp-green' : '', false); }).join('');
+      right += cell(deltaCash < 0 ? money(-deltaCash / 100) : '—', deltaCash < 0 ? 'vp-green' : '', true);
       var net21 = Number(bal.grams21Mils || 0), netK = netGoldInKarat(net21, netKarat);
       var net = [18, 21, 24].map(function (k) {
         return cell(k === netKarat && net21 !== 0 ? gTxt(netK) : '—', k === netKarat && net21 > 0 ? 'vp-red' : k === netKarat && net21 < 0 ? 'vp-green' : '', false);
@@ -8578,6 +8581,7 @@ walk(n.children); }); })(node.children || []);
       net += cell(Number(bal.cashCents || 0) ? money(Math.abs(bal.cashCents) / 100) : '—', bal.cashCents > 0 ? 'vp-red' : bal.cashCents < 0 ? 'vp-green' : '', true);
       return left + right + net;
     }
+    var previousBalance = { g18Mils: 0, g21Mils: 0, g24Mils: 0, grams21Mils: 0, cashCents: 0 };
     events.forEach(function (ev) {
       var label, cur;
       if (ev.type === 'receipt') {
@@ -8590,7 +8594,8 @@ walk(n.children); }); })(node.children || []);
         label = h(VP_MOVE_LABELS[m.kind] || m.kind) + (m.note ? ' — ' + h(m.note) : '');
       }
       cur = GM ? GM.partyBalance(rs, ms) : b;
-      rowsHtml += '<tr><td class="vp-date" dir="ltr">' + h(ev.date) + '</td><td class="vp-desc">' + label + '</td>' + balanceCells(cur) + '</tr>';
+      rowsHtml += '<tr><td class="vp-date" dir="ltr">' + h(ev.date) + '</td><td class="vp-desc">' + label + '</td>' + balanceCells(cur, previousBalance) + '</tr>';
+      previousBalance = cur;
     });
     if (!events.length) rowsHtml = '<tr><td colspan="14" class="vp-empty">لا توجد حركات مسجلة لهذا الأبونيه حتى الآن.</td></tr>';
     var tp = 0;
