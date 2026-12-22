@@ -4372,7 +4372,7 @@ walk(n.children); }); })(node.children || []);
     <button id="installBtn" type="button" onclick="if(window.gsInstall){window.gsInstall();}return false;"
       style="display:none;width:100%;margin-top:10px;padding:11px;border:1px solid #2a5a3c;border-radius:10px;background:#12301f;color:#bfe6cd;font-size:13.5px;font-weight:800;cursor:pointer">تثبيت البرنامج على الجهاز</button>
     <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px">
-      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-22 14:55</span>
+      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-22 15:05</span>
       <button id="lgHardRefresh" type="button" style="border:1px solid #3a4a55;background:#22303a;color:#c9d3d8;border-radius:9px;padding:7px 10px;font-size:12px;font-weight:800;cursor:pointer">تحديث النسخة</button>
     </div>
   </div>
@@ -5220,7 +5220,7 @@ walk(n.children); }); })(node.children || []);
   });
 
   (function(){
-    var BUILD = '2026-12-22 14:55';
+    var BUILD = '2026-12-22 15:05';
     async function hardRefresh(){
       try { var rs = await navigator.serviceWorker.getRegistrations(); for (var i=0;i<rs.length;i++) await rs[i].unregister(); } catch(e){}
       try { var ks = await caches.keys(); for (var j=0;j<ks.length;j++) await caches.delete(ks[j]); } catch(e){}
@@ -16802,59 +16802,6 @@ input[type=number]{-moz-appearance:textfield}
     document.body.appendChild(d);
     d.addEventListener('click', function(e){ if (e.target === d || (e.target && e.target.id === 'installHelpClose')) d.parentNode.removeChild(d); });
   }
-})();
-</script>
-<script>
-/* منع الإكمال التلقائي وحفظ البطاقات/المركبات في خانات البرنامج:
-   كروم كان بيصنّف خانة «وزن» على إنها لوحة نمرة ويطلع «Save vehicle».
-   شغّال على كل الخانات اللي بتترسم بعد كده كمان (المودالات بتتبني بالجافاسكريبت). */
-(function () {
-  var SKIP_IDS = { emailEl: 1, passEl: 1 };
-  function fix(el) {
-    if (!el || !el.tagName) return;
-    var tag = el.tagName.toLowerCase();
-    if (tag !== 'input' && tag !== 'select' && tag !== 'textarea') return;
-    if (SKIP_IDS[el.id]) return;
-    var t = (el.getAttribute('type') || '').toLowerCase();
-    if (t === 'password' || t === 'email') return;
-    var ac = el.getAttribute('autocomplete');
-    /* كروم بيهمل off تمامًا على خانات الأرقام والنصوص — new-password هي اللي بيحترمها ويقفل الاقتراحات */
-    if (!ac || ac === 'on' || ac === 'off') {
-      var numeric = (t === 'number' || t === 'text' || t === '' || t === 'tel' || t === 'search');
-      el.setAttribute('autocomplete', numeric ? 'new-password' : 'off');
-    }
-    el.setAttribute('autocorrect', 'off');
-    el.setAttribute('autocapitalize', 'off');
-    el.setAttribute('spellcheck', 'false');
-    if (!el.getAttribute('data-lpignore')) el.setAttribute('data-lpignore', 'true');
-    if (!el.getAttribute('name')) el.setAttribute('name', 'mzf_' + (el.id || 'f'));
-  }
-  function sweep(root) {
-    if (!root || !root.querySelectorAll) return;
-    var list = root.querySelectorAll('input,select,textarea');
-    for (var i = 0; i < list.length; i++) fix(list[i]);
-    if (root.tagName && /^(input|select|textarea)$/i.test(root.tagName)) fix(root);
-  }
-  function start() {
-    sweep(document);
-    try {
-      var mo = new MutationObserver(function (muts) {
-        for (var i = 0; i < muts.length; i++) {
-          var m = muts[i];
-          if (m.type === 'attributes') { fix(m.target); continue; }
-          for (var j = 0; j < m.addedNodes.length; j++) sweep(m.addedNodes[j]);
-        }
-      });
-      mo.observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['type', 'autocomplete'] });
-    } catch (e) {}
-  }
-  function boot() {
-    try { start(); } catch (e) {}
-    /* شبكة أمان: الشاشات بتترسم بالجافاسكريبت، فبنعيد الكسح كل شوية — أرخص من إننا نفوت خانة */
-    if (!window.__mzAcTimer) window.__mzAcTimer = setInterval(function () { try { sweep(document); } catch (e) {} }, 1200);
-  }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
-  else boot();
 })();
 </script>
 </body>
