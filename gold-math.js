@@ -438,27 +438,15 @@
     var kind = move && move.kind;
     var price = Math.max(0, Math.round(Number((move && move.priceCentsPerGram21) || 0)));
     var out = { convGrams21Mils: 0, convCashCents: 0 };
-    if (kind === "cash_out") {
-      var amt = Math.max(0, Math.round(Number(move.cashCents || 0)));
-      var excess = Math.max(0, amt - Math.max(cash, 0));
-      if (excess > 0 && price > 0) {
-        out.convGrams21Mils = Math.min(convertCashToGrams21Mils(excess, price), Math.max(grams21, 0));
-        out.convCashCents = convertGrams21ToCashCents(out.convGrams21Mils, price);
-      }
-    } else if (kind === "cash_in") {
-      var amt2 = Math.max(0, Math.round(Number(move.cashCents || 0)));
-      var debt = Math.max(0, -cash);
-      var excess2 = Math.max(0, amt2 - debt);
-      if (excess2 > 0 && price > 0) {
-        out.convGrams21Mils = Math.min(convertCashToGrams21Mils(excess2, price), Math.max(-grams21, 0));
-        out.convCashCents = convertGrams21ToCashCents(out.convGrams21Mils, price);
-      }
+    /* الفلوس فلوس والجرامات جرامات: مفيش تحويل بالسعر بينهم خالص.
+       التحويل الوحيد الباقي هو تحييف العيار للعيار الأساسي (وزن ← وزن). */
+    if (kind === "cash_out" || kind === "cash_in") {
+      out.convGrams21Mils = 0;
+      out.convCashCents = 0;
     } else if (kind === "gold_take") {
-      var w21 = Math.max(0, Math.round(Number(move.weight21Mils || 0)));
-      var credit = Math.max(grams21, 0);
-      out.convGrams21Mils = Math.min(w21, credit);
-      var excessG = Math.max(0, w21 - credit);
-      if (excessG > 0 && price > 0) out.convCashCents = convertGrams21ToCashCents(excessG, price);
+      var w21t = Math.max(0, Math.round(Number(move.weight21Mils || 0)));
+      out.convGrams21Mils = Math.min(w21t, Math.max(grams21, 0));
+      out.convCashCents = 0;
     } else if (kind === "gold_in") {
       out.convGrams21Mils = Math.max(0, Math.round(Number(move.weight21Mils || 0)));
     }
@@ -483,23 +471,21 @@
       if (!m) return;
       var k = Math.round(Number(m.karat || 0));
       var wMils = Math.max(0, Math.round(Number(m.weightMils || 0)));
-      var w21 = Math.max(0, Math.round(Number(m.weight21Mils || 0)));
       var amt = Math.max(0, Math.round(Number(m.cashCents || 0)));
-      var convG = Math.max(0, Math.round(Number(m.convGrams21Mils || 0)));
-      var convC = Math.max(0, Math.round(Number(m.convCashCents || 0)));
+      /* الصافي بيتولد من نفس الأعمدة اللي بتترسم: الوزن × العيار ÷ 21 (تحييف)، والنقدية منفصلة.
+         weight_21_mils و conv_grams_21_mils مش داخلين الحساب خالص — لا كأساس ولا كـfallback.
+         لو الوزن ناقص، الحركة بتتحسب صفر وبتظهر كده. */
+      var w21eff = (wMils > 0 && k >= 1) ? weightTo21Mils(wMils, k) : 0;
       if (m.kind === "gold_take") {
-        grams21 -= convG;
-        cash -= convC;
+        grams21 -= w21eff;
         if (per[k] !== undefined) per[k] -= wMils;
       } else if (m.kind === "gold_in") {
-        grams21 += (w21 || convG);
+        grams21 += w21eff;
         if (per[k] !== undefined) per[k] += wMils;
       } else if (m.kind === "cash_out") {
-        cash -= (amt - convC);
-        grams21 -= convG;
+        cash -= amt;
       } else if (m.kind === "cash_in") {
-        cash += (amt - convC);
-        grams21 += convG;
+        cash += amt;
       }
     });
     return { g18Mils: per[18], g21Mils: per[21], g24Mils: per[24], grams21Mils: grams21, cashCents: cash };
