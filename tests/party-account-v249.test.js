@@ -144,3 +144,20 @@ describe("ربط الواجهة بقرارات المالك (v249)", () => {
     assert.ok(mig.includes("enable row level security"));
   });
 });
+
+describe("سداد جهة الأبونيه بذهب كسر من عيارات متعددة", () => {
+  it("نموذج السداد يعرض أوزان 18 و21 و24 والنقدية في الحفظ نفسه", () => {
+    for (const id of ["vpMoveWeight18", "vpMoveWeight21", "vpMoveWeight24", "vpMoveSettleCash"]) {
+      assert.ok(html.includes('id="' + id + '"'), "خانة ناقصة: " + id);
+    }
+    const start = html.indexOf("async function vpPgSaveMove(p)");
+    const end = html.indexOf("/* ---------- قايمة جهات الأبونيه", start);
+    assert.ok(start >= 0 && end > start, "دالة حفظ حركة الجهة مش موجودة");
+    const save = html.slice(start, end);
+    for (const id of ["vpMoveWeight18", "vpMoveWeight21", "vpMoveWeight24", "vpMoveSettleCash"]) {
+      assert.ok(save.includes(id), "الحفظ لا يقرأ " + id);
+    }
+    assert.ok(save.includes(".insert(rows).select('id')"), "مكونات التسوية مش بتتحفظ معًا");
+    assert.ok(save.includes("readGold('vpMoveWeight18', 18, 'gold_take')"), "ذهب الكسر مش مربوط بخصم رصيد الجهة");
+  });
+});

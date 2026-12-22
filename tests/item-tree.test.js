@@ -120,7 +120,7 @@ describe("نموذج إدخال الصنف: اختيار جد/أب/ابن ووص
   it("اسم الصنف من الشجرة بس: مفيش اسم بيتكتب بالإيد لما الشجرة شغالة", () => {
     assert.ok(html.includes("function composedItemName("), "لازم دالة تركيب اسم الصنف من مسار الشجرة");
     const c = seg("function composedItemName() {", "function refreshComposedItemNamePreview()");
-    assert.ok(c.includes("return treePathNames().join(' - ')"), "الاسم لازم ييجي من مسار الشجرة");
+    assert.ok(c.includes("var path = treePathNames().join(' - ')") && c.includes("return path;"), "الاسم لازم ييجي من مسار الشجرة");
     assert.ok(!c.includes("— ' + d"), "مفيش وصف بيتضاف للاسم بالإيد");
     const r = seg("function refreshItemTreeOptions() {", "window.refreshItemTreeOptions");
     assert.ok(r.includes("nameField.style.display = treeOn ? 'none' : ''"), "خانة الاسم لازم تختفي لما الشجرة شغالة");

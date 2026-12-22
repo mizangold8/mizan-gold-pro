@@ -522,7 +522,7 @@ describe("إضافة عيار من الإعدادات", () => {
 
 describe("صفوف الأسعار: 24 و18 والعيارات المضافة", () => {
   it("صفوف الأسعار بتتعرض كلها ما عدا 21 (الأساس)", () => {
-    const i = html.indexOf("goldKaratsAll().filter(function (k) { return k !== '21'; }).forEach(function (k) {\n      rows += '");
+    const i = html.indexOf("goldKaratsAll().filter(function (k) { return k !== '21'; }).forEach(function (k) {");
     assert.ok(i > -1, "لازم صفوف 24/18 + العيارات المضافة، و21 الأساس مرة واحدة");
   });
 });

@@ -19,6 +19,7 @@ describe("zxing قارئ أساسي في الماسح (Data Matrix + QR + خطي
   });
   it("jsQR فاضل احتياطي والإطار شغال مع zxing", () => {
     assert.ok(html.includes("function runJsQR()"), "jsQR اتشال");
-    assert.ok(html.includes("finish(txt, rect)"), "zxing مش بيرسم الإطار");
+    assert.ok(html.includes("finish(txt, rect, crop)"), "zxing مش بيربط الإطار بقص القراءة");
+    assert.ok(html.includes("function finish(code, rect, crop)"), "دالة رسم الإطار مش بتستقبل قص القراءة");
   });
 });

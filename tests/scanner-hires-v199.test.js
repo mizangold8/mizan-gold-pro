@@ -11,8 +11,9 @@ describe("دقة الكاميرا وقراءة وسط الإطار — v199", ()
     assert.ok(html.includes("height: { ideal: 720 }"), "مفيش طلب دقة ارتفاع");
   });
   it("بيقرا وسط الإطار الأول وبعدها الفريم كله", () => {
-    assert.ok(html.includes("function decodeCanvasRegion(sx, sy, sw, sh)"), "مفيش قراءة منطقة");
-    assert.ok(html.includes("Math.round(w * 0.6)"), "مفيش وسط الإطار");
+    assert.ok(html.includes("function decodeCanvasRegion(sx, sy, sw, sh, zoom, smooth)"), "مفيش قارئ للقص والتكبير");
+    assert.ok(html.includes("x: 0.32, y: 0.32, w: 0.36, h: 0.36"), "مفيش قص وسط");
+    assert.ok(html.includes("x: 0.00, y: 0.00, w: 1.00, h: 1.00"), "مفيش مسح شامل للفريم");
   });
   it("jsQR بيشتغل كخطة تانية بعد ٣ ثواني من غير قراءة", () => {
     assert.ok(html.includes("zxMissMs > 3000"), "مفيش تحويل بعد ٣ ثواني");

@@ -3450,6 +3450,8 @@ walk(n.children); }); })(node.children || []);
     var d = new Date();
     return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
   }
+  window.fmt = fmt;
+  window.todayISO = todayISO;
   function clock() {
     var d = new Date();
     return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
@@ -4372,8 +4374,8 @@ walk(n.children); }); })(node.children || []);
     <button id="installBtn" type="button" onclick="if(window.gsInstall){window.gsInstall();}return false;"
       style="display:none;width:100%;margin-top:10px;padding:11px;border:1px solid #2a5a3c;border-radius:10px;background:#12301f;color:#bfe6cd;font-size:13.5px;font-weight:800;cursor:pointer">تثبيت البرنامج على الجهاز</button>
     <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px">
-      <span id="versionTag" style="font-size:11.5px;color:#7b8790;direction:ltr">v253</span>
-      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-22 11:53</span>
+      <span id="versionTag" style="font-size:11.5px;color:#7b8790;direction:ltr">v254</span>
+      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-22 12:12</span>
       <button id="lgHardRefresh" type="button" style="border:1px solid #3a4a55;background:#22303a;color:#c9d3d8;border-radius:9px;padding:7px 10px;font-size:12px;font-weight:800;cursor:pointer">تحديث النسخة</button>
     </div>
   </div>
@@ -5174,6 +5176,7 @@ walk(n.children); }); })(node.children || []);
   #vchModal .vch-fee input{flex:1 1 auto;min-width:0}
   #vchModal .vch-fee select{flex:0 0 92px!important;width:92px!important;font-size:11.5px!important;padding:9px 4px!important}
   @media (max-width:700px){
+    #vpPageModal #vpMoveSettlementFields{grid-template-columns:repeat(2,minmax(0,1fr))!important}
     #vchModal .vch-head{grid-template-columns:1fr 1fr}
     #vchModal .vch-head2{grid-template-columns:minmax(0,1fr)}
     #vchModal .vch-meta{grid-template-columns:minmax(0,1fr)}
@@ -5262,7 +5265,7 @@ walk(n.children); }); })(node.children || []);
   });
 
   (function(){
-    var BUILD = '2026-12-22 11:53';
+    var BUILD = '2026-12-22 12:12';
     async function hardRefresh(){
       try { var rs = await navigator.serviceWorker.getRegistrations(); for (var i=0;i<rs.length;i++) await rs[i].unregister(); } catch(e){}
       try { var ks = await caches.keys(); for (var j=0;j<ks.length;j++) await caches.delete(ks[j]); } catch(e){}
@@ -8591,12 +8594,14 @@ walk(n.children); }); })(node.children || []);
     var hint = document.getElementById('vpMoveHint');
     var goldF = document.getElementById('vpMoveGoldFields');
     var cashF = document.getElementById('vpMoveCashFields');
+    var comboF = document.getElementById('vpMoveSettlementFields');
     if (!sel) return;
     var k = sel.value;
     if (hint) hint.textContent = VP_MOVE_HINTS[k] || '';
     var isGold = (k === 'gold_take' || k === 'gold_in');
     if (goldF) goldF.style.display = isGold ? 'grid' : 'none';
-    if (cashF) cashF.style.display = isGold ? 'none' : '';
+    if (cashF) cashF.style.display = (isGold || k === 'cash_out') ? 'none' : '';
+    if (comboF) comboF.style.display = k === 'cash_out' ? 'grid' : 'none';
   }
 
   async function vpPgSaveMove(p) {
@@ -8605,40 +8610,56 @@ walk(n.children); }); })(node.children || []);
     await vpPgLoadData(p);
     var bal = vpPgCache.balance || { grams21Mils: 0, cashCents: 0 };
     var kind = (document.getElementById('vpMoveKind') || {}).value || 'cash_out';
-    var isGold = (kind === 'gold_take' || kind === 'gold_in');
-    var karat = parseInt((document.getElementById('vpMoveKarat') || {}).value || '21', 10) || 21;
-    var weightMils = 0, weight21Mils = 0, cashCents = 0;
-    if (isGold) {
-      var wRaw = String((document.getElementById('vpMoveWeight') || {}).value || '').replace(/,/g, '').trim();
-      weightMils = GM.gramsToMils(wRaw);
-      if (!(weightMils > 0)) { vpPgMsg('اكتب وزن أكبر من صفر.', false); return; }
-      weight21Mils = karat === 21 ? weightMils : GM.weightTo21Mils(weightMils, karat);
-    } else {
-      var cRaw = String((document.getElementById('vpMoveCash') || {}).value || '').replace(/,/g, '').trim();
-      cashCents = GM.egpToCentsExact(cRaw);
-      if (!(cashCents > 0)) { vpPgMsg('اكتب مبلغ أكبر من صفر.', false); return; }
-    }
     var priceRaw = String((document.getElementById('vpMovePrice') || {}).value || '').replace(/,/g, '').trim();
     var priceCents = priceRaw ? GM.egpToCentsExact(priceRaw) : 0;
-    var excess = 0;
-    if (kind === 'cash_out') excess = Math.max(0, cashCents - Math.max(bal.cashCents, 0));
-    else if (kind === 'cash_in') excess = Math.max(0, cashCents - Math.max(-bal.cashCents, 0));
-    else if (kind === 'gold_take') excess = Math.max(0, weight21Mils - Math.max(bal.grams21Mils, 0));
-    if (excess > 0 && !(priceCents > 0)) { vpPgMsg('الحركة أكبر من رصيد نفس البُعد — دخل سعر جرام 21 يدويًا للتحويل.', false); return; }
-    var split = GM.partyMoveSplit(bal, { kind: kind, weight21Mils: weight21Mils, cashCents: cashCents, priceCentsPerGram21: priceCents });
     var note = ((document.getElementById('vpMoveNote') || {}).value || '').trim();
     var today = GM.localToday();
-    var ins = await SB.from('voucher_party_moves').insert({
-      shop_id: APP.shopId, party_id: p.id, party_code: p.code || '', kind: kind,
-      karat: isGold ? karat : null,
-      weight_mils: isGold ? weightMils : null,
-      weight_21_mils: isGold ? weight21Mils : null,
-      cash_cents: isGold ? null : cashCents,
-      price_cents_per_gram_21: priceCents > 0 ? priceCents : null,
-      conv_grams_21_mils: split.convGrams21Mils,
-      conv_cash_cents: split.convCashCents,
-      note: note, move_date: today
-    }).select('id').single();
+    var specs = [];
+    function readGold(id, karat, moveKind) {
+      var raw = String((document.getElementById(id) || {}).value || '').replace(/,/g, '').trim();
+      var w = GM.gramsToMils(raw);
+      if (w > 0) specs.push({ kind: moveKind, karat: karat, weightMils: w, weight21Mils: karat === 21 ? w : GM.weightTo21Mils(w, karat), cashCents: 0 });
+    }
+    function readCash(id, moveKind) {
+      var raw = String((document.getElementById(id) || {}).value || '').replace(/,/g, '').trim();
+      var c = GM.egpToCentsExact(raw);
+      if (c > 0) specs.push({ kind: moveKind, karat: null, weightMils: 0, weight21Mils: 0, cashCents: c });
+    }
+    if (kind === 'cash_out') {
+      readGold('vpMoveWeight18', 18, 'gold_take');
+      readGold('vpMoveWeight21', 21, 'gold_take');
+      readGold('vpMoveWeight24', 24, 'gold_take');
+      readCash('vpMoveSettleCash', 'cash_out');
+    } else if (kind === 'gold_take' || kind === 'gold_in') {
+      var karat = parseInt((document.getElementById('vpMoveKarat') || {}).value || '21', 10) || 21;
+      readGold('vpMoveWeight', karat, kind);
+    } else {
+      readCash('vpMoveCash', kind);
+    }
+    if (!specs.length) { vpPgMsg(kind === 'cash_out' ? 'اكتب وزن عيار واحد على الأقل أو مبلغًا نقديًا.' : (kind.indexOf('gold') === 0 ? 'اكتب وزنًا أكبر من صفر.' : 'اكتب مبلغًا أكبر من صفر.'), false); return; }
+    var working = { grams21Mils: Math.round(Number(bal.grams21Mils || 0)), cashCents: Math.round(Number(bal.cashCents || 0)) };
+    specs.forEach(function (sp) {
+      sp.priceCents = priceCents;
+      var excess = 0;
+      if (sp.kind === 'cash_out') excess = Math.max(0, sp.cashCents - Math.max(working.cashCents, 0));
+      else if (sp.kind === 'cash_in') excess = Math.max(0, sp.cashCents - Math.max(-working.cashCents, 0));
+      else if (sp.kind === 'gold_take') excess = Math.max(0, sp.weight21Mils - Math.max(working.grams21Mils, 0));
+      if (excess > 0 && !(priceCents > 0)) sp.needsPrice = true;
+      sp.split = GM.partyMoveSplit(working, { kind: sp.kind, weight21Mils: sp.weight21Mils, cashCents: sp.cashCents, priceCentsPerGram21: priceCents });
+      if (sp.kind === 'gold_take') { working.grams21Mils -= sp.split.convGrams21Mils; working.cashCents -= sp.split.convCashCents; }
+      else if (sp.kind === 'gold_in') working.grams21Mils += sp.weight21Mils;
+      else if (sp.kind === 'cash_out') { working.cashCents -= sp.cashCents - sp.split.convCashCents; working.grams21Mils -= sp.split.convGrams21Mils; }
+      else if (sp.kind === 'cash_in') { working.cashCents += sp.cashCents - sp.split.convCashCents; working.grams21Mils += sp.split.convGrams21Mils; }
+    });
+    if (specs.some(function (sp) { return sp.needsPrice; })) { vpPgMsg('الحركة أكبر من رصيد نفس البُعد — دخل سعر جرام 21 يدويًا للتحويل.', false); return; }
+    var rows = specs.map(function (sp) {
+      return { shop_id: APP.shopId, party_id: p.id, party_code: p.code || '', kind: sp.kind,
+        karat: sp.karat, weight_mils: sp.weightMils || null, weight_21_mils: sp.weight21Mils || null,
+        cash_cents: sp.cashCents || null, price_cents_per_gram_21: priceCents > 0 ? priceCents : null,
+        conv_grams_21_mils: sp.split.convGrams21Mils, conv_cash_cents: sp.split.convCashCents,
+        note: note, move_date: today };
+    });
+    var ins = await SB.from('voucher_party_moves').insert(rows).select('id');
     if (ins.error) {
       var t12 = String(ins.error.message || '');
       vpPgMsg(t12.indexOf('voucher_party_moves') > -1 || t12.indexOf('relation') > -1
@@ -8646,50 +8667,48 @@ walk(n.children); }); })(node.children || []);
         : 'فشل حفظ الحركة: ' + t12, false);
       return;
     }
-    var moveId = ins.data.id;
-    var jeWarn = '';
-    try {
-      var apAcc = await ensurePartyAccount(p.name);
-      var tre = await loadAll(function () { return SB.from('treasuries').select('id,name,kind').eq('shop_id', APP.shopId).order('created_at'); });
-      var tlist = (tre && tre.data) || [];
-      var tmain = tlist.filter(function (t2) { return String(t2.name || '').trim() === 'الخزينة الرئيسية'; })[0];
-      if (!tmain) tmain = tlist.filter(function (t2) { return (t2.kind || 'cash') === 'cash'; })[0];
-      var cashAcc = acct('cash', null, tmain ? tmain.id : null);
-      var jlines = [];
-      var memo = 'حركة جهة أبونيه — ' + (VP_MOVE_LABELS[kind] || kind) + ' — ' + (p.code || '') + ' ' + (p.name || '');
-      if (kind === 'cash_out') {
-        if (!apAcc || !cashAcc) jeWarn = 'القيد ما اترحّلش: حساب جهة أو خزينة مش موجود.';
-        else { jlines.push(jl(apAcc, cashCents / 100, 0, null, null, memo)); jlines.push(jl(cashAcc, 0, cashCents / 100, null, null, memo)); }
-      } else if (kind === 'cash_in') {
-        if (!apAcc || !cashAcc) jeWarn = 'القيد ما اترحّلش: حساب جهة أو خزينة مش موجود.';
-        else { jlines.push(jl(cashAcc, cashCents / 100, 0, null, null, memo)); jlines.push(jl(apAcc, 0, cashCents / 100, null, null, memo)); }
-      } else {
-        var valCents = 0;
-        if (priceCents > 0) valCents = GM.convertGrams21ToCashCents(weight21Mils, priceCents);
-        else {
-          var bp = await buyPriceOf('gold', karat);
-          valCents = bp > 0 ? GM.weightRateCents(weightMils, bp) : 0;
+    var saved = ins.data || [];
+    if (saved.length !== specs.length) { vpPgMsg('اتحفظ بعض الحركة فقط؛ راجع كشف الحساب قبل إعادة المحاولة.', false); return; }
+    var jeWarnings = [];
+    for (var i = 0; i < specs.length; i++) {
+      var sp2 = specs[i], moveId = saved[i].id;
+      try {
+        var apAcc = await ensurePartyAccount(p.name);
+        var tre = await loadAll(function () { return SB.from('treasuries').select('id,name,kind').eq('shop_id', APP.shopId).order('created_at'); });
+        var tlist = (tre && tre.data) || [];
+        var tmain = tlist.filter(function (t2) { return String(t2.name || '').trim() === 'الخزينة الرئيسية'; })[0];
+        if (!tmain) tmain = tlist.filter(function (t2) { return (t2.kind || 'cash') === 'cash'; })[0];
+        var cashAcc = acct('cash', null, tmain ? tmain.id : null);
+        var jlines = [];
+        var label = VP_MOVE_LABELS[sp2.kind] || sp2.kind;
+        var memo = 'حركة جهة أبونيه — ' + label + (sp2.karat ? ' عيار ' + sp2.karat : '') + ' — ' + (p.code || '') + ' ' + (p.name || '');
+        if (sp2.kind === 'cash_out') {
+          if (!apAcc || !cashAcc) throw new Error('حساب جهة أو خزينة مش موجود.');
+          jlines.push(jl(apAcc, sp2.cashCents / 100, 0, null, null, memo), jl(cashAcc, 0, sp2.cashCents / 100, null, null, memo));
+        } else if (sp2.kind === 'cash_in') {
+          if (!apAcc || !cashAcc) throw new Error('حساب جهة أو خزينة مش موجود.');
+          jlines.push(jl(cashAcc, sp2.cashCents / 100, 0, null, null, memo), jl(apAcc, 0, sp2.cashCents / 100, null, null, memo));
+        } else {
+          var valCents = sp2.priceCents > 0 ? GM.convertGrams21ToCashCents(sp2.weight21Mils, sp2.priceCents) : 0;
+          if (!(valCents > 0)) {
+            var bp = await buyPriceOf('gold', sp2.karat);
+            valCents = bp > 0 ? GM.weightRateCents(sp2.weightMils, bp) : 0;
+          }
+          var invAcc = acct('gold_inv', sp2.karat);
+          if (!apAcc || !invAcc || !(valCents > 0)) throw new Error('قيمة الحركة صفر أو حساب مش موجود.');
+          if (sp2.kind === 'gold_take') jlines.push(jl(apAcc, valCents / 100, 0, null, null, memo), jl(invAcc, 0, valCents / 100, sp2.karat, sp2.weightMils / 1000, memo));
+          else jlines.push(jl(invAcc, valCents / 100, 0, sp2.karat, sp2.weightMils / 1000, memo), jl(apAcc, 0, valCents / 100, null, null, memo));
         }
-        var invAcc = acct('gold_inv', karat);
-        if (!apAcc || !invAcc || !(valCents > 0)) jeWarn = 'القيد ما اترحّلش: قيمة الحركة صفر أو حساب مش موجود.';
-        else if (kind === 'gold_take') { jlines.push(jl(apAcc, valCents / 100, 0, null, null, memo)); jlines.push(jl(invAcc, 0, valCents / 100, karat, weightMils / 1000, memo)); }
-        else { jlines.push(jl(invAcc, valCents / 100, 0, karat, weightMils / 1000, memo)); jlines.push(jl(apAcc, 0, valCents / 100, null, null, memo)); }
-      }
-      if (!jeWarn && jlines.length) {
         var pj = await postJE(today, 'party_move', moveId, memo, jlines);
-        if (pj.ok && pj.id) { try { await SB.from('voucher_party_moves').update({ journal_entry_id: pj.id }).eq('id', moveId); } catch (e2) {} }
-        else jeWarn = 'القيد ما اترحّلش: ' + (pj.why || '');
-      }
-    } catch (eJ) { jeWarn = 'القيد ما اترحّلش: ' + (eJ && eJ.message ? eJ.message : String(eJ)); }
-    vpPgMsg('اتسجلت الحركة على حساب الجهة.' + (jeWarn ? ' تنبيه: ' + jeWarn : ''), !jeWarn);
-    var nw = document.getElementById('vpMoveWeight'); if (nw) nw.value = '';
-    var nc = document.getElementById('vpMoveCash'); if (nc) nc.value = '';
-    var npr = document.getElementById('vpMovePrice'); if (npr) npr.value = '';
-    var nn = document.getElementById('vpMoveNote'); if (nn) nn.value = '';
+        if (pj.ok && pj.id) await SB.from('voucher_party_moves').update({ journal_entry_id: pj.id }).eq('id', moveId);
+        else jeWarnings.push((sp2.karat ? 'عيار ' + sp2.karat + ': ' : '') + (pj.why || 'القيد ما اترحّلش'));
+      } catch (eJ) { jeWarnings.push((sp2.karat ? 'عيار ' + sp2.karat + ': ' : '') + (eJ && eJ.message ? eJ.message : String(eJ))); }
+    }
+    vpPgMsg('اتسجلت ' + specs.length + ' حركة على حساب الجهة.' + (jeWarnings.length ? ' تنبيه ترحيل: ' + jeWarnings.join(' — ') : ''), !jeWarnings.length);
+    ['vpMoveWeight','vpMoveWeight18','vpMoveWeight21','vpMoveWeight24','vpMoveCash','vpMoveSettleCash','vpMovePrice','vpMoveNote'].forEach(function (id) { var el = document.getElementById(id); if (el) el.value = ''; });
     await vpPgLoadData(p);
     vpPgRenderStatement();
   }
-
   /* ---------- قايمة جهات الأبونيه (مدخل تبويب الأبونيه) ----------
      زي شاشة العملاء: الأسماء اللى بيجيبولنا الشغل، والدوس على اسم جهة بيفتح
      صفحتها المستقلة (كشف حساب / سداد وحركات / استلام مصوغات منها).
@@ -8849,6 +8868,12 @@ walk(n.children); }); })(node.children || []);
       + '<div id="vpMoveGoldFields" style="display:none;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px">'
       + '<div><div style="font-size:11.5px;font-weight:800;color:#4a5560;margin-bottom:3px">العيار</div><select id="vpMoveKarat" style="width:100%;box-sizing:border-box;padding:9px;border:1px solid #d8dde2;border-radius:9px;font-size:14px"><option value="18">18</option><option value="21" selected>21</option><option value="24">24</option></select></div>'
       + '<div><div style="font-size:11.5px;font-weight:800;color:#4a5560;margin-bottom:3px">الوزن (جم)</div><input id="vpMoveWeight" inputmode="decimal" dir="ltr" placeholder="0.000" style="width:100%;box-sizing:border-box;padding:9px;border:1px solid #d8dde2;border-radius:9px;font-size:14px;text-align:left" /></div>'
+      + '</div>'
+      + '<div id="vpMoveSettlementFields" style="display:none;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:8px">'
+      + '<div><div style="font-size:11.5px;font-weight:800;color:#4a5560;margin-bottom:3px">كسر 18 (جم)</div><input id="vpMoveWeight18" inputmode="decimal" dir="ltr" placeholder="0.000" style="width:100%;box-sizing:border-box;padding:9px;border:1px solid #d8dde2;border-radius:9px;font-size:14px;text-align:left" /></div>'
+      + '<div><div style="font-size:11.5px;font-weight:800;color:#4a5560;margin-bottom:3px">كسر 21 (جم)</div><input id="vpMoveWeight21" inputmode="decimal" dir="ltr" placeholder="0.000" style="width:100%;box-sizing:border-box;padding:9px;border:1px solid #d8dde2;border-radius:9px;font-size:14px;text-align:left" /></div>'
+      + '<div><div style="font-size:11.5px;font-weight:800;color:#4a5560;margin-bottom:3px">كسر 24 (جم)</div><input id="vpMoveWeight24" inputmode="decimal" dir="ltr" placeholder="0.000" style="width:100%;box-sizing:border-box;padding:9px;border:1px solid #d8dde2;border-radius:9px;font-size:14px;text-align:left" /></div>'
+      + '<div><div style="font-size:11.5px;font-weight:800;color:#4a5560;margin-bottom:3px">نقدية (ج.م)</div><input id="vpMoveSettleCash" inputmode="decimal" dir="ltr" placeholder="0.00" style="width:100%;box-sizing:border-box;padding:9px;border:1px solid #d8dde2;border-radius:9px;font-size:14px;text-align:left" /></div>'
       + '</div>'
       + '<div id="vpMoveCashFields" style="margin-bottom:8px"><div style="font-size:11.5px;font-weight:800;color:#4a5560;margin-bottom:3px">المبلغ (ج.م)</div><input id="vpMoveCash" inputmode="decimal" dir="ltr" placeholder="0.00" style="width:100%;box-sizing:border-box;padding:9px;border:1px solid #d8dde2;border-radius:9px;font-size:14px;text-align:left" /></div>'
       + '<div id="vpMoveHint" style="font-size:12px;color:#6b7780;margin-bottom:8px"></div>'
@@ -11025,6 +11050,12 @@ var ce = await SB.rpc('cancel_entry', { p_entry: jeId, p_password: pass });
         }).join('')
       + '</div>'
       + ''
+      + '<div style="font-weight:800;color:#2c3f4e;margin-bottom:6px">إضافة عيار</div>'
+      + '<div style="display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:8px;margin-bottom:8px">'
+      + '<input id="setKaratNew" inputmode="numeric" dir="ltr" placeholder="مثال 14" style="width:100%;min-width:0;box-sizing:border-box;padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:14px;text-align:center" />'
+      + '<button id="setKaratAdd" type="button" style="width:100%;min-width:0;border:0;border-radius:9px;background:#2c3f4e;color:#fff;font-weight:700;cursor:pointer">إضافة</button>'
+      + '</div>'
+      + '<div id="setKaratList" style="border:1px solid #e6e9ec;border-radius:10px;padding:8px;margin-bottom:14px;font-size:13px;color:#5a666d">جارٍ التحميل…</div>'
       + '<div style="font-weight:800;color:#2c3f4e;margin-bottom:6px">سياسة المستندات لكل نوع حركة</div>'
       + '<div class="tbl-scroll" style="border:1px solid #e6e9ec;border-radius:10px;margin-bottom:14px"><table style="min-width:420px;width:100%;border-collapse:collapse;font-size:13.5px">'
       + '<thead><tr style="background:#fafafb;color:#5a666d"><th style="padding:8px;text-align:right">نوع الحركة</th><th>المستند المطلوب</th></tr></thead><tbody>' + rows + '</tbody></table></div>'
@@ -11394,6 +11425,41 @@ var ce = await SB.rpc('cancel_entry', { p_entry: jeId, p_password: pass });
       if (window.__devListTimer) clearInterval(window.__devListTimer);
       window.__devListTimer = setInterval(function () { renderEmployees(); renderDevices(); }, 5000);
       window.mzDevicesReload = renderDevices;
+    })();    /* العيارات المضافة */
+    (function () {
+      function renderKarats() {
+        var box = document.getElementById('setKaratList');
+        if (!box) return;
+        var list = window.CUSTOM_KARATS || [];
+        box.innerHTML = list.length ? list.map(function (k) {
+          return '<div style="display:flex;align-items:center;justify-content:space-between;border-top:1px solid #f0f2f4;padding:6px 2px">'
+            + '<b dir="ltr" style="color:#1b262c">' + k + '</b>'
+            + '<button type="button" data-kdel="' + k + '" style="border:1px solid #f0c6cf;background:#fff;color:#c82346;border-radius:7px;padding:3px 9px;font-size:11.5px;font-weight:800;cursor:pointer">حذف</button></div>';
+        }).join('') : '<div style="padding:4px 0;color:#6b7780">لا توجد عيارات إضافية.</div>';
+        Array.prototype.forEach.call(box.querySelectorAll('[data-kdel]'), function (b) {
+          b.onclick = async function () { await saveKarats((window.CUSTOM_KARATS || []).filter(function (x) { return String(x) !== b.getAttribute('data-kdel'); })); };
+        });
+      }
+      async function saveKarats(list) {
+        var r = await SB.from('shops').update({ custom_karats: list.join(',') }).eq('id', APP.shopId);
+        if (r.error) { if (window.toast) toast('فشل حفظ العيارات: ' + r.error.message, false); return false; }
+        window.CUSTOM_KARATS = list;
+        renderKarats();
+        if (window.mzApplyCustomKarats) window.mzApplyCustomKarats();
+        if (window.toast) toast('اتحفظت العيارات.', true);
+        return true;
+      }
+      var add = document.getElementById('setKaratAdd');
+      if (add) add.onclick = async function () {
+        var el = document.getElementById('setKaratNew');
+        var v = String(enDigits(String(el ? el.value : '')).replace(/[^0-9]/g, ''));
+        if (!/^[0-9]{2,3}$/.test(v)) { if (window.toast) toast('اكتب عيار صحيح (مثال 14).', false); return; }
+        if (['24','21','18'].indexOf(v) > -1) { if (window.toast) toast('العيار ده موجود أصلاً.', false); return; }
+        var list = (window.CUSTOM_KARATS || []).slice();
+        if (list.indexOf(v) === -1) list.push(v);
+        if (await saveKarats(list) && el) el.value = '';
+      };
+      renderKarats();
     })();    /* ---------- جهات الأبونيه: السجل في الإدارة + فتح الجهة ---------- */
     (function () {
       var listEl = document.getElementById('vpList'), msgEl = document.getElementById('vpMsg');
