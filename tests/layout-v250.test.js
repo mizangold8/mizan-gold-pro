@@ -73,7 +73,7 @@ describe("مربعات الأبونيه متناسقة وعلى قدها — v25
     assert.ok(part.includes("max-width:760px"), "مودال الأبونيه لسه بعرض الشاشة");
   });
   it("الترويسة أعمدة مخصوصة: كود قصير، رقم سند، تاريخ، واسم بياخد الباقي", () => {
-    assert.ok(html.includes("#vchModal .vch-head{display:grid;grid-template-columns:118px 158px 178px minmax(170px,1fr)"), "أعمدة الترويسة مش مخصوصة بالمحتوى");
+    assert.ok(html.includes("#vchModal .vch-head{display:grid;grid-template-columns:76px 112px 132px minmax(0,1fr)"), "أعمدة الترويسة مش مخصوصة بالمحتوى");
     const part = sliceBetween("function vchModal()", "document.getElementById('vchClose')");
     const code = part.indexOf('id="vchPartyCode"');
     const no = part.indexOf('id="vchNo"');
@@ -114,6 +114,6 @@ describe("ختم البناء ورقم النسخة متطابقين ومش في
     const built = new Date(y, mo - 1, d, hh, mm);
     assert.ok(!isNaN(built.getTime()), "الختم مش تاريخ صالح");
     assert.ok(built.getTime() <= Date.now() + 60000, "الختم في المستقبل: " + m[1]);
-    assert.equal(ver.version, "252");
+    assert.equal(ver.version, "253");
   });
 });

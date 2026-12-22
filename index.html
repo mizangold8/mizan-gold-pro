@@ -4372,8 +4372,8 @@ walk(n.children); }); })(node.children || []);
     <button id="installBtn" type="button" onclick="if(window.gsInstall){window.gsInstall();}return false;"
       style="display:none;width:100%;margin-top:10px;padding:11px;border:1px solid #2a5a3c;border-radius:10px;background:#12301f;color:#bfe6cd;font-size:13.5px;font-weight:800;cursor:pointer">تثبيت البرنامج على الجهاز</button>
     <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px">
-      <span id="versionTag" style="font-size:11.5px;color:#7b8790;direction:ltr">v252</span>
-      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-22 10:09</span>
+      <span id="versionTag" style="font-size:11.5px;color:#7b8790;direction:ltr">v253</span>
+      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-22 11:53</span>
       <button id="lgHardRefresh" type="button" style="border:1px solid #3a4a55;background:#22303a;color:#c9d3d8;border-radius:9px;padding:7px 10px;font-size:12px;font-weight:800;cursor:pointer">تحديث النسخة</button>
     </div>
   </div>
@@ -5154,7 +5154,18 @@ walk(n.children); }); })(node.children || []);
   #vchModal .vch-lbl{text-align:right!important;width:100%!important;margin:0!important}
   /* شاشة الأبونيه: المربعات على قد محتواها وبنفس الارتفاع — الكود قصير، والسطر صفين:
      الصف الأول أرقام (وزن/عيار/عدد/فيه/نقدية) والتاني نصوص (صنف/بيان/تعريف) */
-  #vchModal .vch-head{display:grid;grid-template-columns:118px 158px 178px minmax(170px,1fr);gap:6px;margin-bottom:8px}
+  #vchModal .vch-head{display:grid;grid-template-columns:76px 112px 132px minmax(0,1fr);gap:6px;margin-bottom:8px}
+  #vchModal .vch-meta{display:grid;grid-template-columns:minmax(0,1fr) 184px;gap:8px;align-items:start;margin-bottom:8px}
+  #vchModal .vch-meta .vch-head2{margin-bottom:0}
+  #vchModal .vch-meta #vchBal{grid-column:2;grid-row:1}
+  #vchModal .vch-meta .vch-head2{grid-column:1;grid-row:1}
+  #vchModal .vch-meta .vch-card{margin-bottom:0;padding:7px}
+  #vchModal .vch-meta .vch-card-t{font-size:11px}
+  #vchModal .vch-meta .vch-kv{font-size:11px;gap:5px}
+  #vchModal .vch-bal-row{display:grid;grid-template-columns:42px minmax(0,1fr) minmax(0,1fr);gap:3px;padding:3px 0;border-top:1px solid #edf0f2;font-size:10.5px;align-items:center}
+  #vchModal .vch-bal-row b{font-size:10px;text-align:left;white-space:nowrap}
+  #vchModal .vch-bal-head{font-weight:800;color:#52616b;border-top:0}
+  #vchModal .vch-bal-total{font-size:10px;font-weight:800;border-top:1px solid #edf0f2;padding-top:4px;margin-top:3px;color:#2c3f4e}
   #vchModal .vch-head2{display:grid;grid-template-columns:minmax(0,1fr) 212px;gap:6px;margin-bottom:8px}
   #vchModal .vch-rowA{display:grid;grid-template-columns:104px 76px 72px minmax(0,1.35fr) minmax(0,1.15fr);gap:6px;margin-bottom:6px}
   #vchModal .vch-rowB{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1.25fr) minmax(0,1fr);gap:6px}
@@ -5165,6 +5176,8 @@ walk(n.children); }); })(node.children || []);
   @media (max-width:700px){
     #vchModal .vch-head{grid-template-columns:1fr 1fr}
     #vchModal .vch-head2{grid-template-columns:minmax(0,1fr)}
+    #vchModal .vch-meta{grid-template-columns:minmax(0,1fr)}
+    #vchModal .vch-meta #vchBal,#vchModal .vch-meta .vch-head2{grid-column:1;grid-row:auto}
     #vchModal .vch-rowA{grid-template-columns:1fr 1fr}
     #vchModal .vch-rowA .vch-f:nth-child(4){grid-column:1/-1;order:5}
     #vchModal .vch-rowA .vch-f:nth-child(5){order:4}
@@ -5249,7 +5262,7 @@ walk(n.children); }); })(node.children || []);
   });
 
   (function(){
-    var BUILD = '2026-12-22 10:09';
+    var BUILD = '2026-12-22 11:53';
     async function hardRefresh(){
       try { var rs = await navigator.serviceWorker.getRegistrations(); for (var i=0;i<rs.length;i++) await rs[i].unregister(); } catch(e){}
       try { var ks = await caches.keys(); for (var j=0;j<ks.length;j++) await caches.delete(ks[j]); } catch(e){}
@@ -8459,6 +8472,7 @@ walk(n.children); }); })(node.children || []);
   async function vpPgLoadData(p) {
     var GM = window.GoldMath;
     var r = await SB.from('customer_vouchers').select('id,number,voucher_date,total_weight,total_weight_18,total_weight_21,total_weight_24,total_pieces,total_cash').eq('party_id', p.id).order('created_at');
+    if (r && r.error) throw new Error('تعذر تحميل سندات الجهة: ' + r.error.message);
     var rows = (r && r.data) || [];
     var paidByVoucher = {};
     var vIds = rows.map(function (x) { return x.id; });
@@ -12868,11 +12882,12 @@ var ce = await SB.rpc('cancel_entry', { p_entry: jeId, p_password: pass });
       + '<div class="vch-f"><div class="vch-lbl">بتاريخ</div><input id="vchDate" type="date" /></div>'
       + '<div class="vch-f"><div class="vch-lbl">اسم الأبونيه (من السجل)</div><input id="vchPartyName" readonly style="background:#f4f6f8" placeholder="ابحث بكود الأبونيه الأول" /></div>'
       + '</div>'
-      + '<div id="vchBal"></div>'
+      + '<div class="vch-meta">'
       + '<div class="vch-head2">'
       + '<div class="vch-f"><div class="vch-lbl">ملاحظات</div><input id="vchNote" placeholder="ملاحظات" /></div>'
       + '<div class="vch-f"><div class="vch-lbl" title="اختياري — والباقي بيتسجل على حساب الجهة">المدفوع وقت الاستلام (ج.م)</div><input id="vchPaidNow" inputmode="decimal" dir="ltr" placeholder="0.00" style="text-align:left" /></div>'
       + '</div>'
+      + '<div id="vchBal"></div></div>'
       + '<div style="border:1px solid #e6e9ec;border-radius:10px;padding:8px;margin-bottom:8px">'
       + '<div style="font-weight:800;font-size:12.5px;color:#2c3f4e;margin-bottom:6px">إضافة سطر</div>'
       + '<div class="vch-rowA">'
@@ -12975,19 +12990,19 @@ var ce = await SB.rpc('cancel_entry', { p_entry: jeId, p_password: pass });
     var p = vchCache.party;
     vchCache.partyBal = null;
     if (!p) { vchRenderBal(); return; }
-    var r = await loadAll(function () {
-      return SB.from('customer_vouchers').select('total_weight_18,total_weight_21,total_weight_24,total_cash').eq('party_id', p.id);
-    });
-    var b = { w18Mils: 0, w21Mils: 0, w24Mils: 0, cashCents: 0 };
-    ((r && r.data) || []).forEach(function (x) {
-      if (window.GoldMath) {
-        b.w18Mils += GoldMath.gramsToMils(x.total_weight_18);
-        b.w21Mils += GoldMath.gramsToMils(x.total_weight_21);
-        b.w24Mils += GoldMath.gramsToMils(x.total_weight_24);
-        b.cashCents += GoldMath.egpToCentsExact(Number(x.total_cash || 0));
-      }
-    });
-    vchCache.partyBal = b;
+    try {
+      var data = await vpPgLoadData(p);
+      var b = data.balance || {};
+      vchCache.partyBal = {
+        w18Mils: Math.round(Number(b.g18Mils || 0)),
+        w21Mils: Math.round(Number(b.g21Mils || 0)),
+        w24Mils: Math.round(Number(b.g24Mils || 0)),
+        grams21Mils: Math.round(Number(b.grams21Mils || 0)),
+        cashCents: Math.round(Number(b.cashCents || 0))
+      };
+    } catch (e) {
+      vchCache.partyBal = null;
+    }
     vchRenderBal();
   }
 
@@ -12996,13 +13011,20 @@ var ce = await SB.rpc('cancel_entry', { p_entry: jeId, p_password: pass });
     if (!el) return;
     var p = vchCache.party, b = vchCache.partyBal;
     if (!p || !b) { el.innerHTML = ''; return; }
-    el.innerHTML = '<div class="vch-card"><div class="vch-card-t">رصيد الجهة — ' + vchEsc(p.code || '') + ' ' + vchEsc(p.name || '') + ' (مجموع سنداتها المحفوظة)</div>'
-      + '<div class="vch-kv"><span>وزن 18</span><b dir="ltr">' + fmtG(b.w18Mils) + ' جم</b></div>'
-      + '<div class="vch-kv"><span>وزن 21</span><b dir="ltr">' + fmtG(b.w21Mils) + ' جم</b></div>'
-      + '<div class="vch-kv"><span>وزن 24</span><b dir="ltr">' + fmtG(b.w24Mils) + ' جم</b></div>'
-      + '<div class="vch-kv"><span>نقدية</span><b dir="ltr">' + money(b.cashCents / 100) + ' ج.م</b></div></div>';
+    function row(label, value, cash) {
+      var owesUs = Math.max(0, -value);
+      var weOwe = Math.max(0, value);
+      function fmt(n) { return cash ? money(n / 100) + ' ج.م' : fmtG(n) + ' جم'; }
+      return '<div class="vch-bal-row"><span>' + label + '</span><b dir="ltr">' + (owesUs ? fmt(owesUs) : '—') + '</b><b dir="ltr">' + (weOwe ? fmt(weOwe) : '—') + '</b></div>';
+    }
+    el.innerHTML = '<div class="vch-card"><div class="vch-card-t">كشف حساب مختصر — ' + vchEsc(p.code || '') + ' ' + vchEsc(p.name || '') + '</div>'
+      + '<div class="vch-bal-row vch-bal-head"><span>الرصيد</span><b>لنا</b><b>علينا</b></div>'
+      + row('ذهب 18', b.w18Mils, false)
+      + row('ذهب 21', b.w21Mils, false)
+      + row('ذهب 24', b.w24Mils, false)
+      + row('نقدية', b.cashCents, true)
+      + '<div class="vch-bal-total">صافي الذهب مكافئ 21: <b dir="ltr">' + fmtG(Math.abs(b.grams21Mils)) + ' جم</b> — ' + (b.grams21Mils > 0 ? 'علينا' : b.grams21Mils < 0 ? 'لنا' : 'متوازن') + '</div></div>';
   }
-
   function vchMsg(t, ok) {
     var el = document.getElementById('vchMsg');
     el.style.display = 'block'; el.textContent = t;
@@ -13183,6 +13205,8 @@ var ce = await SB.rpc('cancel_entry', { p_entry: jeId, p_password: pass });
   }
 
   async function vchOpen(party) {
+    var partyPage = document.getElementById('vpPageModal');
+    if (partyPage) partyPage.remove();
     openPage(vchModal());
     vchCache.party = party || null;
     vchCache.partyBal = null;
