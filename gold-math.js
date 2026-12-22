@@ -369,6 +369,154 @@
     }
     return null;
   }
+  // تجميع سطور سند أبونيه (وزن بالميلي جرام ونقدية بالقروش — أعداد صحيحة من غير float تراكمي):
+  // كل سطر {karat, weightMils, cashCents, pieces}، والناتج فيه أوزان كل عيار ومجموع النقدية
+  // وتوزيع النقدية والوزن على العيارات لترحيل القيد (مدين مخزون كل عيار بقيمته بالظبط).
+  function voucherTotals(lines) {
+    var out = { w18Mils: 0, w21Mils: 0, w24Mils: 0, wMils: 0, pieces: 0, cashCents: 0, perKaratMils: {}, perKaratCents: {} };
+    (lines || []).forEach(function (l) {
+      if (!l) return;
+      var k = Math.round(Number(l.karat || 0));
+      var w = Math.max(0, Math.round(Number(l.weightMils || 0)));
+      var c = Math.round(Number(l.cashCents || 0));
+      var p = Math.max(0, Math.round(Number(l.pieces || 0)));
+      out.wMils += w; out.pieces += p; out.cashCents += c;
+      if (k === 18) out.w18Mils += w;
+      else if (k === 24) out.w24Mils += w;
+      else out.w21Mils += w;
+      if (k > 0) {
+        out.perKaratMils[k] = (out.perKaratMils[k] || 0) + w;
+        out.perKaratCents[k] = (out.perKaratCents[k] || 0) + c;
+      }
+    });
+    return out;
+  }
+  // حارس تسكين قطع الأبونيه: هل إضافة الوزن ده هتعدي إجمالي السند؟ (ميلي جرام صحيحة — التساوي مسموح)
+  function exceedsStockingMils(settledMils, addMils, totalMils) {
+    var s = Math.max(0, Math.round(Number(settledMils || 0)));
+    var a = Math.max(0, Math.round(Number(addMils || 0)));
+    var t = Math.round(Number(totalMils || 0));
+    if (!(t > 0)) return false;
+    return (s + a) > t;
+  }
+  // عرض الميلي جرام كنص جرام بحد أقصى 3 خانات عشرية من غير float: 2960 -> "2.96" ، 3000 -> "3"
+  function milsToGramsString(mils) {
+    var m = Math.round(Number(mils || 0));
+    var neg = m < 0;
+    m = Math.abs(m);
+    var whole = Math.floor(m / 1000);
+    var frac = m - whole * 1000;
+    var s = String(whole);
+    if (frac > 0) {
+      var f = ("00" + frac).slice(-3).replace(/0+$/, "");
+      s += "." + f;
+    }
+    return (neg ? "-" : "") + s;
+  }
+  // تحويل نقدية زايدة لجرامات مكافئة 21 بسعر يدوي (قروش/جرام 21): قروش ÷ سعر = جرام، ×1000 = ميلي
+  function convertCashToGrams21Mils(cashCents, priceCentsPerGram21) {
+    var c = Math.max(0, Math.round(Number(cashCents || 0)));
+    var p = Math.round(Number(priceCentsPerGram21 || 0));
+    if (!(c > 0) || !(p > 0)) return 0;
+    return roundHalfUpDiv(c * 1000, p);
+  }
+  // تحويل جرامات مكافئة 21 زايدة لنقدية بسعر يدوي: ميلي × سعر ÷ 1000 = قروش
+  function convertGrams21ToCashCents(mils21, priceCentsPerGram21) {
+    var m = Math.max(0, Math.round(Number(mils21 || 0)));
+    var p = Math.round(Number(priceCentsPerGram21 || 0));
+    if (!(m > 0) || !(p > 0)) return 0;
+    return roundHalfUpDiv(m * p, 1000);
+  }
+  /* تقسيم حركة على حساب جهة أبونيه بين بُعد النقدية وبُعد جرام 21.
+     الرصيد قبل الحركة {grams21Mils, cashCents} (موجب = له عندنا، سالب = لنا عنده).
+     الأنواع: cash_out (ندفع له نقدية)، cash_in (يدفع لنا نقدية)،
+               gold_take (ياخد دهب من رصيد الكسر عندنا)، gold_in (يرد/يدينا دهب).
+     الزيادة عن رصيد بعدها بتتسوى بالبعد التاني بسعر يدوي (priceCentsPerGram21). */
+  function partyMoveSplit(balance, move) {
+    var grams21 = Math.round(Number((balance || {}).grams21Mils || 0));
+    var cash = Math.round(Number((balance || {}).cashCents || 0));
+    var kind = move && move.kind;
+    var price = Math.max(0, Math.round(Number((move && move.priceCentsPerGram21) || 0)));
+    var out = { convGrams21Mils: 0, convCashCents: 0 };
+    if (kind === "cash_out") {
+      var amt = Math.max(0, Math.round(Number(move.cashCents || 0)));
+      var excess = Math.max(0, amt - Math.max(cash, 0));
+      if (excess > 0 && price > 0) {
+        out.convGrams21Mils = Math.min(convertCashToGrams21Mils(excess, price), Math.max(grams21, 0));
+        out.convCashCents = convertGrams21ToCashCents(out.convGrams21Mils, price);
+      }
+    } else if (kind === "cash_in") {
+      var amt2 = Math.max(0, Math.round(Number(move.cashCents || 0)));
+      var debt = Math.max(0, -cash);
+      var excess2 = Math.max(0, amt2 - debt);
+      if (excess2 > 0 && price > 0) {
+        out.convGrams21Mils = Math.min(convertCashToGrams21Mils(excess2, price), Math.max(-grams21, 0));
+        out.convCashCents = convertGrams21ToCashCents(out.convGrams21Mils, price);
+      }
+    } else if (kind === "gold_take") {
+      var w21 = Math.max(0, Math.round(Number(move.weight21Mils || 0)));
+      var credit = Math.max(grams21, 0);
+      out.convGrams21Mils = Math.min(w21, credit);
+      var excessG = Math.max(0, w21 - credit);
+      if (excessG > 0 && price > 0) out.convCashCents = convertGrams21ToCashCents(excessG, price);
+    } else if (kind === "gold_in") {
+      out.convGrams21Mils = Math.max(0, Math.round(Number(move.weight21Mils || 0)));
+    }
+    return out;
+  }
+  /* رصيد جهة أبونيه من استلاماتها وحركاتها — موجب يعني له عندنا، سالب يعني لنا عنده.
+     الاستلامات: {w18Mils,w21Mils,w24Mils,cashCents,paidCents} (المدفوع وقت الاستلام من قيود الخزينة).
+     الحركات بالحقول المخزنة بعد التقسيم (cashCents, convCashCents, convGrams21Mils, weightMils, weight21Mils, karat). */
+  function partyBalance(receipts, moves) {
+    var per = { 18: 0, 21: 0, 24: 0 };
+    var grams21 = 0, cash = 0;
+    (receipts || []).forEach(function (r) {
+      if (!r) return;
+      var w18 = Math.max(0, Math.round(Number(r.w18Mils || 0)));
+      var w21 = Math.max(0, Math.round(Number(r.w21Mils || 0)));
+      var w24 = Math.max(0, Math.round(Number(r.w24Mils || 0)));
+      per[18] += w18; per[21] += w21; per[24] += w24;
+      grams21 += weightTo21Mils(w18, 18) + w21 + weightTo21Mils(w24, 24);
+      cash += Math.round(Number(r.cashCents || 0)) - Math.round(Number(r.paidCents || 0));
+    });
+    (moves || []).forEach(function (m) {
+      if (!m) return;
+      var k = Math.round(Number(m.karat || 0));
+      var wMils = Math.max(0, Math.round(Number(m.weightMils || 0)));
+      var w21 = Math.max(0, Math.round(Number(m.weight21Mils || 0)));
+      var amt = Math.max(0, Math.round(Number(m.cashCents || 0)));
+      var convG = Math.max(0, Math.round(Number(m.convGrams21Mils || 0)));
+      var convC = Math.max(0, Math.round(Number(m.convCashCents || 0)));
+      if (m.kind === "gold_take") {
+        grams21 -= convG;
+        cash -= convC;
+        if (per[k] !== undefined) per[k] -= wMils;
+      } else if (m.kind === "gold_in") {
+        grams21 += (w21 || convG);
+        if (per[k] !== undefined) per[k] += wMils;
+      } else if (m.kind === "cash_out") {
+        cash -= (amt - convC);
+        grams21 -= convG;
+      } else if (m.kind === "cash_in") {
+        cash += (amt - convC);
+        grams21 += convG;
+      }
+    });
+    return { g18Mils: per[18], g21Mils: per[21], g24Mils: per[24], grams21Mils: grams21, cashCents: cash };
+  }
+  // نقدية سطر أبونيه بالقروش حسب أساس الفيه:
+  // 'gram'  = الفيه على الجرام: وزن(ميلي) × فيه(قروش/جم) ÷ 1000 — تقريب نصف لأعلى مرة واحدة
+  // 'piece' = الفيه على القطعة (سبائك/جنيهات): عدد × سعر القطعة بالقروش — جمع صحيح
+  function voucherLineCashCents(mode, weightMils, pieces, rateCents) {
+    var rate = Math.round(Number(rateCents || 0));
+    if (!(rate > 0)) return 0;
+    if (mode === "piece") {
+      var pcs = Math.max(0, Math.round(Number(pieces || 0)));
+      return pcs * rate;
+    }
+    var w = Math.max(0, Math.round(Number(weightMils || 0)));
+    return roundHalfUpDiv(w * rate, 1000);
+  }
   return {
     localToday: localToday,
     roundHalfUpDiv: roundHalfUpDiv,
@@ -401,6 +549,14 @@
     isMakingBelowMinCents: isMakingBelowMinCents,
     lineTotalWithMakingCents: lineTotalWithMakingCents,
     findMakingRuleCents: findMakingRuleCents,
-    findMinMakingRuleCents: findMinMakingRuleCents
+    findMinMakingRuleCents: findMinMakingRuleCents,
+    voucherTotals: voucherTotals,
+    exceedsStockingMils: exceedsStockingMils,
+    milsToGramsString: milsToGramsString,
+    convertCashToGrams21Mils: convertCashToGrams21Mils,
+    convertGrams21ToCashCents: convertGrams21ToCashCents,
+    partyMoveSplit: partyMoveSplit,
+    partyBalance: partyBalance,
+    voucherLineCashCents: voucherLineCashCents
   };
 });

@@ -23,6 +23,6 @@ describe("تطابق رقم البناء - مفيش «تحديث جديد» وه
   it("ذاكرة الخدمة تستخدم رقم الإصدار نفسه لإزالة الملفات القديمة", () => {
     const m = serviceWorker.match(/const CACHE = 'goldshop-shell-(v\d+)'/);
     assert.ok(m, "رقم ذاكرة الخدمة مش موجود في sw.js");
-    assert.equal(m[1], ver.version);
+    assert.equal(m[1], 'v' + ver.version);
   });
 });

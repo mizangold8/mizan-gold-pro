@@ -4372,7 +4372,7 @@ walk(n.children); }); })(node.children || []);
     <button id="installBtn" type="button" onclick="if(window.gsInstall){window.gsInstall();}return false;"
       style="display:none;width:100%;margin-top:10px;padding:11px;border:1px solid #2a5a3c;border-radius:10px;background:#12301f;color:#bfe6cd;font-size:13.5px;font-weight:800;cursor:pointer">تثبيت البرنامج على الجهاز</button>
     <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px">
-      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-22 15:35</span>
+      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-22 19:00</span>
       <button id="lgHardRefresh" type="button" style="border:1px solid #3a4a55;background:#22303a;color:#c9d3d8;border-radius:9px;padding:7px 10px;font-size:12px;font-weight:800;cursor:pointer">تحديث النسخة</button>
     </div>
   </div>
@@ -5142,10 +5142,15 @@ walk(n.children); }); })(node.children || []);
   #vchModal .vch-lbl{text-align:right!important;width:100%!important;margin:0!important}
   #vchModal .vch-g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:8px}
   #vchModal .vch-g5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
-  #vchModal .vch-g3 input,#vchModal .vch-g3 select,#vchModal .vch-g5 input,#vchModal .vch-g5 select{width:100%!important;min-width:0!important;box-sizing:border-box}
+  #vchModal .vch-g8{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}
+  #vchModal .vch-g3 input,#vchModal .vch-g3 select,#vchModal .vch-g5 input,#vchModal .vch-g5 select,#vchModal .vch-g8 input,#vchModal .vch-g8 select{width:100%!important;min-width:0!important;box-sizing:border-box}
+  @media (max-width:1100px){
+    #vchModal .vch-g8{grid-template-columns:repeat(4,minmax(0,1fr))}
+  }
   @media (max-width:700px){
     #vchModal .vch-g3{grid-template-columns:1fr}
     #vchModal .vch-g5{grid-template-columns:1fr 1fr}
+    #vchModal .vch-g8{grid-template-columns:1fr 1fr}
   }
   @media (max-width:480px){
     #rvList table{min-width:0!important;width:100%!important;font-size:10.5px!important;table-layout:fixed}
@@ -5220,7 +5225,7 @@ walk(n.children); }); })(node.children || []);
   });
 
   (function(){
-    var BUILD = '2026-12-22 15:35';
+    var BUILD = '2026-12-22 19:00';
     async function hardRefresh(){
       try { var rs = await navigator.serviceWorker.getRegistrations(); for (var i=0;i<rs.length;i++) await rs[i].unregister(); } catch(e){}
       try { var ks = await caches.keys(); for (var j=0;j<ks.length;j++) await caches.delete(ks[j]); } catch(e){}
@@ -10904,18 +10909,14 @@ var ce = await SB.rpc('cancel_entry', { p_entry: jeId, p_password: pass });
             + '<span dir="ltr" style="font-weight:800;color:#c82346;min-width:26px">' + h(x.code || '') + '</span>'
             + '<span style="flex:1;min-width:0;font-weight:700;color:#1b262c">' + h(x.name || '') + '</span></div>'
             + '<div style="display:flex;gap:6px;margin-top:6px">'
-            + '<button type="button" data-vprcv="' + x.id + '" style="flex:1;border:1px solid #cfd8e3;background:#eef3f9;color:#2c3f4e;border-radius:7px;padding:6px 8px;font-size:12px;font-weight:800;cursor:pointer">استلام من الأبونيه</button>'
-            + '<button type="button" data-vpst="' + x.id + '" style="flex:1;border:1px solid #cfd8e3;background:#fff;color:#2c3f4e;border-radius:7px;padding:6px 8px;font-size:12px;font-weight:700;cursor:pointer">كشف الحساب</button>'
+            + '<button type="button" data-vppage="' + x.id + '" style="flex:1;border:1px solid #cfd8e3;background:#eef3f9;color:#2c3f4e;border-radius:7px;padding:6px 8px;font-size:12px;font-weight:800;cursor:pointer">فتح صفحة الجهة</button>'
             + '<button type="button" data-vpdel="' + x.id + '" style="flex:0 0 auto;border:1px solid #f0c6cf;background:#fff;color:#c82346;border-radius:7px;padding:6px 10px;font-size:12px;font-weight:800;cursor:pointer">حذف</button>'
             + '</div></div>';
         }).join('');
         var byId = {};
         rows.forEach(function (x) { byId[x.id] = x; });
-        Array.prototype.forEach.call(listEl.querySelectorAll('[data-vprcv]'), function (b) {
-          b.onclick = function () { vchOpen(byId[b.getAttribute('data-vprcv')]); };
-        });
-        Array.prototype.forEach.call(listEl.querySelectorAll('[data-vpst]'), function (b) {
-          b.onclick = function () { vpStatement(byId[b.getAttribute('data-vpst')]); };
+        Array.prototype.forEach.call(listEl.querySelectorAll('[data-vppage]'), function (b) {
+          b.onclick = function () { vpPage(byId[b.getAttribute('data-vppage')]); };
         });
         Array.prototype.forEach.call(listEl.querySelectorAll('[data-vpdel]'), function (b) {
           b.onclick = async function () {
@@ -10955,53 +10956,317 @@ var ce = await SB.rpc('cancel_entry', { p_entry: jeId, p_password: pass });
         loadVP();
       }
       window.__vpReload = loadVP;
-      /* القسم بيترسم من جديد كل مرة الشاشة تتفتح — نعيد التحميل لو القايمة لسه فاضية */
-      if (!window.__vpTimer) window.__vpTimer = setInterval(function () {
-        var sm = document.getElementById('settingsModal');
-        if (!sm || sm.style.display === 'none') return;
-        if (!document.getElementById('vpList')) return;
-        if (window.__vpBusy) return;
-        window.__vpBusy = 1;
-        loadVP().then(function () { window.__vpBusy = 0; }, function () { window.__vpBusy = 0; });
-      }, 1500);
+      /* مفيش إعادة تحميل متكررة بالقايمة: بتتحمل عند تجهيز قسم الإدارة وبعد كل إضافة/حذف من نفس الشاشة،
+         والبحث بالكود وقت الاستلام بيقرا من الجدول مباشرة فمش محتاج تحديث فريش للقايمة. */
     })();
 
-    /* كشف حساب جهة الأبونيه: الاستلامات + الإجماليات (التسديد لسه — مستني فيديو عادل) */
-    async function vpStatement(p) {
-      var m = document.getElementById('vpStModal');
-      if (m) m.remove();
-      m = document.createElement('div');
-      m.id = 'vpStModal'; m.dir = 'rtl';
-      m.style.cssText = 'position:fixed;inset:0;z-index:99996;background:rgba(20,28,33,.55);display:flex;align-items:flex-start;justify-content:center;padding:12px;overflow:auto;box-sizing:border-box';
-      m.innerHTML = '<div style="background:#fff;border-radius:14px;width:100%;max-width:760px;padding:14px;box-sizing:border-box">'
-        + '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">'
-        + '<div style="font-size:17px;font-weight:800">كشف حساب — ' + h(p.code || '') + ' ' + h(p.name || '') + '</div>'
-        + '<button id="vpStClose" type="button" style="border:0;background:#f0f2f4;border-radius:8px;padding:7px 12px;font-weight:700;cursor:pointer">إغلاق</button></div>'
-        + '<div id="vpStBody" style="font-size:13px;color:#5a666d">جارٍ التحميل…</div></div>';
-      document.body.appendChild(m);
-      m.querySelector('#vpStClose').onclick = function () { m.remove(); };
-      var r = await SB.from('customer_vouchers').select('id,number,voucher_date,total_weight,total_pieces,total_cash').eq('party_id', p.id).order('created_at');
+    /* صفحة جهة الأبونيه المستقلة: كشف حساب / سداد وحركات / استلام مصوغات.
+       الحساب على الجهة بُعدين: جرام بالعيار (18/21/24 ويتحول لمكافئ 21) ونقدية بالقروش.
+       الاستلام على الحساب، والمدفوع وقت الاستلام من الخزينة، والباقي مستحق له في كشفه. */
+    var vpPgCache = { party: null, balance: null, movesErr: '' };
+    var VP_MOVE_LABELS = { cash_out: 'دفع نقدي للجهة', cash_in: 'استلام نقدي من الجهة', gold_take: 'أخذ الأبونيه دهب (كسر من عندنا)', gold_in: 'رد الأبونيه دهب لينا' };
+    var VP_MOVE_HINTS = {
+      cash_out: 'لو المبلغ أكبر من اللي له نقدية عندنا، الزيادة بتتسوى من رصيد الجرام — دخل سعر جرام 21 يدويًا وقتها.',
+      cash_in: 'لو المبلغ أكبر من مديونيته النقدية لينا، الزيادة بتسوي مديونية الجرام — دخل سعر جرام 21 يدويًا وقتها.',
+      gold_take: 'بياخد من رصيد الكسر اللي عندنا — لو أكتر من رصيد جرامه، الزيادة بتبقى مديونية نقدية علينا له بسعر يدوي.',
+      gold_in: 'دهب داهولنا/رجعه — بيزيد رصيد جرامه عندنا.'
+    };
+
+    function vpPgMsg(t, ok) {
+      var el = document.getElementById('vpPgMsg');
+      if (!el) return;
+      el.textContent = t; el.style.display = 'block';
+      el.style.background = ok ? '#e9f7ef' : '#fdecef';
+      el.style.color = ok ? '#1e7d4a' : '#c82346';
+      el.style.border = '1px solid ' + (ok ? '#bfe6ce' : '#f5c2cd');
+      if (window.toast) window.toast(t);
+    }
+
+    async function vpPgLoadData(p) {
+      var GM = window.GoldMath;
+      var r = await SB.from('customer_vouchers').select('id,number,voucher_date,total_weight,total_weight_18,total_weight_21,total_weight_24,total_pieces,total_cash').eq('party_id', p.id).order('created_at');
       var rows = (r && r.data) || [];
-      var tw = 0, tc = 0, tp = 0;
-      rows.forEach(function (x) { tw += Number(x.total_weight || 0); tc += Number(x.total_cash || 0); tp += Number(x.total_pieces || 0); });
-      var body = '<div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:10px">'
-        + '<div style="border:1px solid #e6e9ec;border-radius:10px;padding:8px"><div style="font-size:11.5px;color:#6b7780">عدد الاستلامات</div><div style="font-weight:800;color:#1b262c" dir="ltr">' + rows.length + '</div></div>'
-        + '<div style="border:1px solid #e6e9ec;border-radius:10px;padding:8px"><div style="font-size:11.5px;color:#6b7780">إجمالي الوزن</div><div style="font-weight:800;color:#1b262c;white-space:nowrap" dir="ltr">' + fmt2(tw) + ' <span style="font-size:10.5px;font-weight:700">جم</span></div></div>'
-        + '<div style="border:1px solid #e6e9ec;border-radius:10px;padding:8px"><div style="font-size:11.5px;color:#6b7780">إجمالي القيمة</div><div style="font-weight:800;color:#1b262c;white-space:nowrap" dir="ltr">' + money(tc) + ' <span style="font-size:10.5px;font-weight:700">ج.م</span></div></div>'
-        + '<div style="border:1px solid #e6e9ec;border-radius:10px;padding:8px"><div style="font-size:11.5px;color:#6b7780">عدد القطع</div><div style="font-weight:800;color:#1b262c" dir="ltr">' + tp + '</div></div>'
-        + '</div>';
-      body += '<div class="tbl-scroll" style="border:1px solid #e6e9ec;border-radius:10px"><table style="width:100%;min-width:420px;border-collapse:collapse;font-size:12.5px">'
-        + '<thead><tr style="background:#fafafb;color:#5a666d">' + ['رقم السند', 'التاريخ', 'الوزن', 'القطع', 'القيمة'].map(function (h) { return '<th style="padding:7px;text-align:right">' + h + '</th>'; }).join('') + '</tr></thead><tbody>'
-        + (rows.map(function (x) {
+      var paidByVoucher = {};
+      var vIds = rows.map(function (x) { return x.id; });
+      if (vIds.length && GM) {
+        try {
+          var jeR = await loadAll(function () { return SB.from('journal_entries').select('id,ref_id').eq('ref_type', 'voucher').in('ref_id', vIds); });
+          var jeList = (jeR && jeR.data) || [];
+          var entryToVoucher = {};
+          jeList.forEach(function (e) { entryToVoucher[e.id] = String(e.ref_id); });
+          var jeIds = jeList.map(function (e) { return e.id; });
+          var accR = await SB.from('accounts').select('id').eq('shop_id', APP.shopId).eq('role', 'cash');
+          var cashIds = ((accR && accR.data) || []).map(function (a) { return a.id; });
+          if (jeIds.length && cashIds.length) {
+            var jlR = await loadAll(function () { return SB.from('journal_lines').select('account_id,debit,credit,entry_id').in('entry_id', jeIds); });
+            ((jlR && jlR.data) || []).forEach(function (j2) {
+              if (cashIds.indexOf(j2.account_id) === -1) return;
+              var vid2 = entryToVoucher[j2.entry_id];
+              if (!vid2) return;
+              paidByVoucher[vid2] = (paidByVoucher[vid2] || 0) + GM.egpToCentsExact(Number(j2.credit || 0)) - GM.egpToCentsExact(Number(j2.debit || 0));
+            });
+          }
+        } catch (eP) {}
+      }
+      var receipts = rows.map(function (x) {
+        return {
+          w18Mils: GM ? GM.gramsToMils(x.total_weight_18) : 0,
+          w21Mils: GM ? GM.gramsToMils(x.total_weight_21) : 0,
+          w24Mils: GM ? GM.gramsToMils(x.total_weight_24) : 0,
+          cashCents: GM ? GM.egpToCentsExact(Number(x.total_cash || 0)) : 0,
+          paidCents: paidByVoucher[x.id] || 0
+        };
+      });
+      var moves = [];
+      var movesErr = '';
+      var mvR = await SB.from('voucher_party_moves').select('*').eq('shop_id', APP.shopId).eq('party_id', p.id).order('created_at');
+      if (mvR && mvR.error) movesErr = mvR.error.message;
+      else moves = (mvR && mvR.data) || [];
+      var movesBal = moves.map(function (m2) {
+        return { kind: m2.kind, karat: m2.karat, weightMils: m2.weight_mils, weight21Mils: m2.weight_21_mils, cashCents: m2.cash_cents, convGrams21Mils: m2.conv_grams_21_mils, convCashCents: m2.conv_cash_cents };
+      });
+      var balance = GM ? GM.partyBalance(receipts, movesBal) : null;
+      vpPgCache = { party: p, balance: balance, movesErr: movesErr, receipts: rows, moves: moves };
+      return vpPgCache;
+    }
+
+    function vpPgRenderStatement() {
+      var box = document.getElementById('vpPgStatement');
+      var top = document.getElementById('vpPgBalTop');
+      if (!box) return;
+      var GM = window.GoldMath;
+      var d = vpPgCache;
+      var b = d.balance || { g18Mils: 0, g21Mils: 0, g24Mils: 0, grams21Mils: 0, cashCents: 0 };
+      function gTxt(mils) { return GM ? GM.milsToGramsString(mils) : fmt2(mils / 1000); }
+      function balRow(lbl, netMils, isCash) {
+        var pos, neg;
+        if (isCash) {
+          pos = money(Math.max(0, netMils) / 100) + ' ج.م';
+          neg = money(Math.max(0, -netMils) / 100) + ' ج.م';
+        } else {
+          pos = gTxt(Math.max(0, netMils)) + ' جم';
+          neg = gTxt(Math.max(0, -netMils)) + ' جم';
+        }
+        return '<tr><td style="padding:6px;border-top:1px solid #f0f2f4;font-weight:800">' + lbl + '</td>'
+          + '<td style="padding:6px;border-top:1px solid #f0f2f4" dir="ltr">' + (netMils > 0 ? pos : '—') + '</td>'
+          + '<td style="padding:6px;border-top:1px solid #f0f2f4" dir="ltr">' + (netMils < 0 ? neg : '—') + '</td></tr>';
+      }
+      var tp = 0;
+      (d.receipts || []).forEach(function (x) { tp += Math.max(0, Math.round(Number(x.total_pieces || 0))); });
+      var htmlOut = '<div style="font-size:12px;color:#6b7780;margin-bottom:8px">عدد الاستلامات: ' + (d.receipts || []).length + ' — عدد القطع المستلمة: ' + tp + '</div>'
+        + '<div class="tbl-scroll" style="border:1px solid #e6e9ec;border-radius:10px;margin-bottom:8px"><table style="width:100%;min-width:420px;border-collapse:collapse;font-size:12.5px">'
+        + '<thead><tr style="background:#fafafb;color:#5a666d">' + ['البند', 'اللي له عندنا', 'اللي لنا عنده'].map(function (hh) { return '<th style="padding:7px;text-align:right">' + hh + '</th>'; }).join('') + '</tr></thead><tbody>'
+        + balRow('عيار 18', b.g18Mils, false)
+        + balRow('عيار 21', b.g21Mils, false)
+        + balRow('عيار 24', b.g24Mils, false)
+        + balRow('نقدية', b.cashCents, true)
+        + '</tbody></table></div>'
+        + '<div style="font-weight:800;color:#1b262c;margin-bottom:10px">صافي الجرام مكافئ 21: <span dir="ltr">' + gTxt(Math.abs(b.grams21Mils)) + ' جم</span> (' + (b.grams21Mils >= 0 ? 'له عندنا' : 'لنا عنده') + ') — والتسوية بين العيارات بنسبة 21 (مثال: 20 جم 18 = 17.143 جم 21).</div>';
+      htmlOut += '<div style="font-weight:800;margin-bottom:6px">حركات حساب الجهة</div>';
+      if (d.movesErr) {
+        htmlOut += '<div style="padding:8px;color:#c82346;font-size:12.5px">تعذر تحميل الحركات: ' + h(d.movesErr) + ' — لو الجدول لسه مش منشور على السحابة شغّل ملف الترقية 20261222190000 الأول.</div>';
+      } else if (!(d.moves || []).length) {
+        htmlOut += '<div style="font-size:12.5px;color:#6b7780;margin-bottom:8px">لسه مفيش حركات سداد/أخذ على الجهة دي.</div>';
+      } else {
+        htmlOut += '<div class="tbl-scroll" style="border:1px solid #e6e9ec;border-radius:10px;margin-bottom:8px"><table style="width:100%;min-width:520px;border-collapse:collapse;font-size:12.5px">'
+          + '<thead><tr style="background:#fafafb;color:#5a666d">' + ['التاريخ', 'الحركة', 'الوزن', 'المبلغ', 'ملاحظات'].map(function (hh) { return '<th style="padding:7px;text-align:right">' + hh + '</th>'; }).join('') + '</tr></thead><tbody>'
+          + d.moves.map(function (m2) {
+              var wTxt = m2.weight_mils != null ? (gTxt(m2.weight_mils) + ' جم عيار ' + (m2.karat || '')) : '—';
+              var cTxt = m2.cash_cents != null ? (money(m2.cash_cents / 100) + ' ج.م') : '—';
+              return '<tr><td style="padding:6px;border-top:1px solid #f0f2f4" dir="ltr">' + h(m2.move_date || '') + '</td>'
+                + '<td style="padding:6px;border-top:1px solid #f0f2f4">' + h(VP_MOVE_LABELS[m2.kind] || m2.kind) + '</td>'
+                + '<td style="padding:6px;border-top:1px solid #f0f2f4" dir="ltr">' + wTxt + '</td>'
+                + '<td style="padding:6px;border-top:1px solid #f0f2f4" dir="ltr">' + cTxt + '</td>'
+                + '<td style="padding:6px;border-top:1px solid #f0f2f4">' + h(m2.note || '') + '</td></tr>';
+            }).join('')
+          + '</tbody></table></div>';
+      }
+      htmlOut += '<div style="font-weight:800;margin-bottom:6px">الاستلامات (سندات الشراء من الجهة)</div>';
+      htmlOut += '<div class="tbl-scroll" style="border:1px solid #e6e9ec;border-radius:10px"><table style="width:100%;min-width:420px;border-collapse:collapse;font-size:12.5px">'
+        + '<thead><tr style="background:#fafafb;color:#5a666d">' + ['رقم السند', 'التاريخ', 'الوزن', 'القطع', 'القيمة'].map(function (hh) { return '<th style="padding:7px;text-align:right">' + hh + '</th>'; }).join('') + '</tr></thead><tbody>'
+        + ((d.receipts || []).map(function (x) {
+            var wTxt2 = GM ? gTxt(GM.gramsToMils(x.total_weight)) : fmt2(x.total_weight);
             return '<tr><td style="padding:6px;border-top:1px solid #f0f2f4">' + h(x.number || '') + '</td>'
               + '<td style="padding:6px;border-top:1px solid #f0f2f4" dir="ltr">' + h(x.voucher_date || '') + '</td>'
-              + '<td style="padding:6px;border-top:1px solid #f0f2f4" dir="ltr">' + fmt2(x.total_weight) + '</td>'
+              + '<td style="padding:6px;border-top:1px solid #f0f2f4" dir="ltr">' + wTxt2 + '</td>'
               + '<td style="padding:6px;border-top:1px solid #f0f2f4" dir="ltr">' + (x.total_pieces || 0) + '</td>'
               + '<td style="padding:6px;border-top:1px solid #f0f2f4" dir="ltr">' + money(x.total_cash) + '</td></tr>';
           }).join('') || '<tr><td colspan="5" style="padding:10px;text-align:center;color:#6b7780">مفيش استلامات على الجهة دي</td></tr>')
         + '</tbody></table></div>'
-        + '<div style="margin-top:8px;font-size:12px;color:#6b7780">التسديد لسه مش مبني — مستني فيديو عادل.</div>';
-      document.getElementById('vpStBody').innerHTML = body;
+        + '<div style="margin-top:8px;font-size:12px;color:#6b7780">المدفوع وقت الاستلام محسوب من قيود سندات الجهة على حساب الخزينة، والباقي على حساب الجهة. التحويل بين الجرام والنقدية بيتم بسعر يدوي وقت حركة التسوية.</div>';
+      box.innerHTML = htmlOut;
+      if (top) top.textContent = 'صافي مكافئ 21: ' + gTxt(Math.abs(b.grams21Mils)) + ' جم (' + (b.grams21Mils >= 0 ? 'له عندنا' : 'لنا عنده') + ') — نقدية: ' + money(Math.abs(b.cashCents) / 100) + ' ج.م (' + (b.cashCents >= 0 ? 'له عندنا' : 'لنا عنده') + ')';
+    }
+
+    function vpMoveKindSync() {
+      var sel = document.getElementById('vpMoveKind');
+      var hint = document.getElementById('vpMoveHint');
+      var goldF = document.getElementById('vpMoveGoldFields');
+      var cashF = document.getElementById('vpMoveCashFields');
+      if (!sel) return;
+      var k = sel.value;
+      if (hint) hint.textContent = VP_MOVE_HINTS[k] || '';
+      var isGold = (k === 'gold_take' || k === 'gold_in');
+      if (goldF) goldF.style.display = isGold ? 'grid' : 'none';
+      if (cashF) cashF.style.display = isGold ? 'none' : '';
+    }
+
+    async function vpPgSaveMove(p) {
+      var GM = window.GoldMath;
+      if (!GM) { vpPgMsg('GoldMath مش محملة.', false); return; }
+      await vpPgLoadData(p);
+      var bal = vpPgCache.balance || { grams21Mils: 0, cashCents: 0 };
+      var kind = (document.getElementById('vpMoveKind') || {}).value || 'cash_out';
+      var isGold = (kind === 'gold_take' || kind === 'gold_in');
+      var karat = parseInt((document.getElementById('vpMoveKarat') || {}).value || '21', 10) || 21;
+      var weightMils = 0, weight21Mils = 0, cashCents = 0;
+      if (isGold) {
+        var wRaw = String((document.getElementById('vpMoveWeight') || {}).value || '').replace(/,/g, '').trim();
+        weightMils = GM.gramsToMils(wRaw);
+        if (!(weightMils > 0)) { vpPgMsg('اكتب وزن أكبر من صفر.', false); return; }
+        weight21Mils = karat === 21 ? weightMils : GM.weightTo21Mils(weightMils, karat);
+      } else {
+        var cRaw = String((document.getElementById('vpMoveCash') || {}).value || '').replace(/,/g, '').trim();
+        cashCents = GM.egpToCentsExact(cRaw);
+        if (!(cashCents > 0)) { vpPgMsg('اكتب مبلغ أكبر من صفر.', false); return; }
+      }
+      var priceRaw = String((document.getElementById('vpMovePrice') || {}).value || '').replace(/,/g, '').trim();
+      var priceCents = priceRaw ? GM.egpToCentsExact(priceRaw) : 0;
+      var excess = 0;
+      if (kind === 'cash_out') excess = Math.max(0, cashCents - Math.max(bal.cashCents, 0));
+      else if (kind === 'cash_in') excess = Math.max(0, cashCents - Math.max(-bal.cashCents, 0));
+      else if (kind === 'gold_take') excess = Math.max(0, weight21Mils - Math.max(bal.grams21Mils, 0));
+      if (excess > 0 && !(priceCents > 0)) { vpPgMsg('الحركة أكبر من رصيد نفس البُعد — دخل سعر جرام 21 يدويًا للتحويل.', false); return; }
+      var split = GM.partyMoveSplit(bal, { kind: kind, weight21Mils: weight21Mils, cashCents: cashCents, priceCentsPerGram21: priceCents });
+      var note = ((document.getElementById('vpMoveNote') || {}).value || '').trim();
+      var today = GM.localToday();
+      var ins = await SB.from('voucher_party_moves').insert({
+        shop_id: APP.shopId, party_id: p.id, party_code: p.code || '', kind: kind,
+        karat: isGold ? karat : null,
+        weight_mils: isGold ? weightMils : null,
+        weight_21_mils: isGold ? weight21Mils : null,
+        cash_cents: isGold ? null : cashCents,
+        price_cents_per_gram_21: priceCents > 0 ? priceCents : null,
+        conv_grams_21_mils: split.convGrams21Mils,
+        conv_cash_cents: split.convCashCents,
+        note: note, move_date: today
+      }).select('id').single();
+      if (ins.error) {
+        var t12 = String(ins.error.message || '');
+        vpPgMsg(t12.indexOf('voucher_party_moves') > -1 || t12.indexOf('relation') > -1
+          ? 'جدول حركات الجهات مش موجود على السحابة — شغّل ملف الترقية 20261222190000 الأول.'
+          : 'فشل حفظ الحركة: ' + t12, false);
+        return;
+      }
+      var moveId = ins.data.id;
+      var jeWarn = '';
+      try {
+        var apAcc = await ensurePartyAccount(p.name);
+        var tre = await loadAll(function () { return SB.from('treasuries').select('id,name,kind').eq('shop_id', APP.shopId).order('created_at'); });
+        var tlist = (tre && tre.data) || [];
+        var tmain = tlist.filter(function (t2) { return String(t2.name || '').trim() === 'الخزينة الرئيسية'; })[0];
+        if (!tmain) tmain = tlist.filter(function (t2) { return (t2.kind || 'cash') === 'cash'; })[0];
+        var cashAcc = acct('cash', null, tmain ? tmain.id : null);
+        var jlines = [];
+        var memo = 'حركة جهة أبونيه — ' + (VP_MOVE_LABELS[kind] || kind) + ' — ' + (p.code || '') + ' ' + (p.name || '');
+        if (kind === 'cash_out') {
+          if (!apAcc || !cashAcc) jeWarn = 'القيد ما اترحّلش: حساب جهة أو خزينة مش موجود.';
+          else { jlines.push(jl(apAcc, cashCents / 100, 0, null, null, memo)); jlines.push(jl(cashAcc, 0, cashCents / 100, null, null, memo)); }
+        } else if (kind === 'cash_in') {
+          if (!apAcc || !cashAcc) jeWarn = 'القيد ما اترحّلش: حساب جهة أو خزينة مش موجود.';
+          else { jlines.push(jl(cashAcc, cashCents / 100, 0, null, null, memo)); jlines.push(jl(apAcc, 0, cashCents / 100, null, null, memo)); }
+        } else {
+          var valCents = 0;
+          if (priceCents > 0) valCents = GM.convertGrams21ToCashCents(weight21Mils, priceCents);
+          else {
+            var bp = await buyPriceOf('gold', karat);
+            valCents = bp > 0 ? GM.weightRateCents(weightMils, bp) : 0;
+          }
+          var invAcc = acct('gold_inv', karat);
+          if (!apAcc || !invAcc || !(valCents > 0)) jeWarn = 'القيد ما اترحّلش: قيمة الحركة صفر أو حساب مش موجود.';
+          else if (kind === 'gold_take') { jlines.push(jl(apAcc, valCents / 100, 0, null, null, memo)); jlines.push(jl(invAcc, 0, valCents / 100, karat, weightMils / 1000, memo)); }
+          else { jlines.push(jl(invAcc, valCents / 100, 0, karat, weightMils / 1000, memo)); jlines.push(jl(apAcc, 0, valCents / 100, null, null, memo)); }
+        }
+        if (!jeWarn && jlines.length) {
+          var pj = await postJE(today, 'party_move', moveId, memo, jlines);
+          if (pj.ok && pj.id) { try { await SB.from('voucher_party_moves').update({ journal_entry_id: pj.id }).eq('id', moveId); } catch (e2) {} }
+          else jeWarn = 'القيد ما اترحّلش: ' + (pj.why || '');
+        }
+      } catch (eJ) { jeWarn = 'القيد ما اترحّلش: ' + (eJ && eJ.message ? eJ.message : String(eJ)); }
+      vpPgMsg('اتسجلت الحركة على حساب الجهة.' + (jeWarn ? ' تنبيه: ' + jeWarn : ''), !jeWarn);
+      var nw = document.getElementById('vpMoveWeight'); if (nw) nw.value = '';
+      var nc = document.getElementById('vpMoveCash'); if (nc) nc.value = '';
+      var npr = document.getElementById('vpMovePrice'); if (npr) npr.value = '';
+      var nn = document.getElementById('vpMoveNote'); if (nn) nn.value = '';
+      await vpPgLoadData(p);
+      vpPgRenderStatement();
+    }
+
+    async function vpPage(p) {
+      var old = document.getElementById('vpPageModal');
+      if (old) old.remove();
+      var m = document.createElement('div');
+      m.id = 'vpPageModal'; m.dir = 'rtl';
+      m.style.cssText = 'position:fixed;inset:0;z-index:99996;background:rgba(20,28,33,.55);display:flex;align-items:flex-start;justify-content:center;padding:12px;overflow:auto;box-sizing:border-box';
+      m.innerHTML = '<div style="background:#fff;border-radius:14px;width:100%;max-width:860px;padding:14px;box-sizing:border-box">'
+        + '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">'
+        + '<div style="font-size:17px;font-weight:800">صفحة الجهة — ' + h(p.code || '') + ' ' + h(p.name || '') + '</div>'
+        + '<span style="display:flex;gap:6px"><button id="vpPgPrint" type="button" style="border:0;background:#2c3f4e;color:#fff;border-radius:8px;padding:7px 12px;font-weight:700;cursor:pointer">طباعة الكشف</button>'
+        + '<button id="vpPgClose" type="button" style="border:0;background:#f0f2f4;border-radius:8px;padding:7px 12px;font-weight:700;cursor:pointer">إغلاق</button></span></div>'
+        + '<div id="vpPgBalTop" style="font-size:12.5px;font-weight:800;color:#1b262c;margin-bottom:8px">جارٍ التحميل…</div>'
+        + '<div style="display:flex;gap:6px;margin-bottom:10px">'
+        + '<button id="vpPgTabSt" type="button" style="flex:1;border:0;border-radius:9px;padding:10px;font-weight:800;cursor:pointer;background:#229655;color:#fff">كشف حساب</button>'
+        + '<button id="vpPgTabPay" type="button" style="flex:1;border:1px solid #cfd8e3;border-radius:9px;padding:10px;font-weight:800;cursor:pointer;background:#fff;color:#2c3f4e">سداد وحركات</button>'
+        + '<button id="vpPgRecv" type="button" style="flex:1;border:0;border-radius:9px;padding:10px;font-weight:800;cursor:pointer;background:#2c3f4e;color:#fff">استلام مصوغات</button>'
+        + '</div>'
+        + '<div id="vpPgMsg" style="display:none;border-radius:9px;padding:9px 11px;font-size:13px;margin-bottom:8px"></div>'
+        + '<div id="vpPgStatement" style="font-size:13px;color:#5a666d">جارٍ التحميل…</div>'
+        + '<div id="vpPgSettle" hidden>'
+        + '<div style="font-size:12.5px;font-weight:800;color:#2c3f4e;margin-bottom:6px">حركة جديدة على حساب الجهة</div>'
+        + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px">'
+        + '<div><div style="font-size:11.5px;font-weight:800;color:#4a5560;margin-bottom:3px">نوع الحركة</div><select id="vpMoveKind" style="width:100%;box-sizing:border-box;padding:9px;border:1px solid #d8dde2;border-radius:9px;font-size:14px"><option value="cash_out">دفع نقدي للجهة (تسديد)</option><option value="cash_in">استلام نقدي من الجهة</option><option value="gold_take">أخذ الأبونيه دهب (كسر من عندنا)</option><option value="gold_in">رد الأبونيه دهب لينا</option></select></div>'
+        + '<div><div style="font-size:11.5px;font-weight:800;color:#4a5560;margin-bottom:3px">سعر جرام 21 للتحويل (يدوي — لو الحركة أكبر من رصيد بُعدها)</div><input id="vpMovePrice" inputmode="decimal" dir="ltr" placeholder="0.00" style="width:100%;box-sizing:border-box;padding:9px;border:1px solid #d8dde2;border-radius:9px;font-size:14px;text-align:left" /></div>'
+        + '</div>'
+        + '<div id="vpMoveGoldFields" style="display:none;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px">'
+        + '<div><div style="font-size:11.5px;font-weight:800;color:#4a5560;margin-bottom:3px">العيار</div><select id="vpMoveKarat" style="width:100%;box-sizing:border-box;padding:9px;border:1px solid #d8dde2;border-radius:9px;font-size:14px"><option value="18">18</option><option value="21" selected>21</option><option value="24">24</option></select></div>'
+        + '<div><div style="font-size:11.5px;font-weight:800;color:#4a5560;margin-bottom:3px">الوزن (جم)</div><input id="vpMoveWeight" inputmode="decimal" dir="ltr" placeholder="0.000" style="width:100%;box-sizing:border-box;padding:9px;border:1px solid #d8dde2;border-radius:9px;font-size:14px;text-align:left" /></div>'
+        + '</div>'
+        + '<div id="vpMoveCashFields" style="margin-bottom:8px"><div style="font-size:11.5px;font-weight:800;color:#4a5560;margin-bottom:3px">المبلغ (ج.م)</div><input id="vpMoveCash" inputmode="decimal" dir="ltr" placeholder="0.00" style="width:100%;box-sizing:border-box;padding:9px;border:1px solid #d8dde2;border-radius:9px;font-size:14px;text-align:left" /></div>'
+        + '<div id="vpMoveHint" style="font-size:12px;color:#6b7780;margin-bottom:8px"></div>'
+        + '<div style="margin-bottom:8px"><div style="font-size:11.5px;font-weight:800;color:#4a5560;margin-bottom:3px">ملاحظات</div><input id="vpMoveNote" placeholder="ملاحظات الحركة" style="width:100%;box-sizing:border-box;padding:9px;border:1px solid #d8dde2;border-radius:9px;font-size:14px" /></div>'
+        + '<button id="vpMoveSave" type="button" style="width:100%;padding:11px;border:0;border-radius:10px;background:#229655;color:#fff;font-weight:800;cursor:pointer">حفظ الحركة</button>'
+        + '</div>'
+        + '</div>';
+      document.body.appendChild(m);
+      function showSec(which) {
+        var st = document.getElementById('vpPgStatement');
+        var pay = document.getElementById('vpPgSettle');
+        var bSt = document.getElementById('vpPgTabSt');
+        var bPay = document.getElementById('vpPgTabPay');
+        if (st) st.hidden = which !== 'st';
+        if (pay) pay.hidden = which !== 'pay';
+        if (bSt) { bSt.style.background = which === 'st' ? '#229655' : '#fff'; bSt.style.color = which === 'st' ? '#fff' : '#2c3f4e'; }
+        if (bPay) { bPay.style.background = which === 'pay' ? '#229655' : '#fff'; bPay.style.color = which === 'pay' ? '#fff' : '#2c3f4e'; }
+        if (which === 'st') vpPgLoadData(p).then(function () { vpPgRenderStatement(); });
+      }
+      m.querySelector('#vpPgClose').onclick = function () { m.remove(); };
+      m.querySelector('#vpPgPrint').onclick = function () {
+        var src = document.getElementById('vpPgStatement');
+        var w = window.open('', '_blank');
+        if (!w) return;
+        w.document.write('<html dir="rtl"><head><meta charset="utf-8"><title>كشف حساب — ' + h(p.name || '') + '</title><style>body{font-family:Tahoma,Arial;padding:16px}table{width:100%;border-collapse:collapse;font-size:12px}th,td{border:1px solid #999;padding:5px}h2{font-size:16px}</style></head><body>'
+          + '<h2>كشف حساب جهة أبونيه — ' + h(p.code || '') + ' ' + h(p.name || '') + '</h2>'
+          + (src ? src.innerHTML : '') + '</body></html>');
+        w.document.close(); w.focus(); try { w.print(); } catch (e) {}
+      };
+      m.querySelector('#vpPgTabSt').onclick = function () { showSec('st'); };
+      m.querySelector('#vpPgTabPay').onclick = function () { showSec('pay'); };
+      m.querySelector('#vpPgRecv').onclick = function () { vchOpen(p); };
+      m.querySelector('#vpMoveKind').onchange = vpMoveKindSync;
+      m.querySelector('#vpMoveSave').onclick = function () { vpPgSaveMove(p); };
+      vpMoveKindSync();
+      await vpPgLoadData(p);
+      vpPgRenderStatement();
     }
 
     document.getElementById('mfrAdd').onclick = async function () {
@@ -12392,31 +12657,31 @@ var ce = await SB.rpc('cancel_entry', { p_entry: jeId, p_password: pass });
     m = document.createElement('div');
     m.id = 'vchModal'; m.dir = 'rtl';
     m.style.cssText = 'position:fixed;inset:0;z-index:99997;background:rgba(20,28,33,.55);display:none;align-items:flex-start;justify-content:center;padding:12px;overflow:auto;box-sizing:border-box';
-    m.innerHTML = '<div style="background:#fff;border-radius:14px;width:100%;max-width:100%;padding:14px;box-sizing:border-box;box-shadow:0 18px 50px rgba(0,0,0,.35)">'
+    m.innerHTML = '<div style="background:#fff;border-radius:14px;width:100%;max-width:calc(100vw - 16px);padding:14px;box-sizing:border-box;box-shadow:0 18px 50px rgba(0,0,0,.35)">'
       + '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">'
-      + '<div style="font-size:18px;font-weight:800;color:#1b262c">الأبونيه</div>'
+      + '<div style="font-size:18px;font-weight:800;color:#1b262c">الأبونيه (إذن له)</div>'
       + '<button id="vchClose" type="button" style="border:0;background:#f0f2f4;border-radius:8px;padding:8px 12px;font-weight:700;cursor:pointer">إغلاق</button></div>'
       + '<div id="vchMsg" style="display:none;border-radius:9px;padding:9px 11px;font-size:13px;margin-bottom:8px"></div>'
-      + '<div class="vch-f" style="margin-bottom:6px"><div class="vch-lbl">أبونيه مسجل</div><select id="vchPick"></select></div>'
       + '<div class="vch-g3">'
-      + '<div class="vch-f"><div class="vch-lbl">كود الأبونيه</div><input id="vchNo" autocomplete="off" placeholder="كود الأبونيه" /></div>'
-      + '<div class="vch-f"><div class="vch-lbl">اسم الأبونيه</div><input id="vchVName" autocomplete="off" placeholder="اسم الأبونيه" /></div>'
+      + '<div class="vch-f"><div class="vch-lbl">كود الأبونيه</div><input id="vchPartyCode" inputmode="numeric" dir="ltr" maxlength="2" placeholder="01" style="text-align:left" /></div>'
+      + '<div class="vch-f"><div class="vch-lbl">رقم السند</div><input id="vchNo" dir="ltr" readonly style="background:#f4f6f8;text-align:left" placeholder="يتولد عند الحفظ" /></div>'
       + '<div class="vch-f"><div class="vch-lbl">بتاريخ</div><input id="vchDate" type="date" /></div>'
       + '</div>'
+      + '<div class="vch-f" style="margin-bottom:8px"><div class="vch-lbl">اسم الأبونيه (من السجل — بيظهر بالكود)</div><input id="vchPartyName" readonly style="background:#f4f6f8" placeholder="ابحث بكود الأبونيه الأول" /></div>'
+      + '<div id="vchBal"></div>'
       + '<div class="vch-f" style="margin-bottom:8px"><div class="vch-lbl">ملاحظات</div><input id="vchNote" placeholder="ملاحظات" /></div>'
+      + '<div class="vch-f" style="margin-bottom:8px"><div class="vch-lbl">المدفوع وقت الاستلام (ج.م) — اختياري، والباقي بيتسجل على حساب الجهة</div><input id="vchPaidNow" inputmode="decimal" dir="ltr" placeholder="0.00" style="text-align:left" /></div>'
       + '<div style="border:1px solid #e6e9ec;border-radius:10px;padding:8px;margin-bottom:8px">'
       + '<div style="font-weight:800;font-size:12.5px;color:#2c3f4e;margin-bottom:6px">إضافة سطر</div>'
-      + '<div class="vch-g5">'
+      + '<div class="vch-g8">'
+      + '<div class="vch-f"><div class="vch-lbl">الوزن (جم)</div><input id="vchW" inputmode="decimal" dir="ltr" placeholder="0.000" style="text-align:left" /></div>'
       + '<div class="vch-f"><div class="vch-lbl">العيار</div><select id="vchK"><option value="18">18</option><option value="21" selected>21</option><option value="24">24</option></select></div>'
-      + '<div class="vch-f"><div class="vch-lbl">الوزن (جم)</div><input id="vchW" inputmode="decimal" dir="ltr" placeholder="0.00" style="text-align:left" /></div>'
       + '<div class="vch-f"><div class="vch-lbl">العدد</div><input id="vchP" inputmode="numeric" dir="ltr" placeholder="1" style="text-align:left" /></div>'
-      + '<div class="vch-f"><div class="vch-lbl">الفيه (نقدية ÷ وزن)</div><input id="vchF" inputmode="decimal" dir="ltr" placeholder="0.00" style="text-align:left" /></div>'
+      + '<div class="vch-f"><div class="vch-lbl" id="vchFlbl">الفيه (على الجرام)</div><input id="vchF" inputmode="decimal" dir="ltr" placeholder="0.00" style="text-align:left" /><select id="vchBasis" style="margin-top:4px"><option value="gram" selected>الفيه على الجرام</option><option value="piece">الفيه على القطعة</option></select></div>'
       + '<div class="vch-f"><div class="vch-lbl">النقدية</div><input id="vchC" inputmode="decimal" dir="ltr" placeholder="0.00" style="text-align:left" /></div>'
-      + '</div>'
-      + '<div class="vch-g3" style="margin-top:6px">'
-      + '<div class="vch-f"><div class="vch-lbl">تعريف</div><select id="vchDef"></select></div>'
       + '<div class="vch-f"><div class="vch-lbl">الصنف</div><input id="vchItem" placeholder="الصنف" /></div>'
       + '<div class="vch-f"><div class="vch-lbl">البيان</div><input id="vchBayan" placeholder="البيان" /></div>'
+      + '<div class="vch-f"><div class="vch-lbl">تعريف</div><select id="vchDef"></select></div>'
       + '</div>'
       + '<div style="display:flex;gap:6px;margin-top:8px">'
       + '<button id="vchAdd" type="button" class="vch-btn vch-green" style="flex:2">إضافة</button>'
@@ -12446,37 +12711,92 @@ var ce = await SB.rpc('cancel_entry', { p_entry: jeId, p_password: pass });
     document.getElementById('vchW').oninput = vchCalcF;
     document.getElementById('vchC').oninput = vchCalcF;
     document.getElementById('vchF').oninput = vchCalcC;
-    vchWireCust();
-    vchWireVoucherId();
+    document.getElementById('vchBasis').onchange = function () { vchCache.basisManual = true; vchBasisLabel(); vchCalcC(); };
+    document.getElementById('vchP').oninput = function () { if (vchBasis() === 'piece') vchCalcC(); };
+    document.getElementById('vchItem').oninput = function () {
+      /* اقتراح بس: سبيكة/جنيه يحوّل الأساس لعلى القطعة، ولو اختارت يدويًا مرة ما نرجعهوش */
+      if (vchCache.basisManual) return;
+      if (/سبيكة|جنيه/.test(String(this.value || ''))) {
+        var b = document.getElementById('vchBasis');
+        if (b && b.value !== 'piece') { b.value = 'piece'; vchBasisLabel(); vchCalcC(); }
+      }
+    };
+    vchWirePartyCode();
     return m;
   }
 
-  function vchWireVoucherId() {
-    var code = document.getElementById('vchNo'), nm = document.getElementById('vchVName'), pick = document.getElementById('vchPick');
-    if (!code || !nm) return;
+  /* الفرق الوحيد عن فيديو «إذن له»: مفيش عميل — الأبونيه جهة مسجلة في الإعدادات بكود رقمين،
+     وعند الاستلام بندوّر بالكود في جدول الجهات فيظهر الكود والاسم على طول. */
+  function vchWirePartyCode() {
+    var code = document.getElementById('vchPartyCode');
+    if (!code) return;
     var tmr = null;
-    code.oninput = function () {
+    function go() {
+      var v = String(code.value || '').replace(/[^0-9]/g, '');
+      if (v.length === 1) v = '0' + v;
+      code.value = v;
+      if (v.length !== 2) {
+        vchCache.party = null; vchCache.partyBal = null;
+        var n = document.getElementById('vchPartyName'); if (n) n.value = '';
+        vchRenderBal();
+        return;
+      }
       if (tmr) clearTimeout(tmr);
-      var v = String(code.value || '').trim();
-      if (!v) return;
-      tmr = setTimeout(function () { vchFindByNumber(v); }, 500);
-    };
-    nm.oninput = function () {
-      if (tmr) clearTimeout(tmr);
-      var v = String(nm.value || '').trim();
-      if (v.length < 2) return;
-      tmr = setTimeout(async function () {
-        var r = await SB.from('customer_vouchers').select('id,number,voucher_name').ilike('voucher_name', v).limit(1);
-        if (r && r.data && r.data.length) { document.getElementById('vchNo').value = r.data[0].number || ''; vchLoadVoucher(r.data[0].id); }
-      }, 500);
-    };
-    if (pick) pick.onchange = function () { if (this.value) vchLoadVoucher(this.value); };
+      tmr = setTimeout(function () { vchLookupPartyByCode(v); }, 350);
+    }
+    code.oninput = go;
+    code.onchange = go;
   }
 
-  async function vchFindByNumber(no) {
-    var r = await SB.from('customer_vouchers').select('id,number').eq('number', no).limit(1);
-    if (r && r.data && r.data.length) { vchLoadVoucher(r.data[0].id); }
-    else { vchMsg('رقم السند «' + no + '» مش مسجل — لو ده أبونيه جديد كمّل عادي وهيُحفظ بالرقم ده.', true); }
+  async function vchLookupPartyByCode(cd) {
+    var r = await SB.from('voucher_parties').select('id,name,code').eq('shop_id', APP.shopId).eq('code', cd).limit(1);
+    var row = (r && r.data && r.data[0]) || null;
+    if (!row) {
+      vchCache.party = null; vchCache.partyBal = null;
+      var n = document.getElementById('vchPartyName'); if (n) n.value = '';
+      vchRenderBal();
+      vchMsg('كود الأبونيه «' + cd + '» مش مسجل — سجّل الجهة الأول من الإعدادات (جهات الأبونيه).', false);
+      return;
+    }
+    vchCache.party = row;
+    var n2 = document.getElementById('vchPartyName'); if (n2) n2.value = row.name || '';
+    var msg = document.getElementById('vchMsg'); if (msg) msg.style.display = 'none';
+    await vchLoadPartyBalance();
+  }
+
+  function vchEsc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
+  function fmtG(mils) { return (window.GoldMath && GoldMath.milsToGramsString) ? GoldMath.milsToGramsString(mils) : String((Number(mils) || 0) / 1000); }
+
+  async function vchLoadPartyBalance() {
+    var p = vchCache.party;
+    vchCache.partyBal = null;
+    if (!p) { vchRenderBal(); return; }
+    var r = await loadAll(function () {
+      return SB.from('customer_vouchers').select('total_weight_18,total_weight_21,total_weight_24,total_cash').eq('party_id', p.id);
+    });
+    var b = { w18Mils: 0, w21Mils: 0, w24Mils: 0, cashCents: 0 };
+    ((r && r.data) || []).forEach(function (x) {
+      if (window.GoldMath) {
+        b.w18Mils += GoldMath.gramsToMils(x.total_weight_18);
+        b.w21Mils += GoldMath.gramsToMils(x.total_weight_21);
+        b.w24Mils += GoldMath.gramsToMils(x.total_weight_24);
+        b.cashCents += GoldMath.egpToCentsExact(Number(x.total_cash || 0));
+      }
+    });
+    vchCache.partyBal = b;
+    vchRenderBal();
+  }
+
+  function vchRenderBal() {
+    var el = document.getElementById('vchBal');
+    if (!el) return;
+    var p = vchCache.party, b = vchCache.partyBal;
+    if (!p || !b) { el.innerHTML = ''; return; }
+    el.innerHTML = '<div class="vch-card"><div class="vch-card-t">رصيد الجهة — ' + vchEsc(p.code || '') + ' ' + vchEsc(p.name || '') + ' (مجموع سنداتها المحفوظة)</div>'
+      + '<div class="vch-kv"><span>وزن 18</span><b dir="ltr">' + fmtG(b.w18Mils) + ' جم</b></div>'
+      + '<div class="vch-kv"><span>وزن 21</span><b dir="ltr">' + fmtG(b.w21Mils) + ' جم</b></div>'
+      + '<div class="vch-kv"><span>وزن 24</span><b dir="ltr">' + fmtG(b.w24Mils) + ' جم</b></div>'
+      + '<div class="vch-kv"><span>نقدية</span><b dir="ltr">' + money(b.cashCents / 100) + ' ج.م</b></div></div>';
   }
 
   function vchMsg(t, ok) {
@@ -12487,100 +12807,98 @@ var ce = await SB.rpc('cancel_entry', { p_entry: jeId, p_password: pass });
     el.style.border = '1px solid ' + (ok ? '#bfe6ce' : '#f5c2cd');
   }
   function vchNum(id) { var e = document.getElementById(id); var v = e ? parseFloat(String(e.value || '').replace(/,/g, '')) : NaN; return isFinite(v) ? v : 0; }
+  /* قراءة الوزن بالميلي جرام والقروش بالقروش الصحيحة من الخانات — من غير float في الحساب */
+  function vchWeightMils(id) {
+    var e = document.getElementById(id);
+    var raw = e ? String(e.value || '').replace(/,/g, '').trim() : '';
+    if (window.GoldMath && GoldMath.gramsToMils) return GoldMath.gramsToMils(raw);
+    return Math.round((parseFloat(raw) || 0) * 1000);
+  }
+  function vchCashCents(id) {
+    var e = document.getElementById(id);
+    var raw = e ? String(e.value || '').replace(/,/g, '').trim() : '';
+    if (window.GoldMath && GoldMath.egpToCentsExact) return GoldMath.egpToCentsExact(raw);
+    return Math.round((parseFloat(raw) || 0) * 100);
+  }
 
-  /* الفيه = النقدية ÷ الوزن، وتعديل الفيه يعيد حساب النقدية */
+  /* أساس الفيه جنب خانته: على الجرام (الافتراضي) أو على القطعة (سبائك/جنيهات) — تغيير يدوي في أي وقت */
+  function vchBasis() { var b = document.getElementById('vchBasis'); return b && b.value === 'piece' ? 'piece' : 'gram'; }
+  function vchBasisLabel() {
+    var l = document.getElementById('vchFlbl');
+    if (l) l.textContent = vchBasis() === 'piece' ? 'الفيه (على القطعة)' : 'الفيه (على الجرام)';
+  }
+  function vchPiecesNow() { return Math.max(1, Math.round(vchNum('vchP') || 1)); }
+
+  /* الفيه = النقدية ÷ الأساس، وتعديل الفيه يعيد حساب النقدية — كله ميلي/قروش صحيحة */
   function vchCalcF() {
-    var w = vchNum('vchW'), c = vchNum('vchC');
     var f = document.getElementById('vchF');
-    if (f) f.value = (w > 0) ? (Math.round((c / w) * 100) / 100).toFixed(2) : '';
+    if (!f) return;
+    var cCents = vchCashCents('vchC');
+    var GM = window.GoldMath;
+    if (!GM) { f.value = ''; return; }
+    if (vchBasis() === 'piece') {
+      f.value = cCents > 0 ? GM.centsToEgpString(GM.roundHalfUpDiv(cCents, vchPiecesNow())) : '';
+    } else {
+      var wMils = vchWeightMils('vchW');
+      f.value = (wMils > 0 && cCents > 0) ? GM.centsToEgpString(GM.perGramCentsFromTotal(cCents, wMils)) : '';
+    }
   }
   function vchCalcC() {
-    var w = vchNum('vchW'), f = vchNum('vchF');
     var c = document.getElementById('vchC');
-    if (c) c.value = (w > 0 && f > 0) ? (Math.round(w * f * 100) / 100).toFixed(2) : '';
+    if (!c) return;
+    var fCents = vchCashCents('vchF');
+    var GM = window.GoldMath;
+    if (!GM || !(fCents > 0)) { c.value = ''; return; }
+    if (vchBasis() === 'piece') {
+      c.value = GM.centsToEgpString(GM.voucherLineCashCents('piece', 0, vchPiecesNow(), fCents));
+    } else {
+      var wMils = vchWeightMils('vchW');
+      c.value = wMils > 0 ? GM.centsToEgpString(GM.voucherLineCashCents('gram', wMils, vchPiecesNow(), fCents)) : '';
+    }
   }
 
-  /* ── عميل الأبونيه: بحث + ربط الاسم والتليفون ── */
-  function vchCustList() { return vchCache.customers || []; }
-  function vchCustHide() { ['vchNameResults', 'vchPhoneResults'].forEach(function (id) { var b = document.getElementById(id); if (b) b.style.display = 'none'; }); }
-  function vchCustPaint(source) {
-    var inp = document.getElementById(source === 'phone' ? 'vchPhone' : 'vchName');
-    var box = document.getElementById(source === 'phone' ? 'vchPhoneResults' : 'vchNameResults');
-    if (!inp || !box) return;
-    var q = String(inp.value || '').trim();
-    if (!q) { box.style.display = 'none'; return; }
-    var hits;
-    if (source === 'phone') {
-      var d = q.replace(/\D/g, '');
-      hits = d ? vchCustList().filter(function (x) { return String(x.phone || '').replace(/\D/g, '').indexOf(d) > -1; }) : [];
-    } else {
-      var s = q.toLowerCase();
-      hits = vchCustList().filter(function (x) { return String(x.name || '').toLowerCase().indexOf(s) > -1; });
-    }
-    hits = hits.slice(0, 8);
-    if (!hits.length) { box.style.display = 'none'; return; }
-    box.innerHTML = hits.map(function (x) {
-      return '<div class="vch-sug-it" data-vcust="' + x.id + '"><span>' + (x.name || 'بدون اسم') + '</span><span dir="ltr">' + (x.phone || '') + '</span></div>';
-    }).join('');
-    box.style.display = 'block';
-    Array.prototype.forEach.call(box.querySelectorAll('[data-vcust]'), function (el) {
-      el.onmousedown = function (ev) { ev.preventDefault(); vchCustPick(el.getAttribute('data-vcust')); };
-    });
-  }
-  function vchCustPick(id) {
-    var cu = vchCustList().filter(function (x) { return x.id === id; })[0];
-    if (!cu) return;
-    vchCache.pickedCustomer = cu;
-    var n = document.getElementById('vchName'), p = document.getElementById('vchPhone');
-    if (n) n.value = cu.name || '';
-    if (p) p.value = cu.phone || '';
-    vchCustHide();
-    vchLoadCustBalance();
-  }
-  function vchCustAutoLink(source) {
-    var n = document.getElementById('vchName'), p = document.getElementById('vchPhone');
-    if (!n || !p) return;
-    if (source === 'phone') {
-      var d = String(p.value || '').replace(/\D/g, '');
-      if (d.length < 8) return;
-      var hit = vchCustList().filter(function (x) { return String(x.phone || '').replace(/\D/g, '') === d; })[0];
-      if (hit) { if (!String(n.value || '').trim()) n.value = hit.name || ''; vchCache.pickedCustomer = hit; vchLoadCustBalance(); }
-    } else {
-      var s = String(n.value || '').trim().toLowerCase();
-      if (s.length < 3) return;
-      var ex = vchCustList().filter(function (x) { return String(x.name || '').trim().toLowerCase() === s; });
-      if (ex.length === 1) { if (!String(p.value || '').replace(/\D/g, '')) p.value = ex[0].phone || ''; vchCache.pickedCustomer = ex[0]; vchLoadCustBalance(); }
-    }
-  }
-  function vchWireCust() {
-    var n = document.getElementById('vchName'), p = document.getElementById('vchPhone');
-    if (!n || !p) return;
-    n.oninput = function () { vchCache.pickedCustomer = null; vchCustAutoLink('name'); vchCustPaint('name'); };
-    n.onfocus = function () { vchCustPaint('name'); };
-    p.oninput = function () { vchCache.pickedCustomer = null; vchCustAutoLink('phone'); vchCustPaint('phone'); };
-    p.onfocus = function () { vchCustPaint('phone'); };
-  }
+  /* مفيش عميل على الأبونيه: الطرف الوحيد هو جهة الأبونيه المسجلة بالكود (فوق).
+     بواقي شاشة عميل إذن له القديمة اتشالت خالص — مفيش بحث باسم ولا تليفون ولا رصيد عميل. */
 
   /* ── السطور ── */
   function vchResetLine() {
     ['vchW', 'vchC', 'vchF', 'vchP', 'vchItem', 'vchBayan'].forEach(function (id) { var e = document.getElementById(id); if (e) e.value = ''; });
+    vchCache.basisManual = false;
+    var bs = document.getElementById('vchBasis'); if (bs) bs.value = 'gram';
+    vchBasisLabel();
     vchCache.editIdx = -1;
     var a = document.getElementById('vchAdd'), u = document.getElementById('vchUpd'), c = document.getElementById('vchCancelLine');
     if (a) a.style.display = '';
     if (u) u.style.display = 'none';
     if (c) c.style.display = 'none';
   }
-  function vchAddLine() {
-    var w = vchNum('vchW'), pcs = Math.max(1, Math.round(vchNum('vchP') || 1)), c = vchNum('vchC');
-    if (!(w > 0)) { vchMsg('اكتب وزن أكبر من صفر.', false); return; }
-    var line = {
+  function vchReadLineForm() {
+    var wMils = vchWeightMils('vchW');
+    var GM = window.GoldMath;
+    var pcs = Math.max(1, Math.round(vchNum('vchP') || 1));
+    var basis = vchBasis();
+    var cCents = vchCashCents('vchC');
+    if (!(wMils > 0)) { vchMsg('اكتب وزن أكبر من صفر.', false); return null; }
+    if (cCents === 0) {
+      var fCents = vchCashCents('vchF');
+      if (fCents > 0 && GM) cCents = GM.voucherLineCashCents(basis, wMils, pcs, fCents);
+    }
+    if (cCents < 0) { vchMsg('النقدية ما تنفعش بالسالب.', false); return null; }
+    var def = document.getElementById('vchDef').value || 'وزن';
+    if (basis === 'piece' && def === 'وزن') def = 'عدد';
+    return {
       karat: parseInt(document.getElementById('vchK').value, 10) || 21,
-      weight: w, pieces: pcs, cash: c,
-      perGram: (w > 0) ? Math.round((c / w) * 100) / 100 : 0,
-      definition: document.getElementById('vchDef').value || 'وزن',
+      weightMils: wMils, pieces: pcs, cashCents: cCents,
+      perGramCents: (GM && GM.perGramCentsFromTotal) ? GM.perGramCentsFromTotal(cCents, wMils) : 0,
+      basis: basis,
+      definition: def,
       itemType: (document.getElementById('vchItem').value || '').trim(),
       note: (document.getElementById('vchBayan').value || '').trim()
     };
+  }
+  function vchAddLine() {
+    var line = vchReadLineForm();
+    if (!line) return;
     vchCache.lines.push(line);
     vchResetLine();
     vchRender();
@@ -12588,11 +12906,20 @@ var ce = await SB.rpc('cancel_entry', { p_entry: jeId, p_password: pass });
   function vchStartEdit(i) {
     var l = vchCache.lines[i]; if (!l) return;
     vchCache.editIdx = i;
-    document.getElementById('vchW').value = l.weight;
+    document.getElementById('vchW').value = fmtG(l.weightMils);
     document.getElementById('vchK').value = String(l.karat);
     document.getElementById('vchP').value = l.pieces;
-    document.getElementById('vchC').value = l.cash;
-    document.getElementById('vchF').value = l.perGram;
+    document.getElementById('vchC').value = (window.GoldMath && GoldMath.centsToEgpString) ? GoldMath.centsToEgpString(l.cashCents) : (l.cashCents / 100);
+    var bsEl = document.getElementById('vchBasis');
+    var basisNow = l.basis || ((l.definition === 'عدد' || l.definition === 'شراء عدد') ? 'piece' : 'gram');
+    if (bsEl) bsEl.value = basisNow;
+    vchCache.basisManual = true;
+    vchBasisLabel();
+    if (basisNow === 'piece' && window.GoldMath && GoldMath.roundHalfUpDiv) {
+      document.getElementById('vchF').value = GoldMath.centsToEgpString(GoldMath.roundHalfUpDiv(l.cashCents || 0, Math.max(1, l.pieces || 1)));
+    } else {
+      document.getElementById('vchF').value = (window.GoldMath && GoldMath.centsToEgpString) ? GoldMath.centsToEgpString(l.perGramCents) : (l.perGramCents / 100);
+    }
     document.getElementById('vchDef').value = l.definition;
     document.getElementById('vchItem').value = l.itemType || '';
     document.getElementById('vchBayan').value = l.note || '';
@@ -12602,27 +12929,25 @@ var ce = await SB.rpc('cancel_entry', { p_entry: jeId, p_password: pass });
   }
   function vchUpdateLine() {
     var i = vchCache.editIdx; if (i < 0) return;
-    var w = vchNum('vchW'), c = vchNum('vchC');
-    if (!(w > 0)) { vchMsg('اكتب وزن أكبر من صفر.', false); return; }
-    vchCache.lines[i] = {
-      karat: parseInt(document.getElementById('vchK').value, 10) || 21,
-      weight: w, pieces: Math.max(1, Math.round(vchNum('vchP') || 1)), cash: c,
-      perGram: (w > 0) ? Math.round((c / w) * 100) / 100 : 0,
-      definition: document.getElementById('vchDef').value || 'وزن',
-      itemType: (document.getElementById('vchItem').value || '').trim(),
-      note: (document.getElementById('vchBayan').value || '').trim()
-    };
+    var line = vchReadLineForm();
+    if (!line) return;
+    vchCache.lines[i] = line;
     vchResetLine(); vchRender();
   }
   function vchRemoveLine(i) { vchCache.lines.splice(i, 1); vchRender(); }
 
   function vchTotals() {
-    var t = { w: 0, w18: 0, w21: 0, w24: 0, pieces: 0, cash: 0 };
+    /* الحساب كله ميلي جرام وقروش صحيحة في GoldMath.voucherTotals — مفيش جمع float هنا */
+    if (window.GoldMath && GoldMath.voucherTotals) return GoldMath.voucherTotals(vchCache.lines || []);
+    var t = { w18Mils: 0, w21Mils: 0, w24Mils: 0, wMils: 0, pieces: 0, cashCents: 0, perKaratMils: {}, perKaratCents: {} };
     (vchCache.lines || []).forEach(function (l) {
-      t.w += Number(l.weight || 0); t.pieces += Number(l.pieces || 0); t.cash += Number(l.cash || 0);
-      if (l.karat === 18) t.w18 += Number(l.weight || 0);
-      else if (l.karat === 24) t.w24 += Number(l.weight || 0);
-      else t.w21 += Number(l.weight || 0);
+      var w = Math.max(0, Math.round(Number(l.weightMils || 0)));
+      var c = Math.round(Number(l.cashCents || 0));
+      t.wMils += w; t.pieces += Math.max(0, Math.round(Number(l.pieces || 0))); t.cashCents += c;
+      if (Number(l.karat) === 18) t.w18Mils += w;
+      else if (Number(l.karat) === 24) t.w24Mils += w;
+      else t.w21Mils += w;
+      if (w > 0 || c !== 0) { t.perKaratMils[l.karat] = (t.perKaratMils[l.karat] || 0) + w; t.perKaratCents[l.karat] = (t.perKaratCents[l.karat] || 0) + c; }
     });
     return t;
   }
@@ -12631,9 +12956,9 @@ var ce = await SB.rpc('cancel_entry', { p_entry: jeId, p_password: pass });
     var t = vchTotals();
     var rows = (vchCache.lines || []).map(function (l, i) {
       return '<tr>'
-        + '<td>' + fmt2(l.weight) + '</td><td>' + l.karat + '</td><td>' + (l.definition || '') + '</td>'
-        + '<td>' + l.pieces + '</td><td dir="ltr">' + money(l.perGram) + '</td><td dir="ltr">' + money(l.cash) + '</td>'
-        + '<td>' + (l.itemType || '—') + '</td><td>' + (l.note || '—') + '</td>'
+        + '<td>' + fmtG(l.weightMils) + '</td><td>' + l.karat + '</td><td>' + vchEsc(l.definition || '') + '</td>'
+        + '<td>' + l.pieces + '</td><td dir="ltr">' + money((l.perGramCents || 0) / 100) + '</td><td dir="ltr">' + money((l.cashCents || 0) / 100) + '</td>'
+        + '<td>' + vchEsc(l.itemType || '—') + '</td><td>' + vchEsc(l.note || '—') + '</td>'
         + '<td><button data-vedit="' + i + '" type="button" class="vch-mini">تعديل</button> <button data-vdel="' + i + '" type="button" class="vch-mini vch-red">حذف</button></td></tr>';
     }).join('') || '<tr><td colspan="9" class="vch-empty">مفيش سطور</td></tr>';
     document.getElementById('vchTable').innerHTML = '<div class="vch-tblwrap"><table class="vch-tbl"><thead><tr>'
@@ -12642,164 +12967,194 @@ var ce = await SB.rpc('cancel_entry', { p_entry: jeId, p_password: pass });
     Array.prototype.forEach.call(document.querySelectorAll('[data-vedit]'), function (b) { b.onclick = function () { vchStartEdit(parseInt(b.getAttribute('data-vedit'), 10)); }; });
     Array.prototype.forEach.call(document.querySelectorAll('[data-vdel]'), function (b) { b.onclick = function () { vchRemoveLine(parseInt(b.getAttribute('data-vdel'), 10)); }; });
 
-    var cb = vchCache.custBal || { w18: 0, w21: 0, w24: 0, cash: 0, p18: 0, p21: 0, p24: 0 };
     document.getElementById('vchBlocks').innerHTML = ''
       + '<div class="vch-card"><div class="vch-card-t">إجماليات الأبونيه</div>'
-      + '<div class="vch-kv"><span>وزن 18 / 21 / 24</span><b dir="ltr">' + fmt2(t.w18) + ' / ' + fmt2(t.w21) + ' / ' + fmt2(t.w24) + '</b></div>'
-      + '<div class="vch-kv"><span>إجمالي الوزن</span><b dir="ltr">' + fmt2(t.w) + ' جم</b></div>'
-      + '<div class="vch-kv"><span>إجمالي العدد</span><b dir="ltr">' + t.pieces + ' قطعة</b></div>'
-      + '<div class="vch-kv"><span>إجمالي النقدية</span><b dir="ltr">' + money(t.cash) + ' ج.م</b></div></div>';
-  }
-
-  async function vchLoadCustBalance() {
-    var cu = vchCache.pickedCustomer;
-    if (!cu) { vchCache.custBal = null; vchRender(); return; }
-    var r = await loadAll(function () {
-      return SB.from('customer_vouchers').select('id,total_weight_18,total_weight_21,total_weight_24,total_cash,total_pieces').eq('customer_id', cu.id);
-    });
-    var b = { w18: 0, w21: 0, w24: 0, cash: 0, p18: 0, p21: 0, p24: 0 };
-    var ids = [];
-    ((r && r.data) || []).forEach(function (x) {
-      b.w18 += Number(x.total_weight_18 || 0); b.w21 += Number(x.total_weight_21 || 0); b.w24 += Number(x.total_weight_24 || 0);
-      b.cash += Number(x.total_cash || 0); ids.push(x.id);
-    });
-    if (ids.length) {
-      var lr = await loadAll(function () { return SB.from('customer_voucher_lines').select('karat,pieces').in('voucher_id', ids); });
-      ((lr && lr.data) || []).forEach(function (l) {
-        var pcs = Number(l.pieces || 0);
-        if (l.karat === 18) b.p18 += pcs; else if (l.karat === 24) b.p24 += pcs; else b.p21 += pcs;
-      });
-    }
-    vchCache.custBal = b;
-    vchRender();
+      + '<div style="display:flex;flex-wrap:wrap;gap:6px 18px">'
+      + '<div class="vch-kv" style="flex:1;min-width:120px"><span>إجمالي وزن 18</span><b dir="ltr">' + fmtG(t.w18Mils) + '</b></div>'
+      + '<div class="vch-kv" style="flex:1;min-width:120px"><span>إجمالي وزن 21</span><b dir="ltr">' + fmtG(t.w21Mils) + '</b></div>'
+      + '<div class="vch-kv" style="flex:1;min-width:120px"><span>إجمالي وزن 24</span><b dir="ltr">' + fmtG(t.w24Mils) + '</b></div>'
+      + '<div class="vch-kv" style="flex:1;min-width:120px"><span>إجمالي عدد</span><b dir="ltr">' + t.pieces + '</b></div>'
+      + '<div class="vch-kv" style="flex:1;min-width:140px"><span>إجمالي نقدية</span><b dir="ltr">' + money(t.cashCents / 100) + ' ج.م</b></div>'
+      + '</div></div>';
   }
 
   async function vchOpen(party) {
     openPage(vchModal());
     vchCache.party = party || null;
-    document.getElementById('vchMsg').style.display = 'none';
+    vchCache.partyBal = null;
+    var msg = document.getElementById('vchMsg'); if (msg) msg.style.display = 'none';
     var af = document.getElementById('vchAfter'); if (af) { af.style.display = 'none'; af.innerHTML = ''; }
-    vchCache.lines = []; vchCache.pickedCustomer = null; vchCache.current = null; vchCache.custBal = null; vchCache.scanned = false;
-    document.getElementById('vchNo').value = '';
-    document.getElementById('vchDate').value = (window.GoldMath && GoldMath.localToday) ? GoldMath.localToday() : new Date().toISOString().slice(0, 10);
-    ['vchName', 'vchPhone', 'vchNote', 'vchVName'].forEach(function (id) { var e = document.getElementById(id); if (e) e.value = ''; });
+    vchCache.lines = []; vchCache.current = null; vchCache.jeSnapshot = null;
+    var noEl = document.getElementById('vchNo'); if (noEl) noEl.value = '';
+    var dateEl = document.getElementById('vchDate');
+    if (dateEl) dateEl.value = (window.GoldMath && GoldMath.localToday) ? GoldMath.localToday() : new Date().toISOString().slice(0, 10);
+    var codeEl = document.getElementById('vchPartyCode'); if (codeEl) codeEl.value = party ? (party.code || '') : '';
+    var nameEl = document.getElementById('vchPartyName'); if (nameEl) nameEl.value = party ? (party.name || '') : '';
+    var noteEl = document.getElementById('vchNote'); if (noteEl) noteEl.value = '';
+    var paidEl = document.getElementById('vchPaidNow'); if (paidEl) paidEl.value = '';
     vchResetLine();
-    var cs = await loadAll(function () { return SB.from('customers').select('id,name,phone').eq('shop_id', APP.shopId).order('name'); });
-    vchCache.customers = (cs && cs.data) || [];
-    var vs = await loadAll(function () {
-      var q = SB.from('customer_vouchers').select('id,number,voucher_name,customer_name,party_id').order('created_at', { ascending: false }).limit(200);
-      if (party && party.id) q = q.eq('party_id', party.id);
-      return q;
-    });
-    var pick = document.getElementById('vchPick');
-    if (pick) {
-      var vlist0 = (vs && vs.data) || [];
-      /* الأبونيه بيتسجل في الإدارة، والشاشة دي بتختار من المسجل بس */
-      pick.innerHTML = vlist0.length
-        ? '<option value="">— اختار أبونيه مسجل —</option>' + vlist0.map(function (x) {
-            return '<option value="' + x.id + '">' + (x.number || '') + (x.voucher_name ? (' — ' + x.voucher_name) : '') + '</option>';
-          }).join('')
-        : '<option value="">مفيش أبونيهات مسجلة</option>';
-    }
     vchRender();
+    vchRenderBal();
+    if (party) vchLoadPartyBalance();
   }
 
   function vchReset() { vchOpen(); }
 
+  function vchJeKey(t, paidNowCents) {
+    return JSON.stringify([t.perKaratMils || {}, t.perKaratCents || {}, paidNowCents || 0]);
+  }
+  function vchPaidNowCents() {
+    var el = document.getElementById('vchPaidNow');
+    if (!el) return 0;
+    return vchCashCents('vchPaidNow');
+  }
+
   async function vchSave() {
-    /* مفيش عميل على الأبونيه: بنشتري بسند من جهة الأبونيه — السند نفسه هو اللي بيعرّف العملية */
-    var name = '';
+    /* بنشتري من الأبونيه بسند على جهة مسجلة بكود: السند بيتحفظ = شراء مصوغات جديدة من المندوب */
     var date = document.getElementById('vchDate').value || null;
     var note = (document.getElementById('vchNote').value || '').trim();
 
     if (!vchCache.lines.length) { vchMsg('ضيف سطر واحد على الأقل.', false); return; }
-    /* مفيش مسح في الاستلام — بنستلم عدد قطع ووزن، والسند بيتكتب بكوده */
-    var t = vchTotals();
-    var cu = vchCache.pickedCustomer;
-    var typedNo = (document.getElementById('vchNo').value || '').trim();
-    var vName = (document.getElementById('vchVName').value || '').trim();
     var vp = vchCache.party || null;
+    if (!vp) {
+      vchMsg('ابحث بكود الأبونيه الأول لحد ما الاسم يظهر — الاستلام بيتم من جهة مسجلة في الإعدادات.', false);
+      var pcEl = document.getElementById('vchPartyCode'); if (pcEl) pcEl.focus();
+      return;
+    }
+    var paidNowCents = vchPaidNowCents();
+    if (paidNowCents < 0) { vchMsg('المدفوع وقت الاستلام ما ينفعش بالسالب.', false); return; }
+    var t = vchTotals();
+    var jeKey = vchJeKey(t, paidNowCents);
+    var editing = !!(vchCache.current && vchCache.current.id);
+    var oldJeId = editing ? (vchCache.current.journalId || null) : null;
+    var jeChanged = editing && !!oldJeId && vchCache.jeSnapshot !== jeKey;
+    /* تعديل مبالغ سند مترحّل: نعكس القيد القديم الأول بباسورد المالك،
+       وإلا كل حفظ كان بيضيف قيدًا جديدًا من غير ما يلغي القديم. */
+    if (jeChanged) {
+      var pass = window.prompt('السند ده مترحّل في القيود ومبالغه اتغيرت. اكتب باسورد مالك المحل لعكس القيد القديم قبل الحفظ:');
+      if (!pass) { vchMsg('اتلغى الحفظ — القيد القديم لسه زي ما هو في الدفاتر.', false); return; }
+      try {
+        var ovp = await SB.rpc('verify_shop_owner_password', { p_password: pass });
+        if (ovp.error || ovp.data !== true) { vchMsg('الباسورد ده مش باسورد مالك المحل — ما اتحفظش حاجة.', false); return; }
+        var ce = await SB.rpc('cancel_entry', { p_entry: oldJeId, p_password: pass });
+        if (ce.error) { vchMsg('عكس القيد القديم فشل: ' + ce.error.message + ' — ما اتحفظش حاجة.', false); return; }
+      } catch (eRv) { vchMsg('عكس القيد القديم فشل: ' + (eRv && eRv.message ? eRv.message : String(eRv)) + ' — ما اتحفظش حاجة.', false); return; }
+      oldJeId = null;
+    }
     var hdr = {
       shop_id: APP.shopId, voucher_date: date, customer_id: null,
-      customer_name: null, customer_phone: null, voucher_name: vName || null, note: note,
-      party_id: vp ? vp.id : null, party_code: vp ? vp.code : null, party_name: vp ? vp.name : null,
-      total_weight: t.w, total_weight_18: t.w18, total_weight_21: t.w21, total_weight_24: t.w24,
-      total_pieces: t.pieces, total_cash: t.cash, status: 'open'
+      customer_name: null, customer_phone: null, voucher_name: vp.name || null, note: note || null,
+      party_id: vp.id, party_code: vp.code, party_name: vp.name,
+      total_weight: t.wMils / 1000, total_weight_18: t.w18Mils / 1000, total_weight_21: t.w21Mils / 1000, total_weight_24: t.w24Mils / 1000,
+      total_pieces: t.pieces, total_cash: t.cashCents / 100, status: 'open'
     };
-    var vres;
-    if (vchCache.current && vchCache.current.id) {
-      if (!typedNo) hdr.number = vchCache.current.number;
-      vres = await SB.from('customer_vouchers').update(hdr).eq('id', vchCache.current.id).select('id,number').single();
-      if (!vres.error) await SB.from('customer_voucher_lines').delete().eq('voucher_id', vchCache.current.id);
+    var vid, vno;
+    if (editing) {
+      hdr.number = vchCache.current.number;
+      var up = await SB.from('customer_vouchers').update(hdr).eq('id', vchCache.current.id).select('id,number').single();
+      if (up.error) { vchMsg('فشل حفظ الأبونيه: ' + up.error.message, false); return; }
+      vid = up.data.id; vno = up.data.number;
+      var del = await SB.from('customer_voucher_lines').delete().eq('voucher_id', vid);
+      if (del.error) { vchMsg('اتحدث رأس السند بس حذف السطور القديمة فشل: ' + del.error.message + ' — اضغط حفظ تاني.', false); return; }
     } else {
-      if (typedNo) { hdr.number = typedNo; }
-      else { var noR = await SB.rpc('next_voucher_no'); hdr.number = (!noR.error && noR.data) ? String(noR.data) : ('AV-' + Date.now().toString().slice(-6)); }
-      vres = await SB.from('customer_vouchers').insert(hdr).select('id,number').single();
+      var noR = await SB.rpc('next_voucher_no');
+      hdr.number = (!noR.error && noR.data) ? String(noR.data) : ('AV-' + Date.now().toString().slice(-6));
+      var ins = await SB.from('customer_vouchers').insert(hdr).select('id,number').single();
+      if (ins.error) { vchMsg('فشل حفظ الأبونيه: ' + ins.error.message, false); return; }
+      vid = ins.data.id; vno = ins.data.number;
+      /* نثبّت السند الحالي على طول: لو السطور فشلت، إعادة الحفظ تحدّث نفس السند بدل ما تكرره */
+      vchCache.current = { id: vid, number: vno, journalId: null };
+      var noEl0 = document.getElementById('vchNo'); if (noEl0) noEl0.value = vno || '';
     }
-    if (vres.error) { vchMsg('فشل حفظ الأبونيه: ' + vres.error.message, false); return; }
-    var vid = vres.data.id;
     var lines = vchCache.lines.map(function (l) {
-      return { shop_id: APP.shopId, voucher_id: vid, karat: l.karat, weight_g: l.weight, pieces: l.pieces, cash: l.cash, per_gram: l.perGram, definition: l.definition, item_type: l.itemType || null, note: l.note || null };
+      return { shop_id: APP.shopId, voucher_id: vid, karat: l.karat, weight_g: l.weightMils / 1000, pieces: l.pieces, cash: l.cashCents / 100, per_gram: (l.perGramCents || 0) / 100, definition: l.definition, item_type: l.itemType || null, note: l.note || null };
     });
     var li = await SB.from('customer_voucher_lines').insert(lines);
-    if (li.error) { vchMsg('اتحفظ السند بس فشل حفظ السطور: ' + li.error.message, false); return; }
-    /* الترحيل: مخزون الذهب (بالوزن) مقابل مستحق العميل */
+    if (li.error) { vchMsg('اتحفظ السند ' + (vno || '') + ' بس فشل حفظ السطور: ' + li.error.message + ' — اضغط حفظ تاني وهتحدّث نفس السند.', false); return; }
+    /* الترحيل: شراء من الأبونيه — مدين مخزون الذهب بكل عيار (بالقروش) / دائن الخزينة الرئيسية */
+    var jeWarn = '';
+    var newJeId = null;
+    var skipJe = editing && !!oldJeId && !jeChanged;
     try {
-      var jlines = [];
-      var perK = {};
-      vchCache.lines.forEach(function (l) { perK[l.karat] = (perK[l.karat] || 0) + Number(l.weight || 0); });
-      /* القيد: مدين مخزون الذهب (أو الكسر) / دائن الخزينة — من غير حساب عميل */
-      var tre = await loadAll(function () { return SB.from('treasuries').select('id,name,kind').eq('shop_id', APP.shopId).order('created_at'); });
-      var tlist = (tre && tre.data) || [];
-      /* الخزينة المطلوبة بالاسم: «الخزينة الرئيسية» — وبعدها أول خزينة نقدية كخطة بديلة */
-      var tmain = tlist.filter(function (t2) { return String(t2.name || '').trim() === 'الخزينة الرئيسية'; })[0];
-      if (!tmain) tmain = tlist.filter(function (t2) { return (t2.kind || 'cash') === 'cash'; })[0];
-      var treId = tmain ? tmain.id : null;
-      var cashAcc = acct('cash', null, treId);
-      var totalVal = 0;
-      Object.keys(perK).forEach(function (k) {
-        var kg = Number(perK[k] || 0);
-        if (!(kg > 0)) return;
-        var val = 0;
-        vchCache.lines.forEach(function (l) { if (String(l.karat) === String(k)) val += Number(l.cash || 0); });
-        totalVal += val;
-        var acc = acct('gold_inv', parseInt(k, 10));
-        if (acc) jlines.push(jl(acc, val, 0, parseInt(k, 10), kg, 'أبونيه ' + (vres.data.number || '') + ' — وزن ' + fmt2(kg) + ' جم'));
-      });
-      if (cashAcc && totalVal > 0) jlines.push(jl(cashAcc, 0, totalVal, null, null, 'سداد نقدي — أبونيه ' + (vres.data.number || '')));
-      if (jlines.length) {
-        var pj = await postJE(date || (window.GoldMath && GoldMath.localToday()), 'voucher', vid, 'أبونيه ' + (vres.data.number || '') + ' — ' + name, jlines);
-        if (pj.ok && pj.id) { try { await SB.from('customer_vouchers').update({ journal_entry_id: pj.id }).eq('id', vid); } catch (e2) {} }
-        if (!pj.ok) vchMsg('اتحفظ السند بس القيد ما اترحّلش: ' + pj.why, false);
+      if (t.cashCents > 0 && !skipJe) {
+        var jlines = [];
+        var tre = await loadAll(function () { return SB.from('treasuries').select('id,name,kind').eq('shop_id', APP.shopId).order('created_at'); });
+        var tlist = (tre && tre.data) || [];
+        /* الخزينة المطلوبة بالاسم: «الخزينة الرئيسية» — وبعدها أول خزينة نقدية كخطة بديلة */
+        var tmain = tlist.filter(function (t2) { return String(t2.name || '').trim() === 'الخزينة الرئيسية'; })[0];
+        if (!tmain) tmain = tlist.filter(function (t2) { return (t2.kind || 'cash') === 'cash'; })[0];
+        var treId = tmain ? tmain.id : null;
+        var cashAcc = acct('cash', null, treId);
+        var apAcc = vp ? await ensurePartyAccount(vp.name) : null;
+        Object.keys(t.perKaratMils).forEach(function (k) {
+          var kgMils = t.perKaratMils[k] || 0;
+          var cents = t.perKaratCents[k] || 0;
+          if (!(kgMils > 0) || cents <= 0) return;
+          var acc = acct('gold_inv', parseInt(k, 10));
+          if (acc) jlines.push(jl(acc, cents / 100, 0, parseInt(k, 10), kgMils / 1000, 'أبونيه ' + (vno || '') + ' — وزن ' + fmtG(kgMils) + ' جم'));
+        });
+        /* على الحساب: المدفوع وقت الاستلام من الخزينة، والباقي دائن على حساب الجهة */
+        var remCents = t.cashCents - paidNowCents;
+        if (paidNowCents > 0) {
+          if (cashAcc) jlines.push(jl(cashAcc, 0, paidNowCents / 100, null, null, 'مدفوع وقت الاستلام — أبونيه ' + (vno || '')));
+          else jeWarn = 'مفيش حساب خزينة نقدية مربوط للمدفوع وقت الاستلام — القيد ما اترحّلش.';
+        }
+        if (!jeWarn) {
+          if (remCents > 0) {
+            if (apAcc) jlines.push(jl(apAcc, 0, remCents / 100, null, null, 'على حساب الجهة — أبونيه ' + (vno || '')));
+            else jeWarn = 'مفيش حساب للجهة في دليل الحسابات — القيد ما اترحّلش.';
+          } else if (remCents < 0) {
+            if (apAcc) jlines.push(jl(apAcc, (-remCents) / 100, 0, null, null, 'مدفوع وقت الاستلام فوق قيمة السند — أبونيه ' + (vno || '')));
+            else jeWarn = 'مفيش حساب للجهة في دليل الحسابات — القيد ما اترحّلش.';
+          }
+        }
+        if (!jeWarn && jlines.length) {
+          var pj = await postJE(date || (window.GoldMath && GoldMath.localToday()), 'voucher', vid, 'أبونيه ' + (vno || '') + ' — ' + (vp.name || ''), jlines);
+          if (pj.ok && pj.id) newJeId = pj.id;
+          else jeWarn = 'القيد ما اترحّلش: ' + (pj.why || '');
+        } else if (!jeWarn) {
+          jeWarn = 'القيد ما اترحّلش: مفيش بنود مخزون للترحيل.';
+        }
       }
-    } catch (eJ) {}
-    vchCache.current = { id: vid, number: vres.data.number };
-    document.getElementById('vchNo').value = vres.data.number || '';
-    vchMsg('اتحفظ الأبونيه ' + (vres.data.number || '') + ' — إجمالي ' + fmt2(t.w) + ' جم و' + money(t.cash) + ' ج.م.', true);
+    } catch (eJ) { jeWarn = 'القيد ما اترحّلش: ' + (eJ && eJ.message ? eJ.message : String(eJ)); }
+    if (newJeId) {
+      try { await SB.from('customer_vouchers').update({ journal_entry_id: newJeId }).eq('id', vid); } catch (e2) { jeWarn = 'القيد اترحّل برقم ' + newJeId + ' بس ربطه بالسند فشل.'; }
+    } else if (jeChanged) {
+      try { await SB.from('customer_vouchers').update({ journal_entry_id: null }).eq('id', vid); } catch (e2) {}
+    }
+    vchCache.current = { id: vid, number: vno, journalId: newJeId || (skipJe ? oldJeId : null) };
+    vchCache.jeSnapshot = jeKey;
+    var noEl = document.getElementById('vchNo'); if (noEl) noEl.value = vno || '';
+    var okText = 'اتحفظ الأبونيه ' + (vno || '') + ' — إجمالي ' + fmtG(t.wMils) + ' جم و' + money(t.cashCents / 100) + ' ج.م.';
+    if (jeWarn) okText += ' تنبيه: ' + jeWarn;
+    else if (t.cashCents === 0) okText += ' بدون نقدية — مفيش قيد خزينة، والوزن متسجل على السند.';
+    vchMsg(okText, !jeWarn);
     var af = document.getElementById('vchAfter');
     if (af) {
       af.style.display = 'block';
       af.innerHTML = '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">'
         + '<button id="vchSettle" type="button" class="vch-btn vch-dark">تسكين المصوغات</button>'
-        + '<button id="vchSame" type="button" class="vch-btn vch-green">إذن جديد لنفس العميل</button></div>';
+        + '<button id="vchSame" type="button" class="vch-btn vch-green">إذن جديد لنفس الجهة</button></div>';
       var sb2 = document.getElementById('vchSettle');
       if (sb2) sb2.onclick = function () { stkOpen(vid); };
       var sm = document.getElementById('vchSame');
       if (sm) sm.onclick = function () {
-        vchOpen();
+        vchOpen(vp);
       };
     }
+    vchLoadPartyBalance();
   }
 
   async function vchShowList() {
-    var r = await loadAll(function () { return SB.from('customer_vouchers').select('id,number,voucher_date,customer_name,total_weight,total_cash,total_pieces').order('created_at', { ascending: false }).limit(30); });
+    var r = await loadAll(function () { return SB.from('customer_vouchers').select('id,number,voucher_date,party_name,total_weight,total_cash,total_pieces').order('created_at', { ascending: false }).limit(30); });
     var rows = ((r && r.data) || []).map(function (x) {
-      return '<tr><td>' + (x.number || '') + '</td><td dir="ltr">' + (x.voucher_date || '') + '</td><td>' + (x.customer_name || '') + '</td>'
-        + '<td dir="ltr">' + fmt2(x.total_weight) + '</td><td dir="ltr">' + (x.total_pieces || 0) + '</td><td dir="ltr">' + money(x.total_cash) + '</td>'
+      var wTxt = (window.GoldMath && GoldMath.gramsToMils) ? fmtG(GoldMath.gramsToMils(x.total_weight)) : fmt2(x.total_weight);
+      return '<tr><td>' + vchEsc(x.number || '') + '</td><td dir="ltr">' + vchEsc(x.voucher_date || '') + '</td><td>' + vchEsc(x.party_name || '—') + '</td>'
+        + '<td dir="ltr">' + wTxt + '</td><td dir="ltr">' + (x.total_pieces || 0) + '</td><td dir="ltr">' + money(x.total_cash) + '</td>'
         + '<td><button data-vload="' + x.id + '" type="button" class="vch-mini">فتح</button></td></tr>';
     }).join('') || '<tr><td colspan="7" class="vch-empty">مفيش أذونات</td></tr>';
     document.getElementById('vchTable').innerHTML = '<div class="vch-tblwrap"><table class="vch-tbl"><thead><tr>'
-      + ['رقم', 'تاريخ', 'عميل', 'وزن', 'عدد', 'نقدية', ''].map(function (h) { return '<th>' + h + '</th>'; }).join('')
+      + ['رقم', 'تاريخ', 'الجهة', 'وزن', 'عدد', 'نقدية', ''].map(function (h) { return '<th>' + h + '</th>'; }).join('')
       + '</tr></thead><tbody>' + rows + '</tbody></table></div>';
     Array.prototype.forEach.call(document.querySelectorAll('[data-vload]'), function (b) {
       b.onclick = function () { vchLoadVoucher(b.getAttribute('data-vload')); };
@@ -12807,37 +13162,68 @@ var ce = await SB.rpc('cancel_entry', { p_entry: jeId, p_password: pass });
   }
 
   async function vchLoadVoucher(id) {
-    var v = await SB.from('customer_vouchers').select('id,number,voucher_name,voucher_date,customer_id,customer_name,customer_phone,note').eq('id', id).maybeSingle();
+    var v = await SB.from('customer_vouchers').select('id,number,voucher_name,voucher_date,note,party_id,party_code,party_name,journal_entry_id').eq('id', id).maybeSingle();
     if (v.error || !v.data) { vchMsg('تعذر فتح الأبونيه.', false); return; }
     var ls = await loadAll(function () { return SB.from('customer_voucher_lines').select('karat,weight_g,pieces,cash,per_gram,definition,item_type,note').eq('voucher_id', id); });
-    vchCache.current = { id: v.data.id, number: v.data.number };
+    vchCache.current = { id: v.data.id, number: v.data.number, journalId: v.data.journal_entry_id || null };
+    var GM = window.GoldMath;
     vchCache.lines = ((ls && ls.data) || []).map(function (l) {
-      return { karat: l.karat, weight: Number(l.weight_g || 0), pieces: l.pieces, cash: Number(l.cash || 0), perGram: Number(l.per_gram || 0), definition: l.definition, itemType: l.item_type, note: l.note };
+      return {
+        karat: Math.round(Number(l.karat || 0)) || 21,
+        weightMils: GM ? GM.gramsToMils(l.weight_g) : Math.round((Number(l.weight_g || 0)) * 1000),
+        pieces: Math.max(1, Math.round(Number(l.pieces || 1))),
+        cashCents: GM ? GM.egpToCentsExact(Number(l.cash || 0)) : Math.round((Number(l.cash || 0)) * 100),
+        perGramCents: GM ? GM.egpToCentsExact(Number(l.per_gram || 0)) : Math.round((Number(l.per_gram || 0)) * 100),
+        basis: (l.definition === 'عدد' || l.definition === 'شراء عدد') ? 'piece' : 'gram',
+        definition: l.definition, itemType: l.item_type, note: l.note
+      };
     });
-    document.getElementById('vchNo').value = v.data.number || '';
-    var vnEl = document.getElementById('vchVName'); if (vnEl) vnEl.value = v.data.voucher_name || '';
-    document.getElementById('vchDate').value = v.data.voucher_date || '';
-    var cnEl = document.getElementById('vchName'); if (cnEl) cnEl.value = v.data.customer_name || '';
-    var cpEl = document.getElementById('vchPhone'); if (cpEl) cpEl.value = v.data.customer_phone || '';
-    document.getElementById('vchNote').value = v.data.note || '';
-    vchCache.pickedCustomer = vchCache.customers.filter(function (x) { return x.id === v.data.customer_id; })[0] || null;
-    if (vchCache.pickedCustomer) vchLoadCustBalance(); else vchRender();
+    /* الجهة بتترجع زي ما اتحفظت — من غيرها الحفظ التاني كان بيمسح ربط السند بالجهة */
+    vchCache.party = v.data.party_id ? { id: v.data.party_id, code: v.data.party_code || '', name: v.data.party_name || v.data.voucher_name || '' } : null;
+    var paidNowLoaded = 0;
+    if (v.data.journal_entry_id && GM) {
+      try {
+        var accR = await SB.from('accounts').select('id').eq('shop_id', APP.shopId).eq('role', 'cash');
+        var cashIds = ((accR && accR.data) || []).map(function (a) { return a.id; });
+        if (cashIds.length) {
+          var jlsR = await SB.from('journal_lines').select('account_id,credit').eq('entry_id', v.data.journal_entry_id);
+          ((jlsR && jlsR.data) || []).forEach(function (j2) {
+            if (cashIds.indexOf(j2.account_id) > -1) paidNowLoaded += GM.egpToCentsExact(Number(j2.credit || 0));
+          });
+        }
+      } catch (eP) {}
+    }
+    vchCache.jeSnapshot = vchJeKey(vchTotals(), paidNowLoaded);
+    var noEl = document.getElementById('vchNo'); if (noEl) noEl.value = v.data.number || '';
+    var codeEl = document.getElementById('vchPartyCode'); if (codeEl) codeEl.value = vchCache.party ? (vchCache.party.code || '') : '';
+    var nameEl = document.getElementById('vchPartyName'); if (nameEl) nameEl.value = vchCache.party ? (vchCache.party.name || '') : '';
+    var dateEl = document.getElementById('vchDate'); if (dateEl) dateEl.value = v.data.voucher_date || '';
+    var noteEl = document.getElementById('vchNote'); if (noteEl) noteEl.value = v.data.note || '';
+    var paidEl = document.getElementById('vchPaidNow');
+    if (paidEl) paidEl.value = (paidNowLoaded > 0 && GM) ? GM.centsToEgpString(paidNowLoaded) : '';
+    vchResetLine();
+    vchRender();
+    vchRenderBal();
+    if (vchCache.party) vchLoadPartyBalance();
     vchMsg('اتفتح الأبونيه ' + (v.data.number || '') + ' — تقدر تعدّل وتحفظ تاني.', true);
   }
 
   function vchPrint() {
     var t = vchTotals();
+    var vp = vchCache.party || null;
     var rows = (vchCache.lines || []).map(function (l) {
-      return '<tr><td>' + fmt2(l.weight) + '</td><td>' + l.karat + '</td><td>' + (l.definition || '') + '</td><td>' + l.pieces + '</td><td>' + money(l.perGram) + '</td><td>' + money(l.cash) + '</td><td>' + (l.itemType || '') + '</td><td>' + (l.note || '') + '</td></tr>';
+      return '<tr><td>' + fmtG(l.weightMils) + '</td><td>' + l.karat + '</td><td>' + vchEsc(l.definition || '') + '</td><td>' + l.pieces + '</td><td>' + money((l.perGramCents || 0) / 100) + '</td><td>' + money((l.cashCents || 0) / 100) + '</td><td>' + vchEsc(l.itemType || '') + '</td><td>' + vchEsc(l.note || '') + '</td></tr>';
     }).join('');
     var w = window.open('', '_blank');
     if (!w) { vchMsg('المتصفح مانع النوافذ — اسمح بالنوافذ للطباعة.', false); return; }
+    var noEl = document.getElementById('vchNo');
+    var dateEl = document.getElementById('vchDate');
     w.document.write('<html dir="rtl"><head><meta charset="utf-8"><title>أبونيه</title><style>body{font-family:Tahoma,Arial;padding:16px}table{width:100%;border-collapse:collapse;font-size:12px}th,td{border:1px solid #999;padding:4px}h2{font-size:16px}</style></head><body>'
-      + '<h2>أبونيه ' + (document.getElementById('vchNo').value || '') + '</h2>'
-      + '<div>العميل: ' + (document.getElementById('vchName').value || '') + ' — تليفون: ' + (document.getElementById('vchPhone').value || '') + '</div>'
-      + '<div>التاريخ: ' + (document.getElementById('vchDate').value || '') + '</div>'
+      + '<h2>أبونيه ' + vchEsc(noEl ? (noEl.value || '') : '') + '</h2>'
+      + '<div>جهة الأبونيه: ' + (vp ? vchEsc((vp.code || '') + ' — ' + (vp.name || '')) : '—') + '</div>'
+      + '<div>التاريخ: ' + vchEsc(dateEl ? (dateEl.value || '') : '') + '</div>'
       + '<table><thead><tr><th>وزن</th><th>عيار</th><th>تعريف</th><th>عدد</th><th>فيه</th><th>نقدية</th><th>صنف</th><th>بيان</th></tr></thead><tbody>' + rows + '</tbody></table>'
-      + '<div style="margin-top:8px">إجمالي الوزن: ' + fmt2(t.w) + ' جم — إجمالي العدد: ' + t.pieces + ' — إجمالي النقدية: ' + money(t.cash) + '</div>'
+      + '<div style="margin-top:8px">إجمالي وزن 18: ' + fmtG(t.w18Mils) + ' — إجمالي وزن 21: ' + fmtG(t.w21Mils) + ' — إجمالي وزن 24: ' + fmtG(t.w24Mils) + ' — إجمالي العدد: ' + t.pieces + ' — إجمالي النقدية: ' + money(t.cashCents / 100) + '</div>'
       + '</body></html>');
     w.document.close(); w.focus(); try { w.print(); } catch (e) {}
   }
@@ -12858,15 +13244,14 @@ var ce = await SB.rpc('cancel_entry', { p_entry: jeId, p_password: pass });
       + '<div id="stkMsg" style="display:none;border-radius:9px;padding:9px 11px;font-size:13px;margin-bottom:8px"></div>'
       + '<div class="vch-f" style="margin-bottom:8px"><div class="vch-lbl">الأبونيه</div><select id="stkPick"></select></div>'
       + '<div id="stkHead" style="font-size:13px;font-weight:800;color:#1b262c;margin-bottom:6px"></div>'
+      + '<div style="font-size:12px;color:#6b7780;margin-bottom:8px">التسكين بعد ما الأبونيه يمشي: اوزن كل قطعة لوحدها وادخل كودها ومصنعيتها — ومجموع أوزان القطع لازم يساوي وزن المستلم بالضبط.</div>'
       + '<div id="stkBar" style="height:10px;background:#eef1f4;border-radius:6px;overflow:hidden;margin-bottom:10px"><div id="stkBarIn" style="height:100%;width:0%;background:#229655"></div></div>'
       + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px">'
       + '<div class="vch-f"><div class="vch-lbl">القطعة</div><input id="stkPiece" readonly style="background:#f4f6f8" /></div>'
       + '<div class="vch-f"><div class="vch-lbl">العيار (من الأبونيه)</div><input id="stkKarat" readonly style="background:#f4f6f8" /></div>'
-      + '<div class="vch-f"><div class="vch-lbl">الوزن (جم)</div><input id="stkWeight" inputmode="decimal" dir="ltr" placeholder="0.00" style="text-align:left" /></div>'
-      + '<div class="vch-f"><div class="vch-lbl">العدد</div><input id="stkPieces" inputmode="numeric" dir="ltr" value="1" style="text-align:left" /></div>'
+      + '<div class="vch-f"><div class="vch-lbl">الوزن (جم)</div><input id="stkWeight" inputmode="decimal" dir="ltr" placeholder="0.000" style="text-align:left" /></div>'
       + '<div class="vch-f"><div class="vch-lbl">التصنيف / الصنف</div><input id="stkItemType" placeholder="الصنف" /></div>'
-      + '<div class="vch-f"><div class="vch-lbl">الباركود</div><input id="stkBarcode" dir="ltr" placeholder="الباركود" style="text-align:left" /></div>'
-      + '<div class="vch-f"><div class="vch-lbl">سعر البيع / جم</div><input id="stkPrice" inputmode="decimal" dir="ltr" placeholder="0.00" style="text-align:left" /></div>'
+      + '<div class="vch-f"><div class="vch-lbl">الكود (الباركود)</div><input id="stkBarcode" dir="ltr" placeholder="اتركه فاضي وهيتولد من كود الجهة" style="text-align:left" /></div>'
       + '<div class="vch-f"><div class="vch-lbl">المصنعية / جم</div><input id="stkMaking" inputmode="decimal" dir="ltr" placeholder="0.00" style="text-align:left" /></div>'
       + '</div>'
       + '<div class="vch-f" style="margin-bottom:8px"><div class="vch-lbl">صورة القطعة</div><input id="stkImage" type="file" accept="image/*" /></div>'
@@ -12905,20 +13290,21 @@ var ce = await SB.rpc('cancel_entry', { p_entry: jeId, p_password: pass });
   async function stkOpen(voucherId) {
     openPage(stkModal());
     document.getElementById('stkMsg').style.display = 'none';
-    var vlist = await loadAll(function () { return SB.from('customer_vouchers').select('id,number,customer_name,total_weight,total_pieces').order('created_at', { ascending: false }).limit(200); });
+    var vlist = await loadAll(function () { return SB.from('customer_vouchers').select('id,number,party_name,total_weight,total_pieces').order('created_at', { ascending: false }).limit(200); });
     var sel = document.getElementById('stkPick');
     if (sel) {
       sel.innerHTML = '<option value="">اختار الأبونيه</option>' + ((vlist && vlist.data) || []).map(function (x) {
-        return '<option value="' + x.id + '">' + (x.number || '') + ' — ' + (x.customer_name || '') + ' — ' + fmt2(x.total_weight) + ' جم / ' + (x.total_pieces || 0) + ' قطعة</option>';
+        var wTxt = (window.GoldMath && GoldMath.gramsToMils && GoldMath.milsToGramsString) ? GoldMath.milsToGramsString(GoldMath.gramsToMils(x.total_weight)) : fmt2(x.total_weight);
+        return '<option value="' + x.id + '">' + (x.number || '') + ' — ' + (x.party_name || '') + ' — ' + wTxt + ' جم / ' + (x.total_pieces || 0) + ' قطعة</option>';
       }).join('');
       if (voucherId) sel.value = voucherId;
     }
-    var v = await SB.from('customer_vouchers').select('id,number,customer_name,total_weight,total_weight_18,total_weight_21,total_weight_24,total_pieces').eq('id', voucherId).maybeSingle();
+    var v = await SB.from('customer_vouchers').select('id,number,party_name,party_code,total_weight,total_weight_18,total_weight_21,total_weight_24,total_pieces').eq('id', voucherId).maybeSingle();
     if (v.error || !v.data) { stkMsg('تعذر فتح الأبونيه.', false); return; }
     stkCache.voucher = v.data;
     var ls = await loadAll(function () { return SB.from('customer_voucher_lines').select('id,karat,weight_g,pieces,item_type,note,settled_pieces,settled_weight_g').eq('voucher_id', voucherId); });
     stkCache.lines = (ls && ls.data) || [];
-    var settled = await loadAll(function () { return SB.from('inventory_items').select('id,karat,weight_g,voucher_line_id').eq('voucher_id', voucherId); });
+    var settled = await loadAll(function () { return SB.from('inventory_items').select('id,karat,weight_g,voucher_line_id,barcode').eq('voucher_id', voucherId); });
     stkCache.settledItems = (settled && settled.data) || [];
     stkCache.pieces = stkBuildPieces();
     stkCache.idx = Math.min(stkCache.settledItems.length, stkCache.pieces.length);
@@ -12926,18 +13312,36 @@ var ce = await SB.rpc('cancel_entry', { p_entry: jeId, p_password: pass });
   }
 
   function stkTotals() {
-    var w = 0, pcs = 0;
-    (stkCache.settledItems || []).forEach(function (x) { w += Number(x.weight_g || 0); pcs += 1; });
-    return { w: w, pcs: pcs };
+    /* تجميع بالميلي جرام الصحيحة — شرط التسكين: مجموع القطع = مجموع المستلم بالضبط */
+    var wMils = 0, pcs = 0;
+    var GM = window.GoldMath;
+    (stkCache.settledItems || []).forEach(function (x) {
+      wMils += GM ? GM.gramsToMils(x.weight_g) : Math.round((Number(x.weight_g || 0)) * 1000);
+      pcs += 1;
+    });
+    return { wMils: wMils, pcs: pcs };
+  }
+
+  function stkLineSettledMils(lineId, karat) {
+    var GM = window.GoldMath;
+    var s = 0;
+    (stkCache.settledItems || []).forEach(function (x) {
+      var sameLine = lineId != null && String(x.voucher_line_id || '') === String(lineId);
+      if (!sameLine && lineId != null && x.voucher_line_id) return;
+      if (!sameLine && Number(x.karat) !== Number(karat)) return;
+      s += GM ? GM.gramsToMils(x.weight_g) : Math.round((Number(x.weight_g || 0)) * 1000);
+    });
+    return s;
   }
 
   function stkRenderPiece() {
     var v = stkCache.voucher || {};
     var t = stkTotals();
-    var totalW = Number(v.total_weight || 0);
+    var GM = window.GoldMath;
+    var totalMils = GM ? GM.gramsToMils(v.total_weight) : Math.round((Number(v.total_weight || 0)) * 1000);
     var totalP = (stkCache.pieces || []).length;
-    document.getElementById('stkHead').textContent = 'أبونيه ' + (v.number || '') + ' — ' + (v.customer_name || '') + ' — المسكن ' + t.pcs + ' من ' + totalP + ' قطعة، و' + fmt2(t.w) + ' من ' + fmt2(totalW) + ' جم';
-    var pct = totalW > 0 ? Math.min(100, Math.round((t.w / totalW) * 100)) : 0;
+    document.getElementById('stkHead').textContent = 'أبونيه ' + (v.number || '') + ' — ' + (v.party_name || '') + ' — المسكن ' + t.pcs + ' من ' + totalP + ' قطعة، و' + fmtG(t.wMils) + ' من ' + fmtG(totalMils) + ' جم (المتبقي ' + fmtG(Math.max(0, totalMils - t.wMils)) + ' جم)';
+    var pct = totalMils > 0 ? Math.min(100, Math.round((t.wMils / totalMils) * 100)) : 0;
     document.getElementById('stkBarIn').style.width = pct + '%';
     var cur = (stkCache.pieces || [])[stkCache.idx];
     if (!cur) {
@@ -12953,39 +13357,74 @@ var ce = await SB.rpc('cancel_entry', { p_entry: jeId, p_password: pass });
       document.getElementById('stkItemType').value = cur.itemType || '';
       document.getElementById('stkWeight').value = '';
       document.getElementById('stkBarcode').value = '';
-      document.getElementById('stkPrice').value = '';
       document.getElementById('stkMaking').value = '';
     }
     document.getElementById('stkList').innerHTML = '<div class="vch-card"><div class="vch-card-t">القطع المسكنة (' + t.pcs + ')</div>'
       + ((stkCache.settledItems || []).map(function (x) {
-        return '<div class="vch-kv"><span>عيار ' + x.karat + '</span><b dir="ltr">' + fmt2(x.weight_g) + ' جم</b></div>';
+        var wTxt = GM ? fmtG(GM.gramsToMils(x.weight_g)) : fmt2(x.weight_g);
+        return '<div class="vch-kv"><span>عيار ' + x.karat + (x.barcode ? ' — ' + vchEsc(x.barcode) : '') + '</span><b dir="ltr">' + wTxt + ' جم</b></div>';
       }).join('') || '<div class="vch-kv"><span>لسه مفيش قطع اتسكنت</span><b></b></div>') + '</div>';
   }
 
   async function stkSavePiece() {
     var cur = (stkCache.pieces || [])[stkCache.idx];
     if (!cur) return;
-    var w = vchNum('stkWeight');
-    if (!(w > 0)) { stkMsg('اكتب وزن القطعة.', false); return; }
-    var totalW = Number((stkCache.voucher || {}).total_weight || 0);
-    var t = stkTotals();
-    if (totalW > 0 && (t.w + w) > totalW + 0.0001) { stkMsg('مجموع أوزان القطع أكبر من إجمالي الأبونيه (' + fmt2(totalW) + ' جم).', false); return; }
-    var pcs = Math.max(1, Math.round(vchNum('stkPieces') || 1));
-    var price = vchNum('stkPrice'), making = vchNum('stkMaking');
-    var barcode = (document.getElementById('stkBarcode').value || '').trim();
+    var GM = window.GoldMath;
+    var wMils = vchWeightMils('stkWeight');
+    if (!(wMils > 0)) { stkMsg('اكتب وزن القطعة.', false); return; }
+    /* شرط التسكين (تعليمات المالك): مجموع أوزان القطع لازم يساوي وزن المستلم بالضبط —
+       على مستوى السطر (عيار وعدد قطعه) وعلى مستوى السند كله. الزيادة تترفض فورًا،
+       والنقص بيترفض عند اكتمال عدد قطع السطر لأن بعده مفيش حاجة هتعوضه. */
+    var line = (stkCache.lines || []).filter(function (x) { return String(x.id) === String(cur.lineId); })[0] || null;
+    var lineMils = line ? GM.gramsToMils(line.weight_g) : 0;
+    var lineSettled = stkLineSettledMils(cur.lineId, cur.karat);
+    if (line && GM && GM.exceedsStockingMils(lineSettled, wMils, lineMils)) {
+      stkMsg('وزن القطعة هيعدي وزن سطر عيار ' + cur.karat + ' في السند — المستلم للسطر ' + fmtG(lineMils) + ' جم، والمتسكن لحد دلوقتي ' + fmtG(lineSettled) + ' جم، والمتبقي ' + fmtG(Math.max(0, lineMils - lineSettled)) + ' جم.', false);
+      return;
+    }
+    var linePiecesTotal = line ? Math.max(1, Math.round(Number(line.pieces || 1))) : 1;
+    var lineIdxInAll = (stkCache.pieces || []).filter(function (p) { return String(p.lineId) === String(cur.lineId); }).length;
+    var lineDoneAfterThis = (stkCache.idx + 1) >= ((stkCache.pieces || []).length) || (function () {
+      var seen = 0;
+      for (var i = 0; i <= stkCache.idx; i++) if (String((stkCache.pieces || [])[i].lineId) === String(cur.lineId)) seen++;
+      return seen >= linePiecesTotal;
+    })();
+    if (line && lineDoneAfterThis && (lineSettled + wMils) !== lineMils) {
+      var diffMils = lineMils - (lineSettled + wMils);
+      stkMsg('مجموع أوزان قطع سطر عيار ' + cur.karat + ' لازم يساوي المستلم بالضبط: المستلم ' + fmtG(lineMils) + ' جم، وهيبقى المتسكن ' + fmtG(lineSettled + wMils) + ' جم (الفرق ' + fmtG(Math.abs(diffMils)) + ' جم ' + (diffMils > 0 ? 'ناقص' : 'زيادة') + '). عدّل وزن القطعة.', false);
+      return;
+    }
+    var makingCents = vchCashCents('stkMaking');
+    if (makingCents < 0) { stkMsg('المصنعية ما تنفعش بالسالب.', false); return; }
+    var barcodeIn = (document.getElementById('stkBarcode').value || '').trim();
     var itemType = (document.getElementById('stkItemType').value || '').trim();
+    var vNo = (stkCache.voucher && stkCache.voucher.number) || '';
+    var generated = ((stkCache.voucher && stkCache.voucher.party_code) || '') + (stkCache.voucher && stkCache.voucher.party_code ? '-' : '') + vNo + '-' + (stkCache.idx + 1);
+    var barcode = barcodeIn || generated;
+    if (barcodeIn) {
+      var dup = await SB.from('inventory_items').select('id').eq('shop_id', APP.shopId).eq('barcode', barcodeIn).limit(1);
+      if (dup && dup.data && dup.data.length) { stkMsg('الكود «' + barcodeIn + '» مستخدم قبل كده على قطعة تانية.', false); return; }
+    }
     var ins = await SB.from('inventory_items').insert({
-      shop_id: APP.shopId, name: itemType || ('قطعة أبونيه ' + (stkCache.voucher || {}).number), karat: String(cur.karat),
-      metal: 'gold', weight_g: w, pieces: pcs, status: 'available',
-      making_per_g: making || 0, min_making_per_g: 0, wage_per_g: 0,
-      barcode: barcode || ((stkCache.voucher.number || '') + '-' + (stkCache.idx + 1)), entry_date: (window.GoldMath && GoldMath.localToday) ? GoldMath.localToday() : null,
-      voucher_id: stkCache.voucher.id, voucher_line_id: cur.lineId || null, voucher_no: stkCache.voucher.number || null,
-      note: 'تسكين أبونيه ' + ((stkCache.voucher || {}).number || '')
-    }).select('id,karat,weight_g').single();
+      shop_id: APP.shopId, name: itemType || ('قطعة أبونيه ' + vNo), karat: String(cur.karat),
+      metal: 'gold', weight_g: wMils / 1000, pieces: 1, status: 'available',
+      making_per_g: makingCents / 100, min_making_per_g: 0, wage_per_g: 0,
+      barcode: barcode, entry_date: (window.GoldMath && GoldMath.localToday) ? GoldMath.localToday() : null,
+      voucher_id: stkCache.voucher.id, voucher_line_id: cur.lineId || null, voucher_no: vNo || null,
+      note: 'تسكين أبونيه ' + vNo
+    }).select('id,karat,weight_g,voucher_line_id,barcode').single();
     if (ins.error) { stkMsg('فشل حفظ القطعة: ' + ins.error.message, false); return; }
     stkCache.settledItems.push(ins.data);
     stkCache.idx++;
-    stkMsg('اتسكنت القطعة (' + fmt2(w) + ' جم عيار ' + cur.karat + ') وبقت صنف متاح.', true);
+    var doneTxt = '';
+    if (stkCache.idx >= (stkCache.pieces || []).length) {
+      var tAll = stkTotals();
+      var totMils = GM ? GM.gramsToMils((stkCache.voucher || {}).total_weight) : 0;
+      doneTxt = (tAll.wMils === totMils && tAll.pcs === (stkCache.pieces || []).length)
+        ? ' اكتمل التسكين: مجموع الأوزان يساوي المستلم بالضبط.'
+        : ' خلص عدد القطع بس لسه فيه فرق وزن عن المستلم — راجع السطور.';
+    }
+    stkMsg('اتسكنت القطعة (' + fmtG(wMils) + ' جم عيار ' + cur.karat + ' — كود ' + barcode + ') وبقت صنف متاح في الفاترينة.' + doneTxt, true);
     stkRenderPiece();
   }
 
