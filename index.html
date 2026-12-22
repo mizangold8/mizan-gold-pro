@@ -434,6 +434,22 @@
   #scNote{width:100%!important;display:block!important;box-sizing:border-box!important}
   /* شريط «فيه تحديث» ميفضلش فوق خانة */
   #gsUpdateBar{bottom:auto!important;top:64px!important;font-size:12.5px!important;padding:8px 12px!important}
+  /* vp: تباين النصوص الإرشادية في شاشة «سداد وحركات» — مقيس على البانل الغامق #2a6a8f */
+  #vpPageModal [style*="color:#4a5560"]{color:#2f414c!important;font-size:12px!important}
+  body.mz-dark #vpPageModal [style*="color:#4a5560"],
+  body.mz-royal #vpPageModal [style*="color:#4a5560"]{color:#eaf3fa!important}
+  #vpPageModal #vpMoveHint{font-size:12.5px!important;font-weight:800!important;line-height:1.65!important;color:#3c4d58!important}
+  body.mz-dark #vpPageModal #vpMoveHint,
+  body.mz-royal #vpPageModal #vpMoveHint{color:#f4f9fd!important}
+  /* strip: cells stay light in dark mode (inline !important), label goes light */
+  body.mz-dark #vpPageModal #vpPgBalTop > span,
+  body.mz-royal #vpPageModal #vpPgBalTop > span{color:#eaf3fa!important}
+  body.mz-dark #vpPageModal [style*="color:#6b7780"],
+  body.mz-dark #vpPageModal [style*="color:#5a666d"],
+  body.mz-dark #vpPageModal [style*="color:#8b96a0"],
+  body.mz-royal #vpPageModal [style*="color:#6b7780"],
+  body.mz-royal #vpPageModal [style*="color:#5a666d"],
+  body.mz-royal #vpPageModal [style*="color:#8b96a0"]{color:#dceaf5!important}
 </style>
 </head>
 <body>
@@ -4374,8 +4390,8 @@ walk(n.children); }); })(node.children || []);
     <button id="installBtn" type="button" onclick="if(window.gsInstall){window.gsInstall();}return false;"
       style="display:none;width:100%;margin-top:10px;padding:11px;border:1px solid #2a5a3c;border-radius:10px;background:#12301f;color:#bfe6cd;font-size:13.5px;font-weight:800;cursor:pointer">تثبيت البرنامج على الجهاز</button>
     <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px">
-      <span id="versionTag" style="font-size:11.5px;color:#7b8790;direction:ltr">v271</span>
-      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-22 21:45</span>
+      <span id="versionTag" style="font-size:11.5px;color:#7b8790;direction:ltr">v272</span>
+      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-22 21:55</span>
       <button id="lgHardRefresh" type="button" style="border:1px solid #3a4a55;background:#22303a;color:#c9d3d8;border-radius:9px;padding:7px 10px;font-size:12px;font-weight:800;cursor:pointer">تحديث النسخة</button>
     </div>
   </div>
@@ -5305,7 +5321,7 @@ walk(n.children); }); })(node.children || []);
   });
 
   (function(){
-    var BUILD = '2026-12-22 21:45';
+    var BUILD = '2026-12-22 21:55';
     async function hardRefresh(){
       try { var rs = await navigator.serviceWorker.getRegistrations(); for (var i=0;i<rs.length;i++) await rs[i].unregister(); } catch(e){}
       try { var ks = await caches.keys(); for (var j=0;j<ks.length;j++) await caches.delete(ks[j]); } catch(e){}
@@ -8782,10 +8798,10 @@ walk(n.children); }); })(node.children || []);
         var kvv = k === 21 ? Math.round(Number(b.grams21Mils || 0)) : 0;
         var shown = kvv ? gTxt(Math.abs(kvv)) : '—';
         var color = kvv > 0 ? '#b4232c' : kvv < 0 ? '#17764d' : '#52697a';
-        return '<td style="padding:5px 8px;border:1px solid #cbd6df;background:#ffffff;color:' + color + '!important;font-weight:900;font-size:13px;line-height:1.7;white-space:nowrap" dir="ltr">' + shown + '</td>';
+        return '<td style="padding:5px 8px;border:1px solid #cbd6df;background:#ffffff!important;color:' + color + '!important;font-weight:900;font-size:13px;line-height:1.7;white-space:nowrap" dir="ltr">' + shown + '</td>';
       }).join('');
       var cashColor = b.cashCents > 0 ? '#b4232c' : b.cashCents < 0 ? '#17764d' : '#52697a';
-      miniCells += '<td style="padding:5px 8px;border:1px solid #cbd6df;background:#ffffff;color:' + cashColor + '!important;font-weight:900;font-size:13px;line-height:1.7;white-space:nowrap" dir="ltr">' + (Number(b.cashCents || 0) ? money(Math.abs(b.cashCents) / 100) : '—') + '</td>';
+      miniCells += '<td style="padding:5px 8px;border:1px solid #cbd6df;background:#ffffff!important;color:' + cashColor + '!important;font-weight:900;font-size:13px;line-height:1.7;white-space:nowrap" dir="ltr">' + (Number(b.cashCents || 0) ? money(Math.abs(b.cashCents) / 100) : '—') + '</td>';
       top.innerHTML = '<span style="white-space:nowrap;font-weight:900;color:#123449">صافي الحساب</span><table style="border-collapse:collapse;font-size:12px;line-height:1.3"><thead><tr><th style="padding:4px 7px;background:#e3ebf2!important;color:#123449!important;border:1px solid #cbd6df;font-weight:900;line-height:1.5">18</th><th style="padding:4px 7px;background:#e3ebf2!important;color:#123449!important;border:1px solid #cbd6df;font-weight:900;line-height:1.5">21</th><th style="padding:4px 7px;background:#e3ebf2!important;color:#123449!important;border:1px solid #cbd6df;font-weight:900;line-height:1.5">24</th><th style="padding:4px 7px;background:#e3ebf2!important;color:#123449!important;border:1px solid #cbd6df;font-weight:900;line-height:1.5">نقدية</th></tr></thead><tbody><tr>' + miniCells + '</tr></tbody></table>';
     }
   }
