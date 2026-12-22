@@ -4374,8 +4374,8 @@ walk(n.children); }); })(node.children || []);
     <button id="installBtn" type="button" onclick="if(window.gsInstall){window.gsInstall();}return false;"
       style="display:none;width:100%;margin-top:10px;padding:11px;border:1px solid #2a5a3c;border-radius:10px;background:#12301f;color:#bfe6cd;font-size:13.5px;font-weight:800;cursor:pointer">تثبيت البرنامج على الجهاز</button>
     <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px">
-      <span id="versionTag" style="font-size:11.5px;color:#7b8790;direction:ltr">v268</span>
-      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-22 20:56</span>
+      <span id="versionTag" style="font-size:11.5px;color:#7b8790;direction:ltr">v269</span>
+      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-22 21:20</span>
       <button id="lgHardRefresh" type="button" style="border:1px solid #3a4a55;background:#22303a;color:#c9d3d8;border-radius:9px;padding:7px 10px;font-size:12px;font-weight:800;cursor:pointer">تحديث النسخة</button>
     </div>
   </div>
@@ -5305,7 +5305,7 @@ walk(n.children); }); })(node.children || []);
   });
 
   (function(){
-    var BUILD = '2026-12-22 20:56';
+    var BUILD = '2026-12-22 21:20';
     async function hardRefresh(){
       try { var rs = await navigator.serviceWorker.getRegistrations(); for (var i=0;i<rs.length;i++) await rs[i].unregister(); } catch(e){}
       try { var ks = await caches.keys(); for (var j=0;j<ks.length;j++) await caches.delete(ks[j]); } catch(e){}
@@ -5317,6 +5317,7 @@ walk(n.children); }); })(node.children || []);
         var r = await fetch('version.json?t=' + Date.now(), { cache: 'no-store' });
         if (!r.ok) return;
         var j = await r.json();
+        if (j && j.version) { try { window.__appVersion = String(j.version); } catch (e0) {} }
         if (j && j.build && j.build !== BUILD) {
           /* مفيش ريفرش تلقائي في نص الشغل: النسخة الجديدة بتظهر كزرار والمستخدم هو اللي يضغط،
              أو تتطبّق لما يقفل ويفتح البرنامج. (الريفريش التلقائي كان بيلخبط الشغل المفتوح) */
@@ -8584,12 +8585,28 @@ walk(n.children); }); })(node.children || []);
         }
       } catch (eP) {}
     }
+    /* أوزان الاستلام من سطور السند الموزونة فعلًا — رأس السند ممكن يكون فيه أوزان
+       ناتجة من تحويل فلوس لجرام في النسخ القديمة، والسطور هي الوزن الحقيقي. */
+    var lineW = {};
+    try {
+      if (vIds.length) {
+        var lnR = await loadAll(function () { return SB.from('customer_voucher_lines').select('voucher_id,karat,weight_g').in('voucher_id', vIds); });
+        ((lnR && lnR.data) || []).forEach(function (l3) {
+          var k3 = Number(l3.karat || 0);
+          if (k3 !== 18 && k3 !== 21 && k3 !== 24) return;
+          var vid3 = String(l3.voucher_id);
+          if (!lineW[vid3]) lineW[vid3] = { 18: 0, 21: 0, 24: 0 };
+          lineW[vid3][k3] += GM ? GM.gramsToMils(l3.weight_g) : 0;
+        });
+      }
+    } catch (eLw) {}
     var receipts = rows.map(function (x) {
+      var lw = lineW[String(x.id)];
       return {
         id: String(x.id),
-        w18Mils: GM ? GM.gramsToMils(x.total_weight_18) : 0,
-        w21Mils: GM ? GM.gramsToMils(x.total_weight_21) : 0,
-        w24Mils: GM ? GM.gramsToMils(x.total_weight_24) : 0,
+        w18Mils: lw ? lw[18] : (GM ? GM.gramsToMils(x.total_weight_18) : 0),
+        w21Mils: lw ? lw[21] : (GM ? GM.gramsToMils(x.total_weight_21) : 0),
+        w24Mils: lw ? lw[24] : (GM ? GM.gramsToMils(x.total_weight_24) : 0),
         cashCents: GM ? GM.egpToCentsExact(Number(x.total_cash || 0)) : 0,
         paidCents: paidByVoucher[x.id] || 0
       };
@@ -8609,6 +8626,15 @@ walk(n.children); }); })(node.children || []);
     var balance = GM ? GM.partyBalance(receipts, movesBal) : null;
     vpPgCache = { party: p, balance: balance, movesErr: movesErr, receipts: rows, moves: moves, paidByVoucher: paidByVoucher, duplicateLinked: payRec.duplicateLinked, duplicateSuspects: payRec.duplicateSuspects };
     return vpPgCache;
+  }
+
+  /* رقم النسخة اللي بيتعرض في الكشف — من version.json، ولو مش متاح من ختم النسخة في الصفحة */
+  function vpVersionLabel() {
+    var v = '';
+    try { v = window.__appVersion || ''; } catch (e) {}
+    if (!v) { try { v = ((document.getElementById('versionTag') || {}).textContent || ''); } catch (e2) {} }
+    v = String(v).replace(/^v/i, '').trim();
+    return v ? ('نسخة ' + v) : '';
   }
 
   function vpPgRenderStatement() {
@@ -8737,6 +8763,7 @@ walk(n.children); }); })(node.children || []);
       + (events.length ? '<tr class="vp-final"><td colspan="2" style="padding:8px;text-align:right;border-left:1px solid #dce4eb">الإجماليات</td>' + balanceCells(b, null, null, true) + '</tr>' : '')
       + '</tbody></table></div>'
       + '<div class="vp-scroll-hint" style="display:none;margin-top:6px;font-size:11px;color:#536b7c;font-weight:800">اسحب الجدول لليسار لباقي الأعمدة ←</div>'
+      + '<div style="margin-top:10px;font-size:11px;color:#7b8a96;font-weight:800;text-align:left" dir="rtl">' + vpVersionLabel() + '</div>'
       + '<div style="margin-top:8px;font-size:11.5px;color:#607486">الأرصدة باللون الأحمر مستحقة للأبونيه، والخضراء مستحقة لنا. كل عيار بيتعرض بوزنه لوحده، والنقدية لوحدها — مفيش جمع أوزان بين العيارات ومفيش رقم مكافئ.</div>';
     box.innerHTML = htmlOut;
     if (top) {
