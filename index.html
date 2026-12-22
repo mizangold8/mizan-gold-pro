@@ -8578,6 +8578,8 @@ walk(n.children); }); })(node.children || []);
     });
     events.sort(function (a, z) { return String(a.date).localeCompare(String(z.date)) || String(a.stamp).localeCompare(String(z.stamp)) || (a.type === 'receipt' ? -1 : 1); });
     var rs = [], ms = [], rowsHtml = '';
+    /* حجم خط خلايا الكشف — كان مستخدم في cell() من غير تعريف، فكان بيرمي ReferenceError ويوقف رسم الكشف */
+    var fitSize = 12;
     function cell(text, cls, strong) {
       var tone = cls === 'vp-red' ? ';color:#b4232c!important;font-weight:800' : cls === 'vp-green' ? ';color:#17764d!important;font-weight:800' : '';
       return '<td class="vp-num ' + (cls || '') + '" style="padding:8px 5px;border-bottom:1px solid #e0e6eb;border-left:1px solid #e0e6eb;font-size:' + fitSize + 'px;font-weight:700;text-align:center;white-space:nowrap;min-width:78px' + (strong ? ';border-left:3px solid #718596;min-width:116px' : '') + tone + '" dir="ltr">' + text + '</td>';
