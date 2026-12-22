@@ -4374,8 +4374,8 @@ walk(n.children); }); })(node.children || []);
     <button id="installBtn" type="button" onclick="if(window.gsInstall){window.gsInstall();}return false;"
       style="display:none;width:100%;margin-top:10px;padding:11px;border:1px solid #2a5a3c;border-radius:10px;background:#12301f;color:#bfe6cd;font-size:13.5px;font-weight:800;cursor:pointer">تثبيت البرنامج على الجهاز</button>
     <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px">
-      <span id="versionTag" style="font-size:11.5px;color:#7b8790;direction:ltr">v255</span>
-      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-22 12:41</span>
+      <span id="versionTag" style="font-size:11.5px;color:#7b8790;direction:ltr">v256</span>
+      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-22 12:56</span>
       <button id="lgHardRefresh" type="button" style="border:1px solid #3a4a55;background:#22303a;color:#c9d3d8;border-radius:9px;padding:7px 10px;font-size:12px;font-weight:800;cursor:pointer">تحديث النسخة</button>
     </div>
   </div>
@@ -5278,7 +5278,7 @@ walk(n.children); }); })(node.children || []);
   });
 
   (function(){
-    var BUILD = '2026-12-22 12:41';
+    var BUILD = '2026-12-22 12:56';
     async function hardRefresh(){
       try { var rs = await navigator.serviceWorker.getRegistrations(); for (var i=0;i<rs.length;i++) await rs[i].unregister(); } catch(e){}
       try { var ks = await caches.keys(); for (var j=0;j<ks.length;j++) await caches.delete(ks[j]); } catch(e){}
@@ -12954,7 +12954,7 @@ var ce = await SB.rpc('cancel_entry', { p_entry: jeId, p_password: pass });
       + '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:5px;flex:0 0 auto">'
       + '<div style="font-size:18px;font-weight:800;color:#1b262c">الأبونيه (إذن له)</div>'
       + '<button id="vchClose" type="button" style="border:0;background:#f0f2f4;border-radius:8px;padding:8px 12px;font-weight:700;cursor:pointer">إغلاق</button></div>'
-      + '<div id="vchMsg" style="display:none;border-radius:9px;padding:9px 11px;font-size:13px;margin-bottom:8px"></div>'
+      + '<div id="vchMsg" role="status" aria-live="assertive" style="display:none;border-radius:9px;padding:9px 11px;font-size:13px;margin-bottom:8px"></div>'
       + '<div class="vch-head">'
       + '<div class="vch-f"><div class="vch-lbl">كود الأبونيه</div><input id="vchPartyCode" inputmode="numeric" dir="ltr" maxlength="2" placeholder="01" style="text-align:left" /></div>'
       + '<div class="vch-f"><div class="vch-lbl">رقم السند</div><input id="vchNo" dir="ltr" readonly style="background:#f4f6f8;text-align:left" placeholder="يتولد عند الحفظ" /></div>'
@@ -13007,6 +13007,7 @@ var ce = await SB.rpc('cancel_entry', { p_entry: jeId, p_password: pass });
       if (btn.disabled) return;
       btn.disabled = true;
       btn.textContent = 'جارٍ الحفظ…';
+      vchMsg('بدأ حفظ السند…', true);
       try { await vchSave(); }
       catch (eSave) { vchMsg('تعذر إكمال الحفظ: ' + (eSave && eSave.message ? eSave.message : String(eSave)), false); }
       finally { btn.disabled = false; btn.textContent = 'حفظ'; }

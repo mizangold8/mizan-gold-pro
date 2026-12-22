@@ -102,6 +102,14 @@ describe("مربعات الأبونيه متناسقة وعلى قدها — v25
   });
 });
 
+describe("زر استلام الأبونيه يعرض حالة الحفظ فورًا — v256", () => {
+  it("يعرض بداية الحفظ والنتيجة أو الخطأ بطريقة مقروءة", () => {
+    assert.ok(html.includes("id=\"vchMsg\" role=\"status\" aria-live=\"assertive\""));
+    assert.ok(html.includes("vchMsg('بدأ حفظ السند…', true)"));
+    assert.ok(html.includes("catch (eSave) { vchMsg('تعذر إكمال الحفظ:"));
+  });
+});
+
 describe("جدول الاستلام واضح والتمرير طبيعي — v255", () => {
   it("صفوف الأصناف مقروءة ومضغوطة بدون تمرير داخلي للجدول", () => {
     assert.ok(html.includes("#vchModal table.vch-tbl th{padding:6px 5px;font-size:11px}"));
@@ -126,6 +134,6 @@ describe("ختم البناء ورقم النسخة متطابقين ومش في
     const built = new Date(y, mo - 1, d, hh, mm);
     assert.ok(!isNaN(built.getTime()), "الختم مش تاريخ صالح");
     assert.ok(built.getTime() <= Date.now() + 60000, "الختم في المستقبل: " + m[1]);
-    assert.equal(ver.version, "255");
+    assert.equal(ver.version, "256");
   });
 });
