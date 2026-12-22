@@ -4372,7 +4372,7 @@ walk(n.children); }); })(node.children || []);
     <button id="installBtn" type="button" onclick="if(window.gsInstall){window.gsInstall();}return false;"
       style="display:none;width:100%;margin-top:10px;padding:11px;border:1px solid #2a5a3c;border-radius:10px;background:#12301f;color:#bfe6cd;font-size:13.5px;font-weight:800;cursor:pointer">تثبيت البرنامج على الجهاز</button>
     <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px">
-      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-22 14:45</span>
+      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-22 14:55</span>
       <button id="lgHardRefresh" type="button" style="border:1px solid #3a4a55;background:#22303a;color:#c9d3d8;border-radius:9px;padding:7px 10px;font-size:12px;font-weight:800;cursor:pointer">تحديث النسخة</button>
     </div>
   </div>
@@ -5220,7 +5220,7 @@ walk(n.children); }); })(node.children || []);
   });
 
   (function(){
-    var BUILD = '2026-12-22 14:45';
+    var BUILD = '2026-12-22 14:55';
     async function hardRefresh(){
       try { var rs = await navigator.serviceWorker.getRegistrations(); for (var i=0;i<rs.length;i++) await rs[i].unregister(); } catch(e){}
       try { var ks = await caches.keys(); for (var j=0;j<ks.length;j++) await caches.delete(ks[j]); } catch(e){}
@@ -10348,7 +10348,7 @@ var ce = await SB.rpc('cancel_entry', { p_entry: jeId, p_password: pass });
         + '<div style="font-weight:800;color:#2c3f4e;margin:16px 0 6px">جهات الأبونيه</div>'
         + '<div style="display:grid;grid-template-columns:minmax(0,1fr) 84px 84px;gap:8px;margin-bottom:8px">'
         + '<input id="vpName" placeholder="اسم جهة الأبونيه" style="width:100%;min-width:0;box-sizing:border-box;padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:14px" />'
-        + '<input id="vpCode" placeholder="كود" maxlength="2" dir="ltr" style="width:100%;min-width:0;box-sizing:border-box;padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:14px;text-align:center" />'
+        + '<input id="vpCode" placeholder="01" maxlength="2" inputmode="numeric" dir="ltr" style="width:100%;min-width:0;box-sizing:border-box;padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:14px;text-align:center" />'
         + '<button id="vpAdd" type="button" style="width:100%;min-width:0;border:0;border-radius:9px;background:#2c3f4e;color:#fff;font-weight:700;cursor:pointer">إضافة</button>'
         + '</div>'
         + '<div id="vpMsg" style="display:none;border-radius:9px;padding:8px 10px;font-size:12.5px;margin-bottom:8px"></div>'
@@ -10939,9 +10939,12 @@ var ce = await SB.rpc('cancel_entry', { p_entry: jeId, p_password: pass });
       })();
       async function addHandler() {
         var nm = (document.getElementById('vpName').value || '').trim();
-        var cd = (document.getElementById('vpCode').value || '').trim().toUpperCase();
+        var cd = String(document.getElementById('vpCode').value || '').replace(/[^0-9]/g, '');
         if (!nm) { say('اكتب اسم جهة الأبونيه.', false); return; }
-        if (cd.length !== 2) { say('الكود لازم حرفين أو رقمين (مثال AB أو 06).', false); return; }
+        if (!cd) { say('الكود لازم رقمين (مثال 01 أو 06).', false); return; }
+        if (cd.length === 1) cd = '0' + cd;              /* 1 → 01 */
+        if (cd.length !== 2) { say('الكود لازم رقمين (مثال 01 أو 06).', false); return; }
+        document.getElementById('vpCode').value = cd;
         var chk = await SB.from('voucher_parties').select('id').eq('shop_id', APP.shopId).ilike('code', cd).limit(1);
         if (chk && chk.data && chk.data.length) { say('الكود ده مستخدم بالفعل.', false); return; }
         var ins = await SB.from('voucher_parties').insert({ shop_id: APP.shopId, name: nm, code: cd });
