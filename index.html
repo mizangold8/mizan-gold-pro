@@ -145,6 +145,13 @@
   #sec-making{grid-column:1;grid-row:2}
   #calcCard{grid-column:2;grid-row:2}
   #sec-source{grid-column:3;grid-row:2}
+  /* ٢٧٩: قبل ما الـJS يحدد وضع الحاسبة (مفيش calc-off ولا calc-on) الشاشة تترسم عمود واحد
+     زي الحالة المستقرة بالظبط — عشان ما يحصلش كسر ٣ أعمدة في أول لحظة بعد الريفريش.
+     القاعدة دي بتشتغل في النافذة اللي قبل الـJS بس، ومش بتلمس أي حالة تانية. */
+  body:not(.calc-off):not(.calc-on) #itemForm.grid{grid-template-columns:minmax(0,1fr)}
+  body:not(.calc-off):not(.calc-on) #sec-making,
+  body:not(.calc-off):not(.calc-on) #sec-photo,
+  body:not(.calc-off):not(.calc-on) #sec-source{grid-column:1 / -1}
   #diamondsBlock{grid-column:1 / -1;grid-row:3}
   .actions{grid-column:1 / -1;grid-row:4;flex-direction:row!important;flex-wrap:wrap;align-items:center;gap:10px}
   body.calc-off #itemForm.grid{grid-template-columns:minmax(0,1fr)}
@@ -4419,8 +4426,8 @@ walk(n.children); }); })(node.children || []);
     <button id="installBtn" type="button" onclick="if(window.gsInstall){window.gsInstall();}return false;"
       style="display:none;width:100%;margin-top:10px;padding:11px;border:1px solid #2a5a3c;border-radius:10px;background:#12301f;color:#bfe6cd;font-size:13.5px;font-weight:800;cursor:pointer">تثبيت البرنامج على الجهاز</button>
     <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px">
-      <span id="versionTag" style="font-size:11.5px;color:#7b8790;direction:ltr">v278</span>
-      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-23 12:26</span>
+      <span id="versionTag" style="font-size:11.5px;color:#7b8790;direction:ltr">v279</span>
+      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-23 17:19</span>
       <button id="lgHardRefresh" type="button" style="border:1px solid #3a4a55;background:#22303a;color:#c9d3d8;border-radius:9px;padding:7px 10px;font-size:12px;font-weight:800;cursor:pointer">تحديث النسخة</button>
     </div>
   </div>
@@ -5350,7 +5357,7 @@ walk(n.children); }); })(node.children || []);
   });
 
   (function(){
-    var BUILD = '2026-12-23 12:26';
+    var BUILD = '2026-12-23 17:19';
     async function hardRefresh(){
       try { var rs = await navigator.serviceWorker.getRegistrations(); for (var i=0;i<rs.length;i++) await rs[i].unregister(); } catch(e){}
       try { var ks = await caches.keys(); for (var j=0;j<ks.length;j++) await caches.delete(ks[j]); } catch(e){}
@@ -10086,6 +10093,7 @@ walk(n.children); }); })(node.children || []);
     var tb = document.querySelector('.tb-price'); if (tb) tb.style.display = on ? '' : 'none';
     var cc = document.getElementById('calcCard'); if (cc) cc.style.display = on ? 'block' : 'none';
     try { document.body.classList.toggle('calc-off', !on); } catch (eCO) {}
+    try { document.body.classList.toggle('calc-on', !!on); } catch (eCO2) {}
     var __if = document.getElementById('itemForm'); if (__if) __if.classList.toggle('no-calc', !on);
   }
 
