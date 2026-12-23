@@ -4426,8 +4426,8 @@ walk(n.children); }); })(node.children || []);
     <button id="installBtn" type="button" onclick="if(window.gsInstall){window.gsInstall();}return false;"
       style="display:none;width:100%;margin-top:10px;padding:11px;border:1px solid #2a5a3c;border-radius:10px;background:#12301f;color:#bfe6cd;font-size:13.5px;font-weight:800;cursor:pointer">تثبيت البرنامج على الجهاز</button>
     <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px">
-      <span id="versionTag" style="font-size:11.5px;color:#7b8790;direction:ltr">v279</span>
-      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-23 17:19</span>
+      <span id="versionTag" style="font-size:11.5px;color:#7b8790;direction:ltr">v280</span>
+      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-23 20:47</span>
       <button id="lgHardRefresh" type="button" style="border:1px solid #3a4a55;background:#22303a;color:#c9d3d8;border-radius:9px;padding:7px 10px;font-size:12px;font-weight:800;cursor:pointer">تحديث النسخة</button>
     </div>
   </div>
@@ -5357,7 +5357,7 @@ walk(n.children); }); })(node.children || []);
   });
 
   (function(){
-    var BUILD = '2026-12-23 17:19';
+    var BUILD = '2026-12-23 20:47';
     async function hardRefresh(){
       try { var rs = await navigator.serviceWorker.getRegistrations(); for (var i=0;i<rs.length;i++) await rs[i].unregister(); } catch(e){}
       try { var ks = await caches.keys(); for (var j=0;j<ks.length;j++) await caches.delete(ks[j]); } catch(e){}
@@ -5500,7 +5500,7 @@ walk(n.children); }); })(node.children || []);
     } catch (ePC) {}
     setTimeout(function(){ try{ window.refreshPriceStrip(); }catch(e){} }, 200);
     setTimeout(function(){ try{ window.refreshPriceStrip(); }catch(e){} }, 1500);
-    var s=await sb.from('shops').select('id,name,subscription_end,subscription_cycle,subscription_amount,gold_gain_enabled,scrap_discount,custom_karats').eq('id',r.data.shop_id).maybeSingle();
+    var s=await sb.from('shops').select('id,name,subscription_end,subscription_cycle,subscription_amount,gold_gain_enabled,scrap_discount,custom_karats,piece_price_mode').eq('id',r.data.shop_id).maybeSingle();
     APP.shop=s.data||null;
     window.CUSTOM_KARATS = String((s.data && s.data.custom_karats) || '').split(',').map(function (x) { return String(x).trim(); }).filter(function (x) { return /^[0-9]{2,3}$/.test(x); });
     try { window.mzApplyCustomKarats(); } catch (eCK) {}
@@ -5538,6 +5538,13 @@ walk(n.children); }); })(node.children || []);
     if (window.loadMfrs) window.loadMfrs();
     window.GOLD_GAIN = !!(s.data && s.data.gold_gain_enabled);
     if (typeof applyGoldGainUI === 'function') applyGoldGainUI();
+    /* وضع سعر القطعة: auto (افتراضي) أو manual — الأصل في shops.piece_price_mode ونسخة محلية عشان الشاشة تبقى سريعة */
+    window.PIECE_PRICE_MODE = (s.data && s.data.piece_price_mode === 'manual') ? 'manual' : 'auto';
+    try {
+      var stPPM = JSON.parse(localStorage.getItem('goldshop_settings_v1') || '{}');
+      stPPM.piecePriceMode = window.PIECE_PRICE_MODE;
+      localStorage.setItem('goldshop_settings_v1', JSON.stringify(stPPM));
+    } catch (ePPM) {}
     if (window.loadSilverPrices) window.loadSilverPrices();
     if (window.loadActivity) window.loadActivity();
     window.SHOP_SCRAP_DISCOUNT = (function () { var v = s.data ? s.data.scrap_discount : null; return (v === null || v === undefined || v === '') ? null : Number(v); })();
@@ -7882,7 +7889,7 @@ walk(n.children); }); })(node.children || []);
       var tmK = treeMakingByKarat(k);
       if (tmK && tmK.making !== null) { makingPerG = tmK.making; if (!(minMaking > 0) && tmK.min !== null) minMaking = tmK.min; }
     }
-    if (minMaking > 0 && makingPerG < minMaking) { saleMsg('القطعة دي مصنعيتها أقل من الحد الأدنى — البيع متوقف عليها.', false); return; }
+    if (window.PIECE_PRICE_MODE !== 'manual' && minMaking > 0 && makingPerG < minMaking) { saleMsg('القطعة دي مصنعيتها أقل من الحد الأدنى — البيع متوقف عليها.', false); return; }
     if (sale.items.some(function (x) { return x.id === it.id; })) { saleMsg('القطعة مضافة بالفعل.', false); return; }
     var totalW = Number(it.weight_g || 0) + (Number(it.cover_mils || 0) / 1000);
     var dm = Number(it.diamonds_value || 0);
@@ -7901,9 +7908,22 @@ walk(n.children); }); })(node.children || []);
       gold_gain: (Number(p.sell) > 0 && Number(it.buy_price_at_entry || 0) > 0) ? Math.round((Number(p.sell) - Number(it.buy_price_at_entry)) * totalW * 100) / 100 : null,
       no_price: noPrice
     });
-    saleMsg(noPrice
-      ? 'اتضاف: ' + (it.name || 'صنف') + ' — السطر ده من غير سعر. الفاتورة مش هتتحفظ غير لما يبقى لكل سطر سعر.'
-      : 'اتضاف: ' + (it.name || 'صنف'), !noPrice);
+    if (window.PIECE_PRICE_MODE === 'manual') {
+      /* الوضع اليدوي: الإجمالي بيتكتب بإيد صاحب المحل — السطر بيبدأ من غير إجمالي */
+      var __mline = sale.items[sale.items.length - 1];
+      __mline.manual_total = null;
+      __mline.making_value = 0;
+      __mline.making_per_g = 0;
+      __mline.line_total = 0;
+      __mline.no_price = true;
+    }
+    if (window.PIECE_PRICE_MODE === 'manual') {
+      saleMsg('اتضاف: ' + (it.name || 'صنف') + ' — اكتب إجمالي الصنف في خانته.', true);
+    } else {
+      saleMsg(noPrice
+        ? 'اتضاف: ' + (it.name || 'صنف') + ' — السطر ده من غير سعر. الفاتورة مش هتتحفظ غير لما يبقى لكل سطر سعر.'
+        : 'اتضاف: ' + (it.name || 'صنف'), !noPrice);
+    }
     saleRender();
   }
 
@@ -7937,6 +7957,32 @@ walk(n.children); }); })(node.children || []);
     return true;
   }
 
+  /* ── الوضع اليدوي: إجمالي الصنف بيتكتب بإيد صاحب المحل، والمصنعية = الإجمالي − قيمة الذهب − الألماظ ── */
+  function saleManualTotalCents(it) {
+    var gm = window.GoldMath;
+    var goldC = (gm && gm.weightRateCents) ? gm.weightRateCents(saleWeightMils(it), Number(it.price_per_g || 0)) : Math.round(Number(it.weight || 0) * Number(it.price_per_g || 0) * 100);
+    var dmC = gm ? gm.egpToCentsExact(it.diamonds_value || 0) : Math.round(Number(it.diamonds_value || 0) * 100);
+    var totC = gm ? gm.egpToCentsExact(it.manual_total || 0) : Math.round(Number(it.manual_total || 0) * 100);
+    return { goldC: goldC, dmC: dmC, totC: totC, makingC: totC - goldC - dmC };
+  }
+  function saleApplyManualTotal(idx, totalCents, approvedBelow) {
+    var it = sale.items[idx];
+    if (!it) return false;
+    var gm = window.GoldMath;
+    var wM = saleWeightMils(it);
+    var goldC = (gm && gm.weightRateCents) ? gm.weightRateCents(wM, Number(it.price_per_g || 0)) : Math.round(Number(it.weight || 0) * Number(it.price_per_g || 0) * 100);
+    var dmC = gm ? gm.egpToCentsExact(it.diamonds_value || 0) : Math.round(Number(it.diamonds_value || 0) * 100);
+    var makingC = totalCents - goldC - dmC;
+    it.manual_total = totalCents / 100;
+    it.gold_value = goldC / 100;
+    it.making_value = makingC / 100;
+    it.making_per_g = (gm && gm.perGramCentsFromTotal && wM > 0) ? gm.perGramCentsFromTotal(makingC, wM) / 100 : Number(it.making_per_g || 0);
+    it.line_total = totalCents / 100;
+    it.making_below_min_approved = !!approvedBelow;
+    it.no_price = false;
+    return true;
+  }
+
   var makingPassPending = null;
   function makingPassModal() {
     var m = document.getElementById('makingPassModal');
@@ -7963,9 +8009,9 @@ walk(n.children); }); })(node.children || []);
     msg.textContent = t; msg.style.display = 'block';
     msg.style.background = ok ? '#e9f7ef' : '#fdecef'; msg.style.color = ok ? '#1e7d4a' : '#c82346';
   }
-  function makingPassOpen(idx, cents, minPerG) {
+  function makingPassOpen(idx, cents, minPerG, manualTotalCents) {
     var it = sale.items[idx]; if (!it) return;
-    makingPassPending = { idx: idx, cents: cents, minPerG: minPerG };
+    makingPassPending = { idx: idx, cents: cents, minPerG: minPerG, manualTotalCents: (manualTotalCents === undefined ? null : manualTotalCents) };
     var m = makingPassModal();
     var gm = window.GoldMath;
     var minC = (gm && gm.minMakingCents) ? gm.minMakingCents(saleWeightMils(it), minPerG) : 0;
@@ -7991,9 +8037,14 @@ walk(n.children); }); })(node.children || []);
       mpSay('تعذر التحقق من الباسورد: ' + (e && e.message ? e.message : e), false); return;
     }
     var cents = pend.cents;
+    var manTot = pend.manualTotalCents;
     makingPassPending = null;
     var mop = document.getElementById('makingPassModal'); if (mop) mop.style.display = 'none';
-    if (saleApplyMaking(pend.idx, cents, true)) {
+    if (manTot !== null && manTot !== undefined) {
+      if (saleApplyManualTotal(pend.idx, manTot, true)) {
+        saleMsg('اتقبل إجمالي الصنف ' + money(manTot / 100) + ' ج.م — المصنعية ' + money(cents / 100) + ' ج.م بموافقة صاحب المحل.', true);
+      }
+    } else if (saleApplyMaking(pend.idx, cents, true)) {
       saleMsg('تم تخفيض المصنعية إلى ' + money(cents / 100) + ' ج.م.', true);
     }
     saleRender();
@@ -8015,13 +8066,21 @@ walk(n.children); }); })(node.children || []);
         var v = invColCell(k, x);
         if (k === 'price' && !(Number(x.price_per_g) > 0)) return '<td class="num"><input class="lineprice-input" data-lineprice="' + i + '" type="text" inputmode="decimal" step="0.01" min="0" dir="ltr" placeholder="السعر" /></td>';
         if (k === 'making') {
+          /* الوضع اليدوي: المصنعية = الإجمالي − قيمة الذهب، فبتتعرض للعرض بس (التعديل من خانة الإجمالي) */
+          if (window.PIECE_PRICE_MODE === 'manual') return '<td class="num" dir="ltr">' + v + '</td>';
           /* لو making_value مش موجودة نحسبها من (المصنعية/جرام × الوزن) عشان الخانة ماتطلعش فاضية */
           var mkV = Number(x.making_value);
           if (!(mkV > 0)) mkV = Math.round((Number(x.weight || 0) * Number(x.making_per_g || 0)) * 100) / 100;
           return '<td class="num"><input class="making-input" data-linemaking="' + i + '" type="text" inputmode="decimal" step="0.01" min="0" dir="ltr" value="' + money(mkV) + '" title="المصنعية — قابلة للتعديل قبل حفظ الفاتورة" /></td>';
         }
         if (k === 'name') return '<td class="inv-name">' + v + '</td>';
-        if (k === 'total') return '<td class="line-total num" dir="ltr">' + v + '</td>';
+        if (k === 'total') {
+          if (window.PIECE_PRICE_MODE === 'manual') {
+            var mtv = (x.manual_total === null || x.manual_total === undefined) ? '' : money(x.manual_total);
+            return '<td class="num"><input class="line-total-input" data-linetotal="' + i + '" type="text" inputmode="decimal" dir="ltr" placeholder="إجمالي الصنف" value="' + mtv + '" title="اكتب إجمالي الصنف — المصنعية بتتحسب = الإجمالي − قيمة الذهب" style="width:104px" /></td>';
+          }
+          return '<td class="line-total num" dir="ltr">' + v + '</td>';
+        }
         return '<td class="num" dir="ltr">' + v + '</td>';
       }).join('')
         + '<td style="text-align:center"><button data-rm="' + i + '" type="button" style="border:0;background:none;color:#c82346;font-weight:700;cursor:pointer">حذف</button></td></tr>';
@@ -8049,7 +8108,21 @@ walk(n.children); }); })(node.children || []);
         if (!(pp > 0)) { inp.style.borderColor = '#c82346'; return; }
         it2.price_per_g = pp;
         it2.gold_value = (window.GoldMath && GoldMath.weightRateCents) ? GoldMath.weightRateCents(Math.round(it2.weight * 1000), pp) / 100 : Math.round(it2.weight * pp * 100) / 100;
-        it2.line_total = (window.GoldMath && GoldMath.egpToCentsExact) ? (GoldMath.egpToCentsExact(it2.gold_value) + GoldMath.egpToCentsExact(it2.making_value || 0) + GoldMath.egpToCentsExact(it2.diamonds_value || 0)) / 100 : Math.round((it2.gold_value + Number(it2.making_value || 0) + Number(it2.diamonds_value || 0)) * 100) / 100;
+        if (window.PIECE_PRICE_MODE === 'manual') {
+          if (it2.manual_total === null || it2.manual_total === undefined) {
+            /* الوضع اليدوي ولسه مفيش إجمالي مكتوب: السطر يفضل من غير إجمالي لحد ما صاحب المحل يكتبه */
+            it2.making_value = 0;
+            it2.making_per_g = 0;
+            it2.line_total = 0;
+            it2.no_price = true;
+          } else {
+            /* الإجمالي المكتوب ثابت — تغيير سعر الجرام بيعيد حساب المصنعية بس */
+            var __mt2 = saleManualTotalCents(it2);
+            saleApplyManualTotal(idx, __mt2.totC, it2.making_below_min_approved);
+          }
+        } else {
+          it2.line_total = (window.GoldMath && GoldMath.egpToCentsExact) ? (GoldMath.egpToCentsExact(it2.gold_value) + GoldMath.egpToCentsExact(it2.making_value || 0) + GoldMath.egpToCentsExact(it2.diamonds_value || 0)) / 100 : Math.round((it2.gold_value + Number(it2.making_value || 0) + Number(it2.diamonds_value || 0)) * 100) / 100;
+        }
         it2.no_price = false;
         saleRender();
       }
@@ -8071,6 +8144,36 @@ walk(n.children); }); })(node.children || []);
       inp.onchange = apply;
       inp.onkeydown = function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); apply(); } };
     });
+    Array.prototype.forEach.call(body.querySelectorAll('[data-linetotal]'), function (inp) {
+      function apply() {
+        var idx = parseInt(inp.getAttribute('data-linetotal'), 10);
+        var it2 = sale.items[idx];
+        if (!it2) return;
+        var raw = enDigits(String(inp.value || '')).replace(/,/g, '').trim();
+        if (raw === '') {
+          /* الخانة فاضية = السطر لسه من غير إجمالي */
+          it2.manual_total = null;
+          it2.making_value = 0;
+          it2.making_per_g = 0;
+          it2.line_total = 0;
+          it2.no_price = true;
+          it2.making_below_min_approved = false;
+          saleRender();
+          return;
+        }
+        if (!/^\d+(\.\d+)?$/.test(raw)) { inp.style.borderColor = '#c82346'; saleMsg('اكتب إجمالي الصنف برقم صحيح صفر أو أكبر.', false); return; }
+        var cents = (window.GoldMath && GoldMath.parsePriceToCents) ? GoldMath.parsePriceToCents(raw) : Math.round(Number(raw) * 100);
+        var gm2 = window.GoldMath;
+        var goldC2 = (gm2 && gm2.weightRateCents) ? gm2.weightRateCents(saleWeightMils(it2), Number(it2.price_per_g || 0)) : Math.round(Number(it2.weight || 0) * Number(it2.price_per_g || 0) * 100);
+        var dmC2 = gm2 ? gm2.egpToCentsExact(it2.diamonds_value || 0) : Math.round(Number(it2.diamonds_value || 0) * 100);
+        var makingC2 = cents - goldC2 - dmC2;
+        if (saleMakingBelowMin(it2, makingC2)) { makingPassOpen(idx, makingC2, saleMinMakingPerG(it2), cents); return; }
+        saleApplyManualTotal(idx, cents, false);
+        saleRender();
+      }
+      inp.onchange = apply;
+      inp.onkeydown = function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); apply(); } };
+    });
   }
 
   async function saleSave() {
@@ -8082,7 +8185,9 @@ walk(n.children); }); })(node.children || []);
     var noPriceItems = sale.items.filter(function (x) { return !(Number(x.price_per_g) > 0) || !(Number(x.line_total) > 0); });
     if (noPriceItems.length) {
       var nm = noPriceItems.map(function (x) { return x.name; }).slice(0, 3).join('، ');
-      saleMsg('الفاتورة مش هتتحفظ: ' + noPriceItems.length + ' سطر من غير سعر (' + nm + '). اكتب سعر الجرام في خانة «سعر الجرام» على السطر نفسه.', false);
+      saleMsg(window.PIECE_PRICE_MODE === 'manual'
+        ? ('الفاتورة مش هتتحفظ: ' + noPriceItems.length + ' سطر من غير إجمالي (' + nm + '). اكتب إجمالي الصنف في خانته على السطر نفسه.')
+        : ('الفاتورة مش هتتحفظ: ' + noPriceItems.length + ' سطر من غير سعر (' + nm + '). اكتب سعر الجرام في خانة «سعر الجرام» على السطر نفسه.'), false);
       var tb = document.getElementById('saleBody');
       if (tb && tb.scrollIntoView) tb.scrollIntoView({ behavior: 'smooth', block: 'center' });
       return;
@@ -11198,6 +11303,8 @@ var ce = await SB.rpc('cancel_entry', { p_entry: jeId, p_password: pass });
         'التصنيفات (رئيسي ← فرعي ← أدق)': 4,
         'المصنعية والأجور': 5, 'مصنعية ثابتة حسب النوع والعيار': 5,
         'أعمدة الفاتورة — الشاشة والطباعة كل واحدة لوحدها': 6,
+        'سعر القطعة (إجمالي الصنف)': 6,
+        'إضافة عيار': 6,
         'نشاط المحل': 8,
         'نسبة خصم شراء الكسر من الزبون (%)': 9,
         'احتساب مكسب فرق سعر الذهب': 10,
@@ -11463,6 +11570,14 @@ var ce = await SB.rpc('cancel_entry', { p_entry: jeId, p_password: pass });
       + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px">'
       + '<div style="border:1px solid #e6e9ec;border-radius:10px;padding:8px"><div style="font-size:12.5px;font-weight:800;margin-bottom:4px">على الشاشة</div>' + invColChecks('scr', st.colsScreen) + '</div>'
       + '<div style="border:1px solid #e6e9ec;border-radius:10px;padding:8px"><div style="font-size:12.5px;font-weight:800;margin-bottom:4px">في الطباعة</div>' + invColChecks('prt', st.colsPrint) + '</div>'
+      + '</div>'
+      + '<div style="font-weight:800;color:#2c3f4e;margin-bottom:6px">سعر القطعة (إجمالي الصنف)</div>'
+      + '<div style="display:flex;gap:8px;margin-bottom:14px" id="setPiecePrice">'
+      + ['auto:إجمالي الصنف تلقائي', 'manual:إدخال يدوي'].map(function (x) {
+          var v = x.split(':')[0], lb = x.split(':')[1], on = ((((window.PIECE_PRICE_MODE || st.piecePriceMode || 'auto') === 'manual') ? 'manual' : 'auto') === v);
+          return '<label style="flex:1;display:flex;align-items:center;justify-content:center;gap:6px;padding:11px;border:1px solid ' + (on ? '#b8860b' : '#d8dde2') + ';border-radius:9px;font-size:14px;font-weight:800;cursor:pointer;background:' + (on ? '#fdf7e4' : '#fff') + '">'
+            + '<input type="radio" name="setPiecePriceR" value="' + v + '"' + (on ? ' checked' : '') + ' style="width:16px;height:16px" /> ' + lb + '</label>';
+        }).join('')
       + '</div>'
       + ''
       + '<div style="font-weight:800;color:#2c3f4e;margin-bottom:6px">الشكل</div>'
@@ -12361,6 +12476,16 @@ var ce = await SB.rpc('cancel_entry', { p_entry: jeId, p_password: pass });
       if (window.APP && APP.shopId) {
         SB.from('shops').update({ gold_gain_enabled: gg }).eq('id', APP.shopId).then(function (rs) {
           if (!rs.error) { window.GOLD_GAIN = gg; if (typeof applyGoldGainUI === 'function') applyGoldGainUI(); }
+        });
+      }
+      var ppmEl = m.querySelector('input[name="setPiecePriceR"]:checked');
+      var ppmVal = (ppmEl && ppmEl.value === 'manual') ? 'manual' : 'auto';
+      window.PIECE_PRICE_MODE = ppmVal;
+      o.piecePriceMode = ppmVal;
+      settingsSet(o);
+      if (window.APP && APP.shopId) {
+        SB.from('shops').update({ piece_price_mode: ppmVal }).eq('id', APP.shopId).then(function (rs) {
+          if (rs && rs.error) { if (window.toast) window.toast('اتحفظ محليًا بس مش على المحل: ' + rs.error.message); }
         });
       }
       applyLook();
