@@ -4419,8 +4419,8 @@ walk(n.children); }); })(node.children || []);
     <button id="installBtn" type="button" onclick="if(window.gsInstall){window.gsInstall();}return false;"
       style="display:none;width:100%;margin-top:10px;padding:11px;border:1px solid #2a5a3c;border-radius:10px;background:#12301f;color:#bfe6cd;font-size:13.5px;font-weight:800;cursor:pointer">تثبيت البرنامج على الجهاز</button>
     <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px">
-      <span id="versionTag" style="font-size:11.5px;color:#7b8790;direction:ltr">v277</span>
-      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-23 12:10</span>
+      <span id="versionTag" style="font-size:11.5px;color:#7b8790;direction:ltr">v278</span>
+      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-23 12:26</span>
       <button id="lgHardRefresh" type="button" style="border:1px solid #3a4a55;background:#22303a;color:#c9d3d8;border-radius:9px;padding:7px 10px;font-size:12px;font-weight:800;cursor:pointer">تحديث النسخة</button>
     </div>
   </div>
@@ -5350,7 +5350,7 @@ walk(n.children); }); })(node.children || []);
   });
 
   (function(){
-    var BUILD = '2026-12-23 12:10';
+    var BUILD = '2026-12-23 12:26';
     async function hardRefresh(){
       try { var rs = await navigator.serviceWorker.getRegistrations(); for (var i=0;i<rs.length;i++) await rs[i].unregister(); } catch(e){}
       try { var ks = await caches.keys(); for (var j=0;j<ks.length;j++) await caches.delete(ks[j]); } catch(e){}
@@ -8925,7 +8925,7 @@ walk(n.children); }); })(node.children || []);
     if (saved.length !== specs.length) { vpPgMsg('اتحفظ بعض الحركة فقط؛ راجع كشف الحساب قبل إعادة المحاولة.', false); return; }
     var jeWarnings = [];
     for (var i = 0; i < specs.length; i++) {
-      var sp2 = specs[i], moveId = saved[i].id;
+      var sp2 = specs[i], moveId = saved[i].id, cashPayId = null;
       try {
         var apAcc = await ensurePartyAccount(p.name);
         var tre = await loadAll(function () { return SB.from('treasuries').select('id,name,kind').eq('shop_id', APP.shopId).order('created_at'); });
@@ -8936,12 +8936,23 @@ walk(n.children); }); })(node.children || []);
         var jlines = [];
         var label = VP_MOVE_LABELS[sp2.kind] || sp2.kind;
         var memo = 'حركة جهة أبونيه — ' + label + (sp2.karat ? ' عيار ' + sp2.karat : '') + ' — ' + (p.code || '') + ' ' + (p.name || '');
-        if (sp2.kind === 'cash_out') {
+        if (sp2.kind === 'cash_out' || sp2.kind === 'cash_in') {
           if (!apAcc || !cashAcc) throw new Error('حساب جهة أو خزينة مش موجود.');
-          jlines.push(jl(apAcc, sp2.cashCents / 100, 0, null, null, memo), jl(cashAcc, 0, sp2.cashCents / 100, null, null, memo));
-        } else if (sp2.kind === 'cash_in') {
-          if (!apAcc || !cashAcc) throw new Error('حساب جهة أو خزينة مش موجود.');
-          jlines.push(jl(cashAcc, sp2.cashCents / 100, 0, null, null, memo), jl(apAcc, 0, sp2.cashCents / 100, null, null, memo));
+          if (!tmain) throw new Error('مفيش خزينة نقدية للحركة.');
+          /* الحركة النقدية لازم تتحرك في الخزينة كمان — صف دفعة مربوطة بالحركة،
+             مش قيد بس (القيد لوحده كان بيسيب رصيد الخزينة زي ما هو). */
+          var payIns = await SB.from('payments').insert({
+            shop_id: APP.shopId, treasury_id: tmain.id, method: 'cash',
+            amount: (sp2.kind === 'cash_out' ? -1 : 1) * sp2.cashCents / 100,
+            note: memo
+          }).select('id');
+          if (payIns.error) throw new Error('فشل تسجيل حركة الخزينة: ' + payIns.error.message);
+          cashPayId = (payIns.data && payIns.data[0]) ? payIns.data[0].id : null;
+          if (sp2.kind === 'cash_out') {
+            jlines.push(jl(apAcc, sp2.cashCents / 100, 0, null, null, memo), jl(cashAcc, 0, sp2.cashCents / 100, null, null, memo));
+          } else {
+            jlines.push(jl(cashAcc, sp2.cashCents / 100, 0, null, null, memo), jl(apAcc, 0, sp2.cashCents / 100, null, null, memo));
+          }
         } else {
           var valCents = sp2.priceCents > 0 ? GM.convertGrams21ToCashCents(sp2.weight21Mils, sp2.priceCents) : 0;
           if (!(valCents > 0)) {
@@ -8957,12 +8968,14 @@ walk(n.children); }); })(node.children || []);
         if (pj.ok && pj.id) {
           await SB.from('voucher_party_moves').update({ journal_entry_id: pj.id }).eq('id', moveId);
         } else {
-          /* الحركة وقيدها عملية واحدة: لو القيد فشل بنمسح الحركة بدل ما تفضل في الكشف بلا قيد */
+          /* الحركة وقيدها عملية واحدة: لو القيد فشل بنمسح الحركة ودفعة الخزينة بدل ما يفضلوا بلا قيد */
+          try { if (cashPayId) await SB.from('payments').delete().eq('id', cashPayId); } catch (ePm0) {}
           try { await SB.from('voucher_party_moves').delete().eq('id', moveId); } catch (ePm1) {}
           jeWarnings.push((sp2.karat ? 'عيار ' + sp2.karat + ': ' : '') + 'الحركة اترجعت — ' + (pj.why || 'القيد ما اترحّلش'));
         }
       } catch (eJ) {
-        /* أي فشل في بناء أو ترحيل قيد الحركة = الحركة تترجع، ممنوع تفضل في الكشف بلا قيد */
+        /* أي فشل في بناء أو ترحيل قيد الحركة = الحركة ودفعتها تترجع، ممنوع يفضلوا بلا قيد */
+        try { if (cashPayId) await SB.from('payments').delete().eq('id', cashPayId); } catch (ePm3) {}
         try { await SB.from('voucher_party_moves').delete().eq('id', moveId); } catch (ePm2) {}
         jeWarnings.push((sp2.karat ? 'عيار ' + sp2.karat + ': ' : '') + 'الحركة اترجعت — ' + (eJ && eJ.message ? eJ.message : String(eJ)));
       }
@@ -13253,14 +13266,27 @@ var ce = await SB.rpc('cancel_entry', { p_entry: jeId, p_password: pass });
     var dep = Number(row.deposit || 0);
     if (!(dep > 0)) return 0;
     try {
-      if (row.deposit_payment_id) { await SB.from('payments').delete().eq('id', row.deposit_payment_id); }
+      /* الرد عملية كاملة: دفعة رد حقيقية (سالب) في الخزينة + قيد رد.
+         ممنوع نمسح دفعة العربون الأصلية — الأثر لازم يفضل في الكشف. */
       var tre = row.deposit_treasury_id || await defaultTreasuryId();
+      if (!tre) return 0;
       var custAcc = await ensurePartyAccount(row.customer_name, 'liability', 'ap_party');
       var ls = [];
       if (custAcc) ls.push(jl(custAcc, dep, 0, null, null, 'رد عربون حجز — ' + (row.customer_name || '')));
-      if (tre) ls.push(jl(acct('cash', null, tre), 0, dep, null, null, 'رد عربون حجز — ' + (row.customer_name || '')));
-      if (ls.length) await postJE((window.GoldMath && GoldMath.localToday) ? GoldMath.localToday() : null, 'reservation_refund', row.id, 'رد عربون حجز — ' + (row.customer_name || ''), ls);
-      await SB.from('reservations').update({ deposit_payment_id: null, deposit_journal_id: null }).eq('id', row.id);
+      ls.push(jl(acct('cash', null, tre), 0, dep, null, null, 'رد عربون حجز — ' + (row.customer_name || '')));
+      var refPay = await SB.from('payments').insert({
+        shop_id: APP.shopId, treasury_id: tre, method: 'cash', amount: -dep,
+        reservation_id: row.id, note: 'رد عربون حجز — ' + (row.customer_name || '')
+      }).select('id');
+      if (refPay.error) return 0;
+      var refPayId = (refPay.data && refPay.data[0]) ? refPay.data[0].id : null;
+      var pjR = await postJE((window.GoldMath && GoldMath.localToday) ? GoldMath.localToday() : null, 'reservation_refund', row.id, 'رد عربون حجز — ' + (row.customer_name || ''), ls);
+      if (!pjR || !pjR.ok) {
+        try { if (refPayId) await SB.from('payments').delete().eq('id', refPayId); } catch (eRf1) {}
+        try { if (window.toast) window.toast('رد العربون ما اتسجلش — القيد فشل: ' + ((pjR && pjR.why) || 'خطأ')); } catch (eRf2) {}
+        return 0;
+      }
+      await SB.from('reservations').update({ deposit_refund_payment_id: refPayId, deposit_journal_id: null }).eq('id', row.id);
       return dep;
     } catch (e) { return 0; }
   }
@@ -15736,6 +15762,27 @@ var busy = items.filter(function (x) { return x.status !== 'available'; });
     await osOpen();
   }
 
+  /* رصيد حسابات الخزائن في الدفتر لكل خزينة (عشان الجرد الافتتاحي مايسجلش الكاش مرتين) */
+  async function cashLedgerByTreasury() {
+    try {
+      await loadAccts();
+      var accs = (ACCTS || []).filter(function (a) { return a.role === 'cash' && a.treasury_id; });
+      if (!accs.length) return {};
+      var byId = {};
+      accs.forEach(function (a) { byId[a.id] = String(a.treasury_id); });
+      var r = await loadAll(function () { return SB.from('journal_lines').select('account_id,debit,credit'); });
+      if (r && r.error) return {};
+      var out = {};
+      (r.data || []).forEach(function (x) {
+        var tre = byId[x.account_id]; if (!tre) return;
+        var dc = (window.GoldMath && GoldMath.egpToCentsExact) ? GoldMath.egpToCentsExact(x.debit || 0) : Math.round(Number(x.debit || 0) * 100);
+        var cc = (window.GoldMath && GoldMath.egpToCentsExact) ? GoldMath.egpToCentsExact(x.credit || 0) : Math.round(Number(x.credit || 0) * 100);
+        out[tre] = (out[tre] || 0) + (dc - cc) / 100;
+      });
+      return out;
+    } catch (e) { return {}; }
+  }
+
   async function osBuildPreview() {
     var p = { customers: [], traders: [], treasuries: [], scrap: [], gold: [], silver: [] };
     var cu = await loadAll(function () { return SB.from('customers').select('id,name,phone'); });
@@ -15838,12 +15885,20 @@ var busy = items.filter(function (x) { return x.status !== 'available'; });
       var arTotalC = Math.round(arTotal * 100);
       if (arTotalC > 0) oLines.push(jl(acct('ar'), arTotalC / 100, 0, null, null, 'مستحقات افتتاحية'));
       else if (arTotalC < 0) oLines.push(jl(acct('ar'), 0, -arTotalC / 100, null, null, 'مستحقات افتتاحية (دائنة)'));
+      /* الكاش في الدفتر لازم يساوي رصيد الخزينة. رصيد الخزينة بيتحرك من الدفعات بس،
+         وكل دفعة ليها قيد — يعني رصيد الخزينة متسجل في الدفتر أصلًا. فاللي بيتسجل في
+         الجرد الافتتاحي هو الفرق الحقيقي بين الدفتر والخزينة لكل خزينة، مش الرصيد كامل
+         (ده كان بيخلي الكاش يتعد مرتين ويطلع فرق ثابت في المطابقة). */
+      var ledCashByTre = await cashLedgerByTreasury();
       var cashTotal = 0;
       p.treasuries.forEach(function (x) {
         var v = Number(x.balance || 0); cashTotal += v;
         var ca = acct('cash', null, x.id);
-        if (ca && v > 0) oLines.push(jl(ca, v, 0, null, null, 'رصيد افتتاحي'));
-        else if (ca && v < 0) oLines.push(jl(ca, 0, -v, null, null, 'رصيد افتتاحي سالب'));
+        if (!ca) return;
+        var ledC = Math.round(((ledCashByTre[String(x.id)] || 0) * 100)) / 100;
+        var gap = Math.round((v - ledC) * 100) / 100;
+        if (gap > 0) oLines.push(jl(ca, gap, 0, null, null, 'فرق رصيد افتتاحي للخزينة'));
+        else if (gap < 0) oLines.push(jl(ca, 0, -gap, null, null, 'فرق رصيد افتتاحي للخزينة (سالب)'));
       });
       /* التجار على سطرين منفصلين: نقدية (من غير كمية) وذهب وكسر (بكمية مكافئ 21) —
          كده المطابقة تقارن كل جزء على أساسه بدل رصيد مجمع ضد النقدية بس */
