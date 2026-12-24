@@ -4625,8 +4625,8 @@ walk(n.children); }); })(node.children || []);
     <button id="installBtn" type="button" onclick="if(window.gsInstall){window.gsInstall();}return false;"
       style="display:none;width:100%;margin-top:10px;padding:11px;border:1px solid #2a5a3c;border-radius:10px;background:#12301f;color:#bfe6cd;font-size:13.5px;font-weight:800;cursor:pointer">تثبيت البرنامج على الجهاز</button>
     <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px">
-      <span id="versionTag" style="font-size:11.5px;color:#7b8790;direction:ltr">v296</span>
-      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-24 23:25</span>
+      <span id="versionTag" style="font-size:11.5px;color:#7b8790;direction:ltr">v297</span>
+      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-24 23:55</span>
       <button id="lgHardRefresh" type="button" style="border:1px solid #3a4a55;background:#22303a;color:#c9d3d8;border-radius:9px;padding:7px 10px;font-size:12px;font-weight:800;cursor:pointer">تحديث النسخة</button>
     </div>
   </div>
@@ -5556,7 +5556,7 @@ walk(n.children); }); })(node.children || []);
   });
 
   (function(){
-    var BUILD = '2026-12-24 23:25';
+    var BUILD = '2026-12-24 23:55';
     async function hardRefresh(){
       try { var rs = await navigator.serviceWorker.getRegistrations(); for (var i=0;i<rs.length;i++) await rs[i].unregister(); } catch(e){}
       try { var ks = await caches.keys(); for (var j=0;j<ks.length;j++) await caches.delete(ks[j]); } catch(e){}
@@ -7432,10 +7432,10 @@ walk(n.children); }); })(node.children || []);
       + '<input id="saleTrName" type="text" placeholder="اسم القطعة" style="flex:1 1 150px;min-width:120px;padding:8px;border:1px solid #d8dde2;border-radius:8px;font-size:13.5px" />'
       + '<input id="saleTrKarat" type="text" inputmode="numeric" dir="ltr" placeholder="العيار" style="flex:0 1 80px;padding:8px;border:1px solid #d8dde2;border-radius:8px;font-size:13.5px;text-align:center" />'
       + '<input id="saleTrWeight" type="text" inputmode="decimal" dir="ltr" placeholder="الوزن" style="flex:0 1 90px;padding:8px;border:1px solid #d8dde2;border-radius:8px;font-size:13.5px;text-align:center" />'
-      + '<input id="saleTrPrice" type="text" inputmode="decimal" dir="ltr" placeholder="سعر الجرام" style="flex:0 1 110px;padding:8px;border:1px solid #d8dde2;border-radius:8px;font-size:13.5px;text-align:center" />'
-      + '<input id="saleTrMaking" type="text" inputmode="decimal" dir="ltr" placeholder="المصنعية/جم" style="flex:0 1 110px;padding:8px;border:1px solid #d8dde2;border-radius:8px;font-size:13.5px;text-align:center" />'
       + '<button id="saleTrAdd" type="button" style="flex:0 0 auto;padding:8px 14px;border:0;border-radius:8px;background:#229655;color:#fff;font-weight:800;font-size:13px;cursor:pointer">إضافة</button>'
-      + '</div></div>'
+      + '</div>'
+      + '<div id="saleTrPreview" style="margin-top:6px;font-size:12px;font-weight:700;color:#5a666d">السعر والمصنعية بيتحسبوا من أسعار المحل وشجرة المصنعية — مفيش مبالغ بتتكتب هنا.</div>'
+      + '</div>'
       + '<div id="salePickCard">'
       + '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end">'
       + '<div style="flex:2 1 240px;min-width:200px"><label class="sale-pick-lbl" for="saleItemSearch">الصنف</label>'
@@ -7584,24 +7584,28 @@ walk(n.children); }); })(node.children || []);
     };
     var __trAdd = document.getElementById('saleTrAdd');
     if (__trAdd) __trAdd.onclick = saleTraderAdd;
-    /* سعر الجرام في البيع من تاجر: بيتحسب تلقائي = الوزن × سعر بيع العيار، وقابل للتعديل اليدوي */
+    /* سعر الجرام والمصنعية في البيع من تاجر بيتحسبوا من أسعار المحل وشجرة المصنعية —
+       المستخدم بيكتب اسم القطعة والعيار والوزن بس (المرحلة ١)، والمعاينة بتوريه الحساب. */
     (function () {
-      var wI = document.getElementById('saleTrWeight'), kI = document.getElementById('saleTrKarat'), pI = document.getElementById('saleTrPrice');
-      if (!wI || !kI || !pI) return;
+      var wI = document.getElementById('saleTrWeight'), kI = document.getElementById('saleTrKarat'), pv = document.getElementById('saleTrPreview');
+      if (!wI || !kI || !pv) return;
       var auto = function () {
-        if (pI.dataset.manual === '1') return;
         var wv = parseFloat(enDigits(String(wI.value || '')).replace(/,/g, ''));
         var kv = parseInt(enDigits(String(kI.value || '')).replace(/[^0-9]/g, ''), 10);
         var pr = (salePrices() || {})[String(kv)] || null;
-        if (isFinite(wv) && wv > 0 && pr && Number(pr.sell) > 0) {
-          pI.value = String(Math.round(wv * Number(pr.sell) * 100) / 100);
-        }
+        var mk = treeMakingByKarat(kv);
+        var mkV = (mk && mk.making !== null) ? mk.making : 0;
+        if (!(kv > 0)) { pv.textContent = 'اكتب العيار والوزن — السعر والمصنعية بيتحسبوا من أسعار المحل وشجرة المصنعية.'; pv.style.color = '#5a666d'; return; }
+        if (!pr || !(Number(pr.sell) > 0)) { pv.textContent = 'مفيش سعر بيع مسجّل لعيار ' + kv + ' — سجّل السعر الأول من «أسعار الذهب».'; pv.style.color = '#c82346'; return; }
+        if (!(wv > 0)) { pv.textContent = 'سعر جرام عيار ' + kv + ' = ' + money(pr.sell) + ' — اكتب الوزن عشان يتحسب السطر.'; pv.style.color = '#5a666d'; return; }
+        var line = Math.round(wv * (Number(pr.sell) + mkV) * 100) / 100;
+        pv.textContent = 'سعر جرام عيار ' + kv + ' = ' + money(pr.sell) + ' + مصنعية ' + money(mkV) + '/جم → السطر ' + money(line) + ' ج.م';
+        pv.style.color = '#1b262c';
       };
       wI.addEventListener('input', auto);
       kI.addEventListener('input', auto);
-      pI.addEventListener('input', function () { pI.dataset.manual = pI.value ? '1' : ''; });
-      var trChk = document.getElementById('saleFromTrader');
-      if (trChk) trChk.addEventListener('change', function () { pI.dataset.manual = ''; });
+      var trChk2 = document.getElementById('saleFromTrader');
+      if (trChk2) trChk2.addEventListener('change', auto);
     })();
     var __trInp = document.getElementById('saleTraderName');
     if (__trInp) {
@@ -8026,7 +8030,29 @@ walk(n.children); }); })(node.children || []);
     });
   }
 
-  function saleTraderAdd() {
+  /* منع بيع نفس القطعة مرتين — نفس التاجر ونفس الاسم والعيار والوزن */
+  function saleTraderDupInInvoice(tr, name, karat, weight) {
+    var hit = (sale.items || []).filter(function (x) {
+      return x.traderLine && String(x.trader_id) === String(tr.id) &&
+        String(x.name || '').trim() === name && String(x.karat) === String(karat) &&
+        Math.abs(Number(x.weight || 0) - Number(weight)) < 0.0005;
+    })[0];
+    return hit ? ('«' + name + '» عيار ' + karat + ' وزن ' + weight + ' جم اتضافت في الفاتورة دي قبل كده — مش هتتضاف مرتين.') : '';
+  }
+  async function saleTraderDupInDb(tr, name, karat, weight) {
+    try {
+      var r = await SB.from('inventory_items').select('id,name,karat,weight_g,entry_date')
+        .eq('shop_id', APP.shopId).ilike('note', '%[trader:' + tr.id + ']%').limit(500);
+      if (!r || r.error || !r.data) return '';
+      var hit = r.data.filter(function (x) {
+        return String(x.name || '').trim() === name && String(x.karat) === String(karat) &&
+          Math.abs(Number(x.weight_g || 0) - Number(weight)) < 0.0005;
+      })[0];
+      return hit ? ('القطعة دي مسجّلة قبل كده على نفس التاجر (اتقالعت ' + (hit.entry_date || '—') + ') — نفس الاسم والعيار والوزن. لو القطعة خرجت خلاص مش هتتباع تاني؛ ولو ده بيع جديد فعلاً غيّر الوزن أو الاسم.') : '';
+    } catch (e) { return ''; }
+  }
+
+  async function saleTraderAdd() {
     var nmEl = document.getElementById('saleTraderName');
     var tn = (nmEl ? nmEl.value : '').trim();
     var tr = __saleTraders.filter(function (t) { return t.id === sale.traderId && String(t.name || '').trim() === tn; })[0];
@@ -8040,16 +8066,17 @@ walk(n.children); }); })(node.children || []);
     if (!k2) { saleMsg('اكتب عيار صحيح.', false); return; }
     if (!isFinite(w2) || w2 <= 0) { saleMsg('اكتب وزن صحيح بالجرام.', false); return; }
     var wR = Math.round(w2 * 100) / 100;
+    /* المرحلة ١: السعر والمصنعية بيتحسبوا من أسعار المحل وشجرة المصنعية — مفيش مبالغ بتتكتب هنا */
     var pricesT = salePrices() || {};
     var pT = pricesT[String(k2)] || { sell: 0 };
+    if (!(Number(pT.sell) > 0)) { saleMsg('مفيش سعر بيع مسجّل لعيار ' + k2 + ' — سجّله من «أسعار الذهب» الأول.', false); return; }
     var tmT = treeMakingByKarat(k2);
     var mkT = (tmT && tmT.making !== null) ? tmT.making : 0;
-    /* في البيع من تجار كل حاجة بتتكتب بإيدك: السعر والمصنعية من الخانتين */
-    var prEl = document.getElementById('saleTrPrice'), mkEl = document.getElementById('saleTrMaking');
-    var pManual = prEl ? parseFloat(enDigits(String(prEl.value || '')).replace(/,/g, '')) : NaN;
-    var mkManual = mkEl ? parseFloat(enDigits(String(mkEl.value || '')).replace(/,/g, '')) : NaN;
-    if (isFinite(pManual) && pManual > 0) pT = { sell: pManual };
-    if (isFinite(mkManual) && mkManual >= 0) mkT = mkManual;
+    /* حماية: نفس القطعة ماتتباعش مرتين */
+    var dupIn = saleTraderDupInInvoice(tr, n2, k2, wR);
+    if (dupIn) { saleMsg(dupIn, false); return; }
+    var dupDb = await saleTraderDupInDb(tr, n2, k2, wR);
+    if (dupDb) { saleMsg(dupDb, false); return; }
     var gmT = window.GoldMath;
     var wMilsT = Math.round(wR * 1000);
     var slcT = (gmT && gmT.saleLineCents) ? gmT.saleLineCents(wMilsT, Number(pT.sell || 0), mkT, 0) : null;
@@ -8065,7 +8092,8 @@ walk(n.children); }); })(node.children || []);
     });
     sale.traderId = tr.id; sale.traderName = tr.name;
     if (nEl) nEl.value = ''; if (kEl) kEl.value = ''; if (wEl) wEl.value = '';
-    if (prEl) prEl.value = ''; if (mkEl) mkEl.value = '';
+    var pv2 = document.getElementById('saleTrPreview');
+    if (pv2) pv2.textContent = 'السعر والمصنعية بيتحسبوا من أسعار المحل وشجرة المصنعية — مفيش مبالغ بتتكتب هنا.';
     saleRender();
     saleMsg('اتضاف سطر من التاجر: ' + n2 + ' — ' + k2 + ' — ' + w2 + ' جم', true);
   }
