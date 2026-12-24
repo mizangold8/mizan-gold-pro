@@ -681,12 +681,14 @@
               <label for="image">صوّر القطعة بكاميرا الموبايل، أو اختار صورة من الجهاز</label>
               <div class="upload">
                 <input type="file" id="image" accept="image/*" capture="environment">
+                <button type="button" id="itemCamBtn" title="افتح كاميرا الجهاز وصوّر القطعة" style="padding:8px 14px;font-size:13px;font-weight:800;border:0;background:#229655;color:#fff;border-radius:8px;cursor:pointer">📷 صوّر</button>
                 <img id="thumb" class="thumb" alt="معاينة الصورة">
                 <button type="button" id="imageClear" title="شيل الصورة" style="padding:8px 12px;font-size:12.5px;font-weight:700;border:1px solid #f5c2cd;background:#fdecef;color:#c82346;border-radius:8px;cursor:pointer">شيل الصورة</button>
                 <button type="button" id="mzDirBtn" title="اختيار فولدر ميزان جولد لحفظ الصور والمستندات على جهازك (مش على بارتيشن C)" style="padding:8px 12px;font-size:12.5px;font-weight:700;border:1px solid #b8860b;background:#fff;color:#7a5a12;border-radius:8px;cursor:pointer">📁 فولدر حفظ الملفات</button>
               </div>
               
               <span class="err" id="err-image"></span>
+              <div style="margin-top:6px;font-size:11.5px;font-weight:800;color:#7a5a12;background:#fffaf0;border:1px solid #ecd6a8;border-radius:8px;padding:6px 9px;line-height:1.6">📱 الصورة بتتحفظ على جهاز المحل بس (IndexedDB) — مش على السحابة. لو الجهاز اتمسح أو البرنامج اتسطب من جديد، الصورة مش هتكون موجودة.</div>
             </div>
 
           </div>
@@ -3801,7 +3803,66 @@ walk(n.children); }); })(node.children || []);
     } catch (e) { return null; }
   };
 
-  /* صورة الصنف بتتحفظ على الجهاز نفسه (localStorage بعد تصغيرها) — مش بتترفع للسحابة عشان الخطة المجانية ما تخلصش */
+  /* ---------- صور الأصناف على جهاز المحل بس ----------
+     قاعدة عادل: مفيش صور ولا مستندات على السحابة. الصورة بتتصغّر (أقصى عرض ٩٠٠px، JPEG متوسط)
+     وبتتحفظ في IndexedDB على الجهاز، ومعاها نسخة في فولدر ميزان جولد لو المستخدم اختاره.
+     مفيش Supabase Storage، ومفيش base64 على القاعدة. localStorage بقى احتياطي للصور القديمة بس. */
+  var __photoDbP = null;
+  function photoDb() {
+    if (__photoDbP) return __photoDbP;
+    __photoDbP = new Promise(function (res, rej) {
+      try {
+        var rq = indexedDB.open('mizan-photos', 1);
+        rq.onupgradeneeded = function () { try { if (!rq.result.objectStoreNames.contains('photos')) rq.result.createObjectStore('photos'); } catch (e) {} };
+        rq.onsuccess = function () { res(rq.result); };
+        rq.onerror = function () { rej(rq.error); };
+      } catch (e) { rej(e); }
+    });
+    return __photoDbP;
+  }
+  function photoPut(key, blob) {
+    return photoDb().then(function (db) {
+      return new Promise(function (res, rej) {
+        try {
+          var tx = db.transaction('photos', 'readwrite');
+          tx.objectStore('photos').put({ blob: blob, at: Date.now() }, String(key));
+          tx.oncomplete = function () { res(true); };
+          tx.onerror = function () { rej(tx.error); };
+        } catch (e) { rej(e); }
+      });
+    });
+  }
+  function photoGet(key) {
+    return photoDb().then(function (db) {
+      return new Promise(function (res) {
+        try {
+          var tx = db.transaction('photos', 'readonly');
+          var rq = tx.objectStore('photos').get(String(key));
+          rq.onsuccess = function () { res(rq.result || null); };
+          rq.onerror = function () { res(null); };
+        } catch (e) { res(null); }
+      });
+    }).catch(function () { return null; });
+  }
+  function photoDel(key) {
+    return photoDb().then(function (db) {
+      return new Promise(function (res) {
+        try {
+          var tx = db.transaction('photos', 'readwrite');
+          tx.objectStore('photos').delete(String(key));
+          tx.oncomplete = function () { res(true); };
+          tx.onerror = function () { res(false); };
+        } catch (e) { res(false); }
+      });
+    }).catch(function () { return false; });
+  }
+  window.mzPhotoGet = photoGet;
+  window.mzPhotoDel = photoDel;
+  window.photoGet = photoGet;   /* بلوك المخزن بيقرا الصور من هنا */
+  window.photoDel = photoDel;
+  window.photoPut = photoPut;
+
+  /* صورة الصنف بتتحفظ على الجهاز نفسه — IndexedDB أولًا، وبعدها فولدر الحفظ لو موجود */
   function savePhotoLocal(file, key) {
     if (!file || !key) return Promise.resolve(false);
     return new Promise(function (resolve) {
@@ -3818,16 +3879,20 @@ walk(n.children); }); })(node.children || []);
             cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
             URL.revokeObjectURL(url);
             var doneLocal = function () {
-              try { if (window.mzWarnNoFolder) window.mzWarnNoFolder(true); } catch (eW) {}
-              try { localStorage.setItem('goldshop_photo_' + key, cv.toDataURL('image/jpeg', 0.82)); }
+              /* احتياطي أخير لو IndexedDB مش متاح: صورة مصغّرة في localStorage */
+              try { localStorage.setItem('goldshop_photo_' + key, cv.toDataURL('image/jpeg', 0.7)); }
               catch (eQ) { try { toast('الصورة كبيرة على تخزين الجهاز — اتحفظ الصنف من غير صورة.'); } catch (e2) {} }
               resolve(true);
             };
-            if (window.mzSavePhotoFile && cv.toBlob) {
-              cv.toBlob(function (blob) {
-                if (blob) window.mzSavePhotoFile(blob, key).then(function (ok) { if (ok) resolve(true); else doneLocal(); }).catch(function () { doneLocal(); });
-                else doneLocal();
-              }, 'image/jpeg', 0.82);
+            var afterIdb = function (blob) {
+              photoPut(key, blob).then(function () {
+                /* نسخة على القرص في فولدر ميزان جولد لو المستخدم اختاره (برضه على الجهاز) */
+                try { if (window.mzSavePhotoFile) window.mzSavePhotoFile(blob, key).catch(function () {}); } catch (eW) {}
+                resolve(true);
+              }).catch(function () { doneLocal(); });
+            };
+            if (cv.toBlob) {
+              cv.toBlob(function (blob) { if (blob) afterIdb(blob); else doneLocal(); }, 'image/jpeg', 0.7);
             } else doneLocal();
           } catch (e3) { try { URL.revokeObjectURL(url); } catch (e4) {} resolve(false); }
         };
@@ -3837,6 +3902,7 @@ walk(n.children); }); })(node.children || []);
     });
   }
   window.__savePhotoLocal = savePhotoLocal;
+  window.savePhotoLocal = savePhotoLocal;   /* شاشة تعديل الصنف بتحفظ الصورة من هنا */
 
   async function dbInsert(row) {
     /* بناخد رقم القطعة اللي بنعدّلها في أول لحظة — الحفظ بيعمل await، والنموذج
@@ -3997,6 +4063,11 @@ walk(n.children); }); })(node.children || []);
     reader.onload = function (e) { els.thumb.src = e.target.result; els.thumb.style.display = "block"; };
     reader.readAsDataURL(f);
   });
+
+  (function () {
+    var cb = document.getElementById('itemCamBtn');
+    if (cb && els.image) cb.onclick = function () { els.image.click(); };
+  })();
 
   $("genBarcode") && $("genBarcode").addEventListener("click", function () {});
 
@@ -4426,8 +4497,8 @@ walk(n.children); }); })(node.children || []);
     <button id="installBtn" type="button" onclick="if(window.gsInstall){window.gsInstall();}return false;"
       style="display:none;width:100%;margin-top:10px;padding:11px;border:1px solid #2a5a3c;border-radius:10px;background:#12301f;color:#bfe6cd;font-size:13.5px;font-weight:800;cursor:pointer">تثبيت البرنامج على الجهاز</button>
     <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px">
-      <span id="versionTag" style="font-size:11.5px;color:#7b8790;direction:ltr">v288</span>
-      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-24 17:20</span>
+      <span id="versionTag" style="font-size:11.5px;color:#7b8790;direction:ltr">v289</span>
+      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-24 17:40</span>
       <button id="lgHardRefresh" type="button" style="border:1px solid #3a4a55;background:#22303a;color:#c9d3d8;border-radius:9px;padding:7px 10px;font-size:12px;font-weight:800;cursor:pointer">تحديث النسخة</button>
     </div>
   </div>
@@ -5357,7 +5428,7 @@ walk(n.children); }); })(node.children || []);
   });
 
   (function(){
-    var BUILD = '2026-12-24 17:20';
+    var BUILD = '2026-12-24 17:40';
     async function hardRefresh(){
       try { var rs = await navigator.serviceWorker.getRegistrations(); for (var i=0;i<rs.length;i++) await rs[i].unregister(); } catch(e){}
       try { var ks = await caches.keys(); for (var j=0;j<ks.length;j++) await caches.delete(ks[j]); } catch(e){}
@@ -9774,8 +9845,23 @@ walk(n.children); }); })(node.children || []);
         if (du) stkPhoto[x.id] = du;
       } catch (e) {}
     });
-    /* القائمة بتظهر فورًا؛ صور فولدر الحفظ بتتحمل في الخلفية على دفعات متوازية وبعدين القائمة بتتحدث */
+    /* القائمة بتظهر فورًا؛ صور IndexedDB (على الجهاز) بتتحمل في الخلفية وبعدها القائمة بتتحدث */
     stockRender();
+    (async function () {
+      try {
+        var changed = false;
+        (window.__mzIdbUrls || []).forEach(function (u) { try { URL.revokeObjectURL(u); } catch (e) {} });
+        window.__mzIdbUrls = [];
+        for (var ii = 0; ii < stkCache.length; ii++) {
+          var it0 = stkCache[ii];
+          if (stkPhoto[it0.id]) continue;
+          var rec = await photoGet(it0.id);
+          if (!rec && it0.barcode) rec = await photoGet('bc:' + it0.barcode);
+          if (rec && rec.blob) { var u0 = URL.createObjectURL(rec.blob); (window.__mzIdbUrls = window.__mzIdbUrls || []).push(u0); stkPhoto[it0.id] = u0; changed = true; }
+        }
+        if (changed) stockRender();
+      } catch (e) {}
+    })();
     mzWarnNoFolder(false);
     (async function () {
       try {
@@ -9928,6 +10014,15 @@ walk(n.children); }); })(node.children || []);
         + '<div style="font-size:16px;font-weight:800;color:#1b262c">تعديل الصنف</div>'
         + '<button id="itemEditClose" type="button" style="border:0;background:#f0f2f4;border-radius:8px;padding:8px 12px;font-weight:700;cursor:pointer">إغلاق</button></div>'
         + '<div id="itemEditName" style="font-size:13px;font-weight:800;color:#2c3f4e;margin-bottom:10px"></div>'
+        + '<div id="itemEditPhotoBox" style="display:flex;align-items:center;gap:10px;border:1px solid #d8dde2;border-radius:10px;padding:8px;margin-bottom:10px">'
+        + '<img id="itemEditPhoto" alt="" style="width:64px;height:64px;object-fit:cover;border-radius:9px;border:1px solid #d8dde2;display:none" />'
+        + '<div id="itemEditPhotoNone" style="flex:1;font-size:12px;font-weight:800;color:#7b8a96">مفيش صورة للقطعة — الصورة بتتحفظ على الجهاز بس</div>'
+        + '<div style="display:flex;flex-direction:column;gap:6px">'
+        + '<button id="itemEditPhotoCam" type="button" style="padding:7px 10px;border:0;background:#229655;color:#fff;border-radius:8px;font-weight:800;font-size:12px;cursor:pointer">📷 صوّر</button>'
+        + '<button id="itemEditPhotoDel" type="button" style="padding:7px 10px;border:1px solid #f5c2cd;background:#fdecef;color:#c82346;border-radius:8px;font-weight:800;font-size:12px;cursor:pointer">شيل الصورة</button>'
+        + '</div>'
+        + '<input type="file" id="itemEditPhotoFile" accept="image/*" capture="environment" style="display:none" />'
+        + '</div>'
         + '<label class="sale-pick-lbl" for="itemEditMaking">المصنعية/جرام</label>'
         + '<input id="itemEditMaking" type="text" inputmode="decimal" dir="ltr" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px;text-align:center;margin-bottom:8px" />'
         + '<label class="sale-pick-lbl" for="itemEditMin">الحد الأدنى للمصنعية</label>'
@@ -9948,6 +10043,46 @@ walk(n.children); }); })(node.children || []);
     if (ref) ref.textContent = (tm && tm.making !== null) ? ('قيمة الشجرة للعيار: ' + money(tm.making) + ' — تعدلها للصنف ده بس') : 'مفيش قيمة للعيار في الشجرة';
     var msg = document.getElementById('itemEditMsg'); if (msg) msg.style.display = 'none';
     m.style.display = 'flex';
+    itemEditPhotoLoad(it);
+    var cam = document.getElementById('itemEditPhotoCam');
+    var fEl = document.getElementById('itemEditPhotoFile');
+    if (cam && fEl) cam.onclick = function () { fEl.value = ''; fEl.click(); };
+    if (fEl) fEl.onchange = function () {
+      var f = fEl.files && fEl.files[0];
+      if (!f) return;
+      savePhotoLocal(f, it.id).then(function () {
+        if (it.barcode) savePhotoLocal(f, 'bc:' + it.barcode);
+        itemEditPhotoLoad(it);
+        try { if (window.toast) toast('اتحفظت الصورة على الجهاز مع الصنف.'); } catch (e) {}
+      });
+    };
+    var delBtn = document.getElementById('itemEditPhotoDel');
+    if (delBtn) delBtn.onclick = function () {
+      photoDel(it.id).then(function () {
+        if (it.barcode) photoDel('bc:' + it.barcode);
+        try { localStorage.removeItem('goldshop_photo_' + it.id); if (it.barcode) localStorage.removeItem('goldshop_photo_bc:' + it.barcode); } catch (e) {}
+        stkPhoto[it.id] = null;
+        itemEditPhotoLoad(it);
+        try { stockRender(); } catch (e2) {}
+      });
+    };
+  }
+
+  async function itemEditPhotoLoad(it) {
+    var img = document.getElementById('itemEditPhoto');
+    var none = document.getElementById('itemEditPhotoNone');
+    if (!img) return;
+    var src = stkPhoto[it.id] || null;
+    if (!src) {
+      var rec = await photoGet(it.id);
+      if (!rec && it.barcode) rec = await photoGet('bc:' + it.barcode);
+      if (rec && rec.blob) src = URL.createObjectURL(rec.blob);
+    }
+    if (!src) {
+      try { src = localStorage.getItem('goldshop_photo_' + it.id) || (it.barcode ? localStorage.getItem('goldshop_photo_bc:' + it.barcode) : null); } catch (e) {}
+    }
+    if (src) { img.src = src; img.style.display = 'block'; if (none) none.style.display = 'none'; }
+    else { img.style.display = 'none'; img.removeAttribute('src'); if (none) none.style.display = 'block'; }
   }
 
   async function itemEditSave() {
@@ -15876,6 +16011,8 @@ var busy = items.filter(function (x) { return x.status !== 'available'; });
         /* الحذف مش مسموح بيه لسياسة RLS على المخزن — لو رجع صفر بنعلّم القطعة «ملغاة» بدل ما نسيبهاش متاحة */
         var delR = await SB.from('inventory_items').delete().in('id', items.map(function (x) { return x.id; })).select('id');
         removed = (delR.data || []).length;
+        /* الصورة محلية — بتتمسح مع الصنف من على الجهاز */
+        try { items.forEach(function (x) { photoDel(x.id); if (x.barcode) photoDel('bc:' + x.barcode); }); } catch (ePD) {}
         if (!removed) {
           var upR = await SB.from('inventory_items').update({ status: 'canceled' }).in('id', items.map(function (x) { return x.id; })).select('id');
           flagged = (upR.data || []).length;
