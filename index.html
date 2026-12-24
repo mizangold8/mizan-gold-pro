@@ -4426,8 +4426,8 @@ walk(n.children); }); })(node.children || []);
     <button id="installBtn" type="button" onclick="if(window.gsInstall){window.gsInstall();}return false;"
       style="display:none;width:100%;margin-top:10px;padding:11px;border:1px solid #2a5a3c;border-radius:10px;background:#12301f;color:#bfe6cd;font-size:13.5px;font-weight:800;cursor:pointer">تثبيت البرنامج على الجهاز</button>
     <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px">
-      <span id="versionTag" style="font-size:11.5px;color:#7b8790;direction:ltr">v282</span>
-      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-24 08:48</span>
+      <span id="versionTag" style="font-size:11.5px;color:#7b8790;direction:ltr">v283</span>
+      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-24 12:45</span>
       <button id="lgHardRefresh" type="button" style="border:1px solid #3a4a55;background:#22303a;color:#c9d3d8;border-radius:9px;padding:7px 10px;font-size:12px;font-weight:800;cursor:pointer">تحديث النسخة</button>
     </div>
   </div>
@@ -5357,7 +5357,7 @@ walk(n.children); }); })(node.children || []);
   });
 
   (function(){
-    var BUILD = '2026-12-24 08:48';
+    var BUILD = '2026-12-24 12:45';
     async function hardRefresh(){
       try { var rs = await navigator.serviceWorker.getRegistrations(); for (var i=0;i<rs.length;i++) await rs[i].unregister(); } catch(e){}
       try { var ks = await caches.keys(); for (var j=0;j<ks.length;j++) await caches.delete(ks[j]); } catch(e){}
@@ -11039,18 +11039,12 @@ var ce = await SB.rpc('cancel_entry', { p_entry: jeId, p_password: pass });
     if (lines.error) { alert('فشل: ' + lines.error.message); return; }
     var open = (lines.data || []).filter(function (l) { return !l.returned; });
     if (!open.length) { alert('الفاتورة دي مرتجعة بالفعل.'); return; }
-    var now = new Date().toISOString();
-    for (var i = 0; i < open.length; i++) {
-      var l = open[i];
-      if (l.item_id) await SB.from('inventory_items').update({ status: 'available' }).eq('id', l.item_id);
-      await SB.from('invoice_lines').update({ returned: true, returned_at: now }).eq('id', l.id);
-    }
+    /* ٢٨١: المرتجع كله في معاملة واحدة — رجوع القطع للمخزن + تعليم السطور مرتجعة
+       + الفاتورة مرتجعة + قيد المرتجع. أي فشل = مفيش أي تغيير. */
     var inv = await SB.from('invoices').select('total,paid,due').eq('id', invId).maybeSingle();
     var paid = inv.data ? Number(inv.data.paid || 0) : 0;
-    var totalBefore = inv.data ? Number(inv.data.total || 0) - paid : 0;
-    await SB.from('invoices').update({ status: 'returned', due: 0 }).eq('id', invId);
     var rl = await SB.from('invoice_lines').select('karat,weight_g,gold_value,making_value,diamonds_value,line_total').eq('invoice_id', invId);
-    var rGold = 0, rTotal = 0, rLines = [];
+    var rTotal = 0, rLines = [];
     var rGoldSum = 0, rMakingSum = 0, rCostSum = 0;
     for (var ri = 0; ri < (rl.data || []).length; ri++) {
       var rx = rl.data[ri];
@@ -11064,26 +11058,25 @@ var ce = await SB.rpc('cancel_entry', { p_entry: jeId, p_password: pass });
       rCostSum += rcost;
       rLines.push(jl(acct('gold_inv', rk), rcost, 0, rk, rw, 'رجوع للمخزن'));
     }
+    var rEntry = null;
     if (rTotal > 0) {
-      var rEntry = [jl(acct('ar'), 0, Math.round(rTotal * 100) / 100, null, null, 'مرتجع')];
+      rEntry = [jl(acct('ar'), 0, Math.round(rTotal * 100) / 100, null, null, 'مرتجع')];
       if (rGoldSum > 0) rEntry.push(jl(acct('sales'), Math.round(rGoldSum * 100) / 100, 0, null, null, 'مرتجع مبيعات'));
       if (rMakingSum > 0) rEntry.push(jl(acct('making_rev'), Math.round(rMakingSum * 100) / 100, 0, null, null, 'مرتجع مصنعية'));
       rEntry = rEntry.concat(rLines);
       if (rCostSum > 0) rEntry.push(jl(acct('cogs'), 0, Math.round(rCostSum * 100) / 100, null, null, 'عكس تكلفة المبيعات'));
-      var pj9 = await postJE(GoldMath.localToday(), 'return', invId, 'مرتجع فاتورة ' + number, rEntry);
-      if (!pj9.ok) {
-        try {
-          for (var rk2 = 0; rk2 < open.length; rk2++) {
-            if (open[rk2].item_id) await SB.from('inventory_items').update({ status: 'sold' }).eq('id', open[rk2].item_id);
-            await SB.from('invoice_lines').update({ returned: false, returned_at: null }).eq('id', open[rk2].id);
-          }
-          await SB.from('invoices').update({ status: 'open', due: totalBefore }).eq('id', invId);
-        } catch (eRb2) {}
-        alert('قيد المرتجع فشل — اترجع المرتجع كله ومفيش حاجة اتغيرت: ' + pj9.why);
-        repRun();
-        return;
-      }
-      }
+    }
+    var rtRes = await SB.rpc('return_atomic', {
+      p_shop: APP.shopId, p_invoice: invId,
+      p_items: open.filter(function (l) { return l.item_id; }).map(function (l) { return l.item_id; }),
+      p_lines: open.map(function (l) { return l.id; }),
+      p_je: rEntry ? { date: GoldMath.localToday(), memo: 'مرتجع فاتورة ' + number, lines: rEntry } : null
+    });
+    if (rtRes.error) {
+      alert('المرتجع ما اتعملش — مفيش قطعة رجعت للمخزن ولا قيد اتكتب: ' + rtRes.error.message);
+      repRun();
+      return;
+    }
     if (paid > 0) {
       var tr = await SB.from('treasuries').select('id,name,balance').eq('use_in_sales', true).order('created_at').limit(1);
       if (tr.data && tr.data.length) {
@@ -14468,22 +14461,22 @@ var ce = await SB.rpc('cancel_entry', { p_entry: jeId, p_password: pass });
     var oldStatus = String(it.data.status || 'available');
     /* الهالك وقيده عملية واحدة: بنسجّل الهالك ونغيّر حالة القطعة، ولو القيد فشل بنرجّع
        الحالة والسجل — ممنوع يفضل هالك في الشاشة من غير قيد في الدفتر. */
-    var ins = await SB.from('damages').insert({ shop_id: APP.shopId, item_id: itemId, label: label, karat: it.data.karat, weight_g: it.data.weight_g || 0, cost_value: val, reason: reason, happened_on: on }).select('id').single();
-    if (ins.error) { dmMsg('فشل: ' + ins.error.message, false); return; }
-    var dmgId = ins.data ? ins.data.id : null;
-    var up = await SB.from('inventory_items').update({ status: 'damaged' }).eq('id', itemId);
-    if (up.error) {
-      try { if (dmgId) await SB.from('damages').delete().eq('id', dmgId); } catch (eDm1) {}
-      dmMsg('فشل تغيير حالة القطعة — اترجع الهالك ومفيش حاجة اتسجلت: ' + up.error.message, false); return;
-    }
     var costV = val;
     if (!(costV > 0)) costV = Math.round(Number(it.data.weight_g || 0) * (await buyPriceOf('gold', it.data.karat)) * 100) / 100;
-    var pj5 = await postJE(on, 'damage', null, 'هالك — ' + label,
-      [jl(acct('damage_exp'), costV, 0, null, null, 'هالك'), jl(acct('gold_inv', it.data.karat), 0, costV, it.data.karat, Number(it.data.weight_g || 0), 'صرف تالف')]);
-    if (!pj5.ok) {
-      try { await SB.from('inventory_items').update({ status: oldStatus }).eq('id', itemId); } catch (eDm2) {}
-      try { if (dmgId) await SB.from('damages').delete().eq('id', dmgId); } catch (eDm3) {}
-      dmMsg('القيد فشل — اترجع الهالك والقطعة رجعت «' + oldStatus + '»، مفيش حاجة اتسجلت: ' + pj5.why, false);
+    var dmExp = acct('damage_exp'), dmInv = acct('gold_inv', it.data.karat);
+    if (!dmExp || !dmInv) { dmMsg('حساب الهالك أو المخزون مش في دليل الحسابات — مفيش حاجة اتسجلت.', false); return; }
+    /* ٢٨١: سجل الهالك + حالة القطعة «تالف» + القيد في معاملة واحدة على السيرفر */
+    var dmRes = await SB.rpc('damage_atomic', {
+      p_shop: APP.shopId,
+      p_item: itemId,
+      p_damage: { label: label, karat: it.data.karat, weight_g: it.data.weight_g || 0, cost_value: val, reason: reason, happened_on: on },
+      p_je: { date: on, memo: 'هالك — ' + label, lines: [
+        jl(dmExp, costV, 0, null, null, 'هالك'),
+        jl(dmInv, 0, costV, it.data.karat, Number(it.data.weight_g || 0), 'صرف تالف')
+      ] }
+    });
+    if (dmRes.error) {
+      dmMsg('الهالك ما اتسجلش — القطعة زي ما هي ومفيش سجل ولا قيد: ' + dmRes.error.message, false);
       await dmOpen();
       return;
     }
@@ -14615,22 +14608,21 @@ var ce = await SB.rpc('cancel_entry', { p_entry: jeId, p_password: pass });
     var emp = hrCache.emps.filter(function (x) { return x.id === empId; })[0];
     /* الراتب/السلفة: سجل الموظف + حركة الخزينة + القيد عملية واحدة. لو أي جزء فشل بنرجّع
        اللي اتكتب — ممنوع يفضل صرف في الشاشة من غير قيد ولا حركة خزنة بلا قيد. */
-    var ins = await SB.from('hr_payments').insert({ shop_id: APP.shopId, employee_id: empId, kind: kind, amount: amt, for_month: month, paid_on: GoldMath.localToday(), treasury_id: treId, note: note }).select('id');
-    if (ins.error) { hrMsg('فشل: ' + ins.error.message, false); return; }
-    var hrId = (ins.data && ins.data[0]) ? ins.data[0].id : null;
-    var pm = await SB.from('payments').insert({ shop_id: APP.shopId, treasury_id: treId, method: 'cash', amount: -amt, note: (kind === 'salary' ? 'راتب ' : 'سلفة ') + (emp ? emp.name : '') + ' — ' + month + (note ? ' — ' + note : '') }).select('id');
-    if (pm.error) {
-      try { if (hrId) await SB.from('hr_payments').delete().eq('id', hrId); } catch (eHr1) {}
-      hrMsg('فشل صرف الخزينة — اترجع السجل ومفيش حاجة اتسجلت: ' + pm.error.message, false); return;
-    }
-    var pmId = (pm.data && pm.data[0]) ? pm.data[0].id : null;
-    /* رصيد الخزنة اتحدث تلقائيًا بتريجر payments */
-    var pj4 = await postJE(GoldMath.localToday(), kind === 'salary' ? 'salary' : 'advance', null, (kind === 'salary' ? 'راتب ' : 'سلفة ') + (emp ? emp.name : '') + ' — ' + month,
-      [jl(acct('salary_exp'), amt, 0, null, null, (kind === 'salary' ? 'راتب' : 'سلفة')), jl(acct('cash', null, treId), 0, amt, null, null, 'صرف')]);
-    if (!pj4.ok) {
-      try { if (pmId) await SB.from('payments').delete().eq('id', pmId); } catch (eHr2) {}
-      try { if (hrId) await SB.from('hr_payments').delete().eq('id', hrId); } catch (eHr3) {}
-      hrMsg('القيد فشل — اترجع الصرف ورصيد الخزينة رجع زي ما كان، مفيش حاجة اتسجلت: ' + pj4.why, false);
+    /* ٢٨١: سجل الصرف + حركة الخزينة + القيد في معاملة واحدة على السيرفر */
+    var hrMemo = (kind === 'salary' ? 'راتب ' : 'سلفة ') + (emp ? emp.name : '') + ' — ' + month + (note ? ' — ' + note : '');
+    var hrExp = acct('salary_exp'), hrCash = acct('cash', null, treId);
+    if (!hrExp || !hrCash) { hrMsg('حساب الرواتب أو الخزينة مش في دليل الحسابات — مفيش حاجة اتسجلت.', false); return; }
+    var hrRes = await SB.rpc('hr_pay_atomic', {
+      p_shop: APP.shopId,
+      p_hr: { employee_id: empId, kind: kind, amount: amt, for_month: month, paid_on: GoldMath.localToday(), note: note },
+      p_payment: { treasury_id: treId, method: 'cash', amount: -amt, note: hrMemo },
+      p_ref_type: kind === 'salary' ? 'salary' : 'advance',
+      p_memo: (kind === 'salary' ? 'راتب ' : 'سلفة ') + (emp ? emp.name : '') + ' — ' + month,
+      p_date: GoldMath.localToday(),
+      p_lines: [jl(hrExp, amt, 0, null, null, (kind === 'salary' ? 'راتب' : 'سلفة')), jl(hrCash, 0, amt, null, null, 'صرف')]
+    });
+    if (hrRes.error) {
+      hrMsg('الصرف ما اتسجلش — مفيش سجل ولا حركة خزينة ولا قيد: ' + hrRes.error.message, false);
       await hrLoad();
       return;
     }
@@ -15937,24 +15929,13 @@ var busy = items.filter(function (x) { return x.status !== 'available'; });
     btn.disabled = true; btn.textContent = 'جارٍ الحفظ…';
     var row = openCache.row;
     var osWasNew = !row;
-    if (!row) {
-      var ins = await SB.from('opening_stock').insert({ shop_id: APP.shopId, status: 'draft' }).select('id,status').single();
-      if (ins.error) { osMsg('فشل إنشاء الجرد: ' + ins.error.message, false); btn.disabled = false; btn.textContent = 'إغلاق الجرد الافتتاحي نهائيًا'; return; }
-      row = ins.data; openCache.row = row;
-    }
     var lines = [];
-    p.customers.forEach(function (x) { lines.push({ shop_id: APP.shopId, opening_id: row.id, kind: 'customer_due', ref_id: x.id, label: x.label, note: x.phone, cash: x.due }); });
-    p.traders.forEach(function (x) { lines.push({ shop_id: APP.shopId, opening_id: row.id, kind: 'trader', ref_id: x.id, label: x.name, gold_g: Number(x.gold_g || 0), scrap_g: Number(x.scrap_g || 0), cash: Number(x.cash || 0) }); });
-    p.treasuries.forEach(function (x) { lines.push({ shop_id: APP.shopId, opening_id: row.id, kind: 'treasury', ref_id: x.id, label: x.name, cash: Number(x.balance || 0) }); });
-    p.scrap.forEach(function (x) { lines.push({ shop_id: APP.shopId, opening_id: row.id, kind: 'scrap', karat: x.karat, weight_g: Number(x.weight_g || 0), cash: Number(x.cost_total || 0) }); });
-    p.gold.forEach(function (x) { lines.push({ shop_id: APP.shopId, opening_id: row.id, kind: 'gold_item', karat: x.karat, pieces: x.pieces, weight_g: x.weight }); });
-    p.silver.forEach(function (x) { lines.push({ shop_id: APP.shopId, opening_id: row.id, kind: 'silver_item', karat: x.karat, pieces: x.pieces, weight_g: x.weight }); });
-    if (lines.length) {
-      var li = await SB.from('opening_stock_lines').insert(lines);
-      if (li.error) { osMsg('فشل حفظ بنود الجرد: ' + li.error.message, false); btn.disabled = false; btn.textContent = 'إغلاق الجرد الافتتاحي نهائيًا'; return; }
-    }
-    var up = await SB.from('opening_stock').update({ status: 'closed', closed_at: new Date().toISOString(), closed_by: (APP.profile && APP.profile.id) || null, updated_at: new Date().toISOString() }).eq('id', row.id);
-    if (up.error) { osMsg('اتحفظت البنود بس فشل القفل: ' + up.error.message, false); btn.disabled = false; btn.textContent = 'إغلاق الجرد الافتتاحي نهائيًا'; return; }
+    p.customers.forEach(function (x) { lines.push({ kind: 'customer_due', ref_id: x.id, label: x.label, note: x.phone, cash: x.due }); });
+    p.traders.forEach(function (x) { lines.push({ kind: 'trader', ref_id: x.id, label: x.name, gold_g: Number(x.gold_g || 0), scrap_g: Number(x.scrap_g || 0), cash: Number(x.cash || 0) }); });
+    p.treasuries.forEach(function (x) { lines.push({ kind: 'treasury', ref_id: x.id, label: x.name, cash: Number(x.balance || 0) }); });
+    p.scrap.forEach(function (x) { lines.push({ kind: 'scrap', karat: x.karat, weight_g: Number(x.weight_g || 0), cash: Number(x.cost_total || 0) }); });
+    p.gold.forEach(function (x) { lines.push({ kind: 'gold_item', karat: x.karat, pieces: x.pieces, weight_g: x.weight }); });
+    p.silver.forEach(function (x) { lines.push({ kind: 'silver_item', karat: x.karat, pieces: x.pieces, weight_g: x.weight }); });
     var osPosted = false;
     try {
       var oLines = [];
@@ -16018,22 +15999,21 @@ var busy = items.filter(function (x) { return x.status !== 'available'; });
       var plugC = totalDC - totalCC;
       if (plugC > 0) oLines.push(jl(acct('opening_equity'), 0, plugC / 100, null, null, 'رصيد افتتاحي'));
       else if (plugC < 0) oLines.push(jl(acct('opening_equity'), -plugC / 100, 0, null, null, 'رصيد افتتاحي'));
-      if (oLines.length) {
-        var pjo = await postJE(GoldMath.localToday(), 'opening', row.id, 'الجرد الافتتاحي', oLines);
-        if (!pjo.ok) { window.__osErr = pjo.why; } else { osPosted = true; }
-      }
+      /* ٢٨١: سجل الجرد + بنوده + القفل + القيد في معاملة واحدة على السيرفر */
+      var osRes = await SB.rpc('opening_close_atomic', {
+        p_shop: APP.shopId,
+        p_row_id: row ? row.id : null,
+        p_lines: lines,
+        p_je: oLines.length ? { date: GoldMath.localToday(), memo: 'الجرد الافتتاحي', lines: oLines } : null,
+        p_closed_by: (APP.profile && APP.profile.id) || null
+      });
+      if (osRes.error) { window.__osErr = osRes.error.message; }
+      else { osPosted = !!osRes.data.entry_id; openCache.row = { id: osRes.data.opening_id, status: 'closed' }; }
     } catch (eO) { window.__osErr = (eO && eO.message ? eO.message : String(eO)); }
     if (window.__osErr) {
-      /* الجرد وقيده عملية واحدة: لو القيد فشل بنمسح بنود الجرد ونرجّعه مسودة (أو نمسحه لو اتعمل دلوقتي) */
       var osWhy = window.__osErr; window.__osErr = null;
-      try {
-        if (row && row.id) {
-          await SB.from('opening_stock_lines').delete().eq('opening_id', row.id);
-          if (osWasNew) { await SB.from('opening_stock').delete().eq('id', row.id); openCache.row = null; }
-          else { await SB.from('opening_stock').update({ status: 'draft', closed_at: null }).eq('id', row.id); }
-        }
-      } catch (eOs1) {}
-      osMsg('القيد فشل — اترجع الجرد ورجع مسودة، مفيش حاجة اتقفلت: ' + osWhy, false);
+      osMsg('القفل ما اتمش — مفيش بنود ولا قيد اتكتبوا: ' + osWhy, false);
+      btn.disabled = false; btn.textContent = 'إغلاق الجرد الافتتاحي نهائيًا';
       await osOpen();
       return;
     }
@@ -16213,55 +16193,38 @@ var busy = items.filter(function (x) { return x.status !== 'available'; });
     var have = cur.data ? Number(cur.data.weight_g || 0) : 0;
     if (dir === 'out' && w > have + 0.0001) { scMsg('الوزن المطلوب أكبر من الكسر المتاح للعيار ده (' + money(have) + ' جم).', false); return; }
     var sign = dir === 'in' ? 1 : -1;
-    var ins = await SB.from('scrap_movements').insert({
-      shop_id: APP.shopId, karat: karat, direction: dir, source: source,
-      weight_g: w, cost_total: cost, price_per_g: Math.round((cost / w) * 100) / 100,
-      note: note + (isCustScrap ? ' — شراء من ' + custName + ' بسعر ' + money(grossCost) + ' وخصم ' + money(discVal) + ' (' + discPct + '%)' : ''),
-      discount_pct: isCustScrap ? discPct : null,
-      discount_value: isCustScrap ? discVal : null,
-      party_name: isCustScrap ? custName : null
-    }).select('id');
-    if (ins.error) { scMsg('فشل حفظ الحركة: ' + ins.error.message, false); return; }
-    var scMoveId = (ins.data && ins.data[0]) ? ins.data[0].id : null;
-    var scPrevW = have, scPrevC = cur.data ? Number(cur.data.cost_total || 0) : 0, scHadRow = !!cur.data;
-    var newW = Math.round((have + sign * w) * 1000) / 1000;
-    var newC = Math.round(((cur.data ? Number(cur.data.cost_total || 0) : 0) + sign * cost) * 100) / 100;
-    if (newW < 0) newW = 0;
-    if (newC < 0) newC = 0;
-    var up;
-    if (cur.data) up = await SB.from('scrap_stock').update({ weight_g: newW, cost_total: newC, updated_at: new Date().toISOString() }).eq('karat', karat).eq('shop_id', APP.shopId);
-    else up = await SB.from('scrap_stock').insert({ shop_id: APP.shopId, karat: karat, weight_g: newW, cost_total: newC });
-    if (up.error) { scMsg('اتسجلت الحركة بس فشل تحديث المخزون: ' + up.error.message, false); return; }
-    document.getElementById('scWeight').value = '';
-    document.getElementById('scCost').value = '';
-    document.getElementById('scPrice').value = '';
-    document.getElementById('scNote').value = '';
     var scAcc = acct('scrap_inv', karat);
     var scOther = dir === 'in' ? acct('ap') : acct('cash', null, (await defaultTreasuryId()));
     if (isCustScrap && custName) {
       var cAcc = await ensurePartyAccount(custName, 'asset', 'ar_party');
       if (cAcc) scOther = cAcc;
     }
-    var scErr = null;
-    if (!scAcc || !scOther) { scErr = 'حساب مش موجود في دليل الحسابات (كسر/خزينة).'; }
-    else {
-      var scLines = dir === 'in'
-        ? [jl(scAcc, cost, 0, karat, w, 'دخول كسر'), jl(scOther, 0, cost, null, null, 'كسر من ' + source)]
-        : [jl(scOther, cost, 0, null, null, 'بيع كسر'), jl(scAcc, 0, cost, karat, w, 'خروج كسر')];
-      var pjs = await postJE(GoldMath.localToday(), dir === 'in' ? 'scrap_in' : 'scrap_out', null, (dir === 'in' ? 'دخول كسر ' : 'خروج كسر ') + karat + ' — ' + money(w) + ' جم', scLines);
-      if (!pjs.ok) scErr = pjs.why;
-    }
-    if (scErr) {
-      /* الحركة والقيد عملية واحدة: لو القيد فشل بنرجّع المخزون ونمسح الحركة */
-      try {
-        if (scHadRow) await SB.from('scrap_stock').update({ weight_g: scPrevW, cost_total: scPrevC }).eq('karat', karat).eq('shop_id', APP.shopId);
-        else await SB.from('scrap_stock').delete().eq('karat', karat).eq('shop_id', APP.shopId);
-      } catch (eSc1) {}
-      try { if (scMoveId) await SB.from('scrap_movements').delete().eq('id', scMoveId); } catch (eSc2) {}
-      scMsg('القيد فشل — اترجعت الحركة ومخزون الكسر رجع زي ما كان، مفيش حاجة اتسجلت: ' + scErr, false);
+    if (!scAcc || !scOther) { scMsg('حساب مش موجود في دليل الحسابات (كسر/خزينة) — مفيش حاجة اتسجلت.', false); return; }
+    var scLines = dir === 'in'
+      ? [jl(scAcc, cost, 0, karat, w, 'دخول كسر'), jl(scOther, 0, cost, null, null, 'كسر من ' + source)]
+      : [jl(scOther, cost, 0, null, null, 'بيع كسر'), jl(scAcc, 0, cost, karat, w, 'خروج كسر')];
+    /* ٢٨١: الحركة + رصيد الكسر + القيد في معاملة واحدة على السيرفر */
+    var scRes = await SB.rpc('scrap_move_atomic', {
+      p_shop: APP.shopId,
+      p_move: {
+        karat: karat, direction: dir, source: source, weight_g: w, cost_total: cost,
+        note: note + (isCustScrap ? ' — شراء من ' + custName + ' بسعر ' + money(grossCost) + ' وخصم ' + money(discVal) + ' (' + discPct + '%)' : ''),
+        discount_pct: isCustScrap ? discPct : null,
+        discount_value: isCustScrap ? discVal : null,
+        party_name: isCustScrap ? custName : null
+      },
+      p_je: { date: GoldMath.localToday(), ref_type: dir === 'in' ? 'scrap_in' : 'scrap_out',
+              memo: (dir === 'in' ? 'دخول كسر ' : 'خروج كسر ') + karat + ' — ' + money(w) + ' جم', lines: scLines }
+    });
+    if (scRes.error) {
+      scMsg('الحركة ما اتسجلتش — مفيش حركة ولا تغيير في مخزون الكسر ولا قيد: ' + scRes.error.message, false);
       await scLoad();
       return;
     }
+    document.getElementById('scWeight').value = '';
+    document.getElementById('scCost').value = '';
+    document.getElementById('scPrice').value = '';
+    document.getElementById('scNote').value = '';
     scMsg('اتسجلت: ' + (dir === 'in' ? 'دخول' : 'خروج') + ' ' + money(w) + ' جم عيار ' + karat + ' بتكلفة ' + money(cost) + ' ج.م. وقيدها اترحّل.', true);
     await scLoad();
   }
@@ -17435,27 +17398,19 @@ var busy = items.filter(function (x) { return x.status !== 'available'; });
     };
     /* التسوية والقيد عملية واحدة: الحركة + تصفير رصيد التاجر + القيد. لو القيد فشل
        بنرجّع الحركة والرصيد — ممنوع تفضل تسوية في الكشف من غير قيد. */
-    var ins = await SB.from('trader_movements').insert(row).select('id');
-    if (ins.error) { stMsg('فشل حفظ التسوية: ' + ins.error.message, false); btn.disabled = false; btn.textContent = 'تنفيذ التسوية'; return; }
-    var stMoveId = (ins.data && ins.data[0]) ? ins.data[0].id : null;
+    /* ٢٨١: التسوية + تصفير رصيد التاجر + القيد في معاملة واحدة على السيرفر */
     var cashNow = Number(t.cash || 0);
-    var zeroed = false;
-    if (document.getElementById('stZero').checked) {
-      var upd = await SB.from('traders').update({ gold_g: 0, scrap_g: 0, cash: Math.round((cashNow + settleCache.total) * 100) / 100 }).eq('id', t.id);
-      if (upd.error) {
-        try { if (stMoveId) await SB.from('trader_movements').delete().eq('id', stMoveId); } catch (eSt1) {}
-        stMsg('فشل تحديث رصيد التاجر — اترجعت التسوية ومفيش حاجة اتسجلت: ' + upd.error.message, false); btn.disabled = false; btn.textContent = 'تنفيذ التسوية'; return;
-      }
-      zeroed = true;
-    }
-    var pj7 = await postJE(settleCache.date, 'settlement', null, 'تسوية ' + (t.name || '') + ' — ' + settleCache.date + ' بسعر ' + settleCache.buy,
-      [jl(acct('trader'), settleCache.total, 0, null, null, 'تحويل ذهب إلى مبلغ'), jl(acct('ap'), 0, settleCache.total, null, null, 'مستحق للتاجر بعد التسوية')]);
-    if (!pj7.ok) {
-      if (zeroed) {
-        try { await SB.from('traders').update({ gold_g: Number(t.gold_g || 0), scrap_g: Number(t.scrap_g || 0), cash: cashNow }).eq('id', t.id); } catch (eSt2) {}
-      }
-      try { if (stMoveId) await SB.from('trader_movements').delete().eq('id', stMoveId); } catch (eSt3) {}
-      stMsg('القيد فشل — اترجعت التسوية ورصيد التاجر رجع زي ما كان، مفيش حاجة اتسجلت: ' + pj7.why, false);
+    var stZero = !!(document.getElementById('stZero') && document.getElementById('stZero').checked);
+    var stRes = await SB.rpc('settle_atomic', {
+      p_shop: APP.shopId,
+      p_move: row,
+      p_zero: stZero,
+      p_new_cash: stZero ? (Math.round((cashNow + settleCache.total) * 100) / 100) : null,
+      p_je: { date: settleCache.date, memo: 'تسوية ' + (t.name || '') + ' — ' + settleCache.date + ' بسعر ' + settleCache.buy,
+              lines: [jl(acct('trader'), settleCache.total, 0, null, null, 'تحويل ذهب إلى مبلغ'), jl(acct('ap'), 0, settleCache.total, null, null, 'مستحق للتاجر بعد التسوية')] }
+    });
+    if (stRes.error) {
+      stMsg('التسوية ما اتسجلتش — مفيش حركة ولا تغيير في رصيد التاجر ولا قيد: ' + stRes.error.message, false);
       btn.disabled = false; btn.textContent = 'تنفيذ التسوية';
       await trdLoad();
       if (trdCache.traders.filter(function (x) { return x.id === t.id; }).length) { trdSelect(t.id); }
@@ -17492,9 +17447,44 @@ var busy = items.filter(function (x) { return x.status !== 'available'; });
     if (def[2] === 'gold') { row.gold_g = qty; delta.gold_g = sign * qty; row.price_per_g = pricePerG; }
     else if (def[2] === 'scrap') { row.scrap_g = qty; delta.scrap_g = sign * qty; }
     else { row.cash = qty; delta.cash = sign * qty; }
-    var ins = await SB.from('trader_movements').insert(row).select('id');
-    if (ins.error) { trdMsg('فشل: ' + ins.error.message, false); return; }
-    var tMoveId = (ins.data && ins.data[0]) ? ins.data[0].id : null;
+    /* سطور القيد حسب نوع الحركة */
+    var tmCashAcc = acct('cash', null, (def[2] === 'cash' ? await defaultTreasuryId() : null));
+    var tmLines = null;
+    if (def[2] === 'cash') {
+      tmLines = kind === 'cash_out'
+        ? [jl(acct('trader'), qty, 0, null, null, def[1]), jl(tmCashAcc, 0, qty, null, null, 'صرف نقدية')]
+        : [jl(tmCashAcc, qty, 0, null, null, 'قبض نقدية'), jl(acct('trader'), 0, qty, null, null, def[1])];
+    } else if (def[2] === 'scrap') {
+      var sv = Math.round(qty * (await buyPriceOf('gold', karat)) * 100) / 100;
+      tmLines = kind === 'scrap_out'
+        ? [jl(acct('trader'), sv, 0, null, null, def[1]), jl(acct('scrap_inv', karat), 0, sv, karat, qty, 'كسر خارج')]
+        : [jl(acct('scrap_inv', karat), sv, 0, karat, qty, 'كسر داخل'), jl(acct('trader'), 0, sv, null, null, def[1])];
+    } else {
+      var gv = Math.round(qty * (await buyPriceOf('gold', karat)) * 100) / 100;
+      tmLines = kind === 'gold_out'
+        ? [jl(acct('trader'), gv, 0, null, null, def[1]), jl(acct('gold_inv', karat), 0, gv, karat, qty, 'ذهب خارج')]
+        : [jl(acct('gold_inv', karat), gv, 0, karat, qty, 'ذهب داخل'), jl(acct('trader'), 0, gv, null, null, def[1])];
+    }
+    if (!tmLines || tmLines.some(function (l2) { return !l2.account_id; })) {
+      trdMsg('حساب مش موجود في دليل الحسابات — مفيش حاجة اتسجلت.', false);
+      return;
+    }
+    /* ٢٨١: الحركة + رصيد التاجر + حالة القطعة + القيد في معاملة واحدة على السيرفر */
+    var tmRes = await SB.rpc('trader_move_atomic', {
+      p_shop: APP.shopId,
+      p_move: row,
+      p_delta: delta,
+      p_item: (def[2] === 'gold' && itemId && kind === 'gold_out') ? itemId : null,
+      p_item_status: (def[2] === 'gold' && itemId && kind === 'gold_out') ? 'reserved' : null,
+      p_je: { date: GoldMath.localToday(), memo: def[1] + ' — ' + (t.name || ''), lines: tmLines }
+    });
+    if (tmRes.error) {
+      trdMsg('الحركة ما اتسجلتش — مفيش حركة ولا تغيير في رصيد التاجر ولا قيد: ' + tmRes.error.message, false);
+      await trdLoad();
+      if (trdCache.traders.filter(function (x) { return x.id === t.id; }).length) { trdSelect(t.id); }
+      return;
+    }
+    var tMoveId = (tmRes.data && tmRes.data.movement_id) ? tmRes.data.movement_id : null;
     var tDocNote = '';
     if (tFile) {
       var tdu = await docUpload(tFile, 'trader', 'trader_move', tMoveId);
@@ -17502,52 +17492,6 @@ var busy = items.filter(function (x) { return x.status !== 'available'; });
       if (tFileEl) tFileEl.value = '';
     } else if (tPol === 'warn') {
       tDocNote = ' — اتسجل من غير مستند (السياسة بتنبّه بس).';
-    }
-    var upd = await SB.from('traders').update({
-      gold_g: Number(t.gold_g || 0) + delta.gold_g,
-      scrap_g: Number(t.scrap_g || 0) + delta.scrap_g,
-      cash: Number(t.cash || 0) + delta.cash
-    }).eq('id', t.id);
-    if (upd.error) { trdMsg('اتسجلت الحركة بس فشل تحديث الرصيد: ' + upd.error.message, false); return; }
-    var prevItemStatus = null;
-    if (def[2] === 'gold' && itemId && kind === 'gold_out') {
-      try { var pq0 = await SB.from('inventory_items').select('status').eq('id', itemId).maybeSingle(); prevItemStatus = pq0 && pq0.data ? String(pq0.data.status || '') : null; } catch (ePq) {}
-      await SB.from('inventory_items').update({ status: 'reserved' }).eq('id', itemId);
-    }
-    var pj6 = { ok: true };
-    if (def[2] === 'cash') {
-      var cashAcc = acct('cash', null, await defaultTreasuryId());
-      pj6 = await postJE(GoldMath.localToday(), 'trader_move', null, def[1] + ' — ' + (t.name || ''),
-        kind === 'cash_out'
-          ? [jl(acct('trader'), qty, 0, null, null, def[1]), jl(cashAcc, 0, qty, null, null, 'صرف نقدية')]
-          : [jl(cashAcc, qty, 0, null, null, 'قبض نقدية'), jl(acct('trader'), 0, qty, null, null, def[1])]);
-    } else if (def[2] === 'scrap') {
-      var sv = Math.round(qty * (await buyPriceOf('gold', karat)) * 100) / 100;
-      pj6 = await postJE(GoldMath.localToday(), 'trader_move', null, def[1] + ' — ' + (t.name || ''),
-        kind === 'scrap_out'
-          ? [jl(acct('trader'), sv, 0, null, null, def[1]), jl(acct('scrap_inv', karat), 0, sv, karat, qty, 'كسر خارج')]
-          : [jl(acct('scrap_inv', karat), sv, 0, karat, qty, 'كسر داخل'), jl(acct('trader'), 0, sv, null, null, def[1])]);
-    } else {
-      var gv = Math.round(qty * (await buyPriceOf('gold', karat)) * 100) / 100;
-      pj6 = await postJE(GoldMath.localToday(), 'trader_move', null, def[1] + ' — ' + (t.name || ''),
-        kind === 'gold_out'
-          ? [jl(acct('trader'), gv, 0, null, null, def[1]), jl(acct('gold_inv', karat), 0, gv, karat, qty, 'ذهب خارج')]
-          : [jl(acct('gold_inv', karat), gv, 0, karat, qty, 'ذهب داخل'), jl(acct('trader'), 0, gv, null, null, def[1])]);
-    }
-    if (!pj6.ok) {
-      /* الحركة والقيد عملية واحدة: لو القيد فشل بنرجّع رصيد التاجر ونمسح الحركة
-         ونرجّع حالة القطعة — ممنوع تفضل حركة في الكشف من غير قيد. */
-      try {
-        await SB.from('traders').update({
-          gold_g: Number(t.gold_g || 0), scrap_g: Number(t.scrap_g || 0), cash: Number(t.cash || 0)
-        }).eq('id', t.id);
-      } catch (eTr1) {}
-      try { if (tMoveId) await SB.from('trader_movements').delete().eq('id', tMoveId); } catch (eTr2) {}
-      if (prevItemStatus) { try { await SB.from('inventory_items').update({ status: prevItemStatus }).eq('id', itemId); } catch (eTr3) {} }
-      trdMsg('القيد فشل — اترجعت الحركة ورصيد التاجر رجع زي ما كان، مفيش حاجة اتسجلت: ' + pj6.why, false);
-      await trdLoad();
-      if (trdCache.traders.filter(function (x) { return x.id === t.id; }).length) { trdSelect(t.id); }
-      return;
     }
     document.getElementById('movQty').value = '';
     document.getElementById('movNote2').value = '';
