@@ -845,7 +845,7 @@
               <div class="upload">
                 <input type="file" id="image" accept="image/*" capture="environment">
                 <button type="button" id="itemCamBtn" title="افتح كاميرا الجهاز وصوّر القطعة" style="padding:9px 16px;font-size:13.5px;font-weight:800;border:0;background:#229655;color:#fff;border-radius:9px;cursor:pointer">📷 صوّر</button>
-                <img id="thumb" class="thumb" alt="معاينة الصورة" style="display:none;width:140px;height:140px;object-fit:cover;border-radius:10px;border:2px solid #d8dde2;cursor:zoom-in;background:#f4f6f8" title="دوس على الصورة تشوفها بحجم أكبر" />
+                <img id="thumb" class="thumb" data-pz alt="معاينة الصورة" style="display:none;width:140px;height:140px;object-fit:cover;border-radius:10px;border:2px solid #d8dde2;cursor:zoom-in;background:#f4f6f8" title="دوس على الصورة تشوفها بحجم أكبر" />
                 <button type="button" id="imageClear" title="شيل الصورة" style="padding:9px 14px;font-size:12.5px;font-weight:800;border:1px solid #f5c2cd;background:#fdecef;color:#c82346;border-radius:9px;cursor:pointer">شيل الصورة</button>
                 <button type="button" id="mzDirBtn" title="اختيار فولدر ميزان جولد لحفظ الصور والمستندات على جهازك (مش على بارتيشن C)" style="padding:9px 14px;font-size:12.5px;font-weight:800;border:1px solid #b8860b;background:#fff;color:#7a5a12;border-radius:9px;cursor:pointer">📁 فولدر حفظ الملفات</button>
               </div>
@@ -3811,6 +3811,74 @@ walk(n.children); }); })(node.children || []);
      قاعدة عادل: مفيش صور ولا مستندات على السحابة. الصورة بتتصغّر (أقصى عرض ٩٠٠px، JPEG متوسط)
      وبتتحفظ في IndexedDB على الجهاز، ومعاها نسخة في فولدر ميزان جولد لو المستخدم اختاره.
      مفيش Supabase Storage، ومفيش base64 على القاعدة. localStorage بقى احتياطي للصور القديمة بس. */
+  /* ---------- تكبير صورة الصنف ----------
+     بالماوس: الوقوف على الصورة بيفتح نسخة كبيرة (٤٢٠px) جنب المؤشر وتختفي أول ما يبعد.
+     على الموبايل: الضغط بيفتح الصورة بالحجم الكبير في طبقة فوق كل حاجة. */
+  (function () {
+    var z = null;
+    function ensureHover() {
+      if (z && document.body.contains(z)) return z;
+      z = document.createElement('img');
+      z.id = 'mzPhotoZoom';
+      z.setAttribute('aria-hidden', 'true');
+      z.style.cssText = 'position:fixed;z-index:2147483646;max-width:420px;max-height:420px;border:3px solid #fff;border-radius:12px;box-shadow:0 18px 50px rgba(0,0,0,.45);pointer-events:none;display:none;background:#fff;object-fit:contain';
+      document.body.appendChild(z);
+      return z;
+    }
+    function showHover(src, x, y) {
+      if (!src) return;
+      var el = ensureHover();
+      if (el.getAttribute('src') !== src) el.src = src;
+      el.style.display = 'block';
+      var vw = window.innerWidth, vh = window.innerHeight;
+      var bw = Math.min(420, vw - 24), bh = Math.min(420, vh - 24);
+      var left = Math.min(Math.max(8, x + 20), vw - bw - 8);
+      var top = Math.min(Math.max(8, y - bh / 2), vh - bh - 8);
+      el.style.left = left + 'px';
+      el.style.top = top + 'px';
+    }
+    function hideHover() { if (z) z.style.display = 'none'; }
+    var ov = null;
+    function openBig(src) {
+      if (!src) return;
+      if (!ov || !document.body.contains(ov)) {
+        ov = document.createElement('div');
+        ov.id = 'mzPhotoBig';
+        ov.style.cssText = 'position:fixed;inset:0;z-index:2147483647;background:rgba(8,12,16,.9);display:none;align-items:center;justify-content:center;padding:16px;cursor:zoom-out';
+        document.body.appendChild(ov);
+        ov.onclick = function () { ov.style.display = 'none'; };
+      }
+      ov.innerHTML = '<img src="' + src + '" alt="" style="max-width:92vw;max-height:88vh;border-radius:12px;border:3px solid #fff" />';
+      ov.style.display = 'flex';
+    }
+    function srcOf(t) { return t.getAttribute('data-pz-src') || t.currentSrc || t.src || ''; }
+    document.addEventListener('mouseover', function (ev) {
+      var t = ev.target && ev.target.closest ? ev.target.closest('[data-pz]') : null;
+      if (!t) return;
+      showHover(srcOf(t), ev.clientX || 0, ev.clientY || 0);
+    });
+    document.addEventListener('mousemove', function (ev) {
+      if (!z || z.style.display !== 'block') return;
+      var t = ev.target && ev.target.closest ? ev.target.closest('[data-pz]') : null;
+      if (!t) { hideHover(); return; }
+      showHover(srcOf(t), ev.clientX || 0, ev.clientY || 0);
+    });
+    document.addEventListener('mouseout', function (ev) {
+      var t = ev.target && ev.target.closest ? ev.target.closest('[data-pz]') : null;
+      if (t) hideHover();
+    });
+    document.addEventListener('scroll', hideHover, true);
+    document.addEventListener('click', function (ev) {
+      var t = ev.target && ev.target.closest ? ev.target.closest('[data-pz]') : null;
+      if (!t) return;
+      if ('ontouchstart' in window || (window.matchMedia && window.matchMedia('(hover: none)').matches)) {
+        ev.preventDefault();
+        openBig(srcOf(t));
+      }
+    }, true);
+    window.mzPhotoZoom = { show: showHover, hide: hideHover, open: openBig };
+  })();
+
   var __photoDbP = null;
   function photoDb() {
     if (__photoDbP) return __photoDbP;
@@ -4075,15 +4143,7 @@ walk(n.children); }); })(node.children || []);
     var th = document.getElementById('thumb');
     if (th) th.onclick = function () {
       if (!th.src) return;
-      var ov = document.getElementById('thumbZoom');
-      if (!ov) {
-        ov = document.createElement('div'); ov.id = 'thumbZoom';
-        ov.style.cssText = 'position:fixed;inset:0;z-index:999999;background:rgba(10,15,20,.88);display:none;align-items:center;justify-content:center;padding:16px;cursor:zoom-out';
-        document.body.appendChild(ov);
-        ov.onclick = function () { ov.style.display = 'none'; };
-      }
-      ov.innerHTML = '<img src="' + th.src + '" alt="" style="max-width:92vw;max-height:88vh;border-radius:12px;border:3px solid #fff" />';
-      ov.style.display = 'flex';
+      if (window.mzPhotoZoom) window.mzPhotoZoom.open(th.src);
     };
   })();
 
@@ -4515,8 +4575,8 @@ walk(n.children); }); })(node.children || []);
     <button id="installBtn" type="button" onclick="if(window.gsInstall){window.gsInstall();}return false;"
       style="display:none;width:100%;margin-top:10px;padding:11px;border:1px solid #2a5a3c;border-radius:10px;background:#12301f;color:#bfe6cd;font-size:13.5px;font-weight:800;cursor:pointer">تثبيت البرنامج على الجهاز</button>
     <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px">
-      <span id="versionTag" style="font-size:11.5px;color:#7b8790;direction:ltr">v292</span>
-      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-24 18:35</span>
+      <span id="versionTag" style="font-size:11.5px;color:#7b8790;direction:ltr">v293</span>
+      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-24 19:20</span>
       <button id="lgHardRefresh" type="button" style="border:1px solid #3a4a55;background:#22303a;color:#c9d3d8;border-radius:9px;padding:7px 10px;font-size:12px;font-weight:800;cursor:pointer">تحديث النسخة</button>
     </div>
   </div>
@@ -5446,7 +5506,7 @@ walk(n.children); }); })(node.children || []);
   });
 
   (function(){
-    var BUILD = '2026-12-24 18:35';
+    var BUILD = '2026-12-24 19:20';
     async function hardRefresh(){
       try { var rs = await navigator.serviceWorker.getRegistrations(); for (var i=0;i<rs.length;i++) await rs[i].unregister(); } catch(e){}
       try { var ks = await caches.keys(); for (var j=0;j<ks.length;j++) await caches.delete(ks[j]); } catch(e){}
@@ -9817,7 +9877,7 @@ walk(n.children); }); })(node.children || []);
       + '</div>'
       + '<div id="stkTotals" style="font-size:14px;font-weight:800;color:#1b262c;margin-bottom:8px"></div>'
       + '<div class="tbl-scroll" style="border:1px solid #e6e9ec;border-radius:10px"><table style="min-width:620px;width:100%;border-collapse:collapse;font-size:13px">'
-      + '<thead><tr style="background:#fafafb;color:#5a666d"><th style="padding:8px;text-align:right">الصنف</th><th>العيار</th><th>الوزن</th><th>المصنعية</th><th>الحالة</th><th>الباركود</th><th>تاريخ الإدخال</th></tr></thead>'
+      + '<thead><tr style="background:#fafafb;color:#5a666d"><th style="padding:8px;text-align:right">الصنف</th><th>العيار</th><th>الوزن</th><th>المصنعية</th><th>الحالة</th><th>الباركود</th><th>تاريخ الإدخال</th><th style="padding:8px;text-align:center;width:56px">صورة</th><th style="padding:8px;text-align:center;width:66px">تعديل</th></tr></thead>'
       + '<tbody id="stkBody"></tbody></table></div>'
       + '</div>';
     document.body.appendChild(m);
@@ -10048,7 +10108,7 @@ walk(n.children); }); })(node.children || []);
         + '<button id="itemEditClose" type="button" style="border:0;background:#f0f2f4;border-radius:8px;padding:8px 12px;font-weight:700;cursor:pointer">إغلاق</button></div>'
         + '<div id="itemEditName" style="font-size:13px;font-weight:800;color:#2c3f4e;margin-bottom:10px"></div>'
         + '<div id="itemEditPhotoBox" style="display:flex;align-items:center;gap:10px;border:1px solid #d8dde2;border-radius:10px;padding:8px;margin-bottom:10px">'
-        + '<img id="itemEditPhoto" alt="" style="width:64px;height:64px;object-fit:cover;border-radius:9px;border:1px solid #d8dde2;display:none" />'
+        + '<img id="itemEditPhoto" data-pz alt="" style="width:64px;height:64px;object-fit:cover;border-radius:9px;border:1px solid #d8dde2;display:none;cursor:zoom-in" />'
         + '<div id="itemEditPhotoNone" style="flex:1;font-size:12px;font-weight:800;color:#7b8a96">مفيش صورة للقطعة — الصورة بتتحفظ على الجهاز بس</div>'
         + '<div style="display:flex;flex-direction:column;gap:6px">'
         + '<button id="itemEditPhotoCam" type="button" style="padding:7px 10px;border:0;background:#229655;color:#fff;border-radius:8px;font-weight:800;font-size:12px;cursor:pointer">📷 صوّر</button>'
@@ -10162,8 +10222,8 @@ walk(n.children); }); })(node.children || []);
     var labels = { available: 'متاح', reserved: 'محجوز', sold: 'مباع', damaged: 'تالف' };
     document.getElementById('stkBody').innerHTML = rows.map(function (x) {
       var col = x.status === 'available' ? '#229655' : (x.status === 'sold' ? '#6b7780' : '#c82346');
-      var photo = stkPhoto[x.id] ? '<img class="stkThumb" src="' + stkEsc(stkPhoto[x.id]) + '" alt="" onerror="this.remove()" style="width:38px;height:38px;object-fit:cover;border-radius:7px;vertical-align:middle;margin-inline-end:7px;border:1px solid #d8dde2" title="صورة الصنف"> ' : '';
-      return '<tr style="border-top:1px solid #eef0f2"><td style="padding:8px;text-align:right;font-weight:600">' + photo + stkEsc(x.name || '—') + ' <button type="button" data-stkedit="' + (x.id || '') + '" title="تعديل المصنعية" style="border:1px solid #d8dde2;background:#f7f9fa;border-radius:7px;padding:2px 7px;font-size:11px;font-weight:800;cursor:pointer">تعديل</button>' + '</td>'
+      var photo = stkPhoto[x.id] ? '<img class="stkThumb" data-pz src="' + stkEsc(stkPhoto[x.id]) + '" alt="" onerror="this.remove()" style="width:38px;height:38px;object-fit:cover;border-radius:7px;border:1px solid #d8dde2;cursor:zoom-in" title="صورة الصنف — قرّب الماوس تكبر">' : '<span style="color:#b8c1c8;font-size:12px">—</span>';
+      return '<tr style="border-top:1px solid #eef0f2"><td style="padding:8px;text-align:right;font-weight:600">' + stkEsc(x.name || '—') + '</td>'
         + '<td style="text-align:center">' + (x.metal === 'silver' ? 'فضة ' : '') + (x.karat || '—') + '</td>'
         + '<td style="text-align:center" dir="ltr">' + money(x.weight_g) + '</td>'
         + '<td style="text-align:center" dir="ltr">' + money(x.making_per_g) + '</td>'
@@ -10171,8 +10231,11 @@ walk(n.children); }); })(node.children || []);
         + '<td style="text-align:center" dir="ltr">' + stkEsc(x.barcode || '—') + '</td>'
         + '<td style="text-align:center" dir="ltr">' + (x.entry_date || '—') + '</td>'
         + (kind === 'scrap' ? '<td style="text-align:center"><button type="button" data-stkconvert="' + (x.id || '') + '" style="border:1px solid #229655;background:#e9f7ef;color:#146c3f;border-radius:7px;padding:4px 9px;font-size:11.5px;font-weight:800;cursor:pointer">تحويل للفاترينة</button></td>' : '')
+        /* ٢٩٣: الصورة عمود لوحدها، تاني واحد من الشمال — و«تعديل» آخر عمود على الشمال */
+        + '<td style="text-align:center;padding:4px">' + photo + '</td>'
+        + '<td style="text-align:center"><button type="button" data-stkedit="' + (x.id || '') + '" title="تعديل المصنعية" style="border:1px solid #d8dde2;background:#f7f9fa;border-radius:7px;padding:2px 7px;font-size:11px;font-weight:800;cursor:pointer">تعديل</button></td>'
         + '</tr>';
-    }).join('') || '<tr><td colspan="7" style="padding:14px;text-align:center;color:#6b7780">مفيش أصناف مطابقة</td></tr>';
+    }).join('') || '<tr><td colspan="' + (kind === 'scrap' ? 9 : 8) + '" style="padding:14px;text-align:center;color:#6b7780">مفيش أصناف مطابقة</td></tr>';
     var avail = rows.filter(function (x) { return x.status === 'available'; });
     var availG = avail.filter(function (x) { return (x.metal || 'gold') !== 'silver'; });
     var availS = avail.filter(function (x) { return x.metal === 'silver'; });
