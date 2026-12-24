@@ -4426,8 +4426,8 @@ walk(n.children); }); })(node.children || []);
     <button id="installBtn" type="button" onclick="if(window.gsInstall){window.gsInstall();}return false;"
       style="display:none;width:100%;margin-top:10px;padding:11px;border:1px solid #2a5a3c;border-radius:10px;background:#12301f;color:#bfe6cd;font-size:13.5px;font-weight:800;cursor:pointer">تثبيت البرنامج على الجهاز</button>
     <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px">
-      <span id="versionTag" style="font-size:11.5px;color:#7b8790;direction:ltr">v286</span>
-      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-24 16:45</span>
+      <span id="versionTag" style="font-size:11.5px;color:#7b8790;direction:ltr">v287</span>
+      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-24 17:05</span>
       <button id="lgHardRefresh" type="button" style="border:1px solid #3a4a55;background:#22303a;color:#c9d3d8;border-radius:9px;padding:7px 10px;font-size:12px;font-weight:800;cursor:pointer">تحديث النسخة</button>
     </div>
   </div>
@@ -5357,7 +5357,7 @@ walk(n.children); }); })(node.children || []);
   });
 
   (function(){
-    var BUILD = '2026-12-24 16:45';
+    var BUILD = '2026-12-24 17:05';
     async function hardRefresh(){
       try { var rs = await navigator.serviceWorker.getRegistrations(); for (var i=0;i<rs.length;i++) await rs[i].unregister(); } catch(e){}
       try { var ks = await caches.keys(); for (var j=0;j<ks.length;j++) await caches.delete(ks[j]); } catch(e){}
@@ -8783,6 +8783,59 @@ walk(n.children); }); })(node.children || []);
     return v ? ('نسخة ' + v) : '';
   }
 
+  /* ---------- حذف حركة جهة الأبونيه بقيدها ----------
+     باسورد صاحب المحل إجباري، والحذف كله (الحركة + القيد + دفعة الخزينة) في معاملة واحدة على السيرفر،
+     والأثر بيتكتب في audit_log قبل الحذف — مين، إمتى، ليه، ونسخة كاملة من اللي اتحذف. */
+  function vpDelMove(moveId) {
+    var m = document.getElementById('vpDelModal');
+    if (!m) {
+      m = document.createElement('div');
+      m.id = 'vpDelModal'; m.dir = 'rtl';
+      m.style.cssText = 'position:fixed;inset:0;z-index:99998;background:rgba(20,28,33,.55);display:none;align-items:center;justify-content:center;padding:16px;box-sizing:border-box';
+      m.innerHTML = '<div style="background:#fff;border-radius:14px;width:100%;max-width:420px;padding:18px;box-sizing:border-box">'
+        + '<div style="font-size:16px;font-weight:800;color:#1b262c;margin-bottom:6px">حذف الحركة بقيدها</div>'
+        + '<div style="font-size:12.5px;color:#6b7780;margin-bottom:10px;line-height:1.8">الحركة هتتشال من كشف الحساب، ومعاها قيدها ودفعة الخزينة. الأثر (مين، إمتى، ليه، ونسخة من اللي اتحذف) بيتسجل في السجل ومش بيتشال.</div>'
+        + '<input id="vpDelWhy" placeholder="سبب الحذف (إلزامي)" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:14px;margin-bottom:8px" />'
+        + '<input id="vpDelPass" type="password" dir="ltr" placeholder="باسورد صاحب المحل" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #d8dde2;border-radius:9px;font-size:15px;margin-bottom:8px;text-align:left;direction:ltr;unicode-bidi:plaintext" />'
+        + '<div id="vpDelMsg" style="display:none;border-radius:9px;padding:8px 10px;font-size:12.5px;margin-bottom:8px"></div>'
+        + '<div style="display:flex;gap:8px"><button id="vpDelGo" type="button" style="flex:1;padding:11px;border:0;border-radius:10px;background:#c82346;color:#fff;font-weight:800;cursor:pointer">تأكيد الحذف</button>'
+        + '<button id="vpDelClose" type="button" style="flex:1;padding:11px;border:0;border-radius:10px;background:#f0f2f4;color:#1b262c;font-weight:800;cursor:pointer">رجوع</button></div></div>';
+      document.body.appendChild(m);
+      m.querySelector('#vpDelClose').onclick = function () { m.style.display = 'none'; };
+      m.querySelector('#vpDelGo').onclick = vpDelMoveDo;
+    }
+    m.setAttribute('data-move', moveId);
+    document.getElementById('vpDelWhy').value = '';
+    document.getElementById('vpDelPass').value = '';
+    var mm = document.getElementById('vpDelMsg'); if (mm) mm.style.display = 'none';
+    m.style.display = 'flex';
+    setTimeout(function () { var f = document.getElementById('vpDelWhy'); if (f) f.focus(); }, 150);
+  }
+
+  async function vpDelMoveDo() {
+    var m = document.getElementById('vpDelModal'); if (!m) return;
+    var moveId = m.getAttribute('data-move');
+    var why = (document.getElementById('vpDelWhy').value || '').trim();
+    var pass = document.getElementById('vpDelPass').value || '';
+    var msg = document.getElementById('vpDelMsg');
+    var go = document.getElementById('vpDelGo');
+    function say(t, ok) { msg.textContent = t; msg.style.display = 'block'; msg.style.background = ok ? '#e9f7ef' : '#fdecef'; msg.style.color = ok ? '#1e7d4a' : '#c82346'; }
+    if (!why) { say('اكتب سبب الحذف الأول.', false); return; }
+    if (!pass) { say('اكتب باسورد صاحب المحل.', false); return; }
+    go.disabled = true;
+    try {
+      var r = await SB.rpc('delete_party_move_atomic', { p_move: moveId, p_password: pass, p_reason: why });
+      if (r.error) { say(r.error.message || 'الحذف فشل.', false); go.disabled = false; return; }
+      say('اتحذفت الحركة بقيدها ودفعتها، والأثر اتسجل في السجل.', true);
+      var pp = vpPgCache.party;
+      setTimeout(function () {
+        m.style.display = 'none';
+        if (pp) vpPgLoadData(pp).then(function () { vpPgRenderStatement(); }).catch(function () {});
+      }, 900);
+    } catch (e) { say('خطأ غير متوقع: ' + String(e && e.message ? e.message : e), false); }
+    go.disabled = false;
+  }
+
   function vpPgRenderStatement() {
     var box = document.getElementById('vpPgStatement');
     var top = document.getElementById('vpPgBalTop');
@@ -8893,7 +8946,9 @@ walk(n.children); }); })(node.children || []);
       }
       cur = GM ? GM.partyBalance(rs, ms) : b;
       var movement = ev.type === 'receipt' ? { receipt: ev.row, payments: ev.payments || [], paidCents: (d.paidByVoucher || {})[ev.row.id] || 0 } : null;
-      rowsHtml += '<tr><td class="vp-date" dir="ltr">' + h(ev.date) + '</td><td class="vp-desc">' + label + '</td>' + balanceCells(cur, previousBalance, movement) + '</tr>';
+      /* علامة X على الحركة: بتحذف الحركة بقيدها ودفعتها بباسورد صاحب المحل (سندات الاستلام بتتلغي من السند نفسه) */
+      var delBtn = (ev.type === 'move') ? '<button type="button" class="vp-del" data-vpdel="' + h(ev.row.id) + '" title="حذف الحركة بقيدها — باسورد صاحب المحل" style="border:0;background:#fdecef;color:#c82346;font-weight:900;border-radius:6px;padding:1px 6px;margin-left:4px;cursor:pointer;font-size:12px">✕</button>' : '';
+      rowsHtml += '<tr><td class="vp-date" dir="ltr">' + delBtn + h(ev.date) + '</td><td class="vp-desc">' + label + '</td>' + balanceCells(cur, previousBalance, movement) + '</tr>';
       previousBalance = cur;
     });
     if (!events.length) rowsHtml = '<tr><td colspan="14" class="vp-empty">لا توجد حركات مسجلة لهذا الأبونيه حتى الآن.</td></tr>';
@@ -8915,6 +8970,9 @@ walk(n.children); }); })(node.children || []);
       + '<div style="margin-top:10px;font-size:11px;color:#7b8a96;font-weight:800;text-align:left" dir="rtl">' + vpVersionLabel() + '</div>'
       + '<div style="margin-top:8px;font-size:11.5px;color:#607486">الأرصدة باللون الأحمر مستحقة للأبونيه، والخضراء مستحقة لنا. كل عيار بيتعرض بوزنه لوحده، والنقدية لوحدها — مفيش جمع أوزان بين العيارات ومفيش رقم مكافئ.</div>';
     box.innerHTML = htmlOut;
+    Array.prototype.forEach.call(box.querySelectorAll('[data-vpdel]'), function (btn) {
+      btn.onclick = function (evt) { if (evt && evt.stopPropagation) evt.stopPropagation(); vpDelMove(btn.getAttribute('data-vpdel')); };
+    });
     if (top) {
       var miniCells = [18, 21, 24].map(function (k) {
         var kvv = k === 21 ? Math.round(Number(b.grams21Mils || 0)) : 0;
