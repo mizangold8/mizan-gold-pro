@@ -4426,8 +4426,8 @@ walk(n.children); }); })(node.children || []);
     <button id="installBtn" type="button" onclick="if(window.gsInstall){window.gsInstall();}return false;"
       style="display:none;width:100%;margin-top:10px;padding:11px;border:1px solid #2a5a3c;border-radius:10px;background:#12301f;color:#bfe6cd;font-size:13.5px;font-weight:800;cursor:pointer">تثبيت البرنامج على الجهاز</button>
     <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px">
-      <span id="versionTag" style="font-size:11.5px;color:#7b8790;direction:ltr">v287</span>
-      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-24 17:05</span>
+      <span id="versionTag" style="font-size:11.5px;color:#7b8790;direction:ltr">v288</span>
+      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-24 17:20</span>
       <button id="lgHardRefresh" type="button" style="border:1px solid #3a4a55;background:#22303a;color:#c9d3d8;border-radius:9px;padding:7px 10px;font-size:12px;font-weight:800;cursor:pointer">تحديث النسخة</button>
     </div>
   </div>
@@ -5357,7 +5357,7 @@ walk(n.children); }); })(node.children || []);
   });
 
   (function(){
-    var BUILD = '2026-12-24 17:05';
+    var BUILD = '2026-12-24 17:20';
     async function hardRefresh(){
       try { var rs = await navigator.serviceWorker.getRegistrations(); for (var i=0;i<rs.length;i++) await rs[i].unregister(); } catch(e){}
       try { var ks = await caches.keys(); for (var j=0;j<ks.length;j++) await caches.delete(ks[j]); } catch(e){}
@@ -8783,6 +8783,100 @@ walk(n.children); }); })(node.children || []);
     return v ? ('نسخة ' + v) : '';
   }
 
+  /* ---------- ورقة السند ----------
+     بتتفتح بالدبل كليك على رقم السند في كشف الحساب، وبتوري المستلم والمدفوع والمجموع،
+     وفيها زرار طباعة بيطبع الورقة لوحدها. الورقة بتتبني من بيانات البرنامج وقت الطلب — مفيش PDF محفوظ. */
+  var vpDocCache = {};
+  async function vpDocOpen(voucherId) {
+    var m = document.getElementById('vpDocModal');
+    if (!m) {
+      m = document.createElement('div');
+      m.id = 'vpDocModal'; m.dir = 'rtl';
+      m.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(20,28,33,.6);display:none;align-items:flex-start;justify-content:center;padding:12px;overflow:auto;box-sizing:border-box';
+      m.innerHTML = '<div style="background:#fff;border-radius:14px;width:100%;max-width:calc(100vw - 16px);padding:14px;box-sizing:border-box;box-shadow:0 18px 50px rgba(0,0,0,.35)">'
+        + '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">'
+        + '<div style="font-size:17px;font-weight:800;color:#1b262c">ورقة السند</div>'
+        + '<div style="display:flex;gap:6px">'
+        + '<button id="vpDocPrint" type="button" style="border:0;background:#1d5274;color:#fff;border-radius:8px;padding:9px 14px;font-weight:800;cursor:pointer">طباعة السند</button>'
+        + '<button id="vpDocClose" type="button" style="border:0;background:#f0f2f4;border-radius:8px;padding:9px 14px;font-weight:800;cursor:pointer">إغلاق</button></div></div>'
+        + '<div id="vpDocBody" style="min-height:120px"></div></div>';
+      document.body.appendChild(m);
+      m.querySelector('#vpDocClose').onclick = function () { m.style.display = 'none'; };
+      m.querySelector('#vpDocPrint').onclick = function () { vpDocPrint(m.getAttribute('data-voucher')); };
+    }
+    m.setAttribute('data-voucher', voucherId);
+    var body = document.getElementById('vpDocBody');
+    body.innerHTML = '<div style="padding:16px;color:#607486;font-weight:800">جارٍ تحميل السند…</div>';
+    m.style.display = 'flex';
+    try {
+      var v = await SB.from('customer_vouchers').select('id,number,voucher_date,party_code,party_name,note,total_weight,total_weight_18,total_weight_21,total_weight_24,total_pieces,total_cash').eq('id', voucherId).maybeSingle();
+      if (v.error || !v.data) { body.innerHTML = '<div style="padding:16px;color:#c82346;font-weight:800">تعذر فتح السند.</div>'; return; }
+      var ls = await loadAll(function () { return SB.from('customer_voucher_lines').select('karat,weight_g,pieces,cash,per_gram,definition,item_type,note').eq('voucher_id', voucherId); });
+      var pays = await loadAll(function () { return SB.from('payments').select('amount,note,paid_at').eq('voucher_id', voucherId).order('paid_at'); });
+      var lines = (ls && ls.data) || [];
+      var paysRows = (pays && pays.data) || [];
+      vpDocCache[voucherId] = { v: v.data, lines: lines, pays: paysRows };
+      body.innerHTML = vpDocHtml(v.data, lines, paysRows);
+    } catch (e) {
+      body.innerHTML = '<div style="padding:16px;color:#c82346;font-weight:800">خطأ: ' + h(String(e && e.message ? e.message : e)) + '</div>';
+    }
+  }
+
+  function vpDocHtml(v, lines, pays) {
+    var GM = window.GoldMath;
+    function g(mils) { return GM ? GM.milsToGramsString(mils) : fmt2(mils / 1000); }
+    var rows = (lines || []).map(function (l) {
+      var wm = GM && GM.gramsToMils ? GM.gramsToMils(l.weight_g) : Math.round(Number(l.weight_g || 0) * 1000);
+      return '<tr><td>' + g(wm) + '</td><td>' + (l.karat || '') + '</td><td>' + (l.definition || 'وزن') + '</td><td>' + (l.pieces || 0) + '</td>'
+        + '<td dir="ltr">' + money(Number(l.per_gram || 0)) + '</td><td dir="ltr">' + money(Number(l.cash || 0)) + '</td>'
+        + '<td>' + h(l.item_type || '—') + '</td><td>' + h(l.note || '—') + '</td></tr>';
+    }).join('') || '<tr><td colspan="8" style="text-align:center;color:#7b8a96">مفيش سطور</td></tr>';
+    var paid = (pays || []).reduce(function (a, x) { return a + Number(x.amount || 0); }, 0);
+    var collected = Number(v.total_cash || 0);
+    var paidRows = (pays || []).map(function (x) {
+      return '<tr><td dir="ltr">' + h(mzDate(x.paid_at)) + '</td><td dir="ltr">' + money(Number(x.amount || 0)) + '</td><td>' + h(x.note || '—') + '</td></tr>';
+    }).join('') || '<tr><td colspan="3" style="text-align:center;color:#7b8a96">مفيش دفعات مربوطة بالسند</td></tr>';
+    return '<div class="vpd-paper" style="border:1px solid #cbd6df;border-radius:10px;padding:14px;background:#fff">'
+      + '<div style="display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #1d5274;padding-bottom:8px;margin-bottom:10px">'
+      + '<div><div style="font-size:18px;font-weight:900;color:#1d5274">سند استلام أبونيه</div>'
+      + '<div style="font-size:12.5px;color:#536b7c;margin-top:2px">جهة الأبونيه: <b>' + h((v.party_code || '') + ' — ' + (v.party_name || '')) + '</b></div></div>'
+      + '<div style="text-align:left"><div style="font-size:15px;font-weight:900;color:#0d4f8b;background:#e8f1fb;border:1px solid #b6d3ef;border-radius:8px;padding:4px 10px;direction:ltr">' + h(v.number || '') + '</div>'
+      + '<div style="font-size:12px;color:#536b7c;margin-top:4px" dir="ltr">' + h(v.voucher_date || '') + '</div></div></div>'
+      + '<table style="width:100%;border-collapse:collapse;font-size:12px"><thead><tr style="background:#eaf0f5;color:#123449">'
+      + ['وزن', 'عيار', 'تعريف', 'عدد', 'فيه', 'نقدية', 'صنف', 'بيان'].map(function (x) { return '<th style="border:1px solid #cbd6df;padding:5px">' + x + '</th>'; }).join('')
+      + '</tr></thead><tbody>' + rows.replace(/<td/g, '<td style="border:1px solid #dfe6ec;padding:5px;text-align:center"') + '</tbody></table>'
+      + '<div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:10px;font-size:12.5px;font-weight:800">'
+      + '<div style="flex:1;min-width:130px;background:#f4f8fb;border:1px solid #cbd6df;border-radius:8px;padding:8px">إجمالي وزن 18: <b dir="ltr">' + g(Math.round(Number(v.total_weight_18 || 0) * 1000)) + '</b></div>'
+      + '<div style="flex:1;min-width:130px;background:#f4f8fb;border:1px solid #cbd6df;border-radius:8px;padding:8px">إجمالي وزن 21: <b dir="ltr">' + g(Math.round(Number(v.total_weight_21 || 0) * 1000)) + '</b></div>'
+      + '<div style="flex:1;min-width:130px;background:#f4f8fb;border:1px solid #cbd6df;border-radius:8px;padding:8px">إجمالي وزن 24: <b dir="ltr">' + g(Math.round(Number(v.total_weight_24 || 0) * 1000)) + '</b></div>'
+      + '<div style="flex:1;min-width:110px;background:#f4f8fb;border:1px solid #cbd6df;border-radius:8px;padding:8px">إجمالي العدد: <b dir="ltr">' + (v.total_pieces || 0) + '</b></div>'
+      + '</div>'
+      + '<div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:8px;font-size:13px;font-weight:900">'
+      + '<div style="flex:1;min-width:160px;background:#e9f7ef;border:1px solid #bfe6ce;border-radius:8px;padding:9px">اللي اتحصّل: <b dir="ltr">' + money(collected) + ' ج.م</b></div>'
+      + '<div style="flex:1;min-width:160px;background:#fdecef;border:1px solid #f5c2cd;border-radius:8px;padding:9px">اللي اتدفع: <b dir="ltr">' + money(Math.abs(paid)) + ' ج.م</b></div>'
+      + '<div style="flex:1;min-width:160px;background:#eaf0f5;border:1px solid #cbd6df;border-radius:8px;padding:9px">المجموع: <b dir="ltr">' + money(collected - Math.abs(paid)) + ' ج.م</b></div>'
+      + '</div>'
+      + '<div style="margin-top:10px;font-size:12.5px;font-weight:800;color:#2c3f4e">الدفعات المربوطة بالسند</div>'
+      + '<table style="width:100%;border-collapse:collapse;font-size:12px;margin-top:4px"><thead><tr style="background:#eaf0f5;color:#123449">'
+      + ['التاريخ', 'المبلغ', 'ملاحظة'].map(function (x) { return '<th style="border:1px solid #cbd6df;padding:5px">' + x + '</th>'; }).join('')
+      + '</tr></thead><tbody>' + paidRows.replace(/<td/g, '<td style="border:1px solid #dfe6ec;padding:5px;text-align:center"') + '</tbody></table>'
+      + (v.note ? '<div style="margin-top:8px;font-size:12px;color:#536b7c">ملاحظة: ' + h(v.note) + '</div>' : '')
+      + '</div>';
+  }
+
+  /* طباعة السند لوحده — الورقة بس، من غير الشاشة */
+  function vpDocPrint(voucherId) {
+    var d = vpDocCache[voucherId];
+    if (!d) return;
+    var w = window.open('', '_blank');
+    if (!w) { alert('المتصفح مانع النوافذ — اسمح بالنوافذ للطباعة.'); return; }
+    w.document.write('<html dir="rtl"><head><meta charset="utf-8"><title>سند ' + h(d.v.number || '') + '</title>'
+      + '<style>body{font-family:Tahoma,Arial;padding:14px;color:#1f2f3a}table{width:100%;border-collapse:collapse;font-size:12px}th,td{border:1px solid #999;padding:4px;text-align:center}h2{font-size:17px;margin:0 0 6px}@page{size:A4 portrait;margin:10mm}</style></head><body>'
+      + vpDocHtml(d.v, d.lines, d.pays)
+      + '</body></html>');
+    w.document.close(); w.focus(); try { w.print(); } catch (e) {}
+  }
+
   /* ---------- حذف حركة جهة الأبونيه بقيدها ----------
      باسورد صاحب المحل إجباري، والحذف كله (الحركة + القيد + دفعة الخزينة) في معاملة واحدة على السيرفر،
      والأثر بيتكتب في audit_log قبل الحذف — مين، إمتى، ليه، ونسخة كاملة من اللي اتحذف. */
@@ -8938,7 +9032,9 @@ walk(n.children); }); })(node.children || []);
           if (pm.kind === 'cash_out') return;
           ms.push({ kind: pm.kind, karat: pm.karat, weightMils: pm.weight_mils, weight21Mils: pm.weight_21_mils, cashCents: pm.cash_cents, convGrams21Mils: pm.conv_grams_21_mils, convCashCents: pm.conv_cash_cents });
         });
-        label = h(x.number || '');
+        /* ٢٨٨: رقم السند بقى مستند أزرق باين إنه بيتضغط — دبل كليك يفتح ورقة السند */
+        label = '<span class="vp-doc" data-vpdoc="' + h(x.id) + '" title="دبل كليك يفتح ورقة السند" style="display:inline-flex;align-items:center;gap:5px;background:#e8f1fb;border:1px solid #b6d3ef;color:#0d4f8b;font-weight:900;border-radius:7px;padding:2px 8px;cursor:pointer;user-select:none;text-decoration:underline">'
+          + '<span style="font-size:12px">📄</span>' + h(x.number || '') + '</span>';
       } else {
         var m = ev.row;
         ms.push({ kind: m.kind, karat: m.karat, weightMils: m.weight_mils, weight21Mils: m.weight_21_mils, cashCents: m.cash_cents, convGrams21Mils: m.conv_grams_21_mils, convCashCents: m.conv_cash_cents });
@@ -8970,6 +9066,10 @@ walk(n.children); }); })(node.children || []);
       + '<div style="margin-top:10px;font-size:11px;color:#7b8a96;font-weight:800;text-align:left" dir="rtl">' + vpVersionLabel() + '</div>'
       + '<div style="margin-top:8px;font-size:11.5px;color:#607486">الأرصدة باللون الأحمر مستحقة للأبونيه، والخضراء مستحقة لنا. كل عيار بيتعرض بوزنه لوحده، والنقدية لوحدها — مفيش جمع أوزان بين العيارات ومفيش رقم مكافئ.</div>';
     box.innerHTML = htmlOut;
+    Array.prototype.forEach.call(box.querySelectorAll('[data-vpdoc]'), function (el) {
+      el.ondblclick = function (evt) { if (evt && evt.preventDefault) evt.preventDefault(); vpDocOpen(el.getAttribute('data-vpdoc')); };
+      if ('ontouchstart' in window) el.onclick = function () { vpDocOpen(el.getAttribute('data-vpdoc')); };
+    });
     Array.prototype.forEach.call(box.querySelectorAll('[data-vpdel]'), function (btn) {
       btn.onclick = function (evt) { if (evt && evt.stopPropagation) evt.stopPropagation(); vpDelMove(btn.getAttribute('data-vpdel')); };
     });
