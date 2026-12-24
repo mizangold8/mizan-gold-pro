@@ -674,25 +674,7 @@
           </div>
         </section>
 
-        <section class="card grp" id="sec-photo" data-open="1">
-          <button type="button" class="grp-head" aria-expanded="true" data-grp-toggle><span class="dot"></span><span class="grp-t">صورة الصنف</span><span class="grp-x">صوّر القطعة</span><span class="chev">▾</span></button>
-          <div class="grp-body">
-            <div class="field" data-field="image">
-              <label for="image">صوّر القطعة بكاميرا الموبايل، أو اختار صورة من الجهاز</label>
-              <div class="upload">
-                <input type="file" id="image" accept="image/*" capture="environment">
-                <button type="button" id="itemCamBtn" title="افتح كاميرا الجهاز وصوّر القطعة" style="padding:8px 14px;font-size:13px;font-weight:800;border:0;background:#229655;color:#fff;border-radius:8px;cursor:pointer">📷 صوّر</button>
-                <img id="thumb" class="thumb" alt="معاينة الصورة">
-                <button type="button" id="imageClear" title="شيل الصورة" style="padding:8px 12px;font-size:12.5px;font-weight:700;border:1px solid #f5c2cd;background:#fdecef;color:#c82346;border-radius:8px;cursor:pointer">شيل الصورة</button>
-                <button type="button" id="mzDirBtn" title="اختيار فولدر ميزان جولد لحفظ الصور والمستندات على جهازك (مش على بارتيشن C)" style="padding:8px 12px;font-size:12.5px;font-weight:700;border:1px solid #b8860b;background:#fff;color:#7a5a12;border-radius:8px;cursor:pointer">📁 فولدر حفظ الملفات</button>
-              </div>
-              
-              <span class="err" id="err-image"></span>
-              <div style="margin-top:6px;font-size:11.5px;font-weight:800;color:#7a5a12;background:#fffaf0;border:1px solid #ecd6a8;border-radius:8px;padding:6px 9px;line-height:1.6">📱 الصورة بتتحفظ على جهاز المحل بس (IndexedDB) — مش على السحابة. لو الجهاز اتمسح أو البرنامج اتسطب من جديد، الصورة مش هتكون موجودة.</div>
-            </div>
 
-          </div>
-        </section>
 
         <aside class="card calc grp" id="calcCard" aria-live="polite" data-open="1">
           <button type="button" class="grp-head" aria-expanded="true" data-grp-toggle><span class="dot"></span><span class="grp-t">حساب سعر البيع المتوقع</span><span class="grp-x" id="calcHint">بيتحسب من السعر المعتمد</span><span class="chev">▾</span></button>
@@ -853,6 +835,27 @@
             <div class="dm-total"><span>إجمالي قيمة الفصوص</span><b dir="ltr" id="dmTotal">0.00</b></div>
             </div>
           </section>
+
+        <section class="card grp" id="sec-photo" data-open="1">
+          <button type="button" class="grp-head" aria-expanded="true" data-grp-toggle><span class="dot"></span><span class="grp-t">صورة الصنف</span><span class="grp-x">صوّر القطعة</span><span class="chev">▾</span></button>
+          <div class="grp-body">
+            <div class="field" data-field="image">
+              <label for="image">صوّر القطعة بكاميرا الموبايل، أو اختار صورة من الجهاز</label>
+              <div class="upload">
+                <input type="file" id="image" accept="image/*" capture="environment">
+                <button type="button" id="itemCamBtn" title="افتح كاميرا الجهاز وصوّر القطعة" style="padding:9px 16px;font-size:13.5px;font-weight:800;border:0;background:#229655;color:#fff;border-radius:9px;cursor:pointer">📷 صوّر</button>
+                <img id="thumb" class="thumb" alt="معاينة الصورة" style="display:none;width:140px;height:140px;object-fit:cover;border-radius:10px;border:2px solid #d8dde2;cursor:zoom-in;background:#f4f6f8" title="دوس على الصورة تشوفها بحجم أكبر" />
+                <button type="button" id="imageClear" title="شيل الصورة" style="padding:9px 14px;font-size:12.5px;font-weight:800;border:1px solid #f5c2cd;background:#fdecef;color:#c82346;border-radius:9px;cursor:pointer">شيل الصورة</button>
+                <button type="button" id="mzDirBtn" title="اختيار فولدر ميزان جولد لحفظ الصور والمستندات على جهازك (مش على بارتيشن C)" style="padding:9px 14px;font-size:12.5px;font-weight:800;border:1px solid #b8860b;background:#fff;color:#7a5a12;border-radius:9px;cursor:pointer">📁 فولدر حفظ الملفات</button>
+              </div>
+              <span class="err" id="err-image"></span>
+              <div style="margin-top:8px;font-size:12.5px;font-weight:800;color:#1f2a30;background:#fffaf0;border:1px solid #ecd6a8;border-radius:9px;padding:7px 10px;line-height:1.8">
+                📱 <b>محلية على الجهاز فقط</b> — مش على السحابة.<br>
+                بتفضل بعد الريفريش، وبتضيع لو الجهاز اتمسح.
+              </div>
+            </div>
+          </div>
+        </section>
 
         <div class="actions">
           <button type="submit" class="btn btn-primary" id="saveBtn" style="background:linear-gradient(160deg,#b8860b 0%,#f6e27a 38%,#e8c95a 62%,#d4af37 100%)!important;color:#1b1400!important;border:1.5px solid #8a6408!important;font-weight:900;box-shadow:inset 0 1px 0 rgba(255,255,255,.65),0 1px 3px rgba(120,86,0,.30)">حفظ الصنف في المخزن</button>
@@ -4067,6 +4070,20 @@ walk(n.children); }); })(node.children || []);
   (function () {
     var cb = document.getElementById('itemCamBtn');
     if (cb && els.image) cb.onclick = function () { els.image.click(); };
+    /* دوس على المعاينة تشوف الصورة بحجم أكبر */
+    var th = document.getElementById('thumb');
+    if (th) th.onclick = function () {
+      if (!th.src) return;
+      var ov = document.getElementById('thumbZoom');
+      if (!ov) {
+        ov = document.createElement('div'); ov.id = 'thumbZoom';
+        ov.style.cssText = 'position:fixed;inset:0;z-index:999999;background:rgba(10,15,20,.88);display:none;align-items:center;justify-content:center;padding:16px;cursor:zoom-out';
+        document.body.appendChild(ov);
+        ov.onclick = function () { ov.style.display = 'none'; };
+      }
+      ov.innerHTML = '<img src="' + th.src + '" alt="" style="max-width:92vw;max-height:88vh;border-radius:12px;border:3px solid #fff" />';
+      ov.style.display = 'flex';
+    };
   })();
 
   $("genBarcode") && $("genBarcode").addEventListener("click", function () {});
@@ -4497,8 +4514,8 @@ walk(n.children); }); })(node.children || []);
     <button id="installBtn" type="button" onclick="if(window.gsInstall){window.gsInstall();}return false;"
       style="display:none;width:100%;margin-top:10px;padding:11px;border:1px solid #2a5a3c;border-radius:10px;background:#12301f;color:#bfe6cd;font-size:13.5px;font-weight:800;cursor:pointer">تثبيت البرنامج على الجهاز</button>
     <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px">
-      <span id="versionTag" style="font-size:11.5px;color:#7b8790;direction:ltr">v289</span>
-      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-24 17:40</span>
+      <span id="versionTag" style="font-size:11.5px;color:#7b8790;direction:ltr">v290</span>
+      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-24 18:05</span>
       <button id="lgHardRefresh" type="button" style="border:1px solid #3a4a55;background:#22303a;color:#c9d3d8;border-radius:9px;padding:7px 10px;font-size:12px;font-weight:800;cursor:pointer">تحديث النسخة</button>
     </div>
   </div>
@@ -5428,7 +5445,7 @@ walk(n.children); }); })(node.children || []);
   });
 
   (function(){
-    var BUILD = '2026-12-24 17:40';
+    var BUILD = '2026-12-24 18:05';
     async function hardRefresh(){
       try { var rs = await navigator.serviceWorker.getRegistrations(); for (var i=0;i<rs.length;i++) await rs[i].unregister(); } catch(e){}
       try { var ks = await caches.keys(); for (var j=0;j<ks.length;j++) await caches.delete(ks[j]); } catch(e){}
