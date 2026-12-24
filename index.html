@@ -4426,8 +4426,8 @@ walk(n.children); }); })(node.children || []);
     <button id="installBtn" type="button" onclick="if(window.gsInstall){window.gsInstall();}return false;"
       style="display:none;width:100%;margin-top:10px;padding:11px;border:1px solid #2a5a3c;border-radius:10px;background:#12301f;color:#bfe6cd;font-size:13.5px;font-weight:800;cursor:pointer">تثبيت البرنامج على الجهاز</button>
     <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px">
-      <span id="versionTag" style="font-size:11.5px;color:#7b8790;direction:ltr">v280</span>
-      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-23 20:47</span>
+      <span id="versionTag" style="font-size:11.5px;color:#7b8790;direction:ltr">v281</span>
+      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-24 08:35</span>
       <button id="lgHardRefresh" type="button" style="border:1px solid #3a4a55;background:#22303a;color:#c9d3d8;border-radius:9px;padding:7px 10px;font-size:12px;font-weight:800;cursor:pointer">تحديث النسخة</button>
     </div>
   </div>
@@ -5357,7 +5357,7 @@ walk(n.children); }); })(node.children || []);
   });
 
   (function(){
-    var BUILD = '2026-12-23 20:47';
+    var BUILD = '2026-12-24 08:35';
     async function hardRefresh(){
       try { var rs = await navigator.serviceWorker.getRegistrations(); for (var i=0;i<rs.length;i++) await rs[i].unregister(); } catch(e){}
       try { var ks = await caches.keys(); for (var j=0;j<ks.length;j++) await caches.delete(ks[j]); } catch(e){}
@@ -11047,41 +11047,35 @@ var ce = await SB.rpc('cancel_entry', { p_entry: jeId, p_password: pass });
           wage_per_g: x.wages, wages_paid: ((window.GoldMath && GoldMath.weightRateCents && GoldMath.gramsToMils) ? GoldMath.weightRateCents(GoldMath.gramsToMils(x.weight), x.wages) : Math.round(x.wages * x.weight * 100)) / 100,
           status: 'available', entry_date: today, note: 'شراء من ' + sourceLabel + (partyName ? ' — ' + partyName + partyTag : '') + ' — كود ' + code + ' [purch:' + purchId + ']' };
       });
-      var r = await SB.from('inventory_items').insert(rows).select('id');
-      if (r.error) { purchMsg('فشل الحفظ: ' + r.error.message, false); return; }
+      /* ٢٨١: الشراء معاملة واحدة على السيرفر (الأصناف + القيد + حركة التاجر) — يا كله يا مفيش */
       var pLines = [];
       for (var pi = 0; pi < purch.lines.length; pi++) {
         var pl = purch.lines[pi];
-        var pvC = (window.GoldMath && GoldMath.weightRateCents && GoldMath.gramsToMils) ? GoldMath.weightRateCents(GoldMath.gramsToMils(pl.weight || 0), await buyPriceOf('gold', pl.karat)) : Math.round(Number(pl.weight || 0) * (await buyPriceOf('gold', pl.karat)) * 100);
+        var bpePi = await buyPriceOf('gold', pl.karat);
+        if (bpePi > 0) { rows[pi].buy_price_at_entry = ((window.GoldMath && GoldMath.egpToCentsExact) ? GoldMath.egpToCentsExact(bpePi) : Math.round(bpePi * 100)) / 100; }
+        var pvC = (window.GoldMath && GoldMath.weightRateCents && GoldMath.gramsToMils) ? GoldMath.weightRateCents(GoldMath.gramsToMils(pl.weight || 0), bpePi) : Math.round(Number(pl.weight || 0) * bpePi * 100);
         var pv = pvC / 100;
         if (pv > 0) pLines.push(jl(acct('gold_inv', pl.karat), pv, 0, pl.karat, Number(pl.weight || 0), 'شراء'));
       }
-      for (var pu = 0; pu < purch.lines.length; pu++) {
-        var bpe = await buyPriceOf('gold', purch.lines[pu].karat);
-        if (bpe > 0 && r.data[pu]) await SB.from('inventory_items').update({ buy_price_at_entry: ((window.GoldMath && GoldMath.egpToCentsExact) ? GoldMath.egpToCentsExact(bpe) : Math.round(bpe * 100)) / 100 }).eq('id', r.data[pu].id);
-      }
       var pTotC = (window.GoldMath && GoldMath.sumCentsExact) ? GoldMath.sumCentsExact(pLines.map(function (x) { return x.debit; })) : Math.round(pLines.reduce(function (a, x) { return a + x.debit; }, 0) * 100);
       var pTot = pTotC / 100;
-      if (pTot > 0) {
-        var apAcc = null;
-        if (pSrc !== 'شراء كسر' && partyName) apAcc = await ensurePartyAccount(partyName);
-        pLines.push(jl(apAcc || acct('ap'), 0, pTot, null, null, 'شراء من ' + (partyName || sourceLabel) + partyTag));
-        var pj8 = await postJE(today, 'purchase', purchId, 'شراء ' + sourceLabel + (partyName ? ' — ' + partyName + partyTag : '') + ' — كود ' + code, pLines);
-        if (!pj8.ok) {
-          try { var pids = (r.data || []).map(function (z) { return z.id; }); if (pids.length) await SB.from('inventory_items').delete().in('id', pids); } catch (eDel) {}
-          purchMsg('القيد فشل (' + pj8.why + ') — اتحذفت الأصناف المضافة ومفيش حاجة اتسجلت.', false); return;
-        }
-        if (pSrc !== 'شراء كسر' && partyName) {
-          var trRow = await SB.from('traders').select('id,cash').eq('shop_id', APP.shopId).ilike('name', partyName).maybeSingle();
-          if (trRow.data) {
-            var trCashC = ((window.GoldMath && GoldMath.egpToCentsExact) ? GoldMath.egpToCentsExact(Number(trRow.data.cash || 0)) : Math.round(Number(trRow.data.cash || 0) * 100)) - pTotC;
-            await SB.from('traders').update({ cash: trCashC / 100 }).eq('id', trRow.data.id).eq('shop_id', APP.shopId);
-            await SB.from('trader_movements').insert({ shop_id: APP.shopId, trader_id: trRow.data.id, kind: 'cash', cash: -pTot, note: 'شراء أصناف' + partyTag + ' — كود ' + code + ' [purch:' + purchId + ']' });
-          }
-        }
-      } else {
-        pLines.__noPrice = true;
+      if (!(pTot > 0)) { purchMsg('مفيش سعر شراء معتمد للعيار — اعتمد سعر الذهب الأول وبعدين سجّل الشراء. مفيش حاجة اتحفظت.', false); return; }
+      var apAcc = null;
+      if (pSrc !== 'شراء كسر' && partyName) apAcc = await ensurePartyAccount(partyName);
+      pLines.push(jl(apAcc || acct('ap'), 0, pTot, null, null, 'شراء من ' + (partyName || sourceLabel) + partyTag));
+      var pTrader = null;
+      if (pSrc !== 'شراء كسر' && partyName) {
+        var trRow = await SB.from('traders').select('id,cash').eq('shop_id', APP.shopId).ilike('name', partyName).maybeSingle();
+        if (trRow.data) pTrader = { trader_id: trRow.data.id, cash_delta: -pTot, note: 'شراء أصناف' + partyTag + ' — كود ' + code + ' [purch:' + purchId + ']' };
       }
+      var pRes = await SB.rpc('purchase_atomic', {
+        p_purchase: { shop_id: APP.shopId, date: today, purch_id: purchId, memo: 'شراء ' + sourceLabel + (partyName ? ' — ' + partyName + partyTag : '') + ' — كود ' + code },
+        p_items: rows,
+        p_je_lines: pLines,
+        p_trader: pTrader
+      });
+      if (pRes.error) { purchMsg('الشراء ما اتحفظش — القيد والأصناف في معاملة واحدة، فمفيش أي كتابة: ' + pRes.error.message, false); return; }
+      var pSaved = (pRes.data && pRes.data.count) || rows.length;
       var pNote = '';
       if (pFile) {
         var du = await docUpload(pFile, pKind, 'purchase', null);
@@ -11090,7 +11084,7 @@ var ce = await SB.rpc('cancel_entry', { p_entry: jeId, p_password: pass });
       } else if (pPol === 'warn') {
         pNote = ' — اتسجل من غير مستند (السياسة بتنبّه بس).';
       }
-      purchMsg('اتضاف ' + r.data.length + ' صنف للمخزن.' + pNote, true);
+      purchMsg('اتضاف ' + pSaved + ' صنف للمخزن.' + pNote, true);
       purch.lines = [];
       purchRender();
     } finally {
@@ -11153,17 +11147,23 @@ var ce = await SB.rpc('cancel_entry', { p_entry: jeId, p_password: pass });
       var tr = await SB.from('treasuries').select('id,name,balance').eq('use_in_sales', true).order('created_at').limit(1);
       if (tr.data && tr.data.length) {
         var t = tr.data[0];
-        var pm = await SB.from('payments').insert({
-          shop_id: APP.shopId, treasury_id: t.id, invoice_id: invId, method: 'cash', amount: -paid,
-          note: 'رد مرتجع فاتورة ' + number
-        });
-        if (!pm.error) {
-          await SB.from('invoices').update({ refunded: true }).eq('id', invId);
-          await postJE(GoldMath.localToday(), 'refund', invId, 'رد مرتجع ' + number,
-            [jl(acct('ar'), paid, 0, null, null, 'رد مبلغ'), jl(acct('cash', null, t.id), 0, paid, null, null, 'رد نقدية')]);
-          alert('اتعمل المرتجع، واتسجل صرف ' + money(paid) + ' ج.م من «' + t.name + '» كرد للعميل.');
+        /* ٢٨١: الدفعة + قيد الرد + تحديث الفاتورة في معاملة واحدة على السيرفر.
+           قبل كده نتيجة القيد مكانتش بتتفحص: لو فشل، الدفعة تفضل والخزينة تنقص والقيود ناقصة. */
+        var rfAr = acct('ar'), rfCash = acct('cash', null, t.id);
+        if (!rfAr || !rfCash) {
+          alert('اتعمل المرتجع، بس رد المبلغ ما اتسجلش — حساب «الذمم» أو «الخزينة» مش في دليل الحسابات.');
         } else {
-          alert('اتعمل المرتجع، بس فشل تسجيل رد المبلغ: ' + pm.error.message);
+          var rfRes = await SB.rpc('refund_atomic', {
+            p_shop: APP.shopId, p_invoice: invId, p_treasury: t.id, p_amount: paid,
+            p_note: 'رد مرتجع فاتورة ' + number,
+            p_je_date: GoldMath.localToday(), p_memo: 'رد مرتجع ' + number,
+            p_lines: [jl(rfAr, paid, 0, null, null, 'رد مبلغ'), jl(rfCash, 0, paid, null, null, 'رد نقدية')]
+          });
+          if (!rfRes.error) {
+            alert('اتعمل المرتجع، واتسجل صرف ' + money(paid) + ' ج.م من «' + t.name + '» كرد للعميل.');
+          } else {
+            alert('اتعمل المرتجع، بس رد المبلغ ما اتسجلش — مفيش دفعة ولا قيد اتكتبوا: ' + rfRes.error.message);
+          }
         }
       } else {
         alert('اتعمل المرتجع، بس مفيش خزينة مسجلة — سجّل رد ' + money(paid) + ' من شاشة الخزينة.');
@@ -15206,7 +15206,7 @@ var ce = await SB.rpc('cancel_entry', { p_entry: jeId, p_password: pass });
       var unit = Number(row.buy_price_at_entry || 0);
       if (!(unit > 0)) unit = await buyPriceOf(metal, row.karat);
       var cost = (window.GoldMath && GoldMath.weightRateCents && GoldMath.gramsToMils)
-        ? Math.round(GoldMath.weightRateCents(GoldMath.gramsToMils(w), Math.round(Number(unit || 0) * 100)) / 100 * 100) / 100
+        ? Math.round(GoldMath.weightRateCents(GoldMath.gramsToMils(w), Number(unit || 0)) / 100 * 100) / 100
         : Math.round(Number(unit || 0) * w * 100) / 100;
       if (!(cost > 0)) return { ok: false, why: 'تكلفة القطعة صفر — مفيش سعر شراء معتمد للعيار ده' };
       var pItem = { shop_id: (window.APP && APP.shopId) || row.shop_id || null };
