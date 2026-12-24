@@ -4426,8 +4426,8 @@ walk(n.children); }); })(node.children || []);
     <button id="installBtn" type="button" onclick="if(window.gsInstall){window.gsInstall();}return false;"
       style="display:none;width:100%;margin-top:10px;padding:11px;border:1px solid #2a5a3c;border-radius:10px;background:#12301f;color:#bfe6cd;font-size:13.5px;font-weight:800;cursor:pointer">تثبيت البرنامج على الجهاز</button>
     <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px">
-      <span id="versionTag" style="font-size:11.5px;color:#7b8790;direction:ltr">v285</span>
-      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-24 14:34</span>
+      <span id="versionTag" style="font-size:11.5px;color:#7b8790;direction:ltr">v286</span>
+      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-24 16:45</span>
       <button id="lgHardRefresh" type="button" style="border:1px solid #3a4a55;background:#22303a;color:#c9d3d8;border-radius:9px;padding:7px 10px;font-size:12px;font-weight:800;cursor:pointer">تحديث النسخة</button>
     </div>
   </div>
@@ -5357,7 +5357,7 @@ walk(n.children); }); })(node.children || []);
   });
 
   (function(){
-    var BUILD = '2026-12-24 14:34';
+    var BUILD = '2026-12-24 16:45';
     async function hardRefresh(){
       try { var rs = await navigator.serviceWorker.getRegistrations(); for (var i=0;i<rs.length;i++) await rs[i].unregister(); } catch(e){}
       try { var ks = await caches.keys(); for (var j=0;j<ks.length;j++) await caches.delete(ks[j]); } catch(e){}
@@ -13455,10 +13455,10 @@ var ce = await SB.rpc('cancel_entry', { p_entry: jeId, p_password: pass });
       + '<div class="vch-f"><div class="vch-lbl">النقدية</div><input id="vchC" inputmode="decimal" dir="ltr" placeholder="0.00" style="text-align:left" /></div>'
       + '<div class="vch-f"><div class="vch-lbl">الصنف</div><input id="vchItem" placeholder="الصنف" /></div>'
       + '<div class="vch-f"><div class="vch-lbl">البيان</div><input id="vchBayan" placeholder="البيان" /></div>'
+      + '<div class="vch-f"><div class="vch-lbl">تعريف</div><select id="vchDef" title="التعريف هو اللي بيحدد القيد اللي بيتعمل"><option value="وزن" selected>وزن</option><option value="عدد">عدد</option><option value="شراء وزن">شراء وزن</option><option value="شراء عدد">شراء عدد</option><option value="كسر">كسر</option><option value="نقدية تأثر">نقدية تأثر</option><option value="نقدية لا تأثر">نقدية لا تأثر</option></select></div>'
       + '</div>'
       + '<div class="vch-rowActions" style="margin-top:4px"><button id="vchUpd" type="button" class="vch-btn" style="display:none">تحديث</button>'
-      + '<button id="vchCancelLine" type="button" class="vch-btn vch-grey" style="display:none">إلغاء</button></div>'
-      + '<input id="vchDef" type="hidden" value="وزن" /></div>'
+      + '<button id="vchCancelLine" type="button" class="vch-btn vch-grey" style="display:none">إلغاء</button></div></div>'
       + '<div id="vchBlocks"></div>'
       + '<div id="vchTable"></div>'
       + '</div><aside class="vch-side"><div id="vchBal"></div>'
@@ -13469,11 +13469,29 @@ var ce = await SB.rpc('cancel_entry', { p_entry: jeId, p_password: pass });
       + '<button id="vchShow" type="button" class="vch-btn vch-dark">عرض</button>'
       + '<button id="vchPrint" type="button" class="vch-btn vch-dark">طباعة</button>'
       + '<button id="vchReset" type="button" class="vch-btn vch-grey">إلغاء</button>'
+      + '<div style="font-size:10.5px;color:#7b8790;text-align:center;margin-top:6px;line-height:1.7">F2 إضافة · F3 تعديل · F4 عرض<br>F6 حفظ · F9 حذف · F11 طباعة · Esc إلغاء</div>'
       + '</div></aside></div>'
       + '<div id="vchAfter" style="display:none;margin-top:6px"></div></div>';
     document.body.appendChild(m);    document.body.appendChild(m);
     document.getElementById('vchClose').onclick = function () { m.style.display = 'none'; };
     document.getElementById('vchDef').value = 'وزن';
+    /* اختصارات زي فيديو أمجد — شغالة جوه شاشة الأبونيه بس */
+    if (!window.__vchKeys) {
+      window.__vchKeys = true;
+      document.addEventListener('keydown', function (ev) {
+        var mm = document.getElementById('vchModal');
+        if (!mm || mm.style.display === 'none') return;
+        var k = ev.key || '';
+        function stop() { ev.preventDefault(); ev.stopPropagation(); }
+        if (k === 'F2') { stop(); vchAddLine(); }
+        else if (k === 'F3') { stop(); var ei = vchCache.editIdx; if (ei < 0) ei = (vchCache.lines || []).length - 1; if (ei >= 0) vchStartEdit(ei); }
+        else if (k === 'F4') { stop(); vchShowList(); }
+        else if (k === 'F6') { stop(); var sb = document.getElementById('vchSave'); if (sb && !sb.disabled) sb.click(); }
+        else if (k === 'F9') { stop(); var di = vchCache.editIdx; if (di < 0) di = (vchCache.lines || []).length - 1; if (di >= 0) vchRemoveLine(di); }
+        else if (k === 'F11') { stop(); var pb = document.getElementById('vchPrint'); if (pb) pb.click(); }
+        else if (k === 'Escape') { stop(); if (vchCache.editIdx >= 0) { vchResetLine(); } else { mm.style.display = 'none'; } }
+      });
+    }
     document.getElementById('vchAdd').onclick = vchAddLine;
     document.getElementById('vchUpd').onclick = vchUpdateLine;
     document.getElementById('vchCancelLine').onclick = function () { vchResetLine(); };
@@ -13666,20 +13684,28 @@ var ce = await SB.rpc('cancel_entry', { p_entry: jeId, p_password: pass });
     var wMils = vchWeightMils('vchW');
     var GM = window.GoldMath;
     var pcs = Math.max(1, Math.round(vchNum('vchP') || 1));
+    /* التعريف بيحدد الأساس: عدد/شراء عدد = على القطعة، والباقي على الجرام */
+    var defEl = document.getElementById('vchDef');
+    var def = (defEl && defEl.value) ? String(defEl.value) : 'وزن';
+    var bsEl0 = document.getElementById('vchBasis');
+    if (bsEl0 && !vchCache.basisManual) {
+      var wantBasis = (def === 'عدد' || def === 'شراء عدد') ? 'piece' : 'gram';
+      if (bsEl0.value !== wantBasis) { bsEl0.value = wantBasis; vchBasisLabel(); }
+    }
     var basis = vchBasis();
     var cCents = vchCashCents('vchC');
-    if (!(wMils > 0)) { vchMsg('اكتب وزن أكبر من صفر.', false); return null; }
+    var cashOnly = (def === 'نقدية تأثر' || def === 'نقدية لا تأثر');
+    if (!(wMils > 0) && !cashOnly) { vchMsg('اكتب وزن أكبر من صفر.', false); return null; }
     if (cCents === 0) {
       var fCents = vchCashCents('vchF');
-      if (fCents > 0 && GM) cCents = GM.voucherLineCashCents(basis, wMils, pcs, fCents);
+      if (fCents > 0 && GM && wMils > 0) cCents = GM.voucherLineCashCents(basis, wMils, pcs, fCents);
     }
     if (cCents < 0) { vchMsg('النقدية ما تنفعش بالسالب.', false); return null; }
-    var def = basis === 'piece' ? 'عدد' : 'وزن';
-    var defEl = document.getElementById('vchDef'); if (defEl) defEl.value = def;
+    if (cashOnly && !(cCents > 0)) { vchMsg('سطر النقدية لازم يكون فيه مبلغ أكبر من صفر.', false); return null; }
     return {
       karat: parseInt(document.getElementById('vchK').value, 10) || 21,
-      weightMils: wMils, pieces: pcs, cashCents: cCents,
-      perGramCents: (GM && GM.perGramCentsFromTotal) ? GM.perGramCentsFromTotal(cCents, wMils) : 0,
+      weightMils: wMils, pieces: cashOnly ? 0 : pcs, cashCents: cCents,
+      perGramCents: (GM && GM.perGramCentsFromTotal && wMils > 0) ? GM.perGramCentsFromTotal(cCents, wMils) : 0,
       basis: basis,
       definition: def,
       itemType: (document.getElementById('vchItem').value || '').trim(),
@@ -13746,13 +13772,13 @@ var ce = await SB.rpc('cancel_entry', { p_entry: jeId, p_password: pass });
     var t = vchTotals();
     var rows = (vchCache.lines || []).map(function (l, i) {
       return '<tr>'
-        + '<td>' + fmtG(l.weightMils) + '</td><td>' + l.karat + '</td>'
+        + '<td>' + fmtG(l.weightMils) + '</td><td>' + l.karat + '</td><td>' + vchEsc(l.definition || 'وزن') + '</td>'
         + '<td>' + l.pieces + '</td><td dir="ltr">' + money((l.perGramCents || 0) / 100) + '</td><td dir="ltr">' + money((l.cashCents || 0) / 100) + '</td>'
         + '<td>' + vchEsc(l.itemType || '—') + '</td><td>' + vchEsc(l.note || '—') + '</td>'
         + '<td><button data-vedit="' + i + '" type="button" class="vch-mini">تعديل</button> <button data-vdel="' + i + '" type="button" class="vch-mini vch-red">حذف</button></td></tr>';
-    }).join('') || '<tr><td colspan="8" class="vch-empty">مفيش سطور</td></tr>';
+    }).join('') || '<tr><td colspan="9" class="vch-empty">مفيش سطور</td></tr>';
     document.getElementById('vchTable').innerHTML = '<div class="vch-tblwrap"><table class="vch-tbl"><thead><tr>'
-      + ['وزن', 'عيار', 'عدد', 'فيه', 'نقدية', 'صنف', 'بيان', ''].map(function (h) { return '<th>' + h + '</th>'; }).join('')
+      + ['وزن', 'عيار', 'تعريف', 'عدد', 'فيه', 'نقدية', 'صنف', 'بيان', ''].map(function (h) { return '<th>' + h + '</th>'; }).join('')
       + '</tr></thead><tbody>' + rows + '</tbody></table></div>';
     Array.prototype.forEach.call(document.querySelectorAll('[data-vedit]'), function (b) { b.onclick = function () { vchStartEdit(parseInt(b.getAttribute('data-vedit'), 10)); }; });
     Array.prototype.forEach.call(document.querySelectorAll('[data-vdel]'), function (b) { b.onclick = function () { vchRemoveLine(parseInt(b.getAttribute('data-vdel'), 10)); }; });
@@ -13876,22 +13902,44 @@ var ce = await SB.rpc('cancel_entry', { p_entry: jeId, p_password: pass });
     if (!apAcc) { vchMsg('مفيش حساب للمورد في دليل الحسابات — ما اتحفظش حاجة.', false); return; }
     /* سطور القيد من سطور السند نفسها: مدين مخزون العيار بمجموع نقدية سطوره،
        ودائن حساب المورد بمجموع النقدية. مفيش سعر ذهب ومفيش تقييم للجرام. */
-    var perKarCash = { 18: 0, 21: 0, 24: 0 };
+    /* كل سطر بيرحّل حسب تعريفه:
+       وزن / عدد / شراء وزن / شراء عدد → مخزون العيار (مدين) بقيمة السطر
+       كسر → مخزون الكسر (مدين) بقيمة السطر
+       نقدية تأثر → مدين الجهة / دائن الخزينة (بتقلل اللي علينا)
+       نقدية لا تأثر → مفيش قيد خالص، بتتسجل على السند بس */
+    var jeLines = [];
+    var stockCashByKar = { 18: 0, 21: 0, 24: 0 }, stockMilsByKar = { 18: 0, 21: 0, 24: 0 };
+    var scrapCashByKar = { 18: 0, 21: 0, 24: 0 }, scrapMilsByKar = { 18: 0, 21: 0, 24: 0 };
+    var cashAffectCents = 0;
     (vchCache.lines || []).forEach(function (l) {
       var kk0 = Number(l.karat);
-      if (perKarCash[kk0] === undefined) return;
-      if (!(Number(l.weightMils || 0) > 0)) return;
-      perKarCash[kk0] += Math.round(Number(l.cashCents || 0));
+      if (stockCashByKar[kk0] === undefined) return;
+      var cC = Math.round(Number(l.cashCents || 0));
+      var wM = Math.max(0, Math.round(Number(l.weightMils || 0)));
+      var df = String(l.definition || 'وزن');
+      if (df === 'نقدية تأثر') { cashAffectCents += cC; return; }
+      if (df === 'نقدية لا تأثر') return;
+      if (!(cC > 0)) return;
+      if (df === 'كسر') { scrapCashByKar[kk0] += cC; scrapMilsByKar[kk0] += wM; }
+      else { stockCashByKar[kk0] += cC; stockMilsByKar[kk0] += wM; }
     });
-    var jeLines = [];
     [18, 21, 24].forEach(function (k) {
-      var cc0 = perKarCash[k] || 0;
+      var cc0 = stockCashByKar[k] || 0;
       if (!(cc0 > 0)) return;
       var acc0 = acct('gold_inv', k);
       if (!acc0) return;
-      jeLines.push({ account_id: acc0.id, debit: cc0 / 100, credit: 0, karat: k, qty_g: (k === 18 ? t.w18Mils : k === 21 ? t.w21Mils : t.w24Mils) / 1000, memo: 'استلام أبونيه ' + (vno0 || '') + ' — وزن عيار ' + k });
+      jeLines.push({ account_id: acc0.id, debit: cc0 / 100, credit: 0, karat: k, qty_g: stockMilsByKar[k] / 1000, memo: 'استلام أبونيه ' + (vno0 || '') + ' — عيار ' + k });
     });
-    if (t.cashCents > 0) jeLines.push({ account_id: apAcc.id, debit: 0, credit: t.cashCents / 100, karat: null, qty_g: null, memo: memoMain });
+    [18, 21, 24].forEach(function (k) {
+      var cc1 = scrapCashByKar[k] || 0;
+      if (!(cc1 > 0)) return;
+      var accS = acct('scrap_inv', k) || acct('scrap_inv', null);
+      if (!accS) return;
+      jeLines.push({ account_id: accS.id, debit: cc1 / 100, credit: 0, karat: k, qty_g: scrapMilsByKar[k] / 1000, memo: 'استلام أبونيه ' + (vno0 || '') + ' — كسر عيار ' + k });
+    });
+    var creditPartyCents = 0;
+    [18, 21, 24].forEach(function (k) { creditPartyCents += (stockCashByKar[k] || 0) + (scrapCashByKar[k] || 0); });
+    if (creditPartyCents > 0) jeLines.push({ account_id: apAcc.id, debit: 0, credit: creditPartyCents / 100, karat: null, qty_g: null, memo: memoMain });
     /* الدهب المدفوع للجهة وقت الاستلام: مدين حساب الجهة بقيمته + دائن مخزون العيار بالوزن والقيمة —
        نفس شكل القيد القديم. من غير السطرين دول المخزون في الدفتر بيفضل أعلى من الحقيقة بوزن الدهب المدفوع. */
     [18, 21, 24].forEach(function (k) {
@@ -13914,6 +13962,20 @@ var ce = await SB.rpc('cancel_entry', { p_entry: jeId, p_password: pass });
       jeLines.push({ account_id: apAcc.id, debit: paidNowCents / 100, credit: 0, karat: null, qty_g: null, memo: 'مدفوع نقدًا وقت الاستلام — أبونيه ' + (vno0 || '') });
       jeLines.push({ account_id: cashAcc0.id, debit: 0, credit: paidNowCents / 100, karat: null, qty_g: null, memo: 'مدفوع نقدًا وقت الاستلام — أبونيه ' + (vno0 || '') });
       payRows.push({ treasury_id: tmain0.id, method: 'cash', amount: -paidNowCents / 100, note: 'مدفوع نقدًا وقت الاستلام — أبونيه ' + (vno0 || '') });
+    }
+    /* سطور «نقدية تأثر»: بتقلل اللي علينا للجهة وبتحرّك الخزينة */
+    if (cashAffectCents > 0) {
+      var tC = (typeof tmain0 !== 'undefined' && tmain0) ? tmain0 : null;
+      if (!tC) {
+        var tlistC = await loadAll(function () { return SB.from('treasuries').select('id,name,kind').eq('shop_id', APP.shopId).order('created_at'); });
+        var tlC = (tlistC && tlistC.data) || [];
+        tC = tlC.filter(function (x) { return String(x.name || '').trim() === 'الخزينة الرئيسية'; })[0] || tlC.filter(function (x) { return (x.kind || 'cash') === 'cash'; })[0];
+      }
+      var cashAccC = tC ? acct('cash', null, tC.id) : null;
+      if (!tC || !cashAccC) { vchMsg('مفيش خزينة نقدية لسطور النقدية المؤثرة — ما اتحفظش حاجة.', false); return; }
+      jeLines.push({ account_id: apAcc.id, debit: cashAffectCents / 100, credit: 0, karat: null, qty_g: null, memo: 'نقدية مؤثرة على حساب الجهة — أبونيه ' + (vno0 || '') });
+      jeLines.push({ account_id: cashAccC.id, debit: 0, credit: cashAffectCents / 100, karat: null, qty_g: null, memo: 'نقدية مؤثرة على حساب الجهة — أبونيه ' + (vno0 || '') });
+      payRows.push({ treasury_id: tC.id, method: 'cash', amount: -cashAffectCents / 100, note: 'نقدية مؤثرة — سند ' + (vno0 || '') });
     }
     var moveRows = [];
     if (paidNowCents > 0) moveRows.push({ kind: 'cash_out', cash_cents: paidNowCents, conv_grams_21_mils: 0, conv_cash_cents: 0, note: 'مدفوع وقت الاستلام — سند ' + (vno0 || ''), move_date: today0 });
@@ -13971,15 +14033,17 @@ var ce = await SB.rpc('cancel_entry', { p_entry: jeId, p_password: pass });
     var af = document.getElementById('vchAfter');
     if (af) {
       af.style.display = 'block';
-      af.innerHTML = '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">'
-        + '<button id="vchSettle" type="button" class="vch-btn vch-dark">تسكين المصوغات</button>'
-        + '<button id="vchSame" type="button" class="vch-btn vch-green">إذن جديد لنفس الجهة</button></div>';
+      af.innerHTML = '<div style="border:1px solid #d8dde2;border-radius:10px;padding:10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap">'
+        + '<div style="font-weight:800;font-size:14px;color:#1b262c;flex:1 1 100%">هل تريد إدخال إذن نفس الجهة؟</div>'
+        + '<button id="vchSame" type="button" class="vch-btn vch-green" style="flex:1;min-width:110px">نعم</button>'
+        + '<button id="vchSameNo" type="button" class="vch-btn vch-grey" style="flex:1;min-width:110px">لا</button>'
+        + '<button id="vchSettle" type="button" class="vch-btn vch-dark" style="flex:1;min-width:150px">تسكين المصوغات</button></div>';
       var sb2 = document.getElementById('vchSettle');
       if (sb2) sb2.onclick = function () { stkOpen(vid); };
-      var sm = document.getElementById('vchSame');
-      if (sm) sm.onclick = function () {
-        vchOpen(vp);
-      };
+      var sy = document.getElementById('vchSame');
+      if (sy) sy.onclick = function () { vchOpen(vp); };
+      var sn = document.getElementById('vchSameNo');
+      if (sn) sn.onclick = function () { af.style.display = 'none'; af.innerHTML = ''; var mmx = document.getElementById('vchModal'); if (mmx) mmx.style.display = 'none'; };
     }
     vchLoadPartyBalance();
   }
