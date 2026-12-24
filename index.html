@@ -4426,8 +4426,8 @@ walk(n.children); }); })(node.children || []);
     <button id="installBtn" type="button" onclick="if(window.gsInstall){window.gsInstall();}return false;"
       style="display:none;width:100%;margin-top:10px;padding:11px;border:1px solid #2a5a3c;border-radius:10px;background:#12301f;color:#bfe6cd;font-size:13.5px;font-weight:800;cursor:pointer">تثبيت البرنامج على الجهاز</button>
     <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px">
-      <span id="versionTag" style="font-size:11.5px;color:#7b8790;direction:ltr">v283</span>
-      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-24 12:45</span>
+      <span id="versionTag" style="font-size:11.5px;color:#7b8790;direction:ltr">v285</span>
+      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-24 14:34</span>
       <button id="lgHardRefresh" type="button" style="border:1px solid #3a4a55;background:#22303a;color:#c9d3d8;border-radius:9px;padding:7px 10px;font-size:12px;font-weight:800;cursor:pointer">تحديث النسخة</button>
     </div>
   </div>
@@ -5357,7 +5357,7 @@ walk(n.children); }); })(node.children || []);
   });
 
   (function(){
-    var BUILD = '2026-12-24 12:45';
+    var BUILD = '2026-12-24 14:34';
     async function hardRefresh(){
       try { var rs = await navigator.serviceWorker.getRegistrations(); for (var i=0;i<rs.length;i++) await rs[i].unregister(); } catch(e){}
       try { var ks = await caches.keys(); for (var j=0;j<ks.length;j++) await caches.delete(ks[j]); } catch(e){}
@@ -17761,11 +17761,13 @@ input[type=number]{-moz-appearance:textfield}
   function setS(o){ try { localStorage.setItem('goldshop_settings_v1', JSON.stringify(o)); } catch(e){} }
   window.syncShopItemTree = async function(){
     if (!window.SB || !window.APP || !APP.shopId) return false;
-    var r = await SB.from('shops').select('item_tree,making_rules').eq('id', APP.shopId).maybeSingle();
+    var r = await SB.from('shops').select('item_tree,making_rules,item_tree_version').eq('id', APP.shopId).maybeSingle();
     if (r.error || !r.data) return false;
     var s = getS(), changed = false;
     if (Array.isArray(r.data.item_tree) && r.data.item_tree.length) { s.itemTree = r.data.item_tree; changed = true; }
     if (Array.isArray(r.data.making_rules) && r.data.making_rules.length) { s.makingRules = r.data.making_rules; changed = true; }
+    /* نسخة الشجرة على السحابة — الحفظ بيبعت النسخة دي، ولو اتغيرت من جهاز تاني بيرفض */
+    if (r.data.item_tree_version != null) s.itemTreeVersion = Number(r.data.item_tree_version);
     if (changed) {
       setS(s);
       try { window.dispatchEvent(new Event('itemTreeChanged')); } catch(e){}
@@ -17784,6 +17786,29 @@ input[type=number]{-moz-appearance:textfield}
   };
   window.pushShopItemTree = function(){
     if (!window.SB || !window.APP || !APP.shopId) return;
+    var s = getS();
+    var sentTree = Array.isArray(s.itemTree) ? s.itemTree : [];
+    var sentRules = Array.isArray(s.makingRules) ? s.makingRules : [];
+    /* حفظ بمقارنة النسخة: لو جهاز تاني عدّل الشجرة بعد ما قريناها، الحفظ بيترفض
+       بدل ما يمسح تعديله بصمت. لو الدالة لسه مش متنزّلة على قاعدة البيانات، بنرجع للمسار القديم. */
+    var expected = (s.itemTreeVersion != null) ? Number(s.itemTreeVersion) : null;
+    SB.rpc('save_item_tree', { p_shop: APP.shopId, p_tree: sentTree, p_rules: sentRules, p_expected: expected }).then(function(rr){
+      if (rr && rr.error) {
+        var em = String(rr.error.message || '');
+        if (em.indexOf('does not exist') > -1 || em.indexOf('schema cache') > -1 || String(rr.error.code || '') === 'PGRST202') { legacyPush(); return; }
+        if (em.indexOf('اتعدّلت من جهاز تاني') > -1) {
+          if (window.toast) window.toast('التصنيفات اتعدّلت من جهاز تاني — بنجيب آخر نسخة، راجع تعديلك واحفظ تاني.');
+          if (window.syncShopItemTree) window.syncShopItemTree();
+          return;
+        }
+        if (window.toast) window.toast('التصنيفات اتحفظت على الجهاز بس مش على المحل: ' + em);
+        return;
+      }
+      var nv = rr && rr.data && rr.data.version;
+      if (nv != null) { var s2 = getS(); s2.itemTreeVersion = Number(nv); setS(s2); }
+    }, function(){ legacyPush(); });
+  };
+  function legacyPush(){
     var s = getS();
     var sentTree = Array.isArray(s.itemTree) ? s.itemTree : [];
     var sentRules = Array.isArray(s.makingRules) ? s.makingRules : [];
@@ -17807,7 +17832,7 @@ input[type=number]{-moz-appearance:textfield}
         if (window.toast) window.toast('التصنيفات اتحفظت على الجهاز بس مش على المحل: السيرفر حفظ عدد مختلف عما اتبعت.');
       }
     });
-  };
+  }
   document.addEventListener('click', function(ev){
     var b = ev.target && ev.target.closest ? ev.target.closest('#treeEmptyGo') : null;
     if (!b) return;
