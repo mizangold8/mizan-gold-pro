@@ -4515,8 +4515,8 @@ walk(n.children); }); })(node.children || []);
     <button id="installBtn" type="button" onclick="if(window.gsInstall){window.gsInstall();}return false;"
       style="display:none;width:100%;margin-top:10px;padding:11px;border:1px solid #2a5a3c;border-radius:10px;background:#12301f;color:#bfe6cd;font-size:13.5px;font-weight:800;cursor:pointer">تثبيت البرنامج على الجهاز</button>
     <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px">
-      <span id="versionTag" style="font-size:11.5px;color:#7b8790;direction:ltr">v291</span>
-      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-24 18:20</span>
+      <span id="versionTag" style="font-size:11.5px;color:#7b8790;direction:ltr">v292</span>
+      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-24 18:35</span>
       <button id="lgHardRefresh" type="button" style="border:1px solid #3a4a55;background:#22303a;color:#c9d3d8;border-radius:9px;padding:7px 10px;font-size:12px;font-weight:800;cursor:pointer">تحديث النسخة</button>
     </div>
   </div>
@@ -5446,7 +5446,7 @@ walk(n.children); }); })(node.children || []);
   });
 
   (function(){
-    var BUILD = '2026-12-24 18:20';
+    var BUILD = '2026-12-24 18:35';
     async function hardRefresh(){
       try { var rs = await navigator.serviceWorker.getRegistrations(); for (var i=0;i<rs.length;i++) await rs[i].unregister(); } catch(e){}
       try { var ks = await caches.keys(); for (var j=0;j<ks.length;j++) await caches.delete(ks[j]); } catch(e){}
@@ -9989,6 +9989,21 @@ walk(n.children); }); })(node.children || []);
         notes: $("notes"), image: $("image"), thumb: $("thumb") };
     } catch (eRebind) {}
     window.__editingItemId = it.id;
+    /* ٢٩٢: صورة الصنف المحلية تظهر جوه التعديل — المستخدم يشوف اللي محفوظ ويغيّره لو عايز */
+    (function () {
+      var th = document.getElementById('thumb');
+      if (!th) return;
+      th.style.display = 'none'; th.removeAttribute('src');
+      (async function () {
+        try {
+          var rec = await photoGet(it.id);
+          if (!rec && it.barcode) rec = await photoGet('bc:' + it.barcode);
+          var src = rec && rec.blob ? URL.createObjectURL(rec.blob) : null;
+          if (!src) { try { src = localStorage.getItem('goldshop_photo_' + it.id) || (it.barcode ? localStorage.getItem('goldshop_photo_bc:' + it.barcode) : null); } catch (eL) {} }
+          if (src) { th.src = src; th.style.display = 'block'; }
+        } catch (e) {}
+      })();
+    })();
     window.__editingBarcode = it.barcode || '';
     window.__editName = it.name || '';
     try {
