@@ -124,6 +124,49 @@
   .pc, #stripBuy21, #stripSell21, #stripMeta, #priceStrip{cursor:pointer}
   /* جداول بهيدر أسود مثل Nex Code */
   .tbl-scroll th, table th{background:#14181c !important;color:#fff !important}
+  /* ── ٢٩٨: نافذة إضافة/تعديل الصنف (منبثقة مضغوطة) ─────────────────────
+     كل القواعد دي متحوّطة بـ #mzItemSheet — مفيش أي قاعدة عامة بتلمس شاشة تانية. */
+  #mzItemSheet{position:fixed;inset:0;z-index:99990;background:rgba(12,20,26,.62);display:none;align-items:center;justify-content:center;padding:14px;box-sizing:border-box}
+  #mzItemSheet.open{display:flex}
+  #mzItemSheet .mz-sheet-card{background:#fff;border-radius:14px;width:100%;max-width:920px;max-height:92vh;display:flex;flex-direction:column;box-shadow:0 22px 60px rgba(0,0,0,.42);overflow:hidden}
+  #mzItemSheet .mz-sheet-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 12px;background:#1b2a33;color:#f2dfa6}
+  #mzItemSheet .mz-sheet-title{font-size:14px;font-weight:900}
+  #mzItemSheet .mz-sheet-x{border:0;background:rgba(255,255,255,.14);color:#fff;border-radius:8px;width:30px;height:30px;font-size:16px;font-weight:900;cursor:pointer;line-height:1}
+  #mzItemSheet .mz-sheet-body{overflow:auto;padding:10px 12px 4px;flex:1 1 auto;min-height:0}
+  /* جوه النافذة الفورم بيتحوّل لعمود واحد بسيط — بدل شبكة الصفحة اللي كانت بتوزّع الأقسام على صفوف */
+  #mzItemSheet #itemForm{display:block!important;padding:0;margin:0;gap:6px}
+  #mzItemSheet #itemForm > section,
+  #mzItemSheet #itemForm > aside,
+  #mzItemSheet #itemForm > .actions{grid-column:auto!important;grid-row:auto!important}
+  #mzItemSheet #itemForm .card,#mzItemSheet #itemForm .grp{border-radius:10px;margin:0 0 6px}
+  #mzItemSheet #itemForm .grp-head{padding:6px 9px;font-size:12px;min-height:32px}
+  #mzItemSheet #itemForm .grp-body{padding:7px 9px}
+  #mzItemSheet #itemForm .fields{gap:4px 6px}
+  #mzItemSheet #itemForm label{font-size:10.5px;margin-bottom:1px}
+  /* الخانات نفسها أصغر: ارتفاع وخط وحشو أقل — ما عدا اسم/نوع الصنف (تحت) */
+  #mzItemSheet #itemForm input,#mzItemSheet #itemForm select,#mzItemSheet #itemForm textarea{padding:3px 6px;font-size:12px;min-height:28px;height:28px;border-radius:6px;box-sizing:border-box}
+  #mzItemSheet #itemForm textarea{height:auto;min-height:44px}
+  /* الخانات القصيرة (عيار/وزن/عدد/مصنعية/أجور) تبقى صغيرة على سطر واحد */
+  #mzItemSheet #itemForm [data-field=weight],
+  #mzItemSheet #itemForm [data-field=cover],
+  #mzItemSheet #itemForm [data-field=pieces],
+  #mzItemSheet #itemForm [data-field=wages],
+  #mzItemSheet #itemForm [data-field=making],
+  #mzItemSheet #itemForm [data-field=minMaking],
+  #mzItemSheet #itemForm [data-field=status]{max-width:150px}
+  /* كل الخانات بتصغر — بما فيها قسم نوع الصنف (عادل: الاستثناء هو القسم المفتوح، مش حجم الخانة) */
+  #mzItemSheet #itemForm .grp-body{padding:6px 8px}
+  #mzItemSheet #itemForm .actions{position:sticky;bottom:0;background:#fff;padding:8px 0 2px;margin:0;border-top:1px solid #eef0f2}
+  #mzItemSheet #itemForm .thumb{width:96px!important;height:96px!important}
+  #mzItemSheet #itemForm #thumb:not([src]){display:none!important}
+  #mzItemSheet #itemForm #treeMobBtn{width:auto!important;max-width:130px;height:32px!important;min-height:32px!important;padding:0 10px!important;font-size:11.5px!important;flex:0 0 auto!important;align-self:flex-start}
+  @media (max-width:700px){
+    #mzItemSheet{padding:0;align-items:flex-end}
+    #mzItemSheet .mz-sheet-card{max-width:100%;max-height:94vh;border-radius:16px 16px 0 0}
+    #mzItemSheet .mz-sheet-head{padding:10px 12px}
+  }
+
+
   /* صورة الصنف تكبر عند الوقوف عليها (تعديل المالك) */
   #thumb{transition:transform .18s ease, box-shadow .18s ease;position:relative}
   #thumb:hover{transform:scale(2.4);z-index:30;box-shadow:0 10px 30px rgba(0,0,0,.35)}
@@ -428,9 +471,8 @@
   #scMoveGrid > div > div:first-child,
   #scCustWrap > div > div:first-child{text-align:right!important}
   /* «الأجور والمصنعية» مفتوحة دايمًا — مفيش قفل خالص */
-  #sec-making .grp-body{display:block!important;height:auto!important;max-height:none!important;overflow:visible!important}
-  #sec-making .grp-head{cursor:default!important}
-  #sec-making .grp-head .chev{display:none!important}
+  /* ٢٩٨: القاعدة دي كانت بتفتح قسم الأجور بالقوة حتى لو مقفول — بقت بتشتغل وهو مفتوح بس */
+  #sec-making[data-open="1"] .grp-body{display:block!important;height:auto!important;max-height:none!important;overflow:visible!important}
   /* شاشة الفواتير: التابات والجدول مبيتمدّدوش على ارتفاع الصفحة، والجدول بياخد العرض كله */
   #invModal > div{display:block!important}
   #invTabs{position:static!important;display:flex!important;flex-wrap:wrap!important;justify-content:flex-start!important;align-items:center!important;gap:6px!important;height:auto!important;min-height:0!important}
@@ -533,337 +575,273 @@
         <span class="badge" id="dbBadge" style="display:none">متصل بقاعدة البيانات</span>
       </header>
 
-      <form id="itemForm" class="grid" novalidate autocomplete="off">
+      <form id="itemForm" class="grid mzx-form" novalidate autocomplete="off">
 
-        <section class="card grp" id="sec-item" data-open="1">
-          <button type="button" class="grp-head grp-fixed" aria-expanded="true"><span class="dot"></span><span class="grp-t">بيانات الصنف</span><span class="grp-x">الاسم من التصنيفات</span><span class="chev">▾</span></button>
+        <!-- عناصر قديمة مخفية: الشجرة والملاحظات (الشاشة بقت من غيرها، والكود لسه بيشاور عليها) -->
+        <div id="mzLegacyHidden" style="display:none" aria-hidden="true">
+          <select id="treeRoot"></select>
+          <select id="treeParent"></select>
+          <select id="treeChild"></select>
+          <button type="button" id="treeMobBtn"></button>
+          <div id="treeNamePreviewField"><output id="treeNamePreview"></output></div>
+          <div id="treeEmptyNote"></div>
+          <textarea id="notes"></textarea>
+        </div>
+
+        <section class="card grp mzx-card" id="sec-item" data-open="1">
+          <button type="button" class="grp-head grp-fixed" aria-expanded="true"><span class="dot"></span><span class="grp-t">الصنف</span></button>
           <div class="grp-body">
-          <div class="fields">
-            <div id="treeEmptyNote" title="اسم الصنف بيتكوّن من الشجرة. افتح «الإعدادات ← شجرة الأصناف» وحدّد التصنيفات، وكل الأجهزة هتشوفها بعد كده." style="display:none;grid-column:1 / -1;align-items:center;gap:8px;border:1px solid #ecd6a8;background:#fffaf0;border-radius:9px;padding:6px 10px;font-size:12px;font-weight:800;color:#7a5a08">
-              <span style="flex:1 1 auto;min-width:0;font-size:11.5px;line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">التصنيفات مش متاحة</span>
-              <button type="button" id="treeEmptyGo" class="tree-empty-go" style="flex:0 0 auto;padding:5px 9px;border:1px solid #d8b25a;background:#fff;color:#7a5a08;border-radius:7px;font-size:11.5px;font-weight:800;cursor:pointer;white-space:nowrap">افتح التصنيفات</button>
-            </div>
-            <button type="button" class="tree-mob-btn" id="treeMobBtn" aria-expanded="true" aria-controls="treeMobRow" aria-label="اختيارات التصنيف" title="اختيارات التصنيف"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg></button>
-            <div class="tree-mob" id="treeMob">
-            <div class="tree-mob-row" id="treeMobRow">
-            <div class="field" data-field="treeRoot" id="treeRootField">
-              <select id="treeRoot" aria-label="التصنيف"><option value="">— اختار —</option></select>
-              <span class="err" id="err-treeRoot"></span>
-            </div>
-            <div class="field" data-field="treeParent" id="treeParentField">
-              <select id="treeParent" aria-label="تصنيف فرعي"><option value="">— اختار —</option></select>
-              <span class="err" id="err-treeParent"></span>
-            </div>
-            <div class="field" data-field="treeChild" id="treeChildField">
-              <select id="treeChild" aria-label="تصنيف فرعي"><option value="">— اختار —</option></select>
-              <span class="err" id="err-treeChild"></span>
-            </div>
-            </div>
-            </div>
-
-            <div class="field" data-field="treeNamePreview" id="treeNamePreviewField" style="display:none">
-              <label for="treeNamePreview">اسم الصنف الناتج من التصنيفات</label>
-              <output id="treeNamePreview" class="item-name-preview" aria-live="polite">اختار النوع من التصنيفات ليظهر الاسم</output>
-            </div>
-
-            <div class="field wide" data-field="name">
-              <label for="name">اسم الصنف</label>
-              <input type="text" id="name" placeholder="مثال: خاتم ذهب عيار 21 بحجر عقيق">
-              <span class="err" id="err-name"></span>
-            </div>
-
-            <div class="field" data-field="type">
-              <label for="type">النوع</label>
-              <select id="type">
-                <option value="خاتم">خاتم</option>
-                <option value="دبلة">دبلة</option>
-                <option value="انسيال">انسيال</option>
-                <option value="حلق">حلق</option>
-                <option value="سلسلة">سلسلة</option>
-                <option value="سبيكة">سبيكة</option>
-                <option value="كسر">كسر</option>
-                <option value="أخرى">أخرى</option>
-              </select>
-              <span class="err" id="err-type"></span>
-            </div>
-
-            <div class="field" data-field="metal">
-              <label>المعدن</label>
-              <div class="karats" id="metals">
-                <input type="radio" name="metal" id="mGold" value="gold" checked data-metal="gold"><label for="mGold" data-metal="gold">ذهب</label>
-                <input type="radio" name="metal" id="mSilver" value="silver" data-metal="silver"><label for="mSilver" data-metal="silver">فضة</label>
+            <div class="mzx-c1">
+              <div class="field mzx-photo" data-field="image">
+                <label>الصورة</label>
+                <input type="file" id="image" accept="image/*" capture="environment" style="display:none">
+                <div class="mzx-photobox" id="mzxPhotoBox" role="button" tabindex="0" title="دوس لإضافة صورة">
+                  <span class="mzx-ph-ic">📷</span>
+                  <span class="mzx-ph-txt">دوس أو اسحب</span>
+                  <img id="thumb" class="thumb" data-pz alt="" style="display:none">
+                </div>
+                <button type="button" id="imageClear" class="mzx-mini" style="display:none">شيل الصورة</button>
+                <div class="mzx-phnote">📱 محلية على الجهاز فقط — مش على السحابة</div>
+                <span class="err" id="err-image"></span>
               </div>
-            </div>
-
-            <div class="field" data-field="karat">
-              <label>العيار</label>
-              <div class="karats" id="karats">
-                <input type="radio" name="karat" id="k18" value="18" data-metal="gold"><label for="k18" data-metal="gold">18</label>
-                <input type="radio" name="karat" id="k21" value="21" data-metal="gold"><label for="k21" data-metal="gold">21</label>
-                <input type="radio" name="karat" id="k24" value="24" data-metal="gold"><label for="k24" data-metal="gold">24</label>
-              </div>
-              <div class="karats" id="skarats" style="display:none">
-                <input type="radio" name="skarat" id="s999" value="999" data-metal="silver"><label for="s999" data-metal="silver">999</label>
-                <input type="radio" name="skarat" id="s925" value="925" data-metal="silver"><label for="s925" data-metal="silver">925</label>
-                <input type="radio" name="skarat" id="s900" value="900" data-metal="silver"><label for="s900" data-metal="silver">900</label>
-                <input type="radio" name="skarat" id="s800" value="800" data-metal="silver"><label for="s800" data-metal="silver">800</label>
-                <input type="radio" name="skarat" id="s600" value="600" data-metal="silver"><label for="s600" data-metal="silver">600</label>
-              </div>
-              <span class="err" id="err-karat"></span>
-            </div>
-
-            <div class="field" data-field="weight">
-              <label for="weight">الوزن الصافي (جرام)</label>
-              <input type="number" id="weight" inputmode="decimal" step="0.01" min="0" placeholder="0.00">
-              <span class="err" id="err-weight"></span>
-            </div>
-
-            <div class="field" data-field="cover">
-              <label for="cover">وزن الغلاف (جرام)</label>
-              <input type="number" id="cover" inputmode="decimal" step="1" min="0" placeholder="0" value="0">
-              <span class="hint">الوزن الكلي: <b dir="ltr" id="totalWeight">0.000</b> جرام</span>
-              <span class="err" id="err-cover"></span>
-            </div>
-
-
-
-            <div class="field" data-field="status">
-              <label for="status">حالة القطعة</label>
-              <select id="status">
-                <option value="available">متاح</option>
-                <option value="reserved">محجوز</option>
-                <option value="damaged">تالف</option>
-              </select>
-              <span class="err" id="err-status"></span>
-            </div>
-
-            <div class="field" data-field="pieces">
-              <label for="pieces">عدد القطع</label>
-              <input type="number" id="pieces" inputmode="numeric" step="1" min="1" value="1">
-              <span class="err" id="err-pieces"></span>
-            </div>
-          </div>
-
-
-          </div>
-        </section>
-
-        <section class="card grp" id="sec-making" data-open="1">
-          <button type="button" class="grp-head grp-fixed" aria-expanded="true"><span class="dot"></span><span class="grp-t">الأجور والمصنعية</span><span class="chev">▾</span></button>
-          <div class="grp-body">
-          <div class="fields" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px">
-            <div class="field" data-field="wages">
-              <label for="wages">الأجور المدفوعة <span class="opt">(ج.م)</span></label>
-              <input type="number" id="wages" inputmode="decimal" step="0.01" min="0" placeholder="0.00">
-              <span class="err" id="err-wages"></span>
-            </div>
-
-            <div class="field" data-field="making">
-              <label for="making">المصنعية المطلوبة <span class="opt">(ج.م / جرام)</span></label>
-              <input type="number" id="making" inputmode="decimal" step="0.01" min="0" placeholder="0.00">
-              <span class="tree-ref" id="makingTreeRef"></span>
-              <span class="err" id="err-making"></span>
-            </div>
-
-            <div class="field" data-field="minMaking">
-              <label for="minMaking">الحد الأدنى للمصنعية المطلوبة <span class="opt">(ج.م / جرام)</span></label>
-              <input type="number" id="minMaking" inputmode="decimal" step="0.01" min="0" placeholder="0.00" value="0">
-              <span class="tree-ref" id="minMakingTreeRef"></span>
-              <span class="err" id="err-minMaking"></span>
-            </div>
-          </div>
-          </div>
-        </section>
-
-
-
-        <aside class="card calc grp" id="calcCard" aria-live="polite" data-open="1">
-          <button type="button" class="grp-head" aria-expanded="true" data-grp-toggle><span class="dot"></span><span class="grp-t">حساب سعر البيع المتوقع</span><span class="grp-x" id="calcHint">بيتحسب من السعر المعتمد</span><span class="chev">▾</span></button>
-          <div class="grp-body">
-          
-
-          <div class="price-line">
-            <span>سعر الجرام المعتمد للبيع <span id="calcKaratLabel">(اختار العيار)</span></span>
-            <strong><span dir="ltr" id="gramPrice">0.00</span> ج.م</strong>
-          </div>
-
-          <div class="calc-rows">
-            <div class="row">
-              <span>قيمة الذهب = سعر الجرام × الوزن الكلي</span>
-              <span dir="ltr" id="goldValue">0.00</span>
-            </div>
-            <div class="row">
-              <span>+ قيمة المصنعية = الوزن الكلي × المصنعية/جرام</span>
-              <span dir="ltr" id="makingVal">0.00</span>
-            </div>
-            <div class="row">
-              <span>+ قيمة الفصوص</span>
-              <span dir="ltr" id="dmVal">0.00</span>
-            </div>
-            <div class="row total">
-              <span>سعر البيع المتوقع</span>
-              <span dir="ltr" id="totalVal">0.00</span>
-            </div>
-          </div>
-
-          <div class="alert warn" id="minAlert">السعر لسه مش معتمد — اضغط «اعتماد السعر» فوق عشان الحساب يشتغل.</div>
-
-          <div class="calc-sub">
-            <div><span>الحد الأدنى للمصنعية/جرام</span><b dir="ltr" id="minVal">0.00</b></div>
-            <div><span>الأجور المدفوعة (خارج)</span><b dir="ltr" id="wagesVal">0.00</b></div>
-            <div><span>ربح المصنعية (بعد الأجور)</span><b dir="ltr" id="netMaking">0.00</b></div>
-          </div>
-
-          <p class="calc-foot">
-            الأسعار المعتمدة بتتحدث تلقائيًا بعد اعتماد سعر iSagha، وبتظهر في شاشة البيع وشاشة البيع والشراء.<br>
-            الحساب هنا بيستخدم <b>سعر البيع</b> للعيار؛ سعر الشراء بيستخدم في شراء الكسر والتقييم والجرد.<br>
-            السعر النهائي للعميل بيتحدد بالسعر المعتمد وقت البيع الفعلي.
-          </p>
-          </div>
-        </aside>
-
-        <section class="card grp" id="sec-source" data-open="0">
-          <button type="button" class="grp-head" aria-expanded="false" data-grp-toggle><span class="dot"></span><span class="grp-t">المصدر وبيانات إضافية</span><span class="grp-x">مصدر · باركود · صورة · ملاحظات</span><span class="chev">▾</span></button>
-          <div class="grp-body">
-          <div class="fields">
-            <div class="field" data-field="source">
-              <label for="source">مصدر الصنف</label>
-              <select id="source">
-                <option value="تاجر">تاجر</option>
-                <option value="ورشة">ورشة</option>
-                <option value="أبونيه">أبونيه</option>
-                <option value="شراء كسر">شراء كسر</option>
-              </select>
-              <span class="err" id="err-source"></span>
-            </div>
-
-            <div class="field" data-field="place">
-              <label for="place">مكان الشراء <span class="opt">(كود المكان في الباركود)</span></label>
-              <div style="display:flex;gap:8px">
-                <select id="place" style="flex:1 1 auto"></select>
-                <select id="mfr" style="flex:1 1 auto"></select>
-                <button type="button" class="btn btn-ghost" id="managePlaces" style="padding:10px 12px;font-size:12.5px">إدارة</button>
-              </div>
-              <span class="err" id="err-place"></span>
-            </div>
-
-            <div class="field" data-field="entryDate">
-              <label for="entryDate">تاريخ الإدخال</label>
-              <input type="date" id="entryDate">
-              <span class="err" id="err-entryDate"></span>
-            </div>
-
-            <div class="field wide" id="vchItemBadge" style="display:none">
-              <div style="border:1px solid #bfe6ce;background:#e9f7ef;color:#1e7d4a;border-radius:9px;padding:9px 11px;font-size:13px;font-weight:800">أبونيه رقم: <span id="vchItemBadgeNo" dir="ltr"></span></div>
-            </div>
-
-            <div class="field wide" data-field="barcode">
-              <label>باركود القطعة </label>
-              <div class="bc-row">
-                <div class="qr-box" id="qrBox"><div class="qr-empty">اختار مكان الشراء وادخل الوزن</div></div>
-                <div class="bc-meta">
-                  <div style="display:flex;gap:6px;align-items:center;margin-bottom:8px">
-                    <input id="bcManualInput" dir="ltr" autocomplete="off" placeholder="باركود القطعة (اكتبه أو امسحه)" style="flex:1 1 auto;min-width:0;box-sizing:border-box;padding:9px;border:1px solid #d8dde2;border-radius:9px;font-size:14px;text-align:center" />
-                    <button type="button" id="bcScanBtn" title="مسح ضوئي" aria-label="مسح ضوئي" style="flex:0 0 auto;width:42px;height:38px;display:inline-flex;align-items:center;justify-content:center;border:1px solid #d8dde2;border-radius:9px;background:#fff;color:#2c3f4e;cursor:pointer"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 8V5h3M17 5h3v3M20 16v3h-3M7 19H4v-3"/><rect x="8" y="9" width="8" height="6" rx="1"/></svg></button>
+              <div class="mzx-flds">
+                <div class="mzx-row3">
+                  <div class="field" data-field="metal">
+                    <label>المعدن</label>
+                    <div class="karats" id="metals">
+                      <input type="radio" name="metal" id="mGold" value="gold" checked data-metal="gold"><label for="mGold" data-metal="gold">ذهب</label>
+                      <input type="radio" name="metal" id="mSilver" value="silver" data-metal="silver"><label for="mSilver" data-metal="silver">فضة</label>
+                    </div>
                   </div>
-                  <div id="bcDupMsg" style="display:none;border-radius:8px;padding:7px 10px;font-size:12px;font-weight:800;margin-bottom:8px"></div>
-                  <div class="bc-code"><span dir="ltr" id="bcCode">—</span></div>
-                  <div class="bc-parts">
-                    <span>الوزن: <b dir="ltr" id="bcWeight">—</b></span>
-                    <span>التاريخ: <b dir="ltr" id="bcDate">—</b></span>
-                    <span>المكان: <b dir="ltr" id="bcPlace">—</b></span>
+                  <div class="field" data-field="karat">
+                    <label>العيار</label>
+                    <div class="karats" id="karats">
+                      <input type="radio" name="karat" id="k18" value="18" data-metal="gold"><label for="k18" data-metal="gold">18</label>
+                      <input type="radio" name="karat" id="k21" value="21" data-metal="gold"><label for="k21" data-metal="gold">21</label>
+                      <input type="radio" name="karat" id="k24" value="24" data-metal="gold"><label for="k24" data-metal="gold">24</label>
+                    </div>
+                    <div class="karats" id="skarats" style="display:none">
+                      <input type="radio" name="skarat" id="s999" value="999" data-metal="silver"><label for="s999" data-metal="silver">999</label>
+                      <input type="radio" name="skarat" id="s925" value="925" data-metal="silver"><label for="s925" data-metal="silver">925</label>
+                      <input type="radio" name="skarat" id="s900" value="900" data-metal="silver"><label for="s900" data-metal="silver">900</label>
+                      <input type="radio" name="skarat" id="s800" value="800" data-metal="silver"><label for="s800" data-metal="silver">800</label>
+                      <input type="radio" name="skarat" id="s600" value="600" data-metal="silver"><label for="s600" data-metal="silver">600</label>
+                    </div>
+                    <span class="err" id="err-karat"></span>
                   </div>
-                  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px">
-                    <button type="button" id="genBcBtn" style="padding:9px 14px;font-size:13px;font-weight:700;border:0;border-radius:8px;background:#229655;color:#fff;cursor:pointer">توليد باركود</button>
-                    <button type="button" id="printBcBtn" style="padding:9px 14px;font-size:13px;font-weight:700;border:1px solid #dfe3e6;background:#fff;color:#2c3f4e;border-radius:8px;cursor:pointer">طباعة الباركود</button>
+                  <div class="field" data-field="weight">
+                    <label for="weight">الوزن الصافي (جرام)</label>
+                    <input type="number" id="weight" inputmode="decimal" step="0.01" min="0" placeholder="">
+                    <span class="err" id="err-weight"></span>
                   </div>
                 </div>
+                <div class="field" data-field="name">
+                  <label for="name">الاسم (بيتولّد تلقائي — تقدر تعدّله)</label>
+                  <input type="text" id="name" autocomplete="off">
+                  <span class="err" id="err-name"></span>
+                </div>
+                <div class="mzx-typerow">
+                  <span class="mzx-typelbl">النوع</span>
+                  <button type="button" class="mzx-mini" id="mzTypeManage">إدارة الأنواع</button>
+                </div>
+                <select id="type" style="display:none"></select>
+                <div class="mzx-typegrid" id="mzTypeGrid"></div>
+                <div class="mzx-typeadd" id="mzTypeAdd" style="display:none">
+                  <input id="mzNewTypeName" placeholder="اسم النوع الجديد" autocomplete="off">
+                  <button type="button" id="mzNewTypeSave">حفظ</button>
+                  <button type="button" id="mzNewTypeCancel">إلغاء</button>
+                </div>
+                <span class="err" id="err-type"></span>
               </div>
-              <span class="err" id="err-barcode"></span>
             </div>
-
-            <div class="places-panel" id="placesPanel" hidden>
-              <div class="pp-head">أماكن الشراء وأكوادها (كود من رقمين)</div>
-              <ul class="pp-list" id="placesList"></ul>
-              <div class="pp-add">
-                <input id="newPlaceName" placeholder="اسم المكان (مثال: أبونيه أول)">
-                <input id="newPlaceCode" maxlength="2" inputmode="numeric" placeholder="01">
-                <button type="button" class="btn btn-ghost" id="addPlace" style="padding:8px 14px;font-size:12.5px">إضافة</button>
-              </div>
-            </div>
-
-            <div class="field wide" data-field="notes">
-              <label for="notes">ملاحظات <span class="opt">(اختياري)</span></label>
-              <textarea id="notes" placeholder="أي تفاصيل: نوع الحجر، حالة القطعة، ملاحظات الورشة..."></textarea>
-              <span class="err" id="err-notes"></span>
-            </div>
-          </div>
           </div>
         </section>
 
-      <section class="card list grp" id="listCard" data-open="0" style="display:none">
-        <button type="button" class="grp-head" aria-expanded="false" data-grp-toggle><span class="dot"></span><span class="grp-t">أصناف اتضافت في الجلسة</span><span class="grp-x" id="listCount">0 صنف</span><span class="chev">▾</span></button>
-        <div class="grp-body">
-        <div class="table-wrap">
-          <table id="itemsTable">
-            <thead>
-              <tr>
-                <th>الصنف</th><th>النوع</th><th>العيار</th><th>الوزن (جرام)</th>
-                <th>القطع</th><th>المصنعية/جرام</th><th>سعر البيع المتوقع</th><th>الحالة</th><th>الباركود</th><th></th>
-              </tr>
-            </thead>
-            <tbody id="itemsBody"></tbody>
-          </table>
-        </div>
-        <div class="empty" id="emptyState">لسه مفيش أصناف. املأ الشاشة فوق واضغط «حفظ الصنف في المخزن».</div>
-        <div class="totals" id="totals"></div>
-        </div>
-      </section>
-
-        <section class="card grp" id="diamondsBlock" data-open="1">
-            <button type="button" class="grp-head" aria-expanded="true" data-grp-toggle><span class="dot"></span><span class="grp-t">فصوص الألماظ</span><span class="chev">▾</span></button>
+        <div class="mzx-cols">
+          <section class="card grp mzx-card" id="sec-making" data-open="1">
+            <button type="button" class="grp-head" aria-expanded="true"><span class="dot"></span><span class="grp-t">المصنعيات</span></button>
             <div class="grp-body">
-            <div class="dm-head">
-              <span>فصوص الألماظ </span>
-              <button type="button" class="btn btn-ghost" id="addDiamond" style="padding:6px 12px;font-size:12px">+ إضافة فص</button>
-            </div>
-            <div class="table-wrap">
-              <table class="dm-table">
-                <thead><tr><th>الشكل</th><th>CT</th><th>العدد</th><th>سعر الفص (ج.م)</th><th>القيمة</th><th></th></tr></thead>
-                <tbody id="diamondsBody"></tbody>
-              </table>
-            </div>
-            <div class="dm-total"><span>إجمالي قيمة الفصوص</span><b dir="ltr" id="dmTotal">0.00</b></div>
+              <div class="mzx-stack">
+                <div class="field" data-field="wages">
+                  <label for="wages">الأجر المدفوع <span class="opt">(ج.م)</span></label>
+                  <input type="number" id="wages" inputmode="decimal" step="0.01" min="0" placeholder="">
+                  <span class="err" id="err-wages"></span>
+                        <div class="field" data-field="making">
+                  <label for="making">المصنعية <span class="opt">(ج.م / جرام)</span></label>
+                  <input type="number" id="making" inputmode="decimal" step="0.01" min="0" placeholder="">
+                  <span class="tree-ref" id="makingTreeRef"></span>
+                  <span class="err" id="err-making"></span>
+                </div>
+                <div class="field" data-field="minMaking">
+                  <label for="minMaking">الحد الأدنى للمصنعية <span class="opt">(ج.م / جرام)</span></label>
+                  <input type="number" id="minMaking" inputmode="decimal" step="0.01" min="0" value="0">
+                  <span class="tree-ref" id="minMakingTreeRef"></span>
+                  <span class="err" id="err-minMaking"></span>
+                </div>
+              </div>
             </div>
           </section>
 
-        <section class="card grp" id="sec-photo" data-open="1">
-          <button type="button" class="grp-head" aria-expanded="true" data-grp-toggle><span class="dot"></span><span class="grp-t">صورة الصنف</span><span class="grp-x">صوّر القطعة</span><span class="chev">▾</span></button>
-          <div class="grp-body">
-            <div class="field" data-field="image">
-              <label for="image">صوّر القطعة بكاميرا الموبايل، أو اختار صورة من الجهاز</label>
-              <div class="upload">
-                <input type="file" id="image" accept="image/*" capture="environment">
-                <button type="button" id="itemCamBtn" title="افتح كاميرا الجهاز وصوّر القطعة" style="padding:9px 16px;font-size:13.5px;font-weight:800;border:0;background:#229655;color:#fff;border-radius:9px;cursor:pointer">📷 صوّر</button>
-                <img id="thumb" class="thumb" data-pz alt="معاينة الصورة" style="display:none;width:140px;height:140px;object-fit:cover;border-radius:10px;border:2px solid #d8dde2;cursor:zoom-in;background:#f4f6f8" title="دوس على الصورة تشوفها بحجم أكبر" />
-                <button type="button" id="imageClear" title="شيل الصورة" style="padding:9px 14px;font-size:12.5px;font-weight:800;border:1px solid #f5c2cd;background:#fdecef;color:#c82346;border-radius:9px;cursor:pointer">شيل الصورة</button>
-                <button type="button" id="mzDirBtn" title="اختيار فولدر ميزان جولد لحفظ الصور والمستندات على جهازك (مش على بارتيشن C)" style="padding:9px 14px;font-size:12.5px;font-weight:800;border:1px solid #b8860b;background:#fff;color:#7a5a12;border-radius:9px;cursor:pointer">📁 فولدر حفظ الملفات</button>
+          <section class="card grp mzx-card" id="sec-source" data-open="1">
+            <button type="button" class="grp-head" aria-expanded="true"><span class="dot"></span><span class="grp-t">المصدر</span></button>
+            <div class="grp-body">
+              <div class="mzx-stack">
+                <div class="field" data-field="place">
+                  <label for="place">مكان الشراء</label>
+                  <div style="display:flex;gap:6px">
+                    <select id="place" style="flex:1 1 auto"></select>
+                    <select id="mfr" style="flex:1 1 auto"></select>
+                    <button type="button" class="mzx-mini" id="managePlaces" title="إدارة أماكن الشراء">إدارة</button>
+                  </div>
+                  <span class="err" id="err-place"></span>
+                </div>
+                <div class="field" data-field="source">
+                  <label for="source">مصدر الصنف</label>
+                  <select id="source">
+                    <option value="تاجر">تاجر</option>
+                    <option value="ورشة">ورشة</option>
+                    <option value="أبونيه">أبونيه</option>
+                    <option value="شراء كسر">شراء كسر</option>
+                  </select>
+                  <span class="err" id="err-source"></span>
+                </div>
+                <div class="field" data-field="entryDate">
+                  <label for="entryDate">تاريخ الإدخال</label>
+                  <input type="date" id="entryDate">
+                  <span class="err" id="err-entryDate"></span>
+                </div>
               </div>
-              <span class="err" id="err-image"></span>
-              <div style="margin-top:8px;font-size:12.5px;font-weight:800;color:#1f2a30;background:#fffaf0;border:1px solid #ecd6a8;border-radius:9px;padding:7px 10px;line-height:1.8">
-                📱 <b>محلية على الجهاز فقط</b> — مش على السحابة.<br>
-                بتفضل بعد الريفريش، وبتضيع لو الجهاز اتمسح.
+              <div class="places-panel" id="placesPanel" hidden>
+                <div class="pp-head">أماكن الشراء وأكوادها (كود من رقمين)</div>
+                <ul class="pp-list" id="placesList"></ul>
+                <div class="pp-add">
+                  <input id="newPlaceName" placeholder="اسم المكان">
+                  <input id="newPlaceCode" maxlength="2" inputmode="numeric" placeholder="01">
+                  <button type="button" class="btn btn-ghost" id="addPlace" style="padding:6px 12px;font-size:12px">إضافة</button>
+                </div>
+              </div>
+              <div class="field wide" id="vchItemBadge" style="display:none">
+                <div style="border:1px solid #bfe6ce;background:#e9f7ef;color:#1e7d4a;border-radius:9px;padding:7px 10px;font-size:12px;font-weight:800">أبونيه رقم: <span id="vchItemBadgeNo" dir="ltr"></span></div>
               </div>
             </div>
+          </section>
+        <section class="card grp mzx-card" id="sec-barcode" data-open="1">
+          <button type="button" class="grp-head" aria-expanded="true"><span class="dot"></span><span class="grp-t">الباركود</span></button>
+          <div class="grp-body">
+            <div class="mzx-bcrow">
+              <div class="mzx-qr" id="qrBox"><div class="qr-empty">ولّد أو امسح</div></div>
+              <div class="mzx-bcmeta">
+                <label class="mzx-bclbl" for="bcManualInput">باركود القطعة</label>
+                <div class="mzx-bcline">
+                  <input id="bcManualInput" dir="ltr" readonly autocomplete="off" placeholder="الباركود الحالي" style="flex:1 1 auto;min-width:0">
+                  <button type="button" class="mzx-mini" id="bcScanBtn" title="سكان باركود موجود على القطعة">📷 سكان</button>
+                </div>
+                <div id="bcDupMsg" style="display:none"></div>
+                <div class="mzx-bcbtns">
+                  <button type="button" id="genBcBtn" class="mzx-btn">توليد من المصدر</button>
+                  <button type="button" id="genBcUniqBtn" class="mzx-btn">توليد باركود فريد</button>
+                  <button type="button" id="printBcBtn" class="mzx-btn gh">🖨 طباعة</button>
+                </div>
+                <div class="bc-parts">
+                  <span>الوزن: <b dir="ltr" id="bcWeight">—</b></span>
+                  <span>التاريخ: <b dir="ltr" id="bcDate">—</b></span>
+                  <span>المكان: <b dir="ltr" id="bcPlace">—</b></span>
+                </div>
+                <div class="bc-code" style="display:none"><span dir="ltr" id="bcCode">—</span></div>
+              </div>
+            </div>
+            <span class="err" id="err-barcode"></span>
           </div>
         </section>
+        </div>
+
+
+
+        <details class="mzx-extra" id="mzExtra">
+          <summary>▸ بيانات إضافية (مقفول)</summary>
+          <div class="mzx-extra-body">
+            <div class="mzx-row3">
+              <div class="field" data-field="cover">
+                <label for="cover">وزن الغلاف (جرام)</label>
+                <input type="number" id="cover" inputmode="decimal" step="1" min="0" value="0">
+                <span class="hint">الوزن الكلي: <b dir="ltr" id="totalWeight">0.000</b></span>
+                <span class="err" id="err-cover"></span>
+              </div>
+              <div class="field" data-field="status">
+                <label for="status">حالة القطعة</label>
+                <select id="status">
+                  <option value="available">متاح</option>
+                  <option value="reserved">محجوز</option>
+                  <option value="damaged">تالف</option>
+                </select>
+                <span class="err" id="err-status"></span>
+              </div>
+              <div class="field" data-field="pieces">
+                <label for="pieces">عدد القطع</label>
+                <input type="number" id="pieces" inputmode="numeric" step="1" min="1" value="1">
+                <span class="err" id="err-pieces"></span>
+              </div>
+            </div>
+
+            <section class="card grp mzx-sub" id="diamondsBlock" data-open="1">
+              <button type="button" class="grp-head" aria-expanded="true"><span class="dot"></span><span class="grp-t">فصوص الألماظ</span></button>
+              <div class="grp-body">
+                <div class="dm-head"><span>فصوص الألماظ</span><button type="button" class="btn btn-ghost" id="addDiamond" style="padding:5px 10px;font-size:11.5px">+ إضافة فص</button></div>
+                <div class="table-wrap">
+                  <table class="dm-table">
+                    <thead><tr><th>الشكل</th><th>CT</th><th>العدد</th><th>سعر الفص</th><th>القيمة</th><th></th></tr></thead>
+                    <tbody id="diamondsBody"></tbody>
+                  </table>
+                </div>
+                <div class="dm-total"><span>إجمالي قيمة الفصوص</span><b dir="ltr" id="dmTotal">0.00</b></div>
+              </div>
+            </section>
+
+            <aside class="card calc grp mzx-sub" id="calcCard" aria-live="polite" data-open="1">
+              <button type="button" class="grp-head" aria-expanded="true"><span class="dot"></span><span class="grp-t">حساب سعر البيع المتوقع</span><span class="grp-x" id="calcHint">من السعر المعتمد</span></button>
+              <div class="grp-body">
+                <div class="price-line"><span>سعر الجرام المعتمد للبيع <span id="calcKaratLabel">(اختار العيار)</span></span><strong><span dir="ltr" id="gramPrice">0.00</span> ج.م</strong></div>
+                <div class="calc-rows">
+                  <div class="row"><span>قيمة الذهب</span><span dir="ltr" id="goldValue">0.00</span></div>
+                  <div class="row"><span>+ قيمة المصنعية</span><span dir="ltr" id="makingVal">0.00</span></div>
+                  <div class="row"><span>+ قيمة الفصوص</span><span dir="ltr" id="dmVal">0.00</span></div>
+                  <div class="row total"><span>سعر البيع المتوقع</span><span dir="ltr" id="totalVal">0.00</span></div>
+                </div>
+                <div class="alert warn" id="minAlert">السعر لسه مش معتمد.</div>
+                <div class="calc-sub">
+                  <div><span>الحد الأدنى للمصنعية/جرام</span><b dir="ltr" id="minVal">0.00</b></div>
+                  <div><span>الأجور المدفوعة</span><b dir="ltr" id="wagesVal">0.00</b></div>
+                  <div><span>ربح المصنعية</span><b dir="ltr" id="netMaking">0.00</b></div>
+                </div>
+              </div>
+            </aside>
+
+            <section class="card list grp mzx-sub" id="listCard" data-open="1" style="display:none">
+              <button type="button" class="grp-head" aria-expanded="true"><span class="dot"></span><span class="grp-t">أصناف اتضافت في الجلسة</span><span class="grp-x" id="listCount">0 صنف</span></button>
+              <div class="grp-body">
+                <div class="table-wrap">
+                  <table id="itemsTable">
+                    <thead><tr><th>الصنف</th><th>النوع</th><th>العيار</th><th>الوزن</th><th>القطع</th><th>المصنعية</th><th>الباركود</th><th></th></tr></thead>
+                    <tbody id="itemsBody"></tbody>
+                  </table>
+                </div>
+                <div class="empty" id="emptyState">لسه مفيش أصناف.</div>
+                <div class="totals" id="totals"></div>
+              </div>
+            </section>
+
+            <div class="mzx-dirrow">
+              <button type="button" id="mzDirBtn" class="mzx-btn gh">📁 فولدر حفظ الملفات</button>
+              <button type="button" id="itemCamBtn" class="mzx-btn gh">📷 صوّر القطعة</button>
+            </div>
+          </div>
+        </details>
 
         <div class="actions">
-          <button type="submit" class="btn btn-primary" id="saveBtn" style="background:linear-gradient(160deg,#b8860b 0%,#f6e27a 38%,#e8c95a 62%,#d4af37 100%)!important;color:#1b1400!important;border:1.5px solid #8a6408!important;font-weight:900;box-shadow:inset 0 1px 0 rgba(255,255,255,.65),0 1px 3px rgba(120,86,0,.30)">حفظ الصنف في المخزن</button>
+          <button type="submit" class="btn btn-primary" id="saveBtn" style="background:linear-gradient(160deg,#b8860b 0%,#f6e27a 38%,#e8c95a 62%,#d4af37 100%)!important;color:#1b1400!important;border:1.5px solid #8a6408!important;font-weight:900">حفظ الصنف في المخزن</button>
           <div class="actions-row">
-            <button type="reset" class="btn btn-ghost" id="resetBtn" style="background:linear-gradient(160deg,#b8860b 0%,#f6e27a 38%,#e8c95a 62%,#d4af37 100%)!important;color:#1b1400!important;border:1.5px solid #8a6408!important;font-weight:900;box-shadow:inset 0 1px 0 rgba(255,255,255,.65),0 1px 3px rgba(120,86,0,.30)">تفريغ الشاشة</button>
+            <button type="reset" class="btn btn-ghost" id="resetBtn" style="background:linear-gradient(160deg,#b8860b 0%,#f6e27a 38%,#e8c95a 62%,#d4af37 100%)!important;color:#1b1400!important;border:1.5px solid #8a6408!important;font-weight:900">تفريغ الشاشة</button>
           </div>
-          
         </div>
       </form>
 
@@ -3265,14 +3243,11 @@ var qrcode = function() {
     return !last || itemTreeActiveKids(last).length === 0;
   }
   function composedItemName() {
-    /* الاسم من الشجرة بس (جد - أب - ابن) — مفيش اسم بيتكتب بالإيد */
-    if (treeModeNow()) {
-      var path = treePathNames().join(' - ');
-      /* في وضع التعديل: لو المستخدم ماختارش مسار جديد، الاسم القديم يفضل زي ما هو */
-      if (!path && window.__editName) return window.__editName;
-      return path;
-    }
-    return (els.name && els.name.value || '').trim();
+    /* ٢٩٩: التصنيف اتشال من الشاشة — الاسم هو خانة الاسم (بتتولد تلقائي: النوع + المعدن + العيار) */
+    var nm = (els.name && els.name.value || '').trim();
+    if (nm) return nm;
+    if (window.__editName) return window.__editName;
+    return (els.type && els.type.value) || '';
   }
   function refreshComposedItemNamePreview() {
     var field = document.getElementById('treeNamePreviewField');
@@ -3677,7 +3652,16 @@ walk(n.children); }); })(node.children || []);
     function fail(field, msg) {
     try {
       var el = document.getElementById("err-" + field);
-      if (el) { el.scrollIntoView({ block: "center", behavior: "smooth" }); }
+      if (el) {
+        /* ٢٩٨: الأقسام بقت مقفولة — لو الخطأ جوه قسم مقفول بنفتحه عشان يبان */
+        var gErr = el.closest ? el.closest('.grp') : null;
+        if (gErr && gErr.getAttribute('data-open') === '0') {
+          gErr.setAttribute('data-open', '1');
+          var hErr = gErr.querySelector('.grp-head');
+          if (hErr) hErr.setAttribute('aria-expanded', 'true');
+        }
+        el.scrollIntoView({ block: "center", behavior: "smooth" });
+      }
       if (window.toast) window.toast(msg);
     } catch (e) {}
       setError(field, msg);
@@ -3694,19 +3678,10 @@ walk(n.children); }); })(node.children || []);
     }
 
     var name = composedItemName();
-    if (window.__editingItemId && !treePathIds().length) {
-      /* تعديل قطعة قديمة: الاسم القديم كفاية، مش لازم نختار تصنيف من الشجرة */
-    } else if (treeModeNow()) {
-      if (!treePathIds().length) fail("treeRoot", "اختار التصنيف.");
-      else if (!treePathComplete()) {
-        var __missLvl = treePathIds().length === 1 ? "treeParent" : "treeChild";
-        fail(__missLvl, "اختار التصنيف الفرعي.");
-      }
-    } else {
-      if (!name) fail("name", "اكتب اسم أو وصف الصنف.");
-      else if (name.length < 3) fail("name", "الاسم قصير — 3 حروف على الأقل.");
-      if (!els.type.value) fail("type", "اختار نوع الصنف.");
-    }
+    /* ٢٩٩: التصنيف اتشال من الشاشة — النوع والاسم بس */
+    if (!els.type.value) fail("type", "اختار نوع الصنف.");
+    if (!name) fail("name", "اكتب اسم الصنف.");
+    else if (name.length < 3) fail("name", "الاسم قصير — 3 حروف على الأقل.");
     if (!karat()) fail("karat", "اختار العيار (18 / 21 / 24).");
 
     if (els.weight.value.trim() === "" || !(num(els.weight) > 0)) {
@@ -4392,8 +4367,12 @@ walk(n.children); }); })(node.children || []);
   })();
 
   $("printBcBtn").addEventListener("click", function () {
-    if (!bcGenerated) { toast("ولّد الباركود الأول."); return; }
-    var svg = $("qrBox").innerHTML;
+    /* ٢٩٩: اللي بيتطبع هو اللي بيتحفظ: الباركود الممسوح/المكتوب، وإلا المتولّد */
+    var __inpP = document.getElementById('bcManualInput');
+    var codeP = (__inpP && String(__inpP.value || '').trim()) || bcGenerated;
+    if (!codeP) { toast("ولّد الباركود أو امسح باركود القطعة الأول."); return; }
+    var svg = '';
+    try { var __q = qrcode(0, "M"); __q.addData(codeP); __q.make(); svg = __q.createSvgTag(4, 0); } catch (eQ) { svg = ''; }
     var w = window.open("", "_blank");
     if (!w) { toast("المتصفح منع نافذة الطباعة."); return; }
     var wgt = ($("bcWeight") ? $("bcWeight").textContent : '—');
@@ -4408,7 +4387,7 @@ walk(n.children); }); })(node.children || []);
       + '.parts span{flex:1;text-align:center}.parts b{direction:ltr;display:block;font-size:13px}'
       + '@media print{.no-print{display:none!important}}'
       + '</style></head><body><div class="no-print" style="text-align:center;margin-bottom:12px"><button onclick="window.print()" style="padding:10px 24px;border:0;border-radius:9px;background:#2c3f4e;color:#fff;font-size:15px;font-weight:800;cursor:pointer;font-family:inherit">طباعة الملصق</button></div><div class="lbl"><div class="qr">' + svg + '</div>'
-      + '<div class="code">' + bcGenerated + '</div>'
+      + '<div class="code">' + codeP + '</div>'
       + '<div class="parts"><span>الوزن<b>' + wgt + '</b></span><span>التاريخ<b>' + dt + '</b></span><span>المكان<b>' + plc + '</b></span></div>'
       + '</div></body></html>');
     w.document.close();
@@ -4461,6 +4440,7 @@ walk(n.children); }); })(node.children || []);
       name: savedName,
       karat: parseInt(t.k, 10) || null,
       metal: metal(),
+      item_type_id: (window.mzTypeId ? window.mzTypeId() : null),
       weight_g: round2(t.w),
       cover_mils: Math.round((num(els.cover) || 0) * 1000),
       pieces: Math.floor(num(els.pieces) || 1),
@@ -4497,6 +4477,8 @@ walk(n.children); }); })(node.children || []);
         toast((refused
           ? "اتحفظ في القاعدة — بس المصنعية أقل من الحد الأدنى، البيع هيتوقف على الصنف ده."
           : "اتحفظ الصنف في قاعدة البيانات.") + (shortId ? " رقم السجل: " + shortId : ""));
+        /* ٢٩٨: بعد الحفظ النافذة تقفل وترجع لشاشة المخزن */
+        try { if (window.mzItemSheetClose) window.mzItemSheetClose(); } catch (eCl) {}
         var note = document.getElementById("saveNote");
         if (note) note.textContent = "آخر حفظ في القاعدة: " + savedName + " — رقم السجل " + shortId;
         dbLoad();
@@ -4582,7 +4564,295 @@ walk(n.children); }); })(node.children || []);
   renderPriceBar();
   renderDiamonds();
   updateBarcode();
-  updateCalc();
+  update      /* ═════════ ٢٩٩: أنواع القطع من قاعدة البيانات + شبكة الأنواع + الاسم التلقائي + الباركود (٣ حالات) ═════════ */
+      (function mzV299(){
+        var SEED = ['خاتم', 'دبلة', 'انسيال', 'حلق', 'سلسلة', 'سبيكة', 'جنيه', 'نص جنيه', 'ربع جنيه', 'كسر', 'أخرى'];
+        var PREF_KEY = 'goldshop_settings_v1';
+        var st = { list: [], byName: {}, byId: {}, selId: null, loaded: false, loading: false };
+
+        function sid(){ return (window.APP && APP.shopId) || null; }
+        function esc2(s){ return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+        function prefsGet(){ try { var s = JSON.parse(localStorage.getItem(PREF_KEY) || '{}'); return (s && s.typeUI && typeof s.typeUI === 'object') ? s.typeUI : {}; } catch (e) { return {}; } }
+        function prefsSet(p){ try { var s = JSON.parse(localStorage.getItem(PREF_KEY) || '{}'); s.typeUI = p; localStorage.setItem(PREF_KEY, JSON.stringify(s)); } catch (e) {} }
+
+        function loadTypes(force){
+          if (st.loading) return Promise.resolve(st.list);
+          if (st.loaded && !force) return Promise.resolve(st.list);
+          var s0 = sid();
+          if (!s0) return Promise.resolve(st.list);
+          st.loading = true;
+          return Promise.resolve(SB.from('item_types').select('id,name').eq('shop_id', s0)).then(function (r) {
+            var rows = (r && r.data) || [];
+            if (!rows.length) {
+              return Promise.resolve(SB.from('item_types').insert(SEED.map(function (n) { return { shop_id: s0, name: n }; })).select('id,name')).then(function (ins) {
+                return (ins && ins.data) || [];
+              }, function () { return []; });
+            }
+            return rows;
+          }).then(function (rows) {
+            st.list = (rows || []).map(function (x) { return { id: x.id, name: x.name }; });
+            st.byName = {}; st.byId = {};
+            st.list.forEach(function (t) { st.byName[t.name] = t; st.byId[t.id] = t; });
+            st.loaded = true; st.loading = false;
+            renderTypes();
+            return st.list;
+          }, function () { st.loading = false; renderTypes(); return st.list; });
+        }
+
+        function ordered(){
+          var p = prefsGet();
+          var order = Array.isArray(p.order) ? p.order : [];
+          var hidden = Array.isArray(p.hidden) ? p.hidden : [];
+          var arr = st.list.filter(function (t) { return hidden.indexOf(t.name) < 0; });
+          arr.sort(function (a, b) {
+            var ia = order.indexOf(a.name), ib = order.indexOf(b.name);
+            if (ia < 0) ia = 9999; if (ib < 0) ib = 9999;
+            return ia - ib;
+          });
+          return arr;
+        }
+
+        function selectedName(){ var s = document.getElementById('type'); return s ? String(s.value || '') : ''; }
+
+        function renderTypes(){
+          var g = document.getElementById('mzTypeGrid'); if (!g) return;
+          var p = prefsGet();
+          var sel = selectedName();
+          var html = ordered().map(function (t) {
+            return '<button type="button" class="mzx-tile' + (t.name === sel ? ' on' : '') + '" data-tid="' + esc2(t.id) + '" data-tname="' + esc2(t.name) + '">' + esc2(t.name) + '</button>';
+          }).join('');
+          html += '<button type="button" class="mzx-tile add" id="mzTypeAddTile">＋ نوع</button>';
+          g.innerHTML = html;
+          g.className = 'mzx-typegrid' + (p.size && p.size !== 'mid' ? ' size-' + p.size : '');
+          Array.prototype.forEach.call(g.querySelectorAll('.mzx-tile[data-tid]'), function (b) {
+            b.onclick = function () { selectType(b.getAttribute('data-tname'), b.getAttribute('data-tid')); };
+          });
+          var add = document.getElementById('mzTypeAddTile');
+          if (add) add.onclick = function () { toggleAdd(true); };
+        }
+
+        function selectType(name, id){
+          st.selId = id || ((st.byName[name] && st.byName[name].id) || null);
+          var s = document.getElementById('type'); if (!s) return;
+          var has = false;
+          for (var i = 0; i < s.options.length; i++) if (s.options[i].value === name) { has = true; break; }
+          if (!has) { var o = document.createElement('option'); o.value = name; o.textContent = name; s.appendChild(o); }
+          s.value = name;
+          try { s.dispatchEvent(new Event('change', { bubbles: true })); } catch (e) {}
+          Array.prototype.forEach.call(document.querySelectorAll('#mzTypeGrid .mzx-tile'), function (b) {
+            b.classList.toggle('on', b.getAttribute('data-tname') === name);
+          });
+          autoName();
+        }
+        window.mzTypeSelect = selectType;
+        window.mzTypeId = function () { return st.selId || null; };
+        window.mzTypeReload = function () { return loadTypes(true); };
+        window.mzTypeSync = function (itemTypeId, name) {
+          if (itemTypeId && st.byId[itemTypeId]) { selectType(st.byId[itemTypeId].name, itemTypeId); return; }
+          if (name) selectType(name, null);
+        };
+
+        function toggleAdd(show){
+          var box = document.getElementById('mzTypeAdd');
+          var inp = document.getElementById('mzNewTypeName');
+          if (!box) return;
+          box.style.display = show ? 'flex' : 'none';
+          if (show && inp) { inp.value = ''; setTimeout(function () { inp.focus(); }, 30); }
+        }
+
+        function addType(){
+          var inp = document.getElementById('mzNewTypeName');
+          var name = (inp && inp.value || '').trim();
+          var s0 = sid();
+          if (!name) { toast('اكتب اسم النوع الأول.'); return; }
+          if (!s0) { toast('المحل لسه مش محمّل — جرّب تاني.'); return; }
+          if (st.byName[name]) { toast('النوع «' + name + '» موجود بالفعل.'); toggleAdd(false); selectType(name, st.byName[name].id); return; }
+          Promise.resolve(SB.from('item_types').insert({ shop_id: s0, name: name }).select('id,name')).then(function (r) {
+            if (r && r.error) {
+              if (String(r.error.code) === '23505' || /duplicate|unique/i.test(String(r.error.message || ''))) { toast('النوع «' + name + '» موجود بالفعل.'); return loadTypes(true); }
+              toast('مقدرتش أحفظ النوع: ' + (r.error.message || '')); return;
+            }
+            var row = (r && r.data && r.data[0]) || null;
+            toggleAdd(false);
+            return loadTypes(true).then(function () {
+              if (row) selectType(row.name, row.id); else selectType(name, null);
+              toast('اتضاف النوع «' + name + '» واتحفظ في المحل.');
+            });
+          }, function (e2) { toast('مقدرتش أحفظ النوع: ' + (e2 && e2.message ? e2.message : '')); });
+        }
+
+        /* ── إدارة الأنواع: إعادة تسمية · إخفاء/إظهار · ترتيب · حجم ── */
+        function openManage(){
+          var old = document.getElementById('mzTypeManageModal');
+          if (old) old.parentNode.removeChild(old);
+          var p = prefsGet();
+          var order = Array.isArray(p.order) ? p.order.slice() : [];
+          var hidden = Array.isArray(p.hidden) ? p.hidden.slice() : [];
+          var all = st.list.slice().sort(function (a, b) {
+            var ia = order.indexOf(a.name), ib = order.indexOf(b.name);
+            if (ia < 0) ia = 9999; if (ib < 0) ib = 9999;
+            return ia - ib;
+          });
+          var m = document.createElement('div');
+          m.id = 'mzTypeManageModal'; m.dir = 'rtl';
+          m.innerHTML = '<div class="mzx-mm"><h4>إدارة الأنواع <span style="margin-inline-start:auto;font-size:10px;color:#a9c9d9">الحذف مستني موافقة</span></h4>'
+            + '<div id="mzxMmList">' + all.map(function (t, i) {
+                return '<div class="mzx-mm-row" data-id="' + esc2(t.id) + '">'
+                  + '<input type="text" value="' + esc2(t.name) + '" data-orig="' + esc2(t.name) + '">'
+                  + '<select data-size="' + (p.size || 'mid') + '"><option value="large">كبير</option><option value="mid">وسط</option><option value="small">صغير</option></select>'
+                  + '<button type="button" class="mzx-mini" data-hide="1">' + (hidden.indexOf(t.name) >= 0 ? 'إظهار' : 'إخفاء') + '</button>'
+                  + '<button type="button" class="mzx-mini" data-up="1">▲</button>'
+                  + '<button type="button" class="mzx-mini" data-down="1">▼</button>'
+                  + '</div>';
+              }).join('') + '</div>'
+            + '<div class="mzx-mm-foot"><button type="button" class="mzx-btn" id="mzxMmSave">حفظ</button><button type="button" class="mzx-btn gh" id="mzxMmClose">إغلاق</button></div>'
+            + '</div>';
+          document.body.appendChild(m);
+          var sizeSel = m.querySelector('select[data-size]');
+          if (sizeSel) sizeSel.value = p.size || 'mid';
+          m.addEventListener('click', function (ev) {
+            if (ev.target === m) m.parentNode.removeChild(m);
+          });
+          m.querySelector('#mzxMmClose').onclick = function () { m.parentNode.removeChild(m); };
+          m.querySelectorAll('[data-hide]').forEach(function (b) {
+            b.onclick = function () { b.textContent = (b.textContent === 'إخفاء') ? 'إظهار' : 'إخفاء'; };
+          });
+          m.querySelectorAll('[data-up]').forEach(function (b) {
+            b.onclick = function () { var row = b.closest('.mzx-mm-row'); if (row && row.previousElementSibling) row.parentNode.insertBefore(row, row.previousElementSibling); };
+          });
+          m.querySelectorAll('[data-down]').forEach(function (b) {
+            b.onclick = function () { var row = b.closest('.mzx-mm-row'); if (row && row.nextElementSibling) row.parentNode.insertBefore(row.nextElementSibling, row); };
+          });
+          m.querySelector('#mzxMmSave').onclick = function () {
+            var rows = Array.prototype.slice.call(m.querySelectorAll('.mzx-mm-row'));
+            var newOrder = [], newHidden = [], renames = [];
+            rows.forEach(function (row) {
+              var inp = row.querySelector('input[type=text]');
+              var name = (inp.value || '').trim();
+              if (!name) name = inp.getAttribute('data-orig');
+              newOrder.push(name);
+              var hb = row.querySelector('[data-hide]');
+              if (hb && hb.textContent === 'إظهار') newHidden.push(name);
+              if (name !== inp.getAttribute('data-orig')) renames.push({ id: row.getAttribute('data-id'), name: name });
+            });
+            var newPrefs = { order: newOrder, hidden: newHidden, size: (sizeSel ? sizeSel.value : 'mid') };
+            prefsSet(newPrefs);
+            var chain = Promise.resolve();
+            renames.forEach(function (rn) {
+              chain = chain.then(function () {
+                return Promise.resolve(SB.from('item_types').update({ name: rn.name }).eq('id', rn.id)).then(function () {}, function () {});
+              });
+            });
+            chain.then(function () {
+              return loadTypes(true);
+            }).then(function () {
+              m.parentNode.removeChild(m);
+              toast('اتحفظت إعدادات الأنواع.');
+            });
+          };
+        }
+
+        /* ── الاسم التلقائي: النوع + المعدن + العيار، ويتوقف لو المستخدم كتب بإيده ── */
+        var nameManual = false;
+        function metalLabel(){ try { return metal() === 'silver' ? 'فضة' : 'ذهب'; } catch (e) { return 'ذهب'; } }
+        function karatLabel(){ try { var k = karat(); return k ? String(k) : ''; } catch (e) { return ''; } }
+        function autoName(){
+          var inp = document.getElementById('name'); if (!inp) return;
+          if (nameManual) return;
+          var t = selectedName() || '';
+          var parts = [t, metalLabel(), karatLabel()].filter(function (x) { return !!x; });
+          if (!parts.length) return;
+          inp.value = parts.join(' ');
+        }
+        window.mzAutoName = autoName;
+        window.mzNameLockReset = function () { nameManual = false; };
+
+        /* ── ربط الشاشة ── */
+        function wire(){
+          var nameInp = document.getElementById('name');
+          if (nameInp && !nameInp.__mzWired) {
+            nameInp.__mzWired = true;
+            nameInp.addEventListener('input', function () { nameManual = String(nameInp.value || '').trim().length > 0; });
+          }
+          var ts = document.getElementById('type');
+          if (ts && !ts.__mzWired) { ts.__mzWired = true; ts.addEventListener('change', function () { autoName(); }); }
+          ['karats', 'skarats', 'metals'].forEach(function (id) {
+            var box = document.getElementById(id);
+            if (box && !box.__mzWired) { box.__mzWired = true; box.addEventListener('change', function () { autoName(); }); }
+          });
+          var manage = document.getElementById('mzTypeManage');
+          if (manage && !manage.__mzWired) { manage.__mzWired = true; manage.onclick = openManage; }
+          var addSave = document.getElementById('mzNewTypeSave');
+          if (addSave && !addSave.__mzWired) { addSave.__mzWired = true; addSave.onclick = addType; }
+          var addCancel = document.getElementById('mzNewTypeCancel');
+          if (addCancel && !addCancel.__mzWired) { addCancel.__mzWired = true; addCancel.onclick = function () { toggleAdd(false); }; }
+          var addInp = document.getElementById('mzNewTypeName');
+          if (addInp && !addInp.__mzWired) {
+            addInp.__mzWired = true;
+            addInp.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); addType(); } });
+          }
+
+          /* باركود فريد */
+          var uniq = document.getElementById('genBcUniqBtn');
+          if (uniq && !uniq.__mzWired) {
+            uniq.__mzWired = true;
+            uniq.onclick = function () {
+              bcGenerated = randomBarcode();
+              bcManual = true;
+              updateBarcode();
+              var inp = document.getElementById('bcManualInput');
+              if (inp) inp.value = '';
+              toast('اتولّد باركود فريد: ' + bcGenerated);
+            };
+          }
+
+          /* الصورة: دوس على المربع أو اسحب صورة جواه */
+          var box = document.getElementById('mzxPhotoBox');
+          var file = document.getElementById('image');
+          if (box && file && !box.__mzWired) {
+            box.__mzWired = true;
+            box.onclick = function (ev) { if (ev.target && ev.target.id === 'thumb') return; file.click(); };
+            box.addEventListener('dragover', function (ev) { ev.preventDefault(); });
+            box.addEventListener('drop', function (ev) {
+              ev.preventDefault();
+              try {
+                var dt = ev.dataTransfer;
+                if (dt && dt.files && dt.files.length) {
+                  file.files = dt.files;
+                  file.dispatchEvent(new Event('change', { bubbles: true }));
+                }
+              } catch (e) {}
+            });
+            file.addEventListener('change', function () { paintPhoto(); });
+          }
+          paintPhoto();
+        }
+
+        function paintPhoto(){
+          var box = document.getElementById('mzxPhotoBox');
+          var th = document.getElementById('thumb');
+          var clr = document.getElementById('imageClear');
+          if (!box || !th) return;
+          var has = !!(th.getAttribute('src') && th.style.display !== 'none');
+          box.classList.toggle('has-img', has);
+          if (clr) clr.style.display = has ? 'inline-flex' : 'none';
+        }
+        window.mzPaintPhoto = paintPhoto;
+
+        /* إعادة الرسم كل ما النافذة تتفتح (إضافة أو تعديل) */
+        var sheet = document.getElementById('mzItemSheet');
+        if (sheet) {
+          var mo = new MutationObserver(function () {
+            if (sheet.classList.contains('open')) { wire(); loadTypes(false).then(function () { renderTypes(); paintPhoto(); }); }
+          });
+          mo.observe(sheet, { attributes: true, attributeFilter: ['class'] });
+        }
+        document.addEventListener('click', function () { setTimeout(paintPhoto, 60); }, true);
+
+        wire();
+        setTimeout(function () { loadTypes(false); }, 800);
+      })();
+Calc();
 })();
 </script>
 
@@ -4625,8 +4895,8 @@ walk(n.children); }); })(node.children || []);
     <button id="installBtn" type="button" onclick="if(window.gsInstall){window.gsInstall();}return false;"
       style="display:none;width:100%;margin-top:10px;padding:11px;border:1px solid #2a5a3c;border-radius:10px;background:#12301f;color:#bfe6cd;font-size:13.5px;font-weight:800;cursor:pointer">تثبيت البرنامج على الجهاز</button>
     <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px">
-      <span id="versionTag" style="font-size:11.5px;color:#7b8790;direction:ltr">v297</span>
-      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-24 23:55</span>
+      <span id="versionTag" style="font-size:11.5px;color:#7b8790;direction:ltr">v299</span>
+      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-25 01:45</span>
       <button id="lgHardRefresh" type="button" style="border:1px solid #3a4a55;background:#22303a;color:#c9d3d8;border-radius:9px;padding:7px 10px;font-size:12px;font-weight:800;cursor:pointer">تحديث النسخة</button>
     </div>
   </div>
@@ -5556,7 +5826,7 @@ walk(n.children); }); })(node.children || []);
   });
 
   (function(){
-    var BUILD = '2026-12-24 23:55';
+    var BUILD = '2026-12-25 01:45';
     async function hardRefresh(){
       try { var rs = await navigator.serviceWorker.getRegistrations(); for (var i=0;i<rs.length;i++) await rs[i].unregister(); } catch(e){}
       try { var ks = await caches.keys(); for (var j=0;j<ks.length;j++) await caches.delete(ks[j]); } catch(e){}
@@ -6739,6 +7009,81 @@ walk(n.children); }); })(node.children || []);
     main.appendChild(h);
     return h;
   }
+
+  /* ── ٢٩٨: نافذة إضافة/تعديل الصنف — نفس الشاشة ونفس الخانات، بس منبثقة ومضغوطة ── */
+  var __mzSheetHome = null;
+  function mzItemSheetEl() {
+    var ov = document.getElementById('mzItemSheet');
+    if (ov) return ov;
+    ov = document.createElement('div');
+    ov.id = 'mzItemSheet';
+    ov.dir = 'rtl';
+    ov.innerHTML = '<div class="mz-sheet-card">'
+      + '<div class="mz-sheet-head"><div class="mz-sheet-title" id="mzSheetTitle">إدخال صنف في المخزن</div>'
+      + '<button type="button" class="mz-sheet-x" id="mzSheetX" title="إغلاق (Esc)" aria-label="إغلاق">✕</button></div>'
+      + '<div class="mz-sheet-body" id="mzSheetBody"></div></div>';
+    document.body.appendChild(ov);
+    ov.addEventListener('mousedown', function (ev) { if (ev.target === ov) mzItemSheetClose(); });
+    document.getElementById('mzSheetX').onclick = function () { mzItemSheetClose(); };
+    document.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Escape' && ov.classList.contains('open')) { ev.preventDefault(); mzItemSheetClose(); }
+    });
+    return ov;
+  }
+  function mzItemSheetDirty() {
+    var f = document.getElementById('itemForm');
+    if (!f) return false;
+    /* بنسأل بس لو المستخدم لمس حاجة — القيم اللي البرنامج بيحطها لوحده (تاريخ اليوم مثلًا)
+       مش «بيانات مكتوبة» ومش لازم تسأل عليها */
+    if (!window.__mzSheetTouched) return false;
+    var any = false;
+    Array.prototype.forEach.call(f.querySelectorAll('input,select,textarea'), function (e) {
+      if (any) return;
+      if (e.type === 'checkbox' || e.type === 'radio') { if (e.checked && !e.defaultChecked) any = true; return; }
+      if (e.type === 'file') { if (e.files && e.files.length) any = true; return; }
+      var v = String(e.value || '').trim();
+      if (v && v !== String(e.defaultValue || '').trim()) any = true;
+    });
+    return any;
+  }
+  async function mzItemSheetClose() {
+    var ov = document.getElementById('mzItemSheet');
+    if (!ov || !ov.classList.contains('open')) return;
+    if (mzItemSheetDirty()) {
+      var ok = window.mzConfirm ? await window.mzConfirm('فيه بيانات مكتوبة في الشاشة — تقفل من غير حفظ؟', 'أيوة اقفل') : confirm('فيه بيانات مكتوبة — تقفل من غير حفظ؟');
+      if (!ok) return;
+    }
+    var f = document.getElementById('itemForm');
+    if (f && __mzSheetHome && __mzSheetHome.parent) {
+      try { __mzSheetHome.parent.insertBefore(f, __mzSheetHome.next); } catch (e) {}
+    }
+    ov.classList.remove('open');
+    document.body.style.overflow = '';
+    try { window.dispatchEvent(new Event('resize')); } catch (eR) {}
+  }
+  function mzItemSheetOpen(editId) {
+    var ov = mzItemSheetEl();
+    var f = document.getElementById('itemForm');
+    if (!f) return null;
+    if (!__mzSheetHome || __mzSheetHome.el !== f) {
+      __mzSheetHome = { el: f, parent: f.parentNode, next: f.nextSibling };
+    }
+    document.getElementById('mzSheetBody').appendChild(f);
+    window.__mzSheetTouched = false;
+    if (!f.__mzTouchHooked) {
+      f.__mzTouchHooked = '1';
+      var markTouched = function () { window.__mzSheetTouched = true; };
+      f.addEventListener('input', markTouched);
+      f.addEventListener('change', markTouched);
+    }
+    document.getElementById('mzSheetTitle').textContent = editId ? 'تعديل صنف' : 'إدخال صنف في المخزن';
+    ov.classList.add('open');
+    document.body.style.overflow = 'hidden';
+    try { var first = f.querySelector('select,input'); if (first) first.focus(); } catch (eF) {}
+    return ov;
+  }
+  window.mzItemSheetOpen = mzItemSheetOpen;
+  window.mzItemSheetClose = mzItemSheetClose;
 
   function openPage(m) {
     try { ddClose(); } catch (eDD) {}
@@ -9927,7 +10272,8 @@ walk(n.children); }); })(node.children || []);
     if (window.closePage) window.closePage();
     var form = document.getElementById('itemForm');
     if (!form) { if (window.toast) window.toast('افتح «إدخال صنف» من القائمة.'); return; }
-    form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    /* ٢٩٨: بقت نافذة منبثقة */
+    if (window.mzItemSheetOpen) window.mzItemSheetOpen(window.__editingItemId || null);
     var target = document.getElementById('treeRoot');
     if (!target || target.offsetParent === null) target = document.getElementById('name');
     if (target) target.focus();
@@ -10113,8 +10459,12 @@ walk(n.children); }); })(node.children || []);
     var r = await SB.from('inventory_items').select('*').eq('id', id).eq('shop_id', APP.shopId).single();
     if (r.error || !r.data) { toast('مش قادر أفتح الصنف: ' + (r.error ? r.error.message : 'مش موجود')); return; }
     var it = r.data;
-    var nav = Array.prototype.slice.call(document.querySelectorAll('.nav-item')).filter(function (a) { return a.textContent.trim() === 'إدخال صنف'; })[0];
-    if (nav) nav.click();
+    /* ٢٩٨: التعديل بيفتح نفس النافذة المنبثقة بعنوان «تعديل صنف» */
+    if (window.mzItemSheetOpen) window.mzItemSheetOpen(it.id);
+    else {
+      var nav0 = Array.prototype.slice.call(document.querySelectorAll('.nav-item')).filter(function (a) { return a.textContent.trim() === 'إدخال صنف'; })[0];
+      if (nav0) nav0.click();
+    }
     await new Promise(function (res) { setTimeout(res, 450); });
     /* الصفحة بتتبني من جديد لما نتنقّل، فبنعيد ربط els بالعناصر اللي على الشاشة
        فعلًا — وإلا الحفظ والتحقق بيقروا عناصر قديمة فاضية. */
@@ -10156,6 +10506,12 @@ walk(n.children); }); })(node.children || []);
       setV('entryDate', it.entry_date || todayISO());
       setV('notes', it.note || '');
       setV('bcManualInput', it.barcode || '');
+      try {
+        window.mzNameLockReset && window.mzNameLockReset();
+        if (window.mzTypeSync) window.mzTypeSync(it.item_type_id || null, it.type || '');
+        var nmEl = g('name');
+        if (nmEl && it.name) { nmEl.value = it.name; nmEl.dispatchEvent(new Event('input', { bubbles: true })); }
+      } catch (eT) {}
       var vb = g('vchItemBadge'), vbn = g('vchItemBadgeNo');
       if (vb) { if (it.voucher_no) { vbn.textContent = it.voucher_no; vb.style.display = ''; } else { vb.style.display = 'none'; if (vbn) vbn.textContent = ''; } }
       var mk = g('making'); if (mk) { mk.value = Number(it.making_per_g) || 0; mk.dataset.dirty = '1'; mk.dispatchEvent(new Event('input', { bubbles: true })); }
@@ -10641,7 +10997,8 @@ walk(n.children); }); })(node.children || []);
       }
       a.dataset.hooked = '1';
       if (label === 'إدخال صنف') {
-        a.addEventListener('click', function (e) { e.preventDefault(); closePage(); });
+        /* ٢٩٨: الشاشة بقت نافذة منبثقة مضغوطة بدل صفحة كاملة */
+        a.addEventListener('click', function (e) { e.preventDefault(); closePage(); if (window.mzItemSheetOpen) window.mzItemSheetOpen(null); });
       } else if (label === 'لوحة التحكم') {
         a.addEventListener('click', function (e) { e.preventDefault(); closePage(); dashOpen(); });
       } else {
@@ -18978,7 +19335,92 @@ input[type=number]{-moz-appearance:textfield}
     document.body.appendChild(d);
     d.addEventListener('click', function(e){ if (e.target === d || (e.target && e.target.id === 'installHelpClose')) d.parentNode.removeChild(d); });
   }
-})();
+
+    })();
 </script>
+<style id="mzV299Css">
+  /* ===== ٢٩٩: شاشة الصنف بشكل X (كروت · أزرق البرنامج · خانات ٣١px) — كل القواعد جوّه #mzItemSheet ===== */
+  #mzItemSheet .mz-sheet-card{max-width:1040px;background:#1b4459!important;border:1px solid #2f6b8a!important;color:#eaf3f8!important;box-shadow:0 22px 60px rgba(0,0,0,.45)}
+  #mzItemSheet .mz-sheet-head{background:#173d50;border-bottom:1px solid #2f6b8a;color:#f3d36b;padding:8px 12px}
+  #mzItemSheet .mz-sheet-title{font-size:14px;font-weight:900}
+  #mzItemSheet .mz-sheet-x{background:#2f6b8a}
+  #mzItemSheet .mz-sheet-body{background:#1b4459;padding:9px 10px 6px}
+  #mzItemSheet #itemForm{display:block!important;background:transparent}
+  #mzItemSheet #itemForm .mzx-card{background:#1f4d63!important;border:1px solid #356e8b!important;border-radius:10px!important;padding:0!important;margin:0 0 8px!important;overflow:hidden;box-shadow:none!important}
+  #mzItemSheet #itemForm .mzx-card>.grp-head{background:transparent!important;border:0!important;border-bottom:0!important;color:#f3d36b!important;font-size:11.5px!important;font-weight:800!important;padding:7px 10px 5px!important;min-height:0!important;width:100%;text-align:right!important;justify-content:flex-start!important;display:flex;align-items:center;gap:6px;cursor:default}
+  #mzItemSheet #itemForm .mzx-card>.grp-head .dot{background:#f3d36b}
+  #mzItemSheet #itemForm .mzx-card>.grp-body{padding:0 9px 9px;background:transparent}
+  #mzItemSheet #itemForm .mzx-cols{display:flex;gap:8px;align-items:stretch;margin-bottom:8px}
+  #mzItemSheet #itemForm .mzx-cols>.mzx-card{flex:1 1 0;min-width:0;margin:0!important}
+  #mzItemSheet #itemForm .mzx-cols>#sec-barcode{flex:1.75 1 0;max-width:none!important}
+  #mzItemSheet #itemForm .mzx-stack{display:flex;flex-direction:column;gap:6px}
+  #mzItemSheet #itemForm .mzx-c1{display:flex;gap:9px;align-items:flex-start}
+  #mzItemSheet #itemForm .mzx-photo{flex:0 0 auto;width:104px;min-width:0;order:2}
+  #mzItemSheet #itemForm .mzx-photobox{width:104px;height:104px;border-radius:9px;border:1.5px dashed #7fb6d0;background:#14374a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;overflow:hidden;position:relative}
+  #mzItemSheet #itemForm .mzx-photobox .mzx-ph-ic{font-size:19px;line-height:1}
+  #mzItemSheet #itemForm .mzx-photobox .mzx-ph-txt{font-size:9.5px;color:#a9c9d9}
+  #mzItemSheet #itemForm .mzx-photobox #thumb{position:absolute;inset:0;width:104px!important;height:104px!important;object-fit:cover;border-radius:9px;border:0}
+  #mzItemSheet #itemForm .mzx-photobox.has-img .mzx-ph-ic,#mzItemSheet .mzx-photobox.has-img .mzx-ph-txt{display:none}
+  #mzItemSheet #itemForm .mzx-flds{flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:8px}
+  #mzItemSheet #itemForm .mzx-row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  #mzItemSheet #itemForm .mzx-row2{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  #mzItemSheet #itemForm .field{margin:0;min-width:0}
+  #mzItemSheet #itemForm label{font-size:10px;color:#a9c9d9;margin:0 0 3px;display:block;font-weight:700}
+  #mzItemSheet #itemForm input,#mzItemSheet #itemForm select{height:31px!important;min-height:31px!important;padding:0 8px!important;font-size:11.5px!important;border-radius:7px!important;border:1.5px solid #4f86a3!important;background:#14374a!important;color:#eaf3f8!important;box-shadow:none!important}
+  #mzItemSheet #itemForm input::placeholder{color:#7fa3b6}
+  #mzItemSheet #itemForm input[type=file]{height:auto!important}
+  #mzItemSheet #itemForm .field.wide{grid-column:auto}
+  #mzItemSheet #itemForm .karats{display:flex;gap:5px;flex-wrap:wrap;background:transparent;border:0;padding:0}
+  #mzItemSheet #itemForm .karats input{position:absolute;opacity:0;width:1px;height:1px}
+  #mzItemSheet #itemForm .karats label{height:31px;min-width:44px;display:inline-flex;align-items:center;justify-content:center;padding:0 9px;margin:0;border-radius:7px;border:1.5px solid #4f86a3;background:#14374a;color:#cfe4ef;font-size:11.5px;font-weight:800;cursor:pointer}
+  #mzItemSheet #itemForm .karats[style*="display: none"],#mzItemSheet #itemForm .karats[style*="display:none"]{display:none!important}
+  #mzItemSheet #itemForm .karats input:checked+label{border-color:#f3d36b;background:#2a5d78;color:#fff}
+  #mzItemSheet #itemForm .err{font-size:10.5px}
+  #mzItemSheet #itemForm .mzx-bclbl{font-size:10px;color:#a9c9d9;font-weight:700;display:block;margin:0 0 3px}
+  #mzItemSheet #itemForm .mzx-phnote{font-size:8px;color:#8fb6c8;line-height:1.25;margin-top:4px;max-width:104px;text-align:center}
+  #mzItemSheet #itemForm .mzx-typerow{display:flex;align-items:center;gap:6px;margin:2px 0 4px}
+  #mzItemSheet #itemForm .mzx-typelbl{font-size:10px;color:#a9c9d9;font-weight:700}
+  #mzItemSheet #itemForm .mzx-mini{height:22px!important;min-height:22px!important;width:auto!important;padding:0 8px!important;border-radius:6px!important;border:1px solid #3d7796!important;background:transparent!important;color:#8fb6c8!important;font-family:inherit;font-size:10px!important;font-weight:800;cursor:pointer;line-height:1;box-shadow:none!important;white-space:nowrap}
+  #mzItemSheet #itemForm .mzx-typegrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+  #mzItemSheet #itemForm .mzx-tile{height:70px;border-radius:7px;border:1.5px solid #4f86a3;background:#14374a;color:#cfe4ef;font-family:inherit;font-size:11px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;text-align:center;padding:2px}
+  #mzItemSheet #itemForm .mzx-typegrid.size-large .mzx-tile{height:92px;font-size:12.5px}
+  #mzItemSheet #itemForm .mzx-typegrid.size-small .mzx-tile{height:50px;font-size:10.5px}
+  #mzItemSheet #itemForm .mzx-tile.on{border:2px solid #f3d36b;background:#2a5d78;color:#fff}
+  #mzItemSheet #itemForm .mzx-tile.add{border-style:dashed;border-color:#7fb6d0;background:transparent;color:#bcdcec}
+  #mzItemSheet #itemForm .mzx-typeadd{display:flex;gap:6px;margin-top:6px}
+  #mzItemSheet #itemForm .mzx-typeadd input{flex:1 1 auto;min-width:0}
+  #mzItemSheet #itemForm .mzx-typeadd button{height:31px;padding:0 12px;border-radius:7px;border:1.5px solid #f3d36b;background:#f3d36b;color:#123243;font-family:inherit;font-size:11px;font-weight:800;cursor:pointer}
+  #mzItemSheet #itemForm .mzx-typeadd button#mzNewTypeCancel{background:transparent;color:#cfe4ef;border-color:#4f86a3}
+  #mzItemSheet #itemForm .mzx-bcrow{display:flex;gap:9px;align-items:flex-start;justify-content:flex-start}
+  #mzItemSheet #itemForm .mzx-qr{flex:0 0 auto;width:104px;height:104px;order:2;border-radius:9px;background:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:4px}
+  #mzItemSheet #itemForm .mzx-qr svg{width:100%;height:100%}
+  #mzItemSheet #itemForm .mzx-qr .qr-empty{font-size:9px;color:#6b7780;text-align:center;line-height:1.5;padding:4px}
+  #mzItemSheet #itemForm .mzx-bcmeta{flex:0 0 auto;width:340px;max-width:340px;min-width:0;display:flex;flex-direction:column;gap:6px;order:1}
+  #mzItemSheet #itemForm .mzx-bcline{display:flex;gap:6px;align-items:center}
+  #mzItemSheet #bcManualInput{font-family:Consolas,monospace;letter-spacing:1.5px;text-align:center;direction:ltr;width:100%!important;max-width:100%}
+  #mzItemSheet #itemForm .mzx-bcbtns{display:flex;gap:6px;flex-wrap:wrap}
+  #mzItemSheet #itemForm .mzx-btn{height:30px;padding:0 11px;border-radius:7px;border:1.5px solid #7fb6d0;background:#2f6b8a;color:#fff;font-family:inherit;font-size:10.5px;font-weight:800;cursor:pointer;white-space:nowrap}
+  #mzItemSheet #itemForm .mzx-btn.gh{background:transparent;color:#cfe4ef;border-color:#4f86a3}
+  #mzItemSheet .bc-parts{display:flex;gap:12px;font-size:10.5px;color:#a9c9d9}
+  #mzItemSheet .bc-parts b{color:#fff}
+  #mzItemSheet #itemForm .mzx-extra{border:1px solid #356e8b!important;border-radius:10px;background:#1f4d63!important;margin:0 0 8px}
+  #mzItemSheet #itemForm .mzx-extra>summary{cursor:pointer;padding:7px 10px;font-size:11px;font-weight:800;color:#a9c9d9;list-style:none}
+  #mzItemSheet #itemForm .mzx-extra>summary::-webkit-details-marker{display:none}
+  #mzItemSheet #itemForm .mzx-extra-body{padding:0 9px 9px;display:flex;flex-direction:column;gap:8px}
+  #mzItemSheet #itemForm .mzx-sub{margin:0!important;background:#1b4459!important}
+  #mzItemSheet #itemForm .mzx-dirrow{display:flex;gap:6px}
+  #mzItemSheet #itemForm .actions{position:sticky;bottom:0;background:#173d50;border-top:1px solid #2f6b8a;padding:7px 0 3px;margin:0}
+  #mzItemSheet #itemForm .actions .btn{height:31px;font-size:12px;border-radius:8px}
+  #mzItemSheet #mzTypeManageModal{position:fixed;inset:0;z-index:100002;background:rgba(10,18,24,.6);display:flex;align-items:flex-start;justify-content:center;padding:14px;overflow:auto}
+  #mzItemSheet #itemForm #mzTypeManageModal .mzx-mm{background:#1b4459;border:1px solid #2f6b8a;border-radius:12px;width:100%;max-width:520px;padding:10px 12px;color:#eaf3f8}
+  #mzItemSheet #itemForm .mzx-mm h4{margin:0 0 8px;font-size:13px;color:#f3d36b;display:flex;align-items:center;gap:8px}
+  #mzItemSheet #itemForm .mzx-mm-row{display:flex;align-items:center;gap:6px;padding:5px 0;border-bottom:1px dashed #356e8b}
+  #mzItemSheet #itemForm .mzx-mm-row input[type=text]{flex:1 1 auto;min-width:0;height:29px!important;min-height:29px!important}
+  #mzItemSheet #itemForm .mzx-mm-row select{width:76px;height:29px!important;min-height:29px!important}
+  #mzItemSheet #itemForm .mzx-mm-row .mzx-mini{height:26px}
+  #mzItemSheet #itemForm .mzx-mm-foot{display:flex;gap:6px;margin-top:9px;justify-content:flex-start}
+
+
+</style>
 </body>
 </html>
