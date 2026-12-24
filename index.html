@@ -4625,8 +4625,8 @@ walk(n.children); }); })(node.children || []);
     <button id="installBtn" type="button" onclick="if(window.gsInstall){window.gsInstall();}return false;"
       style="display:none;width:100%;margin-top:10px;padding:11px;border:1px solid #2a5a3c;border-radius:10px;background:#12301f;color:#bfe6cd;font-size:13.5px;font-weight:800;cursor:pointer">تثبيت البرنامج على الجهاز</button>
     <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px">
-      <span id="versionTag" style="font-size:11.5px;color:#7b8790;direction:ltr">v295</span>
-      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-24 20:40</span>
+      <span id="versionTag" style="font-size:11.5px;color:#7b8790;direction:ltr">v296</span>
+      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-24 23:25</span>
       <button id="lgHardRefresh" type="button" style="border:1px solid #3a4a55;background:#22303a;color:#c9d3d8;border-radius:9px;padding:7px 10px;font-size:12px;font-weight:800;cursor:pointer">تحديث النسخة</button>
     </div>
   </div>
@@ -5556,7 +5556,7 @@ walk(n.children); }); })(node.children || []);
   });
 
   (function(){
-    var BUILD = '2026-12-24 20:40';
+    var BUILD = '2026-12-24 23:25';
     async function hardRefresh(){
       try { var rs = await navigator.serviceWorker.getRegistrations(); for (var i=0;i<rs.length;i++) await rs[i].unregister(); } catch(e){}
       try { var ks = await caches.keys(); for (var j=0;j<ks.length;j++) await caches.delete(ks[j]); } catch(e){}
@@ -15652,6 +15652,7 @@ var ce = await SB.rpc('cancel_entry', { p_entry: jeId, p_password: pass });
       + '<div id="recMsg" style="display:none;border-radius:9px;padding:9px 11px;font-size:13px;margin-bottom:10px"></div>'
       + '<div id="recHead" style="font-size:13px;font-weight:800;margin-bottom:8px"></div>'
       + '<div id="recBody"></div>'
+      + '<div id="recResv" style="margin-top:12px"></div>'
       + '<div id="recUnposted" style="margin-top:12px"></div>'
       + '</div>';
     document.body.appendChild(m);
@@ -15663,6 +15664,42 @@ var ce = await SB.rpc('cancel_entry', { p_entry: jeId, p_password: pass });
     openPage(recModal());
     await recLoad();
   }
+
+  /* تصنيف اكتمال الحجوزات: بيرجّع قايمة الحجوزات الناقصة وأسبابها.
+     حجز عليه عربون لازم: دفعة قبض بنفس المبلغ + قيد. ولو ملغي: رد مسجّل + قيده. */
+  function rvCompleteness(rvRows, payRows) {
+    var payByRes = {};
+    (payRows || []).forEach(function (p) {
+      if (!p || !p.reservation_id) return;
+      var b = payByRes[p.reservation_id] = payByRes[p.reservation_id] || { pos: 0, neg: 0 };
+      var amt = Number(p.amount || 0);
+      if (amt > 0) b.pos += amt; else if (amt < 0) b.neg += amt;
+    });
+    var out = [];
+    (rvRows || []).forEach(function (r) {
+      var dep = Number(r && r.deposit || 0);
+      if (!(dep > 0)) return;
+      var paid = payByRes[r.id] || { pos: 0, neg: 0 };
+      var miss = [];
+      if (!(paid.pos > 0)) miss.push('مفيش دفعة قبض للعربون');
+      else if (Math.abs(paid.pos - dep) > 0.005) miss.push('الدفعة ' + paid.pos.toFixed(2) + ' مش مطابقة للعربون ' + dep.toFixed(2));
+      if (!r.deposit_journal_id) miss.push('مفيش قيد للعربون');
+      if (String(r.status) === 'canceled') {
+        if (!(paid.neg < 0)) miss.push('ملغي من غير رد مسجّل');
+        if (!r.deposit_refund_journal_id) miss.push('الرد من غير قيد');
+      }
+      if (miss.length) {
+        out.push({ id: r.id, name: r.customer_name || 'بدون اسم', phone: r.customer_phone || '',
+          deposit: dep, status: r.status || '', at: r.created_at || '', item: r.item_label || '', miss: miss });
+      }
+    });
+    out.sort(function (a, b) { return String(a.at) < String(b.at) ? -1 : 1; });
+    return out;
+  }
+  window.rvCompleteness = rvCompleteness;
+
+  function rvEsc(v) { return String(v === null || v === undefined ? '' : v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  window.rvEsc = rvEsc;
 
   function recRow(label, ledger, docs, note) {
     var diff = Math.round((Number(ledger || 0) - Number(docs || 0)) * 100) / 100;
@@ -15892,9 +15929,51 @@ var ce = await SB.rpc('cancel_entry', { p_entry: jeId, p_password: pass });
     var unpostedNow = (inv.data || []).filter(function (x) { return invActive(x) && !postedNow['sale:' + x.id]; }).length;
     rows += recRow('فواتير من غير قيد (عدد)', unpostedNow, 0, 'أي رقم غير الصفر هنا معناه مستند محاسبي من غير قيد');
 
+    /* ── ٢٩٦: فحص اكتمال الحجوزات ──────────────────────────────────────────
+       كل حجز عليه عربون لازم يكون له دفعة قبض فعلية بنفس المبلغ وقيد في الدفتر،
+       ولو الحجز ملغي لازم يكون له رد مسجّل بقيده. أي حجز ناقص بيظهر هنا بسطر
+       منفصل بلون تحذيري — عشان الفرق بين «الطرفين متطابقين» و«الطرفين صح». */
+    var resvIncomplete = [];
+    var resvErr = '';
+    try {
+      var rvAll = await loadAll(function () { return SB.from('reservations').select('id,customer_name,customer_phone,deposit,status,created_at,item_label,deposit_payment_id,deposit_journal_id,deposit_refund_payment_id,deposit_refund_journal_id').gt('deposit', 0); });
+      var rvPays = await loadAll(function () { return SB.from('payments').select('id,reservation_id,amount'); });
+      if (rvAll && rvAll.error) resvErr = rvAll.error.message;
+      else if (rvPays && rvPays.error) resvErr = rvPays.error.message;
+      else {
+        resvIncomplete = rvCompleteness(rvAll.data, rvPays.data);
+      }
+    } catch (eRv) { resvErr = String(eRv && eRv.message || eRv); }
+
+    rows += recRow('حجوزات بعربون ناقصة التسجيل (عدد)', resvIncomplete.length, 0,
+      resvErr ? ('فحص الحجوزات فشل: ' + resvErr) : 'حجز عليه عربون من غير دفعة أو من غير قيد — التفاصيل تحت الجدول');
+
     document.getElementById('recBody').innerHTML = '<div style="border:1px solid #e6e9ec;border-radius:10px;overflow-x:auto"><table style="width:100%;min-width:600px;border-collapse:collapse;font-size:12.5px">'
       + '<thead><tr>' + ['البند', 'من القيود', 'من المستندات', 'الفرق', 'الحالة'].map(function (h) { return '<th style="background:#f2f4f6;color:#5a666d;padding:7px 5px;font-size:11.5px;border-bottom:1px solid #e6e9ec">' + h + '</th>'; }).join('') + '</tr></thead>'
       + '<tbody>' + rows + '</tbody></table></div>';
+
+    var rvBox = document.getElementById('recResv');
+    if (rvBox) {
+      if (resvErr) {
+        rvBox.innerHTML = '<div style="border:1px solid #f5c2cd;background:#fdecef;border-radius:10px;padding:9px 11px;font-size:12.5px;color:#c82346">فحص اكتمال الحجوزات فشل: ' + rvEsc(resvErr) + ' — النتيجة دي ناقصة ومش هنبني عليها.</div>';
+      } else if (!resvIncomplete.length) {
+        rvBox.innerHTML = '<div style="border:1px solid #bfe6ce;background:#e9f7ef;border-radius:10px;padding:9px 11px;font-size:12.5px;color:#1e7d4a">كل الحجوزات اللي عليها عربون مسجّلة صح: دفعة + قيد، والملغي عليه رد بقيده.</div>';
+      } else {
+        var rvRows = resvIncomplete.map(function (r) {
+          return '<tr style="background:#fff7f8">'
+            + '<td style="padding:7px 5px;text-align:right;border-bottom:1px solid #f5c2cd;font-weight:800;color:#c82346">' + rvEsc(r.name) + (r.phone ? '<div style="font-size:11px;color:#6b7780" dir="ltr">' + rvEsc(r.phone) + '</div>' : '') + '</td>'
+            + '<td style="padding:7px 5px;text-align:center;border-bottom:1px solid #f5c2cd" dir="ltr">' + rvEsc(String(r.id).slice(0, 8)) + '</td>'
+            + '<td style="padding:7px 5px;text-align:center;border-bottom:1px solid #f5c2cd;font-weight:800" dir="ltr">' + money(r.deposit) + '</td>'
+            + '<td style="padding:7px 5px;text-align:center;border-bottom:1px solid #f5c2cd" dir="ltr">' + rvEsc(String(r.at).slice(0, 10)) + '</td>'
+            + '<td style="padding:7px 5px;text-align:center;border-bottom:1px solid #f5c2cd;font-weight:800;color:#c82346">' + rvEsc(r.miss.join(' · ')) + '</td></tr>';
+        }).join('');
+        rvBox.innerHTML = '<div style="border:2px solid #f5c2cd;border-radius:10px;overflow-x:auto;background:#fff">'
+          + '<div style="background:#fdecef;color:#c82346;font-weight:900;font-size:13px;padding:9px 11px">حجوزات بعربون ناقصة التسجيل: ' + resvIncomplete.length + ' — لازم تتصحح (دفعة + قيد، أو تتشال لو مش حقيقية)</div>'
+          + '<table style="width:100%;min-width:560px;border-collapse:collapse;font-size:12.5px">'
+          + '<thead><tr>' + ['العميل', 'رقم الحجز', 'المبلغ', 'التاريخ', 'الناقص'].map(function (h) { return '<th style="background:#fdecef;color:#a3203c;padding:7px 5px;font-size:11.5px;border-bottom:1px solid #f5c2cd">' + h + '</th>'; }).join('') + '</tr></thead>'
+          + '<tbody>' + rvRows + '</tbody></table></div>';
+      }
+    }
 
     var unpostedInv = unpostedNow;
     document.getElementById('recUnposted').innerHTML = '<div style="border:1px solid ' + (unpostedInv ? '#f5c2cd' : '#bfe6ce') + ';background:' + (unpostedInv ? '#fdecef' : '#e9f7ef') + ';border-radius:10px;padding:9px 11px;font-size:12.5px;color:' + (unpostedInv ? '#c82346' : '#1e7d4a') + '">'
