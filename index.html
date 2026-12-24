@@ -3633,6 +3633,43 @@ walk(n.children); }); })(node.children || []);
   }
 
   /* ---------- تحقق ---------- */
+  /* ── فحص تكرار الباركود: مكان واحد لكل الشاشات ────────────────────────────
+     أي فحص لتكرار الباركود في البرنامج بيمر من هنا — مفيش نسخة تانية للفحص.
+     الفحص بيستثني القطعة اللي بتتعدّل حاليًا (باركودها هو نفسه مش تكرار). */
+  function mzBarcodeIsSameItem(it, skipId, skipBc) {
+    if (!it) return true;
+    if (skipId && (String(it.dbId || '') === String(skipId) || String(it.id || '') === String(skipId))) return true;
+    if (skipBc && String(it.barcode || '') === String(skipBc)) return true;
+    return false;
+  }
+  function mzBarcodeDupLocal(code, opts) {
+    var v = String(code || '').trim();
+    if (!v) return null;
+    opts = opts || {};
+    var skipId = (opts.excludeId !== undefined) ? opts.excludeId : window.__editingItemId;
+    var skipBc = (opts.excludeBarcode !== undefined) ? opts.excludeBarcode : window.__editingBarcode;
+    var hit = (items || []).filter(function (it) {
+      if (mzBarcodeIsSameItem(it, skipId, skipBc)) return false;
+      return String(it.barcode || '') === v;
+    })[0];
+    return hit ? { name: hit.name || 'بدون اسم', id: hit.id || hit.dbId || null, from: 'local' } : null;
+  }
+  async function mzBarcodeDupDb(code, opts) {
+    var v = String(code || '').trim();
+    if (!v) return null;
+    opts = opts || {};
+    var skipId = (opts.excludeId !== undefined) ? opts.excludeId : window.__editingItemId;
+    if (!window.SB || !window.APP || !APP.shopId) return null;
+    try {
+      var r = await SB.from('inventory_items').select('id,name').eq('shop_id', APP.shopId).eq('barcode', v).limit(5);
+      if (!r || r.error || !r.data) return null;
+      var hit = r.data.filter(function (x) { return !skipId || String(x.id) !== String(skipId); })[0];
+      return hit ? { name: hit.name || 'بدون اسم', id: hit.id, from: 'db' } : null;
+    } catch (e) { return null; }
+  }
+  window.mzBarcodeDupLocal = mzBarcodeDupLocal;
+  window.mzBarcodeDupDb = mzBarcodeDupDb;
+
   function validate() {
     clearErrors();
     var ok = true;
@@ -3698,17 +3735,11 @@ walk(n.children); }); })(node.children || []);
     if (!els.place.value) { try { els.place.value = "01"; } catch (e) {} }
     var manualBc = (document.getElementById('bcManualInput') && document.getElementById('bcManualInput').value || '').trim();
     if (manualBc) {
-      /* في وضع التعديل، الباركود بتاع القطعة نفسها مش تكرار */
-      var dupBc = items.filter(function (it) {
-        if (window.__editingItemId && it && (it.dbId === window.__editingItemId || it.id === window.__editingItemId)) return false;
-        /* باركود القطعة اللي بنعدّلها مش تكرار — حتى لو لسه في قايمة المسودة */
-        if (window.__editingBarcode && it && String(it.barcode || '') === String(window.__editingBarcode)) return false;
-        return String(it.barcode || '') === manualBc;
-      })[0];
-      if (dupBc) fail("barcode", "الباركود ده مستخدم قبل كده في صنف: " + (dupBc.name || 'بدون اسم'));
+      var dupBc = mzBarcodeDupLocal(manualBc);
+      if (dupBc) fail("barcode", "الباركود ده مستخدم قبل كده في صنف: " + dupBc.name);
     } else if (!bcGenerated) {
       fail("barcode", "ولّد الباركود الأول من زرار «توليد باركود» قبل الحفظ.");
-    } else if (items.some(function (it) { return it.barcode === bcGenerated; })) {
+    } else if (mzBarcodeDupLocal(bcGenerated)) {
       fail("barcode", "الباركود ده اتسجل قبل كده (نفس المكان والتاريخ والوزن).");
     }
 
@@ -3816,6 +3847,7 @@ walk(n.children); }); })(node.children || []);
      على الموبايل: الضغط بيفتح الصورة بالحجم الكبير في طبقة فوق كل حاجة. */
   (function () {
     var z = null;
+    var cur = null;   /* الصورة اللي الماوس عليها دلوقتي — عشان التكبير مايفضلش شايل صورة قديمة */
     function ensureHover() {
       if (z && document.body.contains(z)) return z;
       z = document.createElement('img');
@@ -3837,7 +3869,7 @@ walk(n.children); }); })(node.children || []);
       el.style.left = left + 'px';
       el.style.top = top + 'px';
     }
-    function hideHover() { if (z) z.style.display = 'none'; }
+    function hideHover() { cur = null; if (z) z.style.display = 'none'; }
     var ov = null;
     function openBig(src) {
       if (!src) return;
@@ -3855,12 +3887,14 @@ walk(n.children); }); })(node.children || []);
     document.addEventListener('mouseover', function (ev) {
       var t = ev.target && ev.target.closest ? ev.target.closest('[data-pz]') : null;
       if (!t) return;
+      cur = t;
       showHover(srcOf(t), ev.clientX || 0, ev.clientY || 0);
     });
     document.addEventListener('mousemove', function (ev) {
       if (!z || z.style.display !== 'block') return;
       var t = ev.target && ev.target.closest ? ev.target.closest('[data-pz]') : null;
       if (!t) { hideHover(); return; }
+      cur = t;
       showHover(srcOf(t), ev.clientX || 0, ev.clientY || 0);
     });
     document.addEventListener('mouseout', function (ev) {
@@ -3876,6 +3910,18 @@ walk(n.children); }); })(node.children || []);
         openBig(srcOf(t));
       }
     }, true);
+    /* لو الصورة اللي تحت الماوس اتغيّرت (صورة جديدة اتحمّلت أو الصنف اتغيّر)
+       التكبير بيتحدّث فورًا، ولو الصورة اتشالت أو الصف اتبني من جديد بيتقفل. */
+    try {
+      var mo = new MutationObserver(function () {
+        if (!z || z.style.display !== 'block') return;
+        if (!cur || !document.body.contains(cur)) { hideHover(); return; }
+        var s2 = srcOf(cur);
+        if (!s2) { hideHover(); return; }
+        if (z.getAttribute('src') !== s2) z.src = s2;
+      });
+      mo.observe(document.documentElement, { subtree: true, attributes: true, attributeFilter: ['src'], childList: true });
+    } catch (eMo) {}
     window.mzPhotoZoom = { show: showHover, hide: hideHover, open: openBig };
   })();
 
@@ -4319,9 +4365,9 @@ walk(n.children); }); })(node.children || []);
       if (!msg) return;
       var v = String(inp.value || '').trim();
       if (!v) { msg.style.display = 'none'; return; }
-      var hit = (items || []).filter(function (it) { return String(it.barcode || '') === v; })[0];
+      var hit = mzBarcodeDupLocal(v);
       if (hit) {
-        msg.textContent = 'الباركود ده مستخدم قبل كده في صنف: ' + (hit.name || 'بدون اسم');
+        msg.textContent = 'الباركود ده مستخدم قبل كده في صنف: ' + hit.name;
         msg.style.display = 'block';
         msg.style.background = '#fdecef';
         msg.style.color = '#c82346';
@@ -4575,8 +4621,8 @@ walk(n.children); }); })(node.children || []);
     <button id="installBtn" type="button" onclick="if(window.gsInstall){window.gsInstall();}return false;"
       style="display:none;width:100%;margin-top:10px;padding:11px;border:1px solid #2a5a3c;border-radius:10px;background:#12301f;color:#bfe6cd;font-size:13.5px;font-weight:800;cursor:pointer">تثبيت البرنامج على الجهاز</button>
     <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px">
-      <span id="versionTag" style="font-size:11.5px;color:#7b8790;direction:ltr">v293</span>
-      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-24 19:20</span>
+      <span id="versionTag" style="font-size:11.5px;color:#7b8790;direction:ltr">v294</span>
+      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-24 20:05</span>
       <button id="lgHardRefresh" type="button" style="border:1px solid #3a4a55;background:#22303a;color:#c9d3d8;border-radius:9px;padding:7px 10px;font-size:12px;font-weight:800;cursor:pointer">تحديث النسخة</button>
     </div>
   </div>
@@ -5506,7 +5552,7 @@ walk(n.children); }); })(node.children || []);
   });
 
   (function(){
-    var BUILD = '2026-12-24 19:20';
+    var BUILD = '2026-12-24 20:05';
     async function hardRefresh(){
       try { var rs = await navigator.serviceWorker.getRegistrations(); for (var i=0;i<rs.length;i++) await rs[i].unregister(); } catch(e){}
       try { var ks = await caches.keys(); for (var j=0;j<ks.length;j++) await caches.delete(ks[j]); } catch(e){}
@@ -13701,55 +13747,10 @@ var ce = await SB.rpc('cancel_entry', { p_entry: jeId, p_password: pass });
   }
 
   /* العربون: بيتسجل قبض في الخزينة وعلى حساب العميل، ولما الحجز يتلغي بيترد بنفس الطريقة */
-  async function rvRecordDeposit(resId, dep, custName) {
-    try {
-      var tre = await defaultTreasuryId();
-      var pay = await SB.from('payments').insert({ shop_id: APP.shopId, invoice_id: null, treasury_id: tre, method: 'cash', amount: dep, note: 'عربون حجز — ' + custName }).select('id').single();
-      var payId = (pay && pay.data) ? pay.data.id : null;
-      var custAcc = await ensurePartyAccount(custName, 'liability', 'ap_party');
-      var ls = [];
-      if (tre) ls.push(jl(acct('cash', null, tre), dep, 0, null, null, 'عربون حجز — ' + custName));
-      if (custAcc) ls.push(jl(custAcc, 0, dep, null, null, 'عربون حجز — ' + custName));
-      var pj = ls.length ? await postJE((window.GoldMath && GoldMath.localToday) ? GoldMath.localToday() : null, 'reservation', resId, 'عربون حجز — ' + custName, ls) : { ok: false, why: 'مفيش بنود للقيد' };
-      if (!pj || !pj.ok) {
-        /* العربون وقيده عملية واحدة: لو القيد فشل بنمسح الدفعة ونرجّع الحجز من غير عربون */
-        try { if (payId) await SB.from('payments').delete().eq('id', payId); } catch (eRv1) {}
-        try { await SB.from('reservations').update({ deposit_payment_id: null, deposit_journal_id: null }).eq('id', resId); } catch (eRv2) {}
-        try { if (window.toast) window.toast('عربون الحجز ما اتسجلش — القيد فشل: ' + ((pj && pj.why) || 'خطأ غير معروف')); } catch (eRv3) {}
-        return;
-      }
-      await SB.from('reservations').update({ deposit_payment_id: payId, deposit_treasury_id: tre || null, deposit_journal_id: pj.id }).eq('id', resId);
-    } catch (e) {}
-  }
-
-  async function rvRefundDeposit(row) {
-    var dep = Number(row.deposit || 0);
-    if (!(dep > 0)) return 0;
-    try {
-      /* الرد عملية كاملة: دفعة رد حقيقية (سالب) في الخزينة + قيد رد.
-         ممنوع نمسح دفعة العربون الأصلية — الأثر لازم يفضل في الكشف. */
-      var tre = row.deposit_treasury_id || await defaultTreasuryId();
-      if (!tre) return 0;
-      var custAcc = await ensurePartyAccount(row.customer_name, 'liability', 'ap_party');
-      var ls = [];
-      if (custAcc) ls.push(jl(custAcc, dep, 0, null, null, 'رد عربون حجز — ' + (row.customer_name || '')));
-      ls.push(jl(acct('cash', null, tre), 0, dep, null, null, 'رد عربون حجز — ' + (row.customer_name || '')));
-      var refPay = await SB.from('payments').insert({
-        shop_id: APP.shopId, treasury_id: tre, method: 'cash', amount: -dep,
-        reservation_id: row.id, note: 'رد عربون حجز — ' + (row.customer_name || '')
-      }).select('id');
-      if (refPay.error) return 0;
-      var refPayId = (refPay.data && refPay.data[0]) ? refPay.data[0].id : null;
-      var pjR = await postJE((window.GoldMath && GoldMath.localToday) ? GoldMath.localToday() : null, 'reservation_refund', row.id, 'رد عربون حجز — ' + (row.customer_name || ''), ls);
-      if (!pjR || !pjR.ok) {
-        try { if (refPayId) await SB.from('payments').delete().eq('id', refPayId); } catch (eRf1) {}
-        try { if (window.toast) window.toast('رد العربون ما اتسجلش — القيد فشل: ' + ((pjR && pjR.why) || 'خطأ')); } catch (eRf2) {}
-        return 0;
-      }
-      await SB.from('reservations').update({ deposit_refund_payment_id: refPayId, deposit_journal_id: null }).eq('id', row.id);
-      return dep;
-    } catch (e) { return 0; }
-  }
+  /* ٢٩٤: اتشالوا من هنا مسارين قديمين كانوا بيسجّلوا العربون/الرد على خطوات منفصلة
+     (دفعة، وبعدها قيد، وبعدها تحديث الحجز) وبيبلعوا أي خطأ في صمت — فكان ممكن يفضل
+     حجز بعربون من غير دفعة ولا قيد، وده اللي حصل في حجزين عند عادل.
+     الحجز والرد بقوا من `reservation_atomic` بس (معاملة واحدة على السيرفر). */
 
   async function rvSave() {
     var picked = rvCache.pickedItem;
@@ -14707,8 +14708,8 @@ var ce = await SB.rpc('cancel_entry', { p_entry: jeId, p_password: pass });
     var generated = ((stkCache.voucher && stkCache.voucher.party_code) || '') + (stkCache.voucher && stkCache.voucher.party_code ? '-' : '') + vNo + '-' + (stkCache.idx + 1);
     var barcode = barcodeIn || generated;
     if (barcodeIn) {
-      var dup = await SB.from('inventory_items').select('id').eq('shop_id', APP.shopId).eq('barcode', barcodeIn).limit(1);
-      if (dup && dup.data && dup.data.length) { stkMsg('الكود «' + barcodeIn + '» مستخدم قبل كده على قطعة تانية.', false); return; }
+      var dup = await mzBarcodeDupDb(barcodeIn, { excludeId: null });
+      if (dup) { stkMsg('الكود «' + barcodeIn + '» مستخدم قبل كده على قطعة تانية.', false); return; }
     }
     var ins = await SB.from('inventory_items').insert({
       shop_id: APP.shopId, name: itemType || ('قطعة أبونيه ' + vNo), karat: String(cur.karat),
