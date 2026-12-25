@@ -3353,12 +3353,12 @@ walk(n.children); }); })(node.children || []);
     fields.forEach(function (f) { if (f) f.style.display = treeOn ? '' : 'none'; });
     var nameField = document.querySelector('[data-field="name"]');
     if (typeField) typeField.style.display = 'none';
-    if (nameField) nameField.style.display = treeOn ? 'none' : '';
+    if (nameField) nameField.style.display = window.__mzV299On ? '' : (treeOn ? 'none' : '');
     var emptyNote = document.getElementById('treeEmptyNote');
     if (emptyNote) emptyNote.style.display = 'none';
     if (nameLbl) nameLbl.textContent = 'اسم الصنف';
     if (els.name) els.name.placeholder = 'مثال: خاتم ذهب عيار 21 بحجر عقيق';
-    if (treeOn && els.name) els.name.value = '';
+    if (treeOn && els.name && !window.__mzV299On) els.name.value = '';
     if (!treeOn) { refreshComposedItemNamePreview(); return; }
     treeFillSelect(els.treeRoot, roots, '— اختار التصنيف —');
     var rootNode = els.treeRoot && els.treeRoot.value ? treeFindNode(els.treeRoot.value) : null;
@@ -4568,6 +4568,8 @@ walk(n.children); }); })(node.children || []);
 
   /* ═════════ ٢٩٩: أنواع القطع من قاعدة البيانات + شبكة الأنواع + الاسم التلقائي + الباركود (٣ حالات) ═════════ */
       (function mzV299(){
+        window.__mzV299On = true;
+        try { if (window.refreshItemTreeOptions) window.refreshItemTreeOptions(); } catch (e) {}
         var SEED = ['خاتم', 'دبلة', 'انسيال', 'حلق', 'سلسلة', 'سبيكة', 'جنيه', 'نص جنيه', 'ربع جنيه', 'كسر', 'أخرى'];
         var PREF_KEY = 'goldshop_settings_v1';
         var st = { list: [], byName: {}, byId: {}, selId: null, loaded: false, loading: false };
@@ -4899,8 +4901,8 @@ walk(n.children); }); })(node.children || []);
     <button id="installBtn" type="button" onclick="if(window.gsInstall){window.gsInstall();}return false;"
       style="display:none;width:100%;margin-top:10px;padding:11px;border:1px solid #2a5a3c;border-radius:10px;background:#12301f;color:#bfe6cd;font-size:13.5px;font-weight:800;cursor:pointer">تثبيت البرنامج على الجهاز</button>
     <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px">
-      <span id="versionTag" style="font-size:11.5px;color:#7b8790;direction:ltr">v301</span>
-      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-25 02:08</span>
+      <span id="versionTag" style="font-size:11.5px;color:#7b8790;direction:ltr">v302</span>
+      <span id="buildTag" style="font-size:11.5px;color:#7b8790;direction:ltr">build 2026-12-25 02:20</span>
       <button id="lgHardRefresh" type="button" style="border:1px solid #3a4a55;background:#22303a;color:#c9d3d8;border-radius:9px;padding:7px 10px;font-size:12px;font-weight:800;cursor:pointer">تحديث النسخة</button>
     </div>
   </div>
@@ -5830,7 +5832,7 @@ walk(n.children); }); })(node.children || []);
   });
 
   (function(){
-    var BUILD = '2026-12-25 02:08';
+    var BUILD = '2026-12-25 02:20';
     async function hardRefresh(){
       try { var rs = await navigator.serviceWorker.getRegistrations(); for (var i=0;i<rs.length;i++) await rs[i].unregister(); } catch(e){}
       try { var ks = await caches.keys(); for (var j=0;j<ks.length;j++) await caches.delete(ks[j]); } catch(e){}
@@ -19386,11 +19388,11 @@ input[type=number]{-moz-appearance:textfield}
   #itemForm .mzx-typelbl{font-size:10px;color:#a9c9d9;font-weight:700}
   #itemForm .mzx-mini{height:22px!important;min-height:22px!important;width:auto!important;padding:0 8px!important;border-radius:6px!important;border:1px solid #3d7796!important;background:transparent!important;color:#8fb6c8!important;font-family:inherit;font-size:10px!important;font-weight:800;cursor:pointer;line-height:1;box-shadow:none!important;white-space:nowrap}
   #itemForm .mzx-typegrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
-  #itemForm .mzx-tile{height:70px;border-radius:7px;border:1.5px solid #4f86a3;background:#14374a;color:#cfe4ef;font-family:inherit;font-size:11px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;text-align:center;padding:2px}
+  #itemForm .mzx-typegrid .mzx-tile{height:70px;border-radius:7px;border:1.5px solid #4f86a3!important;background:#14374a!important;color:#cfe4ef!important;font-family:inherit;font-size:11px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;text-align:center;padding:2px;box-shadow:none!important}
   #itemForm .mzx-typegrid.size-large .mzx-tile{height:92px;font-size:12.5px}
   #itemForm .mzx-typegrid.size-small .mzx-tile{height:50px;font-size:10.5px}
-  #itemForm .mzx-tile.on{border:2px solid #f3d36b;background:#2a5d78;color:#fff}
-  #itemForm .mzx-tile.add{border-style:dashed;border-color:#7fb6d0;background:transparent;color:#bcdcec}
+  #itemForm .mzx-typegrid .mzx-tile.on{border:2px solid #f3d36b!important;background:#2a5d78!important;color:#fff!important;box-shadow:0 0 0 2px rgba(243,211,107,.35)!important}
+  #itemForm .mzx-typegrid .mzx-tile.add{border-style:dashed!important;border-color:#7fb6d0!important;background:transparent!important;color:#bcdcec!important}
   #itemForm .mzx-typeadd{display:flex;gap:6px;margin-top:6px}
   #itemForm .mzx-typeadd input{flex:1 1 auto;min-width:0}
   #itemForm .mzx-typeadd button{height:31px;padding:0 12px;border-radius:7px;border:1.5px solid #f3d36b;background:#f3d36b;color:#123243;font-family:inherit;font-size:11px;font-weight:800;cursor:pointer}
